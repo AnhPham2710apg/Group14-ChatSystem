@@ -1,7 +1,7 @@
 # NHẬT KÝ SỬ DỤNG AI - THÀNH VIÊN 1 (NHÓM TRƯỞNG)
 **Họ và tên:** Nguyễn Văn An  
 **MSSV:** 24127014  
-**Phụ trách:** Track 1 - Kiến trúc Core Server, Socket TCP có TLS & Cơ sở dữ liệu PostgreSQL  
+**Vai trò:** Thành viên 1 (Nhóm trưởng)  
 **Tuyên bố:** **Tuyên bố B (Declaration B) - Sử dụng AI có trách nhiệm và minh bạch**  
 
 ---

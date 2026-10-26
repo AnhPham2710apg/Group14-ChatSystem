@@ -5,16 +5,14 @@
 ---
 
 ## 1. GITHUB PROJECTS (QUẢN LÝ TIẾN ĐỘ & BẢNG KANBAN)
-Nhóm thiết lập một **GitHub Project** gắn liền với repository `Group14-ChatSystem`:
+Toàn bộ việc phân chia công việc, giao việc và theo dõi tiến độ sẽ được nhóm quản lý tập trung trên **GitHub Projects**:
 - **Bảng Kanban chuẩn gồm 4 cột:**
-  1. **Todo (Cần làm):** Danh sách các tính năng được phân rã từ yêu cầu đồ án.
-  2. **In Progress (Đang làm):** Task thành viên đang code trên nhánh tính năng riêng.
-  3. **In Review (Kiểm tra chéo):** Đã tạo Pull Request, thành viên khác rà soát code và kiểm thử biên dịch.
+  1. **Todo (Cần làm):** Danh sách các tính năng, nhiệm vụ được bóc tách từ yêu cầu đồ án.
+  2. **In Progress (Đang làm):** Task thành viên đang hiện thực trên nhánh tính năng riêng.
+  3. **In Review (Kiểm tra chéo):** Đã tạo Pull Request vào nhánh `dev`, thành viên khác rà soát code và kiểm thử biên dịch.
   4. **Done (Hoàn thành):** Đã Approve, merge vào `dev` và thành viên đã ghi nhận đầy đủ nhật ký tại `docs/ai-logs/`.
-- **Gán nhãn Issue/Task rõ ràng:** 
-  - `Track 1: Server & DB` (Nguyễn Văn An)
-  - `Track 2: User Client` (Trần Thị Bình)
-  - `Track 3: Admin Client` (Lê Văn Cường)
+- **Gán nhãn (Labels) phân loại:** `Backend`, `User Client`, `Admin Dashboard`, `Database`, `Security`, `Bug`, `Documentation`.
+- **Giao việc (Assignee):** Từng task trên Kanban sẽ được gán người phụ trách trực tiếp trên GitHub Projects tùy theo tiến độ từng tuần.
 
 ---
 

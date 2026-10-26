@@ -14,7 +14,7 @@ import java.util.ResourceBundle;
 
 /**
  * Controller màn hình Quản trị viên (Admin Dashboard)
- * Phân công chính: Thành viên 3 (Lê Văn Cường - Track 3)
+ * Nhóm 14 - Lớp 24KTPM2
  */
 public class AdminDashboardController implements Initializable {
 
@@ -55,7 +55,7 @@ public class AdminDashboardController implements Initializable {
         statusFilterCombo.setItems(FXCollections.observableArrayList("Tất cả", "ACTIVE", "LOCKED"));
         statusFilterCombo.getSelectionModel().selectFirst();
 
-        // TODO: [Track 3 - Cường] Nạp dữ liệu thực tế từ CSDL PostgreSQL qua JDBC DAO
+        // TODO: Nạp dữ liệu thực tế từ CSDL PostgreSQL qua JDBC DAO
     }
 
     @FXML
@@ -67,7 +67,7 @@ public class AdminDashboardController implements Initializable {
         }
         selected.setStatus("LOCKED");
         userTable.refresh();
-        // TODO: [Track 3 - Cường] Cập nhật trạng thái LOCKED vào CSDL PostgreSQL
+        // TODO: Cập nhật trạng thái LOCKED vào CSDL PostgreSQL
         showAlert(Alert.AlertType.INFORMATION, "Thành công", "Đã khóa tài khoản: " + selected.getUsername());
     }
 
@@ -80,25 +80,25 @@ public class AdminDashboardController implements Initializable {
         }
         selected.setStatus("ACTIVE");
         userTable.refresh();
-        // TODO: [Track 3 - Cường] Cập nhật trạng thái ACTIVE vào CSDL PostgreSQL
+        // TODO: Cập nhật trạng thái ACTIVE vào CSDL PostgreSQL
         showAlert(Alert.AlertType.INFORMATION, "Thành công", "Đã mở khóa tài khoản: " + selected.getUsername());
     }
 
     @FXML
     public void handleChangePassword() {
-        // TODO: [Track 3 - Cường] Mở hộp thoại nhập mật khẩu mới và cập nhật CSDL
+        // TODO: Mở hộp thoại nhập mật khẩu mới và cập nhật CSDL
         showAlert(Alert.AlertType.INFORMATION, "Thông báo", "Chức năng đổi mật khẩu người dùng.");
     }
 
     @FXML
     public void handleViewFriends() {
-        // TODO: [Track 3 - Cường] Hiển thị danh sách bạn bè trực tiếp và 'bạn của bạn' (Direct & 2nd-degree)
+        // TODO: Hiển thị danh sách bạn bè trực tiếp và 'bạn của bạn' (Direct & 2nd-degree)
         showAlert(Alert.AlertType.INFORMATION, "Thông báo", "Chức năng xem danh sách bạn bè.");
     }
 
     @FXML
     public void handleDeleteUser() {
-        // TODO: [Track 3 - Cường] Xóa người dùng khỏi CSDL
+        // TODO: Xóa người dùng khỏi CSDL
         User selected = userTable.getSelectionModel().getSelectedItem();
         if (selected != null) {
             userList.remove(selected);

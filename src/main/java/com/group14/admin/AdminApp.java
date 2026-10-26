@@ -8,7 +8,7 @@ import javafx.stage.Stage;
 
 /**
  * Khởi chạy Ứng dụng Quản trị viên (Admin Management) bằng JavaFX thuần
- * Phân công: Thành viên 3 (Lê Văn Cường - Track 3)
+ * Nhóm 14 - Lớp 24KTPM2
  */
 public class AdminApp extends Application {
     @Override

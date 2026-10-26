@@ -16,7 +16,7 @@ import java.util.ResourceBundle;
 
 /**
  * Controller màn hình Chat chính của Phân hệ Người dùng (User Client)
- * Phân công chính: Thành viên 2 (Trần Thị Bình - Track 2)
+ * Nhóm 14 - Lớp 24KTPM2
  */
 public class MainChatController implements Initializable {
 
@@ -64,12 +64,12 @@ public class MainChatController implements Initializable {
         addSentMessage(text);
         messageInput.clear();
 
-        // TODO: [Track 2 - Bình] Gửi gói tin tin nhắn qua TCP Socket tới Server
+        // TODO: Gửi gói tin tin nhắn qua TCP Socket tới Server
     }
 
     @FXML
     public void handleAISuggestion() {
-        // TODO: [Track 2 - Bình] Tích hợp gọi API mô hình LLM để gợi ý tin nhắn phản hồi
+        // TODO: Tích hợp gọi API mô hình LLM để gợi ý tin nhắn phản hồi
         messageInput.setText("Chào bạn, mình đã nhận được tin nhắn và sẽ phản hồi sớm!");
     }
 
@@ -80,28 +80,28 @@ public class MainChatController implements Initializable {
 
     @FXML
     public void handleFilterOnline() {
-        // TODO: [Track 2 - Bình] Lọc danh sách bạn bè đang trực tuyến
+        // TODO: Lọc danh sách bạn bè đang trực tuyến
     }
 
     @FXML
     public void handleFilterGroups() {
-        // TODO: [Track 2 - Bình] Lọc danh sách nhóm chat
+        // TODO: Lọc danh sách nhóm chat
     }
 
     @FXML
     public void handleReportSpam() {
-        // TODO: [Track 2 - Bình] Gửi báo cáo spam người dùng này lên Server
+        // TODO: Gửi báo cáo spam người dùng này lên Server
         showAlert(Alert.AlertType.INFORMATION, "Thông báo", "Đã gửi báo cáo vi phạm.");
     }
 
     @FXML
     public void handleUnfriend() {
-        // TODO: [Track 2 - Bình] Xử lý hủy kết bạn
+        // TODO: Xử lý hủy kết bạn
     }
 
     @FXML
     public void handleBlock() {
-        // TODO: [Track 2 - Bình] Xử lý chặn người dùng
+        // TODO: Xử lý chặn người dùng
     }
 
     @FXML

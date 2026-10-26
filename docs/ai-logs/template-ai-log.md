@@ -1,7 +1,7 @@
 # NHẬT KÝ SỬ DỤNG AI (AI USAGE LOG) - [TÊN THÀNH VIÊN]
 **Họ và tên:** [Họ và tên sinh viên]  
 **MSSV:** [Mã số sinh viên]  
-**Vai trò phụ trách:** [Track 1: Backend & TLS / Track 2: User Client / Track 3: Admin & Analytics]  
+**Vai trò / Nhiệm vụ:** [Điền theo nhiệm vụ được giao trên GitHub Projects]  
 **Tuyên bố lựa chọn:** **Tuyên bố B (Declaration B) - Có sử dụng AI minh bạch và có trách nhiệm**  
 
 ---

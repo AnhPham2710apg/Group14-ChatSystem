@@ -8,7 +8,7 @@ import javafx.stage.Stage;
 
 /**
  * Khởi chạy Ứng dụng Người dùng (User Client) bằng JavaFX thuần
- * Phân công: Thành viên 2 (Trần Thị Bình - Track 2)
+ * Nhóm 14 - Lớp 24KTPM2
  */
 public class UserApp extends Application {
     @Override

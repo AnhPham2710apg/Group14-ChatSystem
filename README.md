@@ -5,13 +5,12 @@
 
 ---
 
-## 1. THÔNG TIN NHÓM 14 & PHÂN CÔNG TRACK
-1. **Thành viên 1:** Nguyễn Văn An - MSSV: 24127014 (Nhóm trưởng)  
-   *Phụ trách Track 1:* Kiến trúc Server đa luồng, Giao thức TCP Socket bảo mật TLS, Cơ sở dữ liệu PostgreSQL.
-2. **Thành viên 2:** Trần Thị Bình - MSSV: 24127015  
-   *Phụ trách Track 2:* Phân hệ Người dùng (User Chat Client), Giao diện FXML/CSS JavaFX, Tích hợp Jakarta Mail & LLM AI.
-3. **Thành viên 3:** Lê Văn Cường - MSSV: 24127016  
-   *Phụ trách Track 3:* Phân hệ Quản trị viên (Admin Dashboard), Thống kê Biểu đồ theo năm, Thuật toán Bạn của bạn, Đóng gói JAR.
+## 1. THÔNG TIN THÀNH VIÊN NHÓM 14
+1. **Nguyễn Văn An** - MSSV: 24127014 (Nhóm trưởng)  
+2. **Trần Thị Bình** - MSSV: 24127015  
+3. **Lê Văn Cường** - MSSV: 24127016  
+
+> *Kế hoạch phân công nhiệm vụ chi tiết và tiến độ từng giai đoạn được quản lý linh hoạt trên GitHub Projects của nhóm.*
 
 ---
 
@@ -48,8 +47,7 @@
 
 ---
 
-### 4.1. Thành viên 1 (Nhóm trưởng): Nguyễn Văn An - MSSV: 24127014
-- **Phân công:** Track 1 - Kiến trúc Core Server, Socket TCP có TLS & Cơ sở dữ liệu PostgreSQL
+### 4.1. Thành viên 1: Nguyễn Văn An - MSSV: 24127014 (Nhóm trưởng)
 - **Tuyên bố:** **Tuyên bố B (Declaration B) - Sử dụng AI có trách nhiệm và minh bạch**
 - **File nhật ký chi tiết:** [docs/ai-logs/member1_24127014_an-ai-log.md](docs/ai-logs/member1_24127014_an-ai-log.md)
 
@@ -79,7 +77,6 @@
 ---
 
 ### 4.2. Thành viên 2: Trần Thị Bình - MSSV: 24127015
-- **Phân công:** Track 2 - Phân hệ Người dùng (User Chat Client), Giao diện FXML/CSS JavaFX & Tích hợp Dịch vụ
 - **Tuyên bố:** **Tuyên bố B (Declaration B) - Sử dụng AI có trách nhiệm và minh bạch**
 - **File nhật ký chi tiết:** [docs/ai-logs/member2_mssv_binh-ai-log.md](docs/ai-logs/member2_mssv_binh-ai-log.md)
 
@@ -88,7 +85,6 @@
 ---
 
 ### 4.3. Thành viên 3: Lê Văn Cường - MSSV: 24127016
-- **Phân công:** Track 3 - Phân hệ Quản trị viên (Admin Dashboard), Thống kê Biểu đồ & Đóng gói JAR
 - **Tuyên bố:** **Tuyên bố B (Declaration B) - Sử dụng AI có trách nhiệm và minh bạch**
 - **File nhật ký chi tiết:** [docs/ai-logs/member3_mssv_cuong-ai-log.md](docs/ai-logs/member3_mssv_cuong-ai-log.md)
 

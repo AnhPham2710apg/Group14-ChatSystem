@@ -1,6 +1,6 @@
 # QUY CHUẨN ĐẶT TÊN DỰ ÁN (NAMING CONVENTIONS) - NHÓM 14
 
-Nhằm đảm bảo tính đồng bộ, sạch đẹp và chuyên nghiệp trong quá trình phối hợp Git giữa 3 thành viên, toàn bộ nhóm thống nhất tuân theo quy chuẩn sau:
+Nhằm đảm bảo tính đồng bộ, sạch đẹp và chuyên nghiệp trong quá trình phối hợp Git giữa các thành viên, toàn bộ nhóm thống nhất tuân theo quy chuẩn sau:
 
 ---
 
@@ -21,12 +21,12 @@ Nhằm đảm bảo tính đồng bộ, sạch đẹp và chuyên nghiệp trong
 
 ### A. Tên nhánh (Branch Naming)
 Mọi tính năng mới đều phải rẽ nhánh từ `dev`:
-- Định dạng: `<loai-nhanh>/track[X]-[ten-tinh-nang-ngan-gon]`
+- Định dạng: `<loai-nhanh>/<ten-tinh-nang-ngan-gon>`
 - Ví dụ:
-  - `feature/track1-tls-socket-server` (Nguyễn Văn An)
-  - `feature/track2-user-chat-room` (Trần Thị Bình)
-  - `feature/track3-admin-statistics` (Lê Văn Cường)
-  - `fix/track1-socket-disconnect-nullpointer`
+  - `feature/tls-socket-server`
+  - `feature/user-chat-room`
+  - `feature/admin-dashboard`
+  - `fix/socket-disconnect-nullpointer`
 
 ### B. Thông điệp Commit (Conventional Commits)
 - Cú pháp: `<type>(<scope>): <mô tả ngắn>`
