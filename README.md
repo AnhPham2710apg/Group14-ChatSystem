@@ -9,19 +9,20 @@
 1. **Thành viên 1:** Nguyễn Văn An - MSSV: 24127014 (Nhóm trưởng)  
    *Phụ trách Track 1:* Kiến trúc Server đa luồng, Giao thức TCP Socket bảo mật TLS, Cơ sở dữ liệu PostgreSQL.
 2. **Thành viên 2:** Trần Thị Bình - MSSV: 24127015  
-   *Phụ trách Track 2:* Phân hệ Người dùng (User Chat Client), Giao diện FXML/CSS Apple Cupertino, Tích hợp Jakarta Mail & LLM AI.
+   *Phụ trách Track 2:* Phân hệ Người dùng (User Chat Client), Giao diện FXML/CSS JavaFX, Tích hợp Jakarta Mail & LLM AI.
 3. **Thành viên 3:** Lê Văn Cường - MSSV: 24127016  
    *Phụ trách Track 3:* Phân hệ Quản trị viên (Admin Dashboard), Thống kê Biểu đồ theo năm, Thuật toán Bạn của bạn, Đóng gói JAR.
 
 ---
 
 ## 2. NGĂN XẾP CÔNG NGHỆ CHÍNH THỨC (TECH STACK)
-- **Giao diện (UI):** **JavaFX 21** + **Scene Builder** + Theme hiện đại **AtlantaFX 2.0.1** (Cupertino & Primer).
+- **Giao diện (UI):** **JavaFX 21** + **Scene Builder** (chuẩn JavaFX Modena thuần, tương thích mọi phiên bản Scene Builder).
 - **Backend:** **Java 21 LTS** thuần, kiến trúc MVC & DAO pattern.
 - **Truyền thông mạng:** **Socket TCP có bảo mật TLS (TLSv1.3/TLSv1.2)** với chứng chỉ số PKCS12 tự ký đóng gói sẵn.
 - **Cơ sở dữ liệu:** **PostgreSQL 16** (kết nối qua JDBC Driver `org.postgresql:postgresql:42.7.2`).
-- **Quản lý dự án:** GitHub (Code) + GitHub Projects (Bảng Kanban) + Google Drive (Tài liệu/Báo cáo).
+- **Quản lý dự án:** GitHub (Code & PR) + GitHub Projects (Bảng Kanban) + Google Drive (Tài liệu/Báo cáo).
 - **Quản lý thư viện:** Maven 3.9+ (`pom.xml`).
+- **Quy chuẩn làm việc nhóm:** Xem chi tiết tại [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
@@ -78,7 +79,7 @@
 ---
 
 ### 4.2. Thành viên 2: Trần Thị Bình - MSSV: 24127015
-- **Phân công:** Track 2 - Phân hệ Người dùng (User Chat Client), Giao diện FXML/CSS (AtlantaFX) & Tích hợp Dịch vụ
+- **Phân công:** Track 2 - Phân hệ Người dùng (User Chat Client), Giao diện FXML/CSS JavaFX & Tích hợp Dịch vụ
 - **Tuyên bố:** **Tuyên bố B (Declaration B) - Sử dụng AI có trách nhiệm và minh bạch**
 - **File nhật ký chi tiết:** [docs/ai-logs/member2_mssv_binh-ai-log.md](docs/ai-logs/member2_mssv_binh-ai-log.md)
 
