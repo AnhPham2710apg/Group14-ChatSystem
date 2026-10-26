@@ -1,0 +1,196 @@
+/* ==============================================================================
+   STYLE GIAO DIEN NGUOI DUNG - NANG CAP HIEN DAI VOI ATLANTAFX
+   Nhom 14 - Lop 24KTPM2
+   ============================================================================== */
+
+/* Font chu he thong dep mat */
+.root {
+    -fx-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: #f8fafc;
+}
+
+/* Sidebar danh sach hoi thoai ben trai */
+.chat-sidebar {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 0 1 0 0;
+}
+
+.user-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #0f172a;
+}
+
+.search-box {
+    -fx-background-radius: 20px;
+    -fx-padding: 7 14;
+    -fx-background-color: #f1f5f9;
+    -fx-border-color: transparent;
+}
+.search-box:focused {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #0284c7;
+    -fx-border-radius: 20px;
+}
+
+.tab-filter-btn {
+    -fx-background-radius: 16px;
+    -fx-background-color: #f1f5f9;
+    -fx-text-fill: #475569;
+    -fx-font-size: 11px;
+    -fx-font-weight: 600;
+    -fx-cursor: hand;
+    -fx-padding: 5 10;
+}
+.tab-filter-btn:hover {
+    -fx-background-color: #e2e8f0;
+}
+.tab-filter-btn.active {
+    -fx-background-color: #0284c7;
+    -fx-text-fill: white;
+}
+
+/* Header khung chat */
+.chat-header {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 0 0 1 0;
+}
+.chat-target-name {
+    -fx-font-size: 16px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #0f172a;
+}
+
+/* Vung tin nhan */
+.messages-scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+.messages-container {
+    -fx-background-color: #f8fafc;
+}
+
+/* Bong bong tin nhan bo tron sang trong */
+.bubble-sent {
+    -fx-background-color: linear-gradient(to bottom right, #0284c7, #0369a1);
+    -fx-text-fill: #ffffff;
+    -fx-background-radius: 18px 18px 3px 18px;
+    -fx-padding: 10 16;
+    -fx-font-size: 13px;
+    -fx-line-spacing: 2px;
+    -fx-max-width: 480px;
+    -fx-effect: dropshadow(gaussian, rgba(2, 132, 199, 0.25), 8, 0, 0, 3);
+}
+
+.bubble-received {
+    -fx-background-color: #ffffff;
+    -fx-text-fill: #0f172a;
+    -fx-background-radius: 18px 18px 18px 3px;
+    -fx-padding: 10 16;
+    -fx-font-size: 13px;
+    -fx-line-spacing: 2px;
+    -fx-max-width: 480px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.06), 6, 0, 0, 2);
+}
+
+/* Thanh nhap lieu duoi day */
+.chat-input-bar {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 1 0 0 0;
+}
+.message-text-area {
+    -fx-background-radius: 14px;
+    -fx-border-radius: 14px;
+    -fx-padding: 8 12;
+    -fx-background-color: #f8fafc;
+    -fx-border-color: #cbd5e1;
+}
+.message-text-area:focused {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #0284c7;
+}
+
+.btn-send {
+    -fx-background-color: #0284c7;
+    -fx-text-fill: white;
+    -fx-font-weight: 700;
+    -fx-background-radius: 12px;
+    -fx-padding: 8 18;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(2, 132, 199, 0.3), 6, 0, 0, 2);
+}
+.btn-send:hover {
+    -fx-background-color: #0369a1;
+}
+
+.ai-magic-btn {
+    -fx-background-color: linear-gradient(to right, #8b5cf6, #6366f1);
+    -fx-text-fill: white;
+    -fx-font-weight: 700;
+    -fx-background-radius: 12px;
+    -fx-padding: 8 14;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(139, 92, 246, 0.3), 6, 0, 0, 2);
+}
+.ai-magic-btn:hover {
+    -fx-background-color: linear-gradient(to right, #7c3aed, #4f46e5);
+}
+
+/* Sidebar thong tin chi tiet ben phai */
+.info-sidebar {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 0 0 0 1;
+}
+.info-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #0f172a;
+}
+.detail-label {
+    -fx-text-fill: #334155;
+    -fx-font-size: 13px;
+}
+
+/* Nut bam vien vien sac net */
+.btn-outline-danger {
+    -fx-background-color: #fef2f2;
+    -fx-border-color: #fca5a5;
+    -fx-text-fill: #dc2626;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-font-weight: 600;
+    -fx-cursor: hand;
+    -fx-padding: 7 12;
+}
+.btn-outline-danger:hover {
+    -fx-background-color: #fee2e2;
+}
+
+.btn-outline-dark {
+    -fx-background-color: #f8fafc;
+    -fx-border-color: #cbd5e1;
+    -fx-text-fill: #334155;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-font-weight: 600;
+    -fx-cursor: hand;
+    -fx-padding: 7 12;
+}
+.btn-outline-dark:hover {
+    -fx-background-color: #f1f5f9;
+}
+
+.btn-outline-secondary {
+    -fx-background-color: transparent;
+    -fx-border-color: #e2e8f0;
+    -fx-text-fill: #64748b;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
+    -fx-cursor: hand;
+    -fx-padding: 7 12;
+}

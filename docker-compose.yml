@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  postgres_db:
+    image: postgres:16-alpine
+    container_name: chat_system_postgres_group14
+    restart: always
+    environment:
+      POSTGRES_DB: chat_system_group14
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./script/01_create_database_postgres.sql:/docker-entrypoint-initdb.d/01_init.sql
+      - ./script/02_dummy_data_postgres.sql:/docker-entrypoint-initdb.d/02_dummy.sql
+
+volumes:
+  pgdata:

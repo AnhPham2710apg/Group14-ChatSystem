@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane prefHeight="650.0" prefWidth="1000.0" stylesheets="@../styles/user-style.css" 
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.group14.user.controllers.MainChatController">
+    <!-- COL 1: CONVERSATION LIST (LEFT) -->
+    <left>
+        <VBox prefWidth="280.0" spacing="10.0" styleClass="chat-sidebar">
+            <padding>
+                <Insets bottom="12.0" left="12.0" right="12.0" top="15.0" />
+            </padding>
+            <children>
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <children>
+                        <Label styleClass="user-title" text="Trò chuyện" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button styleClass="btn-circle" text="➕" tooltip="$null" />
+                    </children>
+                </HBox>
+                
+                <TextField promptText="🔍 Tìm bạn bè hoặc nhóm..." styleClass="search-box" />
+                
+                <HBox spacing="8.0">
+                    <children>
+                        <Button maxWidth="1.7976931348623157E308" onAction="#handleFilterAll" styleClass="tab-filter-btn, active" text="Tất cả" HBox.hgrow="ALWAYS" />
+                        <Button maxWidth="1.7976931348623157E308" onAction="#handleFilterOnline" styleClass="tab-filter-btn" text="🟢 Online" HBox.hgrow="ALWAYS" />
+                        <Button maxWidth="1.7976931348623157E308" onAction="#handleFilterGroups" styleClass="tab-filter-btn" text="👥 Nhóm" HBox.hgrow="ALWAYS" />
+                    </children>
+                </HBox>
+                
+                <ListView fx:id="conversationListView" styleClass="conversation-list" VBox.vgrow="ALWAYS" />
+            </children>
+        </VBox>
+    </left>
+
+    <!-- COL 2: MAIN CHAT AREA (CENTER) -->
+    <center>
+        <VBox styleClass="chat-main-area">
+            <children>
+                <!-- CHAT TOP HEADER -->
+                <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="chat-header">
+                    <padding>
+                        <Insets bottom="10.0" left="15.0" right="15.0" top="10.0" />
+                    </padding>
+                    <children>
+                        <Label fx:id="chatTargetName" styleClass="chat-target-name" text="Trần Thị Bình" />
+                        <Label fx:id="statusLabel" styleClass="status-online" text="🟢 Đang hoạt động" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button onAction="#handleReportSpam" styleClass="header-icon-btn, spam-btn" text="🚨 Báo Spam" />
+                    </children>
+                </HBox>
+
+                <!-- MESSAGE SCROLL AREA -->
+                <ScrollPane fx:id="messagesScrollPane" fitToWidth="true" styleClass="messages-scroll-pane" VBox.vgrow="ALWAYS">
+                    <content>
+                        <VBox fx:id="messagesContainer" spacing="10.0" styleClass="messages-container">
+                            <padding>
+                                <Insets bottom="15.0" left="15.0" right="15.0" top="15.0" />
+                            </padding>
+                            <children>
+                                <HBox alignment="CENTER_LEFT">
+                                    <children>
+                                        <Label styleClass="bubble-received" text="Chào An, bạn đã chuẩn bị giao diện JavaFX chưa? (09:25)" wrapText="true" />
+                                    </children>
+                                </HBox>
+                                <HBox alignment="CENTER_RIGHT">
+                                    <children>
+                                        <Label styleClass="bubble-sent" text="Mình đã thiết kế xong các màn hình FXML theo chuẩn yêu cầu rồi nhé! (09:26)" wrapText="true" />
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
+                    </content>
+                </ScrollPane>
+
+                <!-- CHAT INPUT BOTTOM BAR -->
+                <HBox alignment="CENTER" spacing="10.0" styleClass="chat-input-bar">
+                    <padding>
+                        <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
+                    </padding>
+                    <children>
+                        <Button onAction="#handleAISuggestion" styleClass="ai-magic-btn" text="💡 AI Gợi ý" />
+                        <TextArea fx:id="messageInput" prefRowCount="1" promptText="Nhập tin nhắn... (Nhấn Enter để gửi)" styleClass="message-text-area" HBox.hgrow="ALWAYS" />
+                        <Button onAction="#handleSendMessage" styleClass="btn-send" text="Gửi ✈" />
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </center>
+
+    <!-- COL 3: CONVERSATION DETAILS (RIGHT) -->
+    <right>
+        <VBox prefWidth="240.0" spacing="15.0" styleClass="info-sidebar">
+            <padding>
+                <Insets bottom="20.0" left="15.0" right="15.0" top="20.0" />
+            </padding>
+            <children>
+                <Label styleClass="info-title" text="Thông tin chi tiết" />
+                <Separator />
+                
+                <Label fx:id="detailNameLabel" styleClass="detail-label" text="Họ tên: Trần Thị Bình" />
+                <Label fx:id="detailEmailLabel" styleClass="detail-label" text="Email: binh.tran@gmail.com" />
+                <Label fx:id="detailAddressLabel" styleClass="detail-label" text="Địa chỉ: Quận 1, TP.HCM" />
+                
+                <Separator />
+                <Label styleClass="info-section-header" text="Tùy chọn tương tác" />
+                <Button maxWidth="1.7976931348623157E308" onAction="#handleUnfriend" styleClass="btn-outline-danger" text="🚫 Hủy kết bạn" />
+                <Button maxWidth="1.7976931348623157E308" onAction="#handleBlock" styleClass="btn-outline-dark" text="⛔ Chặn (Block)" />
+                <Button maxWidth="1.7976931348623157E308" onAction="#handleClearHistory" styleClass="btn-outline-secondary" text="🗑 Xóa lịch sử trò chuyện" />
+            </children>
+        </VBox>
+    </right>
+</BorderPane>
