@@ -1,5 +1,5 @@
 # NHẬT KÝ SỬ DỤNG AI - THÀNH VIÊN 1 (NHÓM TRƯỞNG)
-**Họ và tên:** Nguyễn Văn An  
+**Họ và tên:** Phạm Nhựt Anh  
 **MSSV:** 24127014  
 **Vai trò:** Thành viên 1 (Nhóm trưởng)  
 **Tuyên bố:** **Tuyên bố B (Declaration B) - Sử dụng AI có trách nhiệm và minh bạch**  

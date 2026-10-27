@@ -6,9 +6,9 @@
 ---
 
 ## 1. THÔNG TIN THÀNH VIÊN NHÓM 14
-1. **Nguyễn Văn An** - MSSV: 24127014 (Nhóm trưởng)  
-2. **Trần Thị Bình** - MSSV: 24127015  
-3. **Lê Văn Cường** - MSSV: 24127016  
+1. **Phạm Nhựt Anh** - MSSV: 24127014 (Nhóm trưởng)  
+2. **Nguyễn Tiến Minh** - MSSV: 24127079  
+3. **Bùi Nguyễn Đăng Khoa** - MSSV: 24127421  
 
 > *Kế hoạch phân công nhiệm vụ chi tiết và tiến độ từng giai đoạn được quản lý linh hoạt trên GitHub Projects của nhóm.*
 
@@ -47,9 +47,9 @@
 
 ---
 
-### 4.1. Thành viên 1: Nguyễn Văn An - MSSV: 24127014 (Nhóm trưởng)
+### 4.1. Thành viên 1: Phạm Nhựt Anh - MSSV: 24127014 (Nhóm trưởng)
 - **Tuyên bố:** **Tuyên bố B (Declaration B) - Sử dụng AI có trách nhiệm và minh bạch**
-- **File nhật ký chi tiết:** [docs/ai-logs/member1_24127014_an-ai-log.md](docs/ai-logs/member1_24127014_an-ai-log.md)
+- **File nhật ký chi tiết:** [docs/ai-logs/member1_24127014_anh-ai-log.md](docs/ai-logs/member1_24127014_anh-ai-log.md)
 
 #### Bảng tổng hợp các phiên làm việc với AI:
 | Mã phiên | Ngày giờ (ICT) | Công cụ AI | Mục đích sử dụng | Minh chứng |
@@ -76,16 +76,16 @@
 
 ---
 
-### 4.2. Thành viên 2: Trần Thị Bình - MSSV: 24127015
+### 4.2. Thành viên 2: Nguyễn Tiến Minh - MSSV: 24127079
 - **Tuyên bố:** **Tuyên bố B (Declaration B) - Sử dụng AI có trách nhiệm và minh bạch**
-- **File nhật ký chi tiết:** [docs/ai-logs/member2_mssv_binh-ai-log.md](docs/ai-logs/member2_mssv_binh-ai-log.md)
+- **File nhật ký chi tiết:** [docs/ai-logs/member2_24127079_minh-ai-log.md](docs/ai-logs/member2_24127079_minh-ai-log.md)
 
 *(Thành viên điền tiếp các phiên làm việc và bài học nâng cấp bản thân từ file log cá nhân vào đây trước khi nộp bài)*
 
 ---
 
-### 4.3. Thành viên 3: Lê Văn Cường - MSSV: 24127016
+### 4.3. Thành viên 3: Bùi Nguyễn Đăng Khoa - MSSV: 24127421
 - **Tuyên bố:** **Tuyên bố B (Declaration B) - Sử dụng AI có trách nhiệm và minh bạch**
-- **File nhật ký chi tiết:** [docs/ai-logs/member3_mssv_cuong-ai-log.md](docs/ai-logs/member3_mssv_cuong-ai-log.md)
+- **File nhật ký chi tiết:** [docs/ai-logs/member3_24127421_khoa-ai-log.md](docs/ai-logs/member3_24127421_khoa-ai-log.md)
 
 *(Thành viên điền tiếp các phiên làm việc và bài học nâng cấp bản thân từ file log cá nhân vào đây trước khi nộp bài)*

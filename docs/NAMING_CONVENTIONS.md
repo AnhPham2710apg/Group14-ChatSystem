@@ -9,7 +9,7 @@ Nhằm đảm bảo tính đồng bộ, sạch đẹp và chuyên nghiệp trong
 | Hạng mục | Quy chuẩn đặt tên | Ví dụ cụ thể |
 | :--- | :--- | :--- |
 | **Thư mục Nhật ký AI** | `docs/ai-logs/` | Chứa file log của từng thành viên |
-| **File Log thành viên** | `member[STT]_[MSSV]_[TenKhongDau]-ai-log.md` | `member1_24127014_an-ai-log.md`<br>`member2_24127015_binh-ai-log.md`<br>`member3_24127016_cuong-ai-log.md` |
+| **File Log thành viên** | `member[STT]_[MSSV]_[TenKhongDau]-ai-log.md` | `member1_24127014_anh-ai-log.md`<br>`member2_24127079_minh-ai-log.md`<br>`member3_24127421_khoa-ai-log.md` |
 | **Thư mục Bằng chứng** | `docs/ai-evidence/member[STT]_[MSSV]/` | `docs/ai-evidence/member1_24127014/` |
 | **File Ảnh Screenshot** | `screenshot-[STT3So]-[TenTinhNang].png` | `screenshot-001-tls-setup.png`<br>`screenshot-002-postgres-schema.png`<br>`screenshot-003-chat-bubble.png` |
 | **Đường dẫn ảnh trong file log** | Dùng link tương đối từ thư mục `ai-logs/` | `![Minh chứng](../ai-evidence/member1_24127014/screenshot-001-tls-setup.png)` |

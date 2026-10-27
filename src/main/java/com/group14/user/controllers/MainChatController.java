@@ -32,8 +32,8 @@ public class MainChatController implements Initializable {
     @FXML private Label detailEmailLabel;
 
     private final ObservableList<String> conversations = FXCollections.observableArrayList(
-            "Trần Thị Bình (Online)",
-            "Lê Văn Cường (Online)",
+            "Nguyễn Tiến Minh (Online)",
+            "Bùi Nguyễn Đăng Khoa (Online)",
             "Phạm Thị Dung (Offline)",
             "Nhóm Đồ Án Nhóm 14"
     );

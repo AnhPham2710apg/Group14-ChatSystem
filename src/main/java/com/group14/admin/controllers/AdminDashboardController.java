@@ -33,9 +33,9 @@ public class AdminDashboardController implements Initializable {
     // Danh sách mẫu khởi tạo để kiểm tra giao diện ban đầu
     private final ObservableList<User> userList = FXCollections.observableArrayList(
             new User(1, "admin", "Quản Trị Viên", "admin@group14.com", "OTHER", LocalDate.of(1995, 1, 1), "ACTIVE", "2026-01-10"),
-            new User(2, "nguyenvana", "Nguyễn Văn An", "an.nguyen@gmail.com", "MALE", LocalDate.of(2004, 3, 15), "ACTIVE", "2026-01-15"),
-            new User(3, "tranthib", "Trần Thị Bình", "binh.tran@gmail.com", "FEMALE", LocalDate.of(2004, 7, 22), "ACTIVE", "2026-02-01"),
-            new User(4, "levanc", "Lê Văn Cường", "cuong.le@gmail.com", "MALE", LocalDate.of(2003, 11, 5), "ACTIVE", "2026-02-14")
+            new User(2, "phamnhutanh", "Phạm Nhựt Anh", "anh.pham@gmail.com", "MALE", LocalDate.of(2004, 3, 15), "ACTIVE", "2026-01-15"),
+            new User(3, "nguyentienminh", "Nguyễn Tiến Minh", "minh.nguyen@gmail.com", "MALE", LocalDate.of(2004, 7, 22), "ACTIVE", "2026-02-01"),
+            new User(4, "buinguyendangkhoa", "Bùi Nguyễn Đăng Khoa", "khoa.bui@gmail.com", "MALE", LocalDate.of(2004, 11, 5), "ACTIVE", "2026-02-14")
     );
 
     @Override
