@@ -8,7 +8,7 @@ Tài liệu này ghi lại phân công đã thống nhất cho **bản nộp l�
 |---|---|---|
 | **A — Tài khoản & người dùng** | **Phạm Nhựt Anh (24127014)** | UI quản lý người dùng và tài khoản; phần schema users/login/friends |
 | **B — Thống kê & quan hệ** | **Bùi Nguyễn Đăng Khoa (24127421)** | UI thống kê/quản trị và social; phần schema groups/spam/activity |
-| **C — Chat & tích hợp** | **Nguyễn Tiến Minh (24127079)** | UI chat/group; phần schema messages/history; tích hợp hồ sơ/ZIP |
+| **C — Chat & tích hợp** | **Nguyễn Tiến Minh (24127079)** | UI chat/group; phần schema messages/history; CI Maven; tích hợp hồ sơ/ZIP |
 
 ## Phân công code V1
 
@@ -16,7 +16,7 @@ Tài liệu này ghi lại phân công đã thống nhất cho **bản nộp l�
 |---|---|---|
 | Phạm Nhựt Anh | #21, #23, phần A của #20 | Admin quản lý user/login/friends; User login/register/profile/password; schema tài khoản, login, friends/block |
 | Bùi Nguyễn Đăng Khoa | #22, #24, phần B của #20 | Admin nhóm/spam/đăng ký/hoạt động/thống kê/biểu đồ; User search/friends/requests/report spam; schema group/roles/spam/activity |
-| Nguyễn Tiến Minh | #25, #26, phần C của #20 | UI chat cá nhân/lịch sử/tìm kiếm/AI; UI nhóm và trạng thái mã hóa; schema messages/history/search |
+| Nguyễn Tiến Minh | #25, #26, #31, phần C của #20 | UI chat cá nhân/lịch sử/tìm kiếm/AI; UI nhóm và trạng thái mã hóa; workflow CI và xử lý lỗi build; schema messages/history/search |
 
 **#19 — Ma trận màn hình:** cả ba liệt kê màn hình của phần mình; Nhựt Anh hợp nhất phạm vi và ma trận sau khi cả nhóm rà với đề.  
 **#20 — DDL:** mỗi người bàn giao ERD và đặc tả phần schema phụ trách. Nhóm chọn người tích hợp SQL cuối trong họp; hai thành viên còn lại review và xác nhận chạy được trên DB sạch.
@@ -33,7 +33,7 @@ Cả ba cùng xác nhận bảng đóng góp tổng 100%; không ai khai thay th
 
 ## Checkpoint và deadline
 
-- **Checkpoint nội bộ:** Chủ nhật **08/11/2026**. Cần có scope/screen matrix #19; ERD và DDL nháp #20; prototype/wireframe các màn hình #21–26; bản nháp phần việc, ERD, danh mục screenshot trong #27; commit thật của từng người #28; log AI cá nhân hoặc ghi rõ đang đợi xác nhận quy định #29; checklist và ZIP thử giải nén được #30.
+- **Checkpoint nội bộ:** Chủ nhật **08/11/2026**. Cần có scope/screen matrix #19; ERD và DDL nháp #20; prototype/wireframe các màn hình #21–26; bản nháp hồ sơ #27; commit thật #28; log AI cá nhân hoặc ghi rõ đang đợi xác nhận #29; checklist/ZIP thử #30; CI #31 chạy xanh.
 - **Hạn nộp lần 1:** **23:00 ngày 22/11/2026** (giờ Việt Nam).
 - **Hạn nộp lần 2:** **23:00 ngày 12/12/2026** (giờ Việt Nam).
 
