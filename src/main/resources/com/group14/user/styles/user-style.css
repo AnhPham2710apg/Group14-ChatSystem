@@ -1,12 +1,8 @@
-/* CSS Giao dien Nguoi dung - Chuan JavaFX mac dinh */
-.root {
-    -fx-font-family: "Segoe UI", Arial, sans-serif;
-    -fx-font-size: 13px;
-}
+@import "../../common/styles/tokens.css";
 
 .sidebar {
-    -fx-background-color: #f4f4f4;
-    -fx-border-color: #dcdcdc;
+    -fx-background-color: -surface-subtle;
+    -fx-border-color: -border-default;
     -fx-border-width: 0 1 0 0;
 }
 
@@ -16,23 +12,23 @@
 }
 
 .chat-area {
-    -fx-background-color: #ffffff;
+    -fx-background-color: -surface-panel;
 }
 
 .chat-header {
     -fx-padding: 5 0 5 0;
-    -fx-border-color: #e0e0e0;
+    -fx-border-color: -border-default;
     -fx-border-width: 0 0 1 0;
 }
 
 .target-title {
-    -fx-font-size: 15px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
 }
 
 .info-panel {
-    -fx-background-color: #f9f9f9;
-    -fx-border-color: #dcdcdc;
+    -fx-background-color: -surface-subtle;
+    -fx-border-color: -border-default;
     -fx-border-width: 0 0 0 1;
 }
 
@@ -42,15 +38,15 @@
 
 /* Bong bong tin nhan */
 .bubble-sent {
-    -fx-background-color: #1976d2;
-    -fx-text-fill: white;
+    -fx-background-color: -brand-primary;
+    -fx-text-fill: -text-on-brand;
     -fx-background-radius: 12px;
     -fx-padding: 8 12;
 }
 
 .bubble-received {
-    -fx-background-color: #e0e0e0;
-    -fx-text-fill: black;
+    -fx-background-color: -surface-subtle;
+    -fx-text-fill: -text-primary;
     -fx-background-radius: 12px;
     -fx-padding: 8 12;
 }
