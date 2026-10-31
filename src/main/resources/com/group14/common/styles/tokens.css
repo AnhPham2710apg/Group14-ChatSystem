@@ -1,0 +1,69 @@
+/*
+ * Shared JavaFX design tokens for Admin and User clients.
+ * JavaFX CSS supports looked-up colors, not browser CSS custom properties.
+ * Keep reusable color values here; use them in client stylesheets
+ * with -fx-property: -token-name. JavaFX CSS lookup values are colors.
+ */
+.root {
+    /* Brand and surfaces */
+    -brand-ink: #142b3b;
+    -brand-primary: #176b67;
+    -brand-primary-hover: #125854;
+    -brand-accent: #d77a3e;
+    -surface-app: #f3f6f5;
+    -surface-panel: #ffffff;
+    -surface-subtle: #e9efed;
+
+    /* Text and states */
+    -text-primary: #1d2b32;
+    -text-secondary: #5c6c72;
+    -text-on-brand: #ffffff;
+    -border-default: #d5dfdc;
+    -state-success: #287a53;
+    -state-warning: #a86216;
+    -state-danger: #b33c42;
+    -state-info: #286b91;
+
+    /* Shared font family */
+    -font-body: "Segoe UI";
+
+    -fx-font-family: -font-body;
+    -fx-font-size: 13px;
+    -fx-text-fill: -text-primary;
+    -fx-background-color: -surface-app;
+}
+
+.button {
+    -fx-background-radius: 5px;
+    -fx-padding: 8px 12px;
+    -fx-cursor: hand;
+}
+
+.text-field, .password-field, .combo-box, .date-picker {
+    -fx-background-radius: 5px;
+    -fx-border-radius: 5px;
+    -fx-border-color: -border-default;
+    -fx-background-color: -surface-panel;
+    -fx-prompt-text-fill: -text-secondary;
+}
+
+.text-field:focused, .password-field:focused, .combo-box:focused,
+.date-picker:focused, .button:focused {
+    -fx-focus-color: -brand-primary;
+    -fx-faint-focus-color: derive(-brand-primary, 82%);
+}
+
+.table-view, .list-view {
+    -fx-background-color: -surface-panel;
+    -fx-border-color: -border-default;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: -surface-subtle;
+}
+
+.separator .line {
+    -fx-border-color: -border-default;
+}

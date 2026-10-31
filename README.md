@@ -22,15 +22,44 @@
 - **Quản lý dự án:** GitHub (Code & PR) + GitHub Projects (Bảng Kanban) + Google Drive (Tài liệu/Báo cáo).
 - **Quản lý thư viện:** Maven 3.9+ (`pom.xml`).
 - **Quy chuẩn làm việc nhóm:** Xem chi tiết tại [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Quy ước giao diện và CSS:** [UI-CSS-GUIDELINES.md](docs/UI-CSS-GUIDELINES.md) và token màu chung tại `src/main/resources/com/group14/common/styles/tokens.css`.
+- **Phân chia vai trò và kế hoạch:** [Vai trò V1](docs/TEAM-ROLES-V1.md) · [Chuẩn bị họp](docs/HOP-NHOM-CHUAN-BI-NOP-LAN-1.md).
 
 ---
 
-## 3. HƯỚNG DẪN KHỞI CHẠY HỆ THỐNG
+## 3. CẤU TRÚC THƯ MỤC VÀ FILE
+
+| Đường dẫn | Mục đích |
+|---|---|
+| `src/main/java/com/group14/admin/` | Điểm khởi chạy và mã nguồn giao diện quản trị; `controllers/` chứa controller dashboard. |
+| `src/main/java/com/group14/user/` | Điểm khởi chạy và mã nguồn giao diện người dùng; `controllers/` chứa controller chat. |
+| `src/main/java/com/group14/server/` | `ServerMain.java`, điểm khởi chạy socket server. |
+| `src/main/java/com/group14/common/` | Thành phần dùng chung: cấu hình, model và TLS security. |
+| `src/main/resources/com/group14/` | FXML trong `admin/views/`, `user/views/`; CSS trong `admin/styles/`, `user/styles/`. Hiện có một dashboard Admin và một view chat User. |
+| `src/main/resources/certs/` | Keystore PKCS12 dùng cho TLS trong môi trường hiện tại. |
+| `script/01_create_database_postgres.sql` | DDL PostgreSQL; hiện tạo 7 bảng: `users`, `logins`, `friendships`, `spam_reports`, `chat_groups`, `group_members`, `messages`. |
+| `script/02_dummy_data_postgres.sql` | Dữ liệu mẫu PostgreSQL. |
+| `scripts/compile.bat` | Biên dịch bằng JDK/JavaFX cục bộ vào `bin/`. |
+| `scripts/run-server.bat` | Chạy socket server. |
+| `scripts/run-user.bat`, `scripts/run-admin.bat` | Chạy hai ứng dụng JavaFX. |
+| `scripts/setup_project_issues.py` | Hỗ trợ thao tác GitHub Project; xem nội dung script trước khi chạy. |
+| `config.properties` | Cấu hình chạy ở gốc: socket, DB và tích hợp ngoài. Không lưu secrets thật trong Git. |
+| `release/config.properties` | Cấu hình trong khu vực chuẩn bị phát hành; rà soát trước khi đóng gói. |
+| `docker-compose.yml` | Khai báo PostgreSQL 16, cổng 5432, volume và script khởi tạo. |
+| `pom.xml` | Cấu hình Maven, Java 21, JavaFX và các dependency. |
+| `lib/` | JavaFX SDK 21.0.2 và PostgreSQL JDBC dùng bởi script `.bat`. |
+| `docs/` | Quy tắc AI, quy ước tên, workflow, kế hoạch nộp, vai trò và log/minh chứng AI. |
+| `CONTRIBUTING.md` | Quy tắc nhánh, commit, pull request và đóng góp. |
+| `bin/`, `target/` | Đầu ra build, bị `.gitignore` loại khỏi Git. |
+
+> Repo hiện còn ở giai đoạn starter; một số controller và tính năng chưa hoàn thiện. Bảng trên mô tả file hiện có, không khẳng định các chức năng đã chạy đủ.
+
+## 4. HƯỚNG DẪN KHỞI CHẠY HỆ THỐNG
 1. **Khởi tạo Database PostgreSQL:**
    - Tạo database `chat_system_group14` trên PostgreSQL.
-   - Chạy script `script/01_create_database_postgres.sql` để tạo 8 bảng.
+   - Chạy script `script/01_create_database_postgres.sql` để tạo 7 bảng hiện có.
    - Chạy script `script/02_dummy_data_postgres.sql` để nạp dữ liệu kiểm thử.
-   *(Hoặc chạy lệnh `docker compose up -d` nếu máy đã cài Docker).*
+   *(Hoặc chạy `docker compose up -d` khi Docker daemon đang chạy. Compose đặt DB password là `postgrespassword`, còn `config.properties` hiện ghi `postgres`; cần đồng bộ hai giá trị để kết nối.)*
 2. **Biên dịch toàn bộ hệ thống:**
    - Chạy file: `scripts/compile.bat`
 3. **Chạy các ứng dụng:**
@@ -40,7 +69,7 @@
 
 ---
 
-## 4. PHỤ LỤC: BÁO CÁO SỬ DỤNG AI & QUÁ TRÌNH NÂNG CẤP BẢN THÂN
+## 5. PHỤ LỤC: BÁO CÁO SỬ DỤNG AI & QUÁ TRÌNH NÂNG CẤP BẢN THÂN
 *(Tuân thủ nghiêm ngặt Quy định sử dụng AI của Khoa CNTT - HCMUS và thông báo của ThS. Hồ Tuấn Thanh)*
 
 > **Quy định nộp bài:** Báo cáo sử dụng AI được tích hợp trực tiếp vào file `README.md` tại thư mục gốc của đồ án khi nộp bài. Nhật ký chi tiết và ảnh chụp minh chứng gốc của từng thành viên được duy trì độc lập tại `docs/ai-logs/` và `docs/ai-evidence/`.
