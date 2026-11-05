@@ -1,0 +1,55 @@
+-- Run only after khoa-schema-b-draft.sql, in a disposable DB. No permanent test rows.
+BEGIN;
+INSERT INTO v1_b_draft.users_stub (user_id) VALUES (101), (102), (103);
+INSERT INTO v1_b_draft.chat_groups (group_id, group_name) VALUES (101, 'Nhom test');
+INSERT INTO v1_b_draft.group_members (group_id, user_id, role)
+VALUES (101, 101, 'OWNER'), (101, 102, 'ADMIN'), (101, 103, 'MEMBER');
+
+DO $$
+BEGIN
+    BEGIN
+        INSERT INTO v1_b_draft.group_members VALUES (101, 102, 'OWNER', CURRENT_TIMESTAMP);
+        RAISE EXCEPTION 'duplicate group member was accepted';
+    EXCEPTION WHEN unique_violation THEN NULL; END;
+    BEGIN
+        INSERT INTO v1_b_draft.chat_groups (group_id, group_name) VALUES (102, 'Nhom 2');
+        INSERT INTO v1_b_draft.group_members (group_id, user_id, role)
+            VALUES (102, 101, 'OWNER'), (102, 102, 'OWNER');
+        RAISE EXCEPTION 'second owner was accepted';
+    EXCEPTION WHEN unique_violation THEN NULL; END;
+    BEGIN
+        INSERT INTO v1_b_draft.group_members (group_id, user_id, role) VALUES (101, 999, 'MEMBER');
+        RAISE EXCEPTION 'unknown user was accepted';
+    EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+    BEGIN
+        INSERT INTO v1_b_draft.spam_reports (reporter_id, reported_id) VALUES (101, 101);
+        RAISE EXCEPTION 'self-report was accepted';
+    EXCEPTION WHEN check_violation THEN NULL; END;
+    BEGIN
+        INSERT INTO v1_b_draft.spam_reports (reporter_id, reported_id, status)
+            VALUES (101, 102, 'INVALID');
+        RAISE EXCEPTION 'invalid status was accepted';
+    EXCEPTION WHEN check_violation THEN NULL; END;
+END $$;
+
+INSERT INTO v1_b_draft.app_open_events (user_id, launch_id, opened_at) VALUES
+    (101, '00000000-0000-0000-0000-000000000001', '2026-11-01 08:00:00+07'),
+    (101, '00000000-0000-0000-0000-000000000002', '2026-11-02 08:00:00+07'),
+    (102, '00000000-0000-0000-0000-000000000003', '2026-11-03 08:00:00+07');
+DO $$
+DECLARE open_count INTEGER; user_count INTEGER;
+BEGIN
+    SELECT count(*), count(DISTINCT user_id) INTO open_count, user_count
+    FROM v1_b_draft.app_open_events
+    WHERE opened_at >= '2026-11-01 00:00:00+07'::timestamptz
+      AND opened_at <  '2026-12-01 00:00:00+07'::timestamptz;
+    IF open_count <> 3 OR user_count <> 2 THEN
+        RAISE EXCEPTION 'expected 3 opens and 2 distinct users, got % and %', open_count, user_count;
+    END IF;
+    BEGIN
+        INSERT INTO v1_b_draft.app_open_events (user_id, launch_id, opened_at)
+        VALUES (101, '00000000-0000-0000-0000-000000000001', CURRENT_TIMESTAMP);
+        RAISE EXCEPTION 'duplicate launch for user was accepted';
+    EXCEPTION WHEN unique_violation THEN NULL; END;
+END $$;
+ROLLBACK;
