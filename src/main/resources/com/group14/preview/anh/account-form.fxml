@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.group14.preview.anh.AccountFormController"
+      spacing="16" stylesheets="@preview.css">
+    <Label fx:id="heading" styleClass="section-title" wrapText="true" />
+    <VBox fx:id="identityFields" spacing="14">
+        <HBox spacing="16">
+            <VBox fx:id="usernameField" spacing="6" HBox.hgrow="ALWAYS"><Label text="Tên đăng nhập" /><TextField fx:id="username" promptText="Ví dụ: minhhoa01" /></VBox>
+            <VBox fx:id="passwordFields" spacing="6" HBox.hgrow="ALWAYS"><Label fx:id="passwordLabel" text="Mật khẩu" /><PasswordField fx:id="password" promptText="Nhập mật khẩu" /></VBox>
+        </HBox>
+        <VBox fx:id="newPasswordFields" spacing="6"><Label fx:id="newPasswordLabel" text="Mật khẩu mới" /><PasswordField fx:id="newPassword" promptText="Nhập mật khẩu mới" /></VBox>
+        <HBox fx:id="confirmPasswordRow" spacing="16">
+            <VBox spacing="6" HBox.hgrow="ALWAYS"><Label text="Xác nhận mật khẩu" /><PasswordField fx:id="confirmPassword" promptText="Nhập lại mật khẩu" /></VBox>
+            <Region HBox.hgrow="ALWAYS" />
+        </HBox>
+        <HBox fx:id="nameEmailRow" spacing="16">
+            <VBox fx:id="fullNameField" spacing="6" HBox.hgrow="ALWAYS"><Label text="Họ tên" /><TextField fx:id="fullName" promptText="Họ tên người dùng" /></VBox>
+            <VBox fx:id="emailField" spacing="6" HBox.hgrow="ALWAYS"><Label text="Email" /><TextField fx:id="email" promptText="user01@example.test" /></VBox>
+        </HBox>
+        <VBox fx:id="contactFields" spacing="14">
+            <VBox spacing="6"><Label text="Địa chỉ" /><TextField fx:id="address" promptText="Địa chỉ liên hệ" /></VBox>
+            <HBox spacing="16">
+                <VBox spacing="6" HBox.hgrow="ALWAYS"><Label text="Ngày sinh" /><DatePicker fx:id="dateOfBirth" promptText="Ngày / tháng / năm" /></VBox>
+                <VBox spacing="6" HBox.hgrow="ALWAYS"><Label text="Giới tính" /><ComboBox fx:id="gender" maxWidth="Infinity" /></VBox>
+            </HBox>
+        </VBox>
+    </VBox>
+    <Label fx:id="helper" styleClass="caption" wrapText="true" />
+    <Label fx:id="validation" styleClass="error" wrapText="true" />
+    <HBox fx:id="actions" spacing="8">
+        <Button fx:id="primaryAction" styleClass="primary" onAction="#submit" />
+        <Button text="Hủy" onAction="#cancel" />
+        <Button fx:id="secondaryAction" onAction="#secondary" />
+        <Button fx:id="tertiaryAction" text="Tạo tài khoản" onAction="#tertiary" />
+    </HBox>
+    <Label fx:id="result" styleClass="notice" wrapText="true" />
+</VBox>

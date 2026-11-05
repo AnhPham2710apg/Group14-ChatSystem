@@ -1,0 +1,76 @@
+import com.group14.preview.anh.AnhPreviewController;
+import com.group14.preview.anh.PreviewPage;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicBoolean;
+import javafx.application.Platform;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
+
+/** Runtime checks for the V1 gallery, not backend or manual keyboard tests. */
+public final class AnhPreviewCheck {
+    private static BorderPane root;
+    private static AnhPreviewController controller;
+    private static int checks;
+
+    public static void main(String[] args) throws Exception {
+        CountDownLatch done = new CountDownLatch(1);
+        AtomicBoolean failed = new AtomicBoolean();
+        Platform.startup(() -> {
+            try {
+                FXMLLoader loader = new FXMLLoader(AnhPreviewCheck.class.getResource("/com/group14/preview/anh/preview.fxml"));
+                root = loader.load(); controller = loader.getController();
+                new Scene(root, 1000, 660);
+                for (PreviewPage page : PreviewPage.values()) {
+                    for (String state : new String[]{"Có dữ liệu", "Rỗng", "Lỗi", "Thành công"}) {
+                        controller.showPage(page, state); layout();
+                        require(controller.currentPage() == page, "Page did not open: " + page);
+                        require(hasLabel(page.title()), "Title not rendered: " + page);
+                    }
+                }
+                route(PreviewPage.USERS, "Thêm", PreviewPage.USER_CREATE);
+                route(PreviewPage.USERS, "Sửa", PreviewPage.USER_EDIT);
+                route(PreviewPage.USERS, "Xóa", PreviewPage.USER_DELETE);
+                route(PreviewPage.USERS, "Khóa / mở", PreviewPage.USER_LOCK);
+                route(PreviewPage.USERS, "Đổi mật khẩu", PreviewPage.ADMIN_PASSWORD);
+                route(PreviewPage.USERS, "Lịch sử login", PreviewPage.LOGIN_HISTORY);
+                route(PreviewPage.USERS, "Danh sách bạn", PreviewPage.USER_FRIENDS);
+                route(PreviewPage.LOGIN, "Tạo tài khoản", PreviewPage.REGISTER);
+                route(PreviewPage.LOGIN, "Quên mật khẩu", PreviewPage.RESET_PASSWORD);
+                route(PreviewPage.RESET_PASSWORD, "Về đăng nhập", PreviewPage.LOGIN);
+                route(PreviewPage.PROFILE, "Đổi mật khẩu", PreviewPage.CHANGE_PASSWORD);
+                for (PreviewPage page : new PreviewPage[]{PreviewPage.USER_CREATE, PreviewPage.USER_DELETE, PreviewPage.CHANGE_PASSWORD}) {
+                    controller.showPage(page, "Có dữ liệu"); layout(); click("Hủy");
+                    require(hasLabel("Đã hủy thao tác mẫu. Không có dữ liệu được thay đổi."), "Cancel feedback missing");
+                    require(controller.currentPage() == page, "Cancel unexpectedly changed page");
+                }
+                controller.showPage(PreviewPage.RESET_PASSWORD, "Có dữ liệu"); layout(); click("Yêu cầu đặt lại"); layout();
+                require(hasLabel("Trạng thái thành công minh họa. Chưa ghi dữ liệu hoặc gửi email."), "Reset success feedback missing");
+                for (PreviewPage page : PreviewPage.values()) {
+                    controller.showPage(page, "Có dữ liệu"); root.resize(860, 540); root.applyCss(); root.layout(); root.snapshot(null, null);
+                    require(!root.lookupAll(".scroll-pane").isEmpty(), "Small-size preview has no scroll container");
+                }
+                System.out.println("PASS: " + checks + " assertions; 56 page/state combinations, 11 button routes, cancel/reset feedback, 14 small-size snapshots.");
+                System.out.println("NOT COVERED: OS keyboard/Tab, manual interaction, backend, DB or email.");
+            } catch (Throwable error) { failed.set(true); error.printStackTrace(); }
+            finally { done.countDown(); }
+        });
+        done.await(); Platform.exit(); if (failed.get()) System.exit(1);
+    }
+    private static void route(PreviewPage from, String button, PreviewPage to) {
+        controller.showPage(from, "Có dữ liệu"); layout(); click(button); layout();
+        require(controller.currentPage() == to, "Wrong destination for " + from + "/" + button);
+    }
+    private static void click(String text) {
+        Button button = root.lookupAll(".button").stream().filter(n -> n instanceof Button b && text.equals(b.getText()))
+            .map(n -> (Button)n).findFirst().orElseThrow(() -> new AssertionError("Button missing: " + text));
+        require(!button.isDisabled(), "Button unexpectedly disabled: " + text); button.fire();
+    }
+    private static boolean hasLabel(String text) {
+        return root.lookupAll(".label").stream().anyMatch(n -> n instanceof Label l && text.equals(l.getText()));
+    }
+    private static void layout() { root.resize(1000,660); root.applyCss(); root.layout(); }
+    private static void require(boolean condition, String message) { checks++; if (!condition) throw new AssertionError(message); }
+}
