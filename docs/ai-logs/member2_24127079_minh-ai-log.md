@@ -89,7 +89,7 @@
   - Mục phiên #004 trong log này và file lịch sử prompt.
 - **Nội dung sinh viên tự thực hiện & kiểm chứng:**
   - Minh yêu cầu tài liệu học và tự đọc `LEARNING-GUIDE.md`; Minh tự khai báo đã học xong ngày 2026-11-05.
-  - Minh làm bài vấn đáp thử mục 1.1 do AI hỏi; chưa tự làm bài tập thực hành nào trong `LEARNING-PATH.md`.
+  - Minh chưa tự làm bài tập thực hành nào trong `LEARNING-PATH.md`.
 - **Minh chứng:** [LEARNING-GUIDE.md](../ai-evidence/member2_24127079/LEARNING-GUIDE.md); [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-04-05-prompts.md).
 
 ---
