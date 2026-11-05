@@ -49,7 +49,7 @@
     - Quyết định chiến lược nhánh (từ `dev`, gộp `main` để có `tokens.css`), không commit 2 file docs không liên quan.
     - Yêu cầu bỏ dòng co-author của AI khỏi commit; chọn force push thay vì xóa nhánh sau khi được giải thích hệ quả.
     - Chuyển trạng thái các task trên GitHub Project sang In review.
-- **Minh chứng:** spec và báo cáo của worker trong `docs/ai-evidence/member2_24127079/` (T1, T2); ảnh giao diện trong `docs/screenshots/user/`. Lịch sử prompt có mốc giờ: [session-2026-11-04-prompts.md](../ai-evidence/member2_24127079/session-2026-11-04-prompts.md). Ảnh chụp màn hình phiên chat: [Minh bổ sung nếu nhóm yêu cầu ảnh].
+- **Minh chứng:** spec và báo cáo của worker trong `docs/ai-evidence/member2_24127079/` (T1, T2); ảnh giao diện trong `docs/screenshots/user/`. Lịch sử prompt có mốc giờ: [session-2026-11-04-prompts.md](../ai-evidence/member2_24127079/session-2026-11-04-prompts.md). Không có ảnh chụp màn hình phiên chat; lịch sử prompt dạng chữ nằm trong file evidence.
 
 ### Phiên làm việc #002: CI build check (#31) và lộ trình học
 - **Thời gian truy cập:** 2026-11-04, từ 22:12 (giờ Việt Nam).
@@ -89,7 +89,7 @@
   - Mục phiên #004 trong log này và file lịch sử prompt.
 - **Nội dung sinh viên tự thực hiện & kiểm chứng:**
   - Minh yêu cầu tài liệu học và tự đọc `LEARNING-GUIDE.md`; Minh tự khai báo đã học xong ngày 2026-11-05.
-  - Việc tự làm bài tập và tick checklist trong `LEARNING-PATH.md`: [Minh tự điền].
+  - Minh làm bài vấn đáp thử mục 1.1 do AI hỏi; chưa tự làm bài tập thực hành nào trong `LEARNING-PATH.md`.
 - **Minh chứng:** [LEARNING-GUIDE.md](../ai-evidence/member2_24127079/LEARNING-GUIDE.md); [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-04-05-prompts.md).
 
 ---
@@ -99,5 +99,9 @@
    - Cách FXML gắn với controller.
    - Phân biệt `visible` và `managed`.
    - `PreparedStatement`.
-2. **Kỹ năng đã cải thiện:** [Minh tự điền]
-3. **Giá trị thời gian tiết kiệm được:** [Minh tự điền]
+2. **Kỹ năng đã cải thiện:**
+   - Nêu yêu cầu rõ ràng, cụ thể cho AI.
+   - Review code và kết quả AI tạo ra.
+   - Kiểm tra lại thông tin AI đưa ra trước khi dùng.
+   - Dùng Git/PR an toàn hơn.
+3. **Giá trị thời gian tiết kiệm được:** Phần giao diện chat (#25, #26) nếu tự làm ước mất khoảng 2-3 ngày; làm cùng AI xong trong một buổi tối.
