@@ -95,17 +95,9 @@
 ---
 
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
-> **Bản nháp do AI soạn từ phiên trò chuyện ngày 2026-11-04. Minh cần đọc, sửa và viết lại bằng lời của mình, xóa dòng này sau khi xác nhận.** Danh sách kiến thức chi tiết và checklist tự kiểm tra nằm trong lộ trình học cá nhân.
-
 1. **Kiến thức kỹ thuật mới đã lĩnh hội được:**
-   - Cách FXML nối với controller (`fx:id`, `onAction`), cách `ListView` dùng cell factory, cách `ObservableList.filtered` làm tìm kiếm và lọc.
-   - JavaFX CSS dùng looked-up color thay cho biến CSS; vì sao nên lấy màu từ `tokens.css` chung của nhóm.
-   - `Dialog`/`Alert` và `showAndWait()`; lý do không được gọi `showAndWait()` trong animation.
-   - Git: nhánh tính năng từ `dev`, merge khi `dev` thiếu file của `main`, viết lại commit và `--force-with-lease`, vì sao xóa nhánh sẽ đóng PR.
-   - CI trên GitHub Actions chỉ là build check; CI xanh không có nghĩa nghiệp vụ đúng.
-2. **Kỹ năng đã cải thiện:**
-   - Đánh giá giao diện bằng mắt và nêu yêu cầu sửa cụ thể thay vì chấp nhận bản đầu tiên AI đưa ra.
-   - Đọc báo cáo review (7 phát hiện của Codex), phân loại cái nào cần sửa ngay, cái nào để V2.
-   - Kiểm tra lại nguồn gốc thông tin AI đưa ra (màu do nhóm quyết định hay do AI gợi ý) trước khi dùng.
-3. **Giá trị thời gian tiết kiệm được:**
-   - Phần dựng giao diện, chụp 16 ảnh và review chéo hoàn thành trong một buổi tối. Thời gian còn lại dành để học theo lộ trình: hiểu từng phần code đã nộp cho vấn đáp, sau đó Socket đa luồng, TLS và thiết kế bảng `messages` cho V2.
+   - Cách FXML gắn với controller.
+   - Phân biệt `visible` và `managed`.
+   - `PreparedStatement`.
+2. **Kỹ năng đã cải thiện:** [Minh tự điền]
+3. **Giá trị thời gian tiết kiệm được:** [Minh tự điền]
