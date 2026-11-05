@@ -24,3 +24,8 @@ Liên quan #19/#20/#21/#23; không phải lời tự đánh giá hay xác nhận
 - Runtime check tự động: 159 assertion qua, gồm render trạng thái, Button.fire điều hướng và phản hồi; không giả làm test tay hoặc keyboard OS.
 - Khởi tạo PostgreSQL 17.7 thử riêng trong LTUDJ/temp, chạy schema A và test constraint/directed block/login history; rollback test data và tắt server. Không dùng DB dự án; chưa kiểm chứng PostgreSQL 16 hoặc migration.
 - Kết quả/giới hạn cụ thể tại docs/v1/anh-review-followup.md. Chưa sửa kết luận cá nhân, ảnh Git hoặc tỷ lệ đóng góp thay người dùng.
+
+## Sửa sau code review
+
+- Theo yêu cầu người dùng, Codex sửa nút phụ trống ở màn đổi mật khẩu và style phản hồi Hủy; cập nhật tài liệu bàn giao theo source/commit thực tế.
+- Kiểm tra hồi quy mở rộng đạt 318 assertion; ảnh prototype được render lại. Ảnh hội thoại/Git thật và phần tự đánh giá cá nhân vẫn cần Anh bổ sung.

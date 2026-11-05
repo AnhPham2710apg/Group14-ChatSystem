@@ -83,7 +83,10 @@ public final class AnhPreviewController {
 
     private void accountForm(VBox panel) {
         try {
-            panel.getChildren().add(AccountFormController.load(page, state.getValue(), feedback::setText,
+            panel.getChildren().add(AccountFormController.load(page, state.getValue(), message -> {
+                    feedback.setText(message);
+                    feedback.getStyleClass().setAll("label", "caption");
+                },
                 destination -> navigation.getSelectionModel().select(destination),
                 () -> state.setValue("Thành công")));
         } catch (IOException e) {

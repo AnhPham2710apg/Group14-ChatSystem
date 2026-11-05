@@ -15,7 +15,7 @@ Ngày 05/11/2026. Nhánh `feature/anh-v1-checkpoint`, nền `dev` tại `6724f6d
 
 - Fetch xác nhận dev vẫn ở `6724f6d`; bản ghép không sửa code chat của Minh.
 - Maven offline clean verify: BUILD SUCCESS, không có JUnit test nghiệp vụ.
-- SDK compile 15 source; runtime check PASS 159 assertion, 56 tổ hợp trang/trạng thái, 11 route, phản hồi Hủy/reset và snapshot kích thước nhỏ.
+- SDK compile 15 source; runtime check PASS 318 assertion, 56 tổ hợp trang/trạng thái, 11 route, phản hồi Hủy/reset và snapshot kích thước nhỏ.
 - SQL miền A đã chạy trên cluster PostgreSQL 17.7 riêng; chưa kiểm chứng phiên bản đích PostgreSQL 16.
 
 ## Có thể mở PR chưa?

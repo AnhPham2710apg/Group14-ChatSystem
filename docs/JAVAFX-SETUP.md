@@ -1,6 +1,6 @@
 # JavaFX dùng chung cho Anh và Minh
 
-Đối chiếu 05/11/2026 với dev `6724f6d` (đã merge #34). Cấu hình/code mới đang local; chưa push hoặc merge nhánh.
+Đối chiếu 05/11/2026 với dev `6724f6d` (đã merge #34). Cấu hình/code nằm trong nhánh feature/anh-v1-checkpoint để review vào dev.
 
 ## Nền tảng thống nhất
 

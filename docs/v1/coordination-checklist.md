@@ -11,7 +11,7 @@ Ngày lập: 05/11/2026. Đọc cùng screen-matrix.md. Đây là đề xuất c
 | Khung admin-dashboard.fxml, AdminDashboardController, AdminApp/menu | Anh và Khoa cần chọn một người tích hợp | Đề xuất Anh giữ khung; Khoa gửi view riêng và key menu để người tích hợp nối | Chờ Anh/Khoa xác nhận |
 | View/controller riêng user, login, friends-statistics Admin | Anh | Tách khỏi view thống kê/nhóm/spam của Khoa; A08 vẫn thuộc Anh theo #21 | Theo issue; tên file chờ chốt |
 | View Admin nhóm/spam/activity/charts | Khoa | Controller/view riêng, không cùng sửa khung Admin | Chờ Khoa xác nhận inventory/file |
-| Tài khoản User | Anh | Dự kiến account-style.css, AccountPreviewLauncher; dùng token chung, không sửa user-style.css hoặc controller chat | Đề xuất, chưa tạo file code |
+| Tài khoản User | Anh | Prototype độc lập tại preview/anh: AnhPreviewLauncher, AccountFormController, account-form.fxml và preview.css; dùng token chung | Đã có prototype; điểm nối vào UserApp/chat chờ nhóm chốt |
 | Bạn bè/tìm người/lời mời/spam User | Khoa | View riêng; thống nhất callback/menu với Minh | Chờ Khoa/Minh |
 | Khung chat, main-chat.fxml, MainChatController, UserApp, user-style.css | Minh | Anh preview tài khoản độc lập đến khi chốt điều hướng đăng nhập → chat; Minh nối lối profile/friends/report | Theo cụm đã giao, điểm nối chờ chốt |
 | Model/config/token chung | Người phụ trách thay đổi + nhóm review | Chốt trường, tên trạng thái, palette trước; không sửa constructor/model chung chỉ vì cần dữ liệu mẫu UI | Chờ contract/schema bước sau |
@@ -41,4 +41,4 @@ Ngày lập: 05/11/2026. Đọc cùng screen-matrix.md. Đây là đề xuất c
 | Giờ họp/cutoff nhận bản nháp | Chưa chốt | — |
 | Ma trận được cả ba đồng ý | Chưa chốt | — |
 
-Bước tiếp theo sau khi chốt các điểm ảnh hưởng trực tiếp: đặc tả dữ liệu/ERD miền A (#20), rồi prototype #21/#23. Có thể chuẩn bị phần A trong khi chờ B/C; không đổi tài nguyên chung khi chưa thống nhất.
+Bản nháp dữ liệu/ERD miền A (#20) và prototype #21/#23 đã có trong nhánh checkpoint. Bước tiếp theo là nhóm review các đầu ra này, chốt ownership/contract và tích hợp các view vào khung ứng dụng.

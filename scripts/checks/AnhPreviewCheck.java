@@ -28,6 +28,10 @@ public final class AnhPreviewCheck {
                         controller.showPage(page, state); layout();
                         require(controller.currentPage() == page, "Page did not open: " + page);
                         require(hasLabel(page.title()), "Title not rendered: " + page);
+                        root.lookupAll(".button").stream().filter(Button.class::isInstance).map(Button.class::cast)
+                            .filter(AnhPreviewCheck::isShown).forEach(button -> require(
+                                button.getText() != null && !button.getText().isBlank(),
+                                "Visible button has no label on " + page + "/" + state));
                     }
                 }
                 route(PreviewPage.USERS, "Thêm", PreviewPage.USER_CREATE);
@@ -42,9 +46,15 @@ public final class AnhPreviewCheck {
                 route(PreviewPage.RESET_PASSWORD, "Về đăng nhập", PreviewPage.LOGIN);
                 route(PreviewPage.PROFILE, "Đổi mật khẩu", PreviewPage.CHANGE_PASSWORD);
                 for (PreviewPage page : new PreviewPage[]{PreviewPage.USER_CREATE, PreviewPage.USER_DELETE, PreviewPage.CHANGE_PASSWORD}) {
-                    controller.showPage(page, "Có dữ liệu"); layout(); click("Hủy");
+                  for (String state : new String[]{"Có dữ liệu", "Lỗi", "Thành công"}) {
+                    controller.showPage(page, state); layout(); click("Hủy");
                     require(hasLabel("Đã hủy thao tác mẫu. Không có dữ liệu được thay đổi."), "Cancel feedback missing");
                     require(controller.currentPage() == page, "Cancel unexpectedly changed page");
+                    Label feedback = root.lookupAll(".label").stream().filter(Label.class::isInstance).map(Label.class::cast)
+                        .filter(label -> label.getText().startsWith("Đã hủy thao tác mẫu.")).findFirst().orElseThrow();
+                    require(feedback.getStyleClass().contains("caption") && !feedback.getStyleClass().contains("error")
+                        && !feedback.getStyleClass().contains("success"), "Cancel feedback retained scenario style");
+                  }
                 }
                 controller.showPage(PreviewPage.RESET_PASSWORD, "Có dữ liệu"); layout(); click("Yêu cầu đặt lại"); layout();
                 require(hasLabel("Trạng thái thành công minh họa. Chưa ghi dữ liệu hoặc gửi email."), "Reset success feedback missing");
@@ -70,6 +80,12 @@ public final class AnhPreviewCheck {
     }
     private static boolean hasLabel(String text) {
         return root.lookupAll(".label").stream().anyMatch(n -> n instanceof Label l && text.equals(l.getText()));
+    }
+    private static boolean isShown(javafx.scene.Node node) {
+        for (var current = node; current != null; current = current.getParent()) {
+            if (!current.isVisible()) return false;
+        }
+        return true;
     }
     private static void layout() { root.resize(1000,660); root.applyCss(); root.layout(); }
     private static void require(boolean condition, String message) { checks++; if (!condition) throw new AssertionError(message); }

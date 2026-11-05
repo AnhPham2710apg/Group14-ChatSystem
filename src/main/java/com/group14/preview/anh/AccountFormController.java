@@ -122,7 +122,7 @@ public final class AccountFormController {
             hide(result);
         }
         if (page == PreviewPage.LOGIN || page == PreviewPage.REGISTER || page == PreviewPage.RESET_PASSWORD
-                || page == PreviewPage.PROFILE || page == PreviewPage.CHANGE_PASSWORD) {
+                || page == PreviewPage.PROFILE) {
             secondaryAction.setVisible(true); secondaryAction.setManaged(true);
         }
     }

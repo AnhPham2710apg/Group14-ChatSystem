@@ -11,7 +11,7 @@ Thực hiện 05/11/2026 theo yêu cầu làm các phần độc lập của tu�
 | #21 | Gallery A01–A08: user, thêm/sửa, xóa, khóa/mở, mật khẩu Admin, login toàn bộ/theo user, bạn và thống kê bạn | Wireframe JavaFX, dữ liệu mẫu; chưa tích hợp khung Admin |
 | #23 | Gallery A09–A13: login, register, profile, change/reset password; trạng thái lỗi/thành công mẫu | Wireframe JavaFX; chưa đổi UserApp hoặc nối chat |
 | #27 phần A | Ảnh trong screenshots/anh/ + mô tả tại đây | Ảnh runtime render tự động của prototype, không phải ảnh người dùng kiểm tra tay |
-| #28/#29 | Nhật ký trợ lý tại ../ai-evidence/member1_24127014/2026-11-05-independent-v1.md | Cần Anh tự chụp lịch sử commit/hội thoại và xác nhận bài học; chưa có commit mới |
+| #28/#29 | Nhật ký trợ lý tại ../ai-evidence/member1_24127014/2026-11-05-independent-v1.md; commit checkpoint `2de1291` | Cần Anh tự chụp lịch sử commit/hội thoại và xác nhận bài học |
 
 ## Source và cách mở
 

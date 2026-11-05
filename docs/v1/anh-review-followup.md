@@ -6,7 +6,7 @@ Chỉ phần Anh; không đánh giá hoặc thay code thành viên khác. Bản 
 
 1. **Routing ổn định:** thêm enum PreviewPage, dùng page ID cho menu/switch và mọi nút chuyển trang. Bỏ các index 1/2/9/12/13 và substring tên trang; thêm một trang vào giữa không làm đổi đích nút hiện có.
 2. **Giữ CSS class mặc định:** feedback trước đó dùng setAll(error/caption/...) và mất class `label`. Đã giữ `label` cùng class trạng thái cả khi render và khi Hủy. Kiểm tra tương tác đã phát hiện trường hợp này; sau sửa kiểm tra phản hồi Hủy/reset qua.
-3. **Runtime UI:** scripts/checks/AnhPreviewCheck.java và scripts/verify-anh-preview.ps1 kiểm tra trong JavaFX runtime. Kết quả: PASS 159 assertion, 56 tổ hợp (14 trang × 4 trạng thái), 11 route bằng Button.fire, Hủy/reset và snapshot cả 14 trang ở 860×540. Không dùng Robot hoặc ghi DB/email. Đây không phải kiểm tra bàn phím/Tab qua hệ điều hành hoặc xác nhận thao tác tay của Anh.
+3. **Runtime UI:** scripts/checks/AnhPreviewCheck.java và scripts/verify-anh-preview.ps1 kiểm tra trong JavaFX runtime. Kết quả: PASS 318 assertion, 56 tổ hợp (14 trang × 4 trạng thái), 11 route bằng Button.fire, Hủy/reset và snapshot cả 14 trang ở 860×540. Không dùng Robot hoặc ghi DB/email. Đây không phải kiểm tra bàn phím/Tab qua hệ điều hành hoặc xác nhận thao tác tay của Anh.
 4. **SQL nháp đã chạy:** scripts/verify-anh-schema.ps1 tạo cluster độc lập, bind 127.0.0.1:58814 với mật khẩu tạm, chạy schema-a-draft.sql và schema-a-check.sql, rollback dữ liệu test và tắt server. Không dùng database dự án, không sửa script/01_create_database_postgres.sql. Password file tạm được xóa sau kiểm tra; data/log thử còn ở LTUDJ/temp, không đưa vào commit.
 
 ## Kết quả SQL thực tế
@@ -42,4 +42,11 @@ Khi có bản 16, thay đường dẫn PostgresBin tương ứng. Script SQL t�
 - Nhóm chốt các quyết định trong data-contract-a.md và ownership/điểm nối. SQL chạy được không có nghĩa thiết kế đã được nhóm đồng ý.
 - Kiểm tra lại đúng PostgreSQL 16 trước nghiệm thu schema cuối.
 - Các form tài khoản nay dùng `src/main/resources/com/group14/preview/anh/account-form.fxml`, mở được trong Scene Builder. Bảng/thống kê và các xác nhận vẫn tạo trong controller Java; chưa tách riêng.
-- File còn local, chưa commit/push và không tự tick Done issue V1 từ kiểm tra nháp này.
+- Đã tạo commit checkpoint `2de1291` trên nhánh `feature/anh-v1-checkpoint`; trạng thái issue V1 chưa được tick Done từ kiểm tra nháp này.
+
+## Sửa sau code review checkpoint
+
+- Giữ nút phụ ẩn ở màn đổi mật khẩu để không xuất hiện nút trống.
+- Phản hồi Hủy trên form FXML luôn đặt lại class label/caption, kể cả từ trạng thái lỗi/thành công.
+- Kiểm tra hồi quy bổ sung: nút đang hiển thị phải có nhãn; Hủy ở ba trạng thái phải có style trung tính. Tổng mới 318 assertion đạt.
+- Cập nhật checklist về launcher/FXML/CSS thực tế và ghi nhận commit checkpoint đã có.
