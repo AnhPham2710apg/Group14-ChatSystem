@@ -15,6 +15,7 @@
 | **#001** | 2026-11-04 21:17–22:07 | Claude Code (Opus 5.5) điều phối + Codex CLI (gpt-6.1-terra, effort high) qua Orca | Làm lại giao diện chat User (#25, #26), review chéo và sửa lỗi | [T1-task](../ai-evidence/member2_24127079/T1-task.md), [T1-result](../ai-evidence/member2_24127079/T1-result.md), [T2-task](../ai-evidence/member2_24127079/T2-task.md), [T2-result](../ai-evidence/member2_24127079/T2-result.md), [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-04-prompts.md) |
 | **#002** | 2026-11-04 22:12 | Claude Code (Opus 5.5) | Hoàn tất CI build check (#31), lập lộ trình học | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-04-prompts.md), PR #35 |
 | **#003** | 2026-11-04 21:02–21:13 | Claude Code (Opus 5.5) | Đọc quy định AI của môn, thiết lập quy trình làm việc với AI, xem tiến độ issue | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-04-prompts.md) |
+| **#004** | 2026-11-04 23:52–23:57; 2026-11-05 20:42 | Claude Code (Opus 5.5) | Giải thích lộ trình học, soạn tài liệu học `LEARNING-GUIDE.md`, cập nhật AI log | [LEARNING-GUIDE](../ai-evidence/member2_24127079/LEARNING-GUIDE.md), [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-04-05-prompts.md) |
 
 ---
 
@@ -73,6 +74,23 @@
 - **Câu prompt đã dùng:** xem 6 prompt đầu (21:02–21:13) trong [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-04-prompts.md).
 - **Nội dung do AI tạo ra:** bản chữ của PDF quy định AI, file hướng dẫn cho AI (`CLAUDE.md`, `AGENTS.md`, mẫu task), bảng tiến độ issue. Các file hướng dẫn này là file cá nhân, không nộp.
 - **Nội dung sinh viên tự thực hiện & kiểm chứng:** Minh cung cấp thông báo và PDF của thầy; chọn quy tắc dùng skill (thêm taste skill, luôn bật caveman và ponytail); đối chiếu tiến độ với GitHub Project.
+
+### Phiên làm việc #004: Tài liệu học theo lộ trình
+- **Thời gian truy cập:** 2026-11-04, 23:52–23:57 và 2026-11-05, 20:42 (giờ Việt Nam; mốc giờ lấy từ transcript).
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5, CLI trên Windows.
+- **Mục đích sử dụng:** Giải thích từng mục trong `LEARNING-PATH.md` dựa trên code thật của dự án để Minh tự học, chuẩn bị vấn đáp V1 và nền cho V2; cập nhật AI log.
+- **Câu prompt đã dùng:**
+  > "Hỗ trợ tôi đọc và tìm hiểu hết LEARNING-PATH.md"
+  > "tạo thành 1 file để tôi đọc đi"
+  > "tôi đã học xong learning guide rồi, hãy điền cho tôi các field tôi còn thiếu trên AI-LOG và commit push"
+- **Nội dung do AI tạo ra:**
+  - `LEARNING-GUIDE.md`: giải thích mục 1.1–2.5 kèm số dòng code trong `MainChatController.java`, `main-chat.fxml`, `user-style.css`, `ci.yml`, `TLSUtil.java`; ví dụ mẫu (cell factory, server echo đa luồng, DDL `messages`, `PreparedStatement`, lệnh `keytool`). Ví dụ Giai đoạn 2 là code minh họa, chưa chạy thử.
+  - AI phát hiện số bo góc bong bóng trong `LEARNING-PATH.md` (`16 16 4 16`) không khớp CSS hiện tại (`18 18 6 18`, `18 18 18 6`).
+  - Mục phiên #004 trong log này và file lịch sử prompt.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh yêu cầu tài liệu học và tự đọc `LEARNING-GUIDE.md`; Minh tự khai báo đã học xong ngày 2026-11-05.
+  - Việc tự làm bài tập và tick checklist trong `LEARNING-PATH.md`: [Minh tự điền].
+- **Minh chứng:** [LEARNING-GUIDE.md](../ai-evidence/member2_24127079/LEARNING-GUIDE.md); [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-04-05-prompts.md).
 
 ---
 
