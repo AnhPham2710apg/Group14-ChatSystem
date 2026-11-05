@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" spacing="14" styleClass="preview-panel"><children><HBox alignment="CENTER_LEFT" spacing="10"><Label text="Từ ngày"/><DatePicker/><Label text="Đến ngày"/><DatePicker/><TextField promptText="Lọc theo tên"/></HBox><HBox alignment="CENTER_LEFT" spacing="10"><Label text="Số hoạt động"/><ComboBox fx:id="comparison"/><TextField promptText="Số hoạt động" prefWidth="130"/><ComboBox fx:id="userSort"/></HBox><VBox fx:id="tableSlot" VBox.vgrow="ALWAYS"/></children></VBox>
