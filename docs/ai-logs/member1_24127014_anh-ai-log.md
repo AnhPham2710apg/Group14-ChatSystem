@@ -12,6 +12,7 @@
 | :---: | :---: | :---: | :--- | :--- |
 | **#001** | 2026-10-26 14:00 | Google Gemini Assistant | Tư vấn kiến trúc TCP Socket bảo mật với TLS (SSLServerSocket) | [screenshot-001-tls-setup.png](../ai-evidence/member1_24127014/screenshot-001-tls-setup.png) |
 | **#002** | 2026-10-26 14:45 | Google Gemini Assistant | Chuyển đổi mô hình CSDL từ MySQL sang PostgreSQL 16 (SERIAL, Index FTS) | [screenshot-002-postgres-schema.png](../ai-evidence/member1_24127014/screenshot-002-postgres-schema.png) |
+| **#003** | 2026-10-31 21:36 | OpenAI Codex (GPT-6), ứng dụng Codex Desktop | Rà soát cấu trúc repo, chuẩn bị kế hoạch V1, chuẩn hóa CSS JavaFX và đề xuất/thiết lập CI Maven | Phiên làm việc Codex ngày 2026-10-31; lưu ảnh hội thoại thật nếu nhóm yêu cầu |
 
 ---
 
@@ -48,6 +49,18 @@
   - Viết file `docker-compose.yml` dự phòng để cả nhóm có thể chạy PostgreSQL nhanh bằng Docker nếu cần.
 - **Minh chứng (Screenshot):**
   ![Minh chứng PostgreSQL](../ai-evidence/member1_24127014/screenshot-002-postgres-schema.png)
+
+---
+
+### Phiên làm việc #003: Tài liệu dự án, chia việc, CSS JavaFX và CI
+- **Thời gian truy cập:** 2026-10-31 lúc 21:36 (ICT, theo phiên làm việc).
+- **Công cụ & nền tảng:** OpenAI Codex, model GPT-6, Codex Desktop.
+- **Prompt/yêu cầu đã dùng:** nhờ đọc Final Project và GitHub Project để lập kế hoạch nộp lần 1; tạo/cải thiện file họp và chia việc cho ba thành viên; làm rõ cấu trúc README; đề nghị chuẩn hóa token CSS JavaFX; hỏi có nên thêm CI; yêu cầu thêm CI, tạo task và cập nhật phân chia; yêu cầu tổng hợp hội thoại vào README và AI log.
+- **Mục đích:** hỗ trợ phân rã kế hoạch, tổ chức tài liệu repo, xây dựng token màu JavaFX dùng chung, tạo workflow build Maven/JDK 21.
+- **Nội dung AI tạo/thực hiện:** bản nháp kế hoạch họp và vai trò; phần mô tả cây thư mục README; `tokens.css`, cập nhật hai stylesheet, hướng dẫn CSS; GitHub Actions workflow chạy `mvn clean verify`; issue CI #31 và cập nhật vai trò C.
+- **Phần sinh viên tự rà soát/hoàn thiện:** Nhựt Anh cần kiểm tra lại nội dung README, vai trò, token và phần ghi AI này; xác nhận prompt/thời gian theo lịch sử hội thoại; bổ sung ảnh minh chứng thật vào `docs/ai-evidence/member1_24127014/` nếu được yêu cầu. Không dùng phần “nâng cấp bản thân” dưới đây làm kết luận cho phiên này khi chưa tự viết.
+- **Kiểm chứng đã có:** workflow CI chạy xanh trên PR #32 vào `dev` với Maven Java 21. Đây là build check; repo chưa có test suite nghiệp vụ.
+- **Minh chứng:** lịch sử hội thoại Codex tương ứng; chưa có ảnh chụp lưu trong thư mục evidence tại thời điểm ghi mục này.
 
 ---
 

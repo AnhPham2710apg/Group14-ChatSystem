@@ -3,139 +3,422 @@ package com.group14.user.controllers;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
-import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
+import javafx.scene.shape.SVGPath;
+import javafx.scene.text.Text;
+import javafx.stage.FileChooser;
+import java.io.File;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-import java.net.URL;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
-import java.util.ResourceBundle;
+import java.util.*;
 
-/**
- * Controller màn hình Chat chính của Phân hệ Người dùng (User Client)
- * Nhóm 14 - Lớp 24KTPM2
- */
-public class MainChatController implements Initializable {
-
-    @FXML private TextField searchField;
+/** Giao diện minh họa V1; dữ liệu chỉ tồn tại trong phiên chạy. */
+public class MainChatController {
+    @FXML private TextField searchField, messageInput;
     @FXML private ListView<String> conversationListView;
-    @FXML private Label chatTargetName;
-    @FXML private Label statusLabel;
-    @FXML private ScrollPane messagesScrollPane;
-    @FXML private VBox messagesContainer;
-    @FXML private TextField messageInput;
-
-    @FXML private Label detailNameLabel;
-    @FXML private Label detailEmailLabel;
+    @FXML private Label chatTargetName, statusLabel, chatAvatar, detailAvatar, detailNameLabel,
+            detailEmailLabel, detailDescription, suggestionLabel, encryptionLabel, pinnedLabel, replyLabel, attachmentLabel, encryptionChip;
+    @FXML private ScrollPane messagesScrollPane, detailsPane;
+    @FXML private Region chatStatusDot;
+    @FXML private ToggleButton detailsToggle;
+    @FXML private ToggleGroup filterGroup;
+    @FXML private VBox messagesContainer, groupActions, personActions, memberPreview;
+    @FXML private HBox pinnedBar, replyBar, suggestionOverlay, attachmentBar;
+    @FXML private Text suggestionPrefix, suggestionSuffix;
 
     private final ObservableList<String> conversations = FXCollections.observableArrayList(
-            "Nguyễn Tiến Minh (Online)",
-            "Bùi Nguyễn Đăng Khoa (Online)",
-            "Phạm Thị Dung (Offline)",
-            "Nhóm Đồ Án Nhóm 14"
-    );
+            "Nhóm Đồ Án Nhóm 14", "Phạm Nhựt Anh", "Bùi Nguyễn Đăng Khoa", "Phạm Thị Dung");
+    private final Map<String, List<String>> messages = new LinkedHashMap<>();
+    private final Map<String, Boolean> encryptedGroups = new HashMap<>(Map.of("Nhóm Đồ Án Nhóm 14", true));
+    private final Map<String, Integer> groupMemberCounts = new HashMap<>(Map.of("Nhóm Đồ Án Nhóm 14", 3));
+    private final Map<String, String> pinnedMessages = new HashMap<>();
+    private final List<File> attachments = new ArrayList<>();
+    // Dữ liệu mẫu V1: trạng thái online, giờ tin cuối, số tin chưa đọc.
+    private final Map<String, Boolean> online = Map.of("Phạm Nhựt Anh", true, "Bùi Nguyễn Đăng Khoa", true, "Phạm Thị Dung", false);
+    private final Map<String, String> lastTimes = new HashMap<>(Map.of("Nhóm Đồ Án Nhóm 14", "10:42", "Phạm Nhựt Anh", "10:25", "Bùi Nguyễn Đăng Khoa", "Hôm qua", "Phạm Thị Dung", "Thứ 2"));
+    private final Map<String, Integer> unread = new HashMap<>(Map.of("Bùi Nguyễn Đăng Khoa", 2));
+    private String filter = "all";
+    private String suggestion = "";
+    private boolean acceptingSuggestion;
 
-    @Override
-    public void initialize(URL location, ResourceBundle resources) {
+    @FXML public void initialize() {
+        messages.put(conversations.get(0), new ArrayList<>(List.of("Nhựt Anh: Cả nhóm ơi, mình cùng chốt giao diện nhé!", "Bạn: Mình sẽ chuẩn bị phần chat và nhóm.", "Đăng Khoa: Được nhé, mình sẽ xem lại cùng mọi người.")));
+        messages.put(conversations.get(1), new ArrayList<>(List.of("Nhựt Anh: Minh ơi, bạn xem giúp mình phần thiết kế nhé.", "Bạn: Ừ, mình đang hoàn thiện giao diện chat.")));
+        messages.put(conversations.get(2), new ArrayList<>(List.of("Đăng Khoa: Chiều nay mình cùng trao đổi nhé.")));
+        messages.put(conversations.get(3), new ArrayList<>(List.of("Phạm Thị Dung: Cảm ơn bạn, mình xem sau nhé.")));
         conversationListView.setItems(conversations);
-        conversationListView.getSelectionModel().select(0);
-
-        // Sự kiện khi chọn người chat khác nhau
-        conversationListView.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
-            if (newVal != null) {
-                chatTargetName.setText(newVal);
-                detailNameLabel.setText("Họ tên: " + newVal);
-                statusLabel.setText(newVal.contains("Online") ? "🟢 Trực tuyến" : "⚪ Ngoại tuyến");
+        conversationListView.setCellFactory(list -> new ListCell<>() {
+            @Override protected void updateItem(String name, boolean empty) {
+                super.updateItem(name, empty);
+                if (empty || name == null) { setGraphic(null); setText(null); return; }
+                Label avatar = new Label(initials(name));
+                avatar.getStyleClass().addAll("avatar", "list-avatar");
+                if (isGroup(name)) avatar.getStyleClass().add("group-avatar");
+                Label title = new Label(name);
+                title.getStyleClass().add("conversation-name");
+                title.setMinWidth(0);
+                title.setMaxWidth(Double.MAX_VALUE);
+                HBox.setHgrow(title, Priority.ALWAYS);
+                Label time = new Label(lastTimes.getOrDefault(name, "Mới"));
+                time.getStyleClass().add("conversation-time");
+                time.setMinWidth(Region.USE_PREF_SIZE);
+                List<String> items = messages.getOrDefault(name, List.of());
+                Label preview = new Label(items.isEmpty() ? "Bắt đầu cuộc trò chuyện" : items.get(items.size() - 1));
+                preview.getStyleClass().add("conversation-preview");
+                preview.setMinWidth(0);
+                preview.setMaxWidth(Double.MAX_VALUE);
+                HBox.setHgrow(preview, Priority.ALWAYS);
+                HBox bottom = new HBox(6, preview);
+                bottom.setAlignment(Pos.CENTER_LEFT);
+                int count = unread.getOrDefault(name, 0);
+                if (count > 0) {
+                    Label badge = new Label(String.valueOf(count));
+                    badge.getStyleClass().add("unread-badge");
+                    badge.setMinWidth(Region.USE_PREF_SIZE);
+                    bottom.getChildren().add(badge);
+                }
+                VBox text = new VBox(3, new HBox(6, title, time), bottom);
+                text.setMinWidth(0);
+                HBox.setHgrow(text, Priority.ALWAYS);
+                HBox row = new HBox(10, withStatus(avatar, online.get(name), false), text);
+                if (count > 0) row.getStyleClass().add("unread");
+                row.setMinWidth(0);
+                row.prefWidthProperty().bind(list.widthProperty().subtract(24));
+                row.maxWidthProperty().bind(row.prefWidthProperty());
+                row.setAlignment(Pos.CENTER_LEFT);
+                setText(null); setGraphic(row);
             }
         });
-
-        // Tin nhắn mở đầu mẫu
-        addReceivedMessage("Hệ thống đã kết nối thành công. Bạn có thể bắt đầu nhắn tin!");
+        conversationListView.getSelectionModel().selectedItemProperty().addListener((obs, old, selected) -> showConversation(selected));
+        searchField.textProperty().addListener((obs, old, value) -> applyFilter());
+        messageInput.textProperty().addListener((obs, old, value) -> updateSuggestion(value));
+        messageInput.caretPositionProperty().addListener((obs, old, value) -> updateSuggestion(messageInput.getText()));
+        messageInput.widthProperty().addListener((obs, old, value) -> updateSuggestion(messageInput.getText()));
+        messageInput.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.TAB && !suggestion.isEmpty()) {
+                String completion = suggestion;
+                acceptingSuggestion = true;
+                messageInput.appendText(completion);
+                acceptingSuggestion = false;
+                clearSuggestion();
+                event.consume();
+            }
+        });
+        conversationListView.getSelectionModel().selectFirst();
     }
 
-    @FXML
-    public void handleSendMessage() {
-        String text = messageInput.getText().trim();
-        if (text.isEmpty()) return;
-
-        addSentMessage(text);
-        messageInput.clear();
-
-        // TODO: Gửi gói tin tin nhắn qua TCP Socket tới Server
+    private boolean isGroup(String name) { return name != null && name.startsWith("Nhóm "); }
+    private String initials(String name) {
+        String[] parts = name.split("\\s+");
+        return parts.length > 1 ? (parts[parts.length - 2].substring(0, 1) + parts[parts.length - 1].substring(0, 1)).toUpperCase(Locale.ROOT) : name.substring(0, 1).toUpperCase(Locale.ROOT);
+    }
+    /** Bọc avatar kèm chấm trạng thái; isOnline == null (nhóm) thì không hiện chấm. */
+    private StackPane withStatus(Label avatar, Boolean isOnline, boolean small) {
+        StackPane box = new StackPane(avatar);
+        box.setAlignment(Pos.BOTTOM_RIGHT);
+        if (isOnline != null) {
+            Region dot = new Region();
+            dot.getStyleClass().addAll("status-dot", isOnline ? "online" : "offline");
+            if (small) dot.getStyleClass().add("small-dot");
+            box.getChildren().add(dot);
+        }
+        return box;
+    }
+    private String current() { return conversationListView.getSelectionModel().getSelectedItem(); }
+    private void showConversation(String selected) {
+        if (selected == null) return;
+        boolean group = isGroup(selected);
+        messageInput.clear(); clearSuggestion();
+        handleToggleDetails();
+        chatTargetName.setText(selected);
+        detailNameLabel.setText(selected);
+        String initials = initials(selected);
+        chatAvatar.setText(initials);
+        detailAvatar.setText(initials);
+        Boolean isOnline = online.get(selected);
+        statusLabel.setText(group ? groupMemberCounts.getOrDefault(selected, 0) + " thành viên" : Boolean.TRUE.equals(isOnline) ? "Đang trực tuyến" : "Ngoại tuyến · Truy cập 2 giờ trước");
+        chatStatusDot.setVisible(isOnline != null);
+        chatStatusDot.getStyleClass().removeAll("online", "offline");
+        chatStatusDot.getStyleClass().add(Boolean.TRUE.equals(isOnline) ? "online" : "offline");
+        boolean encrypted = group && encryptedGroups.getOrDefault(selected, false);
+        encryptionChip.setVisible(encrypted); encryptionChip.setManaged(encrypted);
+        unread.remove(selected);
+        conversationListView.refresh();
+        detailEmailLabel.setText(group ? "Cuộc trò chuyện nhóm" : "Cuộc trò chuyện cá nhân");
+        detailDescription.setText(group ? groupMemberCounts.getOrDefault(selected, 0) + " thành viên" : "Bạn bè · Dữ liệu minh họa cho V1");
+        encryptionLabel.setVisible(group); encryptionLabel.setManaged(group);
+        encryptionLabel.setText(encrypted ? "Mã hóa đầu cuối: Đã bật (minh họa)" : "Mã hóa đầu cuối: Chưa bật");
+        groupActions.setVisible(group); groupActions.setManaged(group);
+        memberPreview.setVisible(selected.equals("Nhóm Đồ Án Nhóm 14"));
+        memberPreview.setManaged(memberPreview.isVisible());
+        personActions.setVisible(!group); personActions.setManaged(!group);
+        handleCancelReply();
+        handleRemoveAttachments();
+        updatePinnedBar();
+        renderMessages();
     }
 
-    @FXML
-    public void handleAISuggestion() {
-        // TODO: Tích hợp gọi API mô hình LLM để gợi ý tin nhắn phản hồi
-        messageInput.setText("Chào bạn, mình đã nhận được tin nhắn và sẽ phản hồi sớm!");
-    }
-
-    @FXML
-    public void handleFilterAll() {
-        conversationListView.setItems(conversations);
-    }
-
-    @FXML
-    public void handleFilterOnline() {
-        // TODO: Lọc danh sách bạn bè đang trực tuyến
-    }
-
-    @FXML
-    public void handleFilterGroups() {
-        // TODO: Lọc danh sách nhóm chat
-    }
-
-    @FXML
-    public void handleReportSpam() {
-        // TODO: Gửi báo cáo spam người dùng này lên Server
-        showAlert(Alert.AlertType.INFORMATION, "Thông báo", "Đã gửi báo cáo vi phạm.");
-    }
-
-    @FXML
-    public void handleUnfriend() {
-        // TODO: Xử lý hủy kết bạn
-    }
-
-    @FXML
-    public void handleBlock() {
-        // TODO: Xử lý chặn người dùng
-    }
-
-    @FXML
-    public void handleClearHistory() {
+    private void renderMessages() {
         messagesContainer.getChildren().clear();
+        String selected = current();
+        if (selected == null) return;
+        Label day = new Label("Hôm nay");
+        day.getStyleClass().add("date-divider");
+        HBox dayRow = new HBox(day);
+        dayRow.setAlignment(Pos.CENTER);
+        messagesContainer.getChildren().add(dayRow);
+        List<String> conversationMessages = messages.getOrDefault(selected, List.of());
+        boolean group = isGroup(selected);
+        String previousSender = null;
+        for (int i = 0; i < conversationMessages.size(); i++) {
+            String message = conversationMessages.get(i);
+            boolean sent = message.startsWith("Bạn: ");
+            String sender = message.contains(": ") ? message.split(": ", 2)[0] : "";
+            boolean firstOfRun = !sender.equals(previousSender); // tin đầu của một chuỗi cùng người gửi
+            previousSender = sender;
+            Label bubble = new Label(message.contains(": ") ? message.split(": ", 2)[1] : message);
+            bubble.setWrapText(true); bubble.setMaxWidth(420);
+            bubble.getStyleClass().add(sent ? "bubble-sent" : "bubble-received");
+            Label time = new Label(sent ? "Vừa xong" : "10:2" + Math.min(i, 9));
+            time.getStyleClass().add("message-time");
+            VBox block = new VBox(3);
+            if (!sent && group && firstOfRun) {
+                Label name = new Label(sender);
+                name.getStyleClass().add("sender-name");
+                block.getChildren().add(name);
+            }
+            block.setAlignment(sent ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
+            if (firstOfRun && i > 0) block.setPadding(new javafx.geometry.Insets(8, 0, 0, 0));
+            MenuButton actions = new MenuButton();
+            SVGPath dots = new SVGPath(); // 3 chấm dọc, căn giữa theo bong bóng
+            dots.setContent("M12 7a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2z M12 13.6a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2z M12 20.2a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2z");
+            dots.getStyleClass().add("dots-icon");
+            actions.setGraphic(dots);
+            actions.setAccessibleText("Tùy chọn tin nhắn");
+            actions.setTooltip(new Tooltip("Tùy chọn tin nhắn"));
+            actions.getStyleClass().add("message-actions");
+            MenuItem reply = new MenuItem("Trả lời");
+            reply.setGraphic(menuIcon("M9 7L4 12l5 5 M4 12h8c4 0 7 2 8 6"));
+            reply.setOnAction(event -> { replyLabel.setText(message); replyBar.setManaged(true); replyBar.setVisible(true); messageInput.requestFocus(); });
+            MenuItem edit = new MenuItem("Sao chép để sửa");
+            edit.setGraphic(menuIcon("M4 20h4l11-11-4-4L4 16v4z M13.5 6.5l4 4"));
+            edit.setOnAction(event -> editMessage(message));
+            MenuItem pin = new MenuItem("Ghim tin nhắn");
+            pin.setGraphic(menuIcon("M8 4h8l-1 6 3 3v2H6v-2l3-3-1-6z M12 15v6"));
+            pin.setOnAction(event -> { pinnedMessages.put(selected, message); updatePinnedBar(); });
+            MenuItem forward = new MenuItem("Chuyển tiếp");
+            forward.setGraphic(menuIcon("M15 7l5 5-5 5 M20 12h-8c-4 0-7 2-8 6"));
+            forward.setOnAction(event -> forwardMessage(selected, message));
+            actions.getItems().addAll(reply, edit, pin, forward);
+            HBox bubbleLine = sent ? new HBox(4, actions, bubble) : new HBox(4, bubble, actions);
+            bubbleLine.setAlignment(Pos.CENTER);
+            block.getChildren().addAll(bubbleLine, time);
+            HBox row;
+            if (sent) row = new HBox(block);
+            else {
+                Label avatar = new Label(initials(sender));
+                avatar.getStyleClass().addAll("avatar", "list-avatar", "message-avatar");
+                avatar.setVisible(firstOfRun);
+                HBox.setMargin(avatar, new javafx.geometry.Insets(0, 0, 20, 0)); // ngang đáy bong bóng, bỏ qua dòng giờ
+                row = new HBox(8, avatar, block);
+            }
+            row.getStyleClass().add("message-row");
+            row.setAlignment(sent ? Pos.BOTTOM_RIGHT : Pos.BOTTOM_LEFT);
+            messagesContainer.getChildren().add(row);
+        }
+        messagesScrollPane.setVvalue(1);
     }
 
-    private void addSentMessage(String text) {
-        String time = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
-        Label label = new Label(text + " (" + time + ")");
-        label.getStyleClass().add("bubble-sent");
-
-        HBox hbox = new HBox(label);
-        hbox.setAlignment(Pos.CENTER_RIGHT);
-        messagesContainer.getChildren().add(hbox);
-        messagesScrollPane.setVvalue(1.0);
+    private SVGPath menuIcon(String path) {
+        SVGPath icon = new SVGPath();
+        icon.setContent(path); icon.getStyleClass().add("action-icon");
+        return icon;
     }
 
-    private void addReceivedMessage(String text) {
-        String time = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
-        Label label = new Label(text + " (" + time + ")");
-        label.getStyleClass().add("bubble-received");
-
-        HBox hbox = new HBox(label);
-        hbox.setAlignment(Pos.CENTER_LEFT);
-        messagesContainer.getChildren().add(hbox);
-        messagesScrollPane.setVvalue(1.0);
+    @FXML private void handleSendMessage() {
+        String text = messageInput.getText().trim();
+        if ((text.isEmpty() && attachments.isEmpty()) || current() == null) return;
+        String reply = replyBar.isVisible() ? "↪ " + replyLabel.getText() + "\n" : "";
+        String files = attachments.isEmpty() ? "" : (text.isEmpty() ? "" : "\n") + "Tệp mẫu: " + String.join(", ", attachments.stream().map(File::getName).toList());
+        messages.computeIfAbsent(current(), key -> new ArrayList<>()).add("Bạn: " + reply + text + files);
+        messageInput.clear(); handleCancelReply(); handleRemoveAttachments(); renderMessages(); conversationListView.refresh();
     }
-
-    private void showAlert(Alert.AlertType type, String title, String content) {
-        Alert alert = new Alert(type);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(content);
-        alert.showAndWait();
+    @FXML private void handleAttachFiles() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Chọn tệp đính kèm");
+        List<File> selected = chooser.showOpenMultipleDialog(messageInput.getScene().getWindow());
+        if (selected == null || selected.isEmpty()) return;
+        attachments.clear(); attachments.addAll(selected);
+        attachmentLabel.setText(String.join(", ", attachments.stream().map(File::getName).toList()));
+        attachmentBar.setVisible(true); attachmentBar.setManaged(true);
     }
+    @FXML private void handleRemoveAttachments() {
+        attachments.clear(); attachmentLabel.setText("");
+        attachmentBar.setVisible(false); attachmentBar.setManaged(false);
+    }
+    private void updateSuggestion(String input) {
+        String text = input == null ? "" : input;
+        boolean show = !acceptingSuggestion && text.trim().length() >= 3 && messageInput.getCaretPosition() == text.length();
+        suggestion = show ? " sẽ gửi thông tin cho bạn sớm nhé." : "";
+        suggestionPrefix.setText(text);
+        suggestionSuffix.setText(suggestion);
+        suggestionPrefix.setFont(messageInput.getFont());
+        suggestionSuffix.setFont(messageInput.getFont());
+        show = show && suggestionPrefix.getLayoutBounds().getWidth() + suggestionSuffix.getLayoutBounds().getWidth() < messageInput.getWidth() - 34;
+        if (!show) suggestion = "";
+        suggestionOverlay.setVisible(show); suggestionOverlay.setManaged(show);
+        suggestionLabel.setText("Nhấn Tab để dùng gợi ý · AI minh họa");
+        suggestionLabel.setVisible(show); suggestionLabel.setManaged(show);
+    }
+    private void clearSuggestion() {
+        suggestion = "";
+        suggestionOverlay.setVisible(false); suggestionOverlay.setManaged(false);
+        suggestionLabel.setVisible(false); suggestionLabel.setManaged(false);
+    }
+    private void editMessage(String message) {
+        String[] parts = message.split(": ", 2);
+        TextInputDialog dialog = new TextInputDialog(parts.length == 2 ? parts[1] : message);
+        dialog.setTitle("Sao chép để sửa"); dialog.setHeaderText("Chỉnh nội dung trước khi sao chép vào ô soạn");
+        dialog.setContentText("Nội dung đề xuất:");
+        styled(dialog).showAndWait().ifPresent(text -> { messageInput.setText(text); messageInput.requestFocus(); });
+    }
+    @FXML private void handleCancelReply() { replyBar.setVisible(false); replyBar.setManaged(false); }
+    @FXML private void handleUnpin() { if (current() != null) pinnedMessages.remove(current()); updatePinnedBar(); }
+    private void updatePinnedBar() {
+        String message = pinnedMessages.get(current());
+        pinnedBar.setVisible(message != null); pinnedBar.setManaged(message != null);
+        pinnedLabel.setText(message == null ? "" : message);
+    }
+    private void forwardMessage(String source, String message) {
+        List<String> targets = conversations.stream().filter(name -> !name.equals(source)).toList();
+        if (targets.isEmpty()) { previewNotice(); return; }
+        ChoiceDialog<String> dialog = new ChoiceDialog<>(targets.get(0), targets);
+        dialog.setTitle("Chuyển tiếp · Minh họa"); dialog.setHeaderText("Chọn hội thoại nhận tin nhắn");
+        dialog.setContentText("Chuyển đến:");
+        styled(dialog).showAndWait().ifPresent(target -> { messages.computeIfAbsent(target, key -> new ArrayList<>()).add("Bạn: [Chuyển tiếp] " + message); conversationListView.refresh(); });
+    }
+    @FXML private void handleFilterAll(javafx.event.ActionEvent e) { setFilter("all", e); }
+    @FXML private void handleFilterOnline(javafx.event.ActionEvent e) { setFilter("person", e); }
+    @FXML private void handleFilterGroups(javafx.event.ActionEvent e) { setFilter("group", e); }
+    private void setFilter(String value, javafx.event.ActionEvent e) {
+        ((ToggleButton) e.getSource()).setSelected(true); // luôn giữ một tab được chọn
+        filter = value; applyFilter();
+    }
+    private void selectAllFilter() { filter = "all"; filterGroup.selectToggle(filterGroup.getToggles().get(0)); }
+    @FXML private void handleToggleDetails() {
+        boolean show = detailsToggle.isSelected() && current() != null;
+        detailsPane.setVisible(show); detailsPane.setManaged(show);
+    }
+    @FXML private void handleOpenFriends() { previewNotice(); }
+    private void applyFilter() {
+        String selected = current();
+        String query = searchField.getText().toLowerCase(Locale.ROOT).trim();
+        conversationListView.setItems(conversations.filtered(name -> name.toLowerCase(Locale.ROOT).contains(query)
+                && (filter.equals("all") || (filter.equals("group") == isGroup(name)))));
+        if (selected != null && conversationListView.getItems().contains(selected)) conversationListView.getSelectionModel().select(selected);
+        else if (!conversationListView.getItems().isEmpty()) conversationListView.getSelectionModel().selectFirst();
+        else { messagesContainer.getChildren().clear(); chatTargetName.setText("Không có hội thoại"); statusLabel.setText("Hãy thử tìm kiếm khác");
+            chatAvatar.setText(""); chatStatusDot.setVisible(false);
+            detailsPane.setVisible(false); detailsPane.setManaged(false);
+            encryptionChip.setVisible(false); encryptionChip.setManaged(false);
+            pinnedBar.setVisible(false); pinnedBar.setManaged(false); }
+    }
+    @FXML private void handleSearchHistory() {
+        Dialog<Void> dialog = new Dialog<>(); dialog.setTitle("Tìm trong lịch sử"); dialog.setHeaderText("Tìm tin nhắn mẫu");
+        TextField query = new TextField(); query.setPromptText("Nhập nội dung cần tìm");
+        ComboBox<String> scope = new ComboBox<>(FXCollections.observableArrayList("Hội thoại hiện tại", "Tất cả hội thoại")); scope.getSelectionModel().selectFirst();
+        ListView<String> results = new ListView<>(); results.setPrefHeight(180);
+        Button search = new Button("Tìm kiếm"); search.getStyleClass().add("primary");
+        search.setOnAction(event -> { results.getItems().clear(); String term = query.getText().trim().toLowerCase(Locale.ROOT); if (term.isEmpty()) return;
+            messages.forEach((name, items) -> { if (scope.getValue().equals("Tất cả hội thoại") || name.equals(current()))
+                items.stream().filter(m -> m.toLowerCase(Locale.ROOT).contains(term)).forEach(m -> results.getItems().add(name + " — " + m)); }); });
+        results.setOnMouseClicked(event -> { if (event.getClickCount() == 2 && results.getSelectionModel().getSelectedItem() != null) {
+            String name = results.getSelectionModel().getSelectedItem().split(" — ", 2)[0]; selectAllFilter(); searchField.clear(); applyFilter(); conversationListView.getSelectionModel().select(name); dialog.close(); }});
+        dialog.getDialogPane().setContent(new VBox(10, new Label("Phạm vi"), scope, new Label("Nội dung tìm kiếm"), query, search, new Label("Kết quả · nhấp đúp để mở hội thoại"), results));
+        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE); styled(dialog).showAndWait();
+    }
+    @FXML private void handleSelectMessages() {
+        if (current() == null) return;
+        Dialog<ButtonType> dialog = new Dialog<>(); dialog.setTitle("Chọn tin nhắn"); dialog.setHeaderText("Xóa tin nhắn mẫu trong phiên này");
+        VBox choices = new VBox(8); List<CheckBox> checks = new ArrayList<>();
+        for (String message : messages.getOrDefault(current(), List.of())) { CheckBox check = new CheckBox(message); check.setWrapText(true); checks.add(check); choices.getChildren().add(check); }
+        ScrollPane scroll = new ScrollPane(choices); scroll.setFitToWidth(true); scroll.setPrefSize(430, 230); dialog.getDialogPane().setContent(scroll);
+        ButtonType delete = new ButtonType("Xóa đã chọn", ButtonBar.ButtonData.OK_DONE); dialog.getDialogPane().getButtonTypes().addAll(delete, ButtonType.CANCEL);
+        styled(dialog).getDialogPane().lookupButton(delete).getStyleClass().add("danger-button"); // sau styled() vì đổi nút tạo lại Button
+        if (styled(dialog).showAndWait().orElse(ButtonType.CANCEL) == delete) { List<String> list = messages.get(current()); for (int i = checks.size() - 1; i >= 0; i--) if (checks.get(i).isSelected()) { if (Objects.equals(pinnedMessages.get(current()), list.get(i))) handleUnpin(); list.remove(i); } renderMessages(); conversationListView.refresh(); }
+    }
+    @FXML private void handleClearHistory() {
+        if (current() == null) return;
+        ButtonType clear = new ButtonType("Xóa toàn bộ", ButtonBar.ButtonData.OK_DONE);
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "Xóa toàn bộ tin nhắn mẫu của hội thoại này? Thay đổi chỉ áp dụng trong phiên này.", ButtonType.CANCEL, clear);
+        alert.setTitle("Xóa lịch sử"); alert.setHeaderText("Xóa lịch sử trò chuyện");
+        styled(alert).getDialogPane().lookupButton(clear).getStyleClass().add("danger-button");
+        if (alert.showAndWait().orElse(ButtonType.CANCEL) == clear) { messages.get(current()).clear(); handleUnpin(); renderMessages(); conversationListView.refresh(); }
+    }
+    @FXML private void handleCreateGroup() {
+        Dialog<ButtonType> dialog = new Dialog<>(); dialog.setTitle("Tạo nhóm"); dialog.setHeaderText("Tạo nhóm trò chuyện · Minh họa");
+        TextField name = new TextField(); name.setPromptText("Tên nhóm");
+        ListView<String> members = new ListView<>(FXCollections.observableArrayList("Phạm Nhựt Anh", "Bùi Nguyễn Đăng Khoa", "Phạm Thị Dung")); members.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE); members.setPrefHeight(110);
+        CheckBox encrypted = new CheckBox("Nhóm mã hóa (minh họa)"); Label note = new Label("Chọn ít nhất một tên đăng nhập.");
+        VBox content = new VBox(8, new Label("Tên nhóm"), name, new Label("Chọn thành viên"), members, encrypted, note); dialog.getDialogPane().setContent(content);
+        ButtonType create = new ButtonType("Tạo nhóm", ButtonBar.ButtonData.OK_DONE); dialog.getDialogPane().getButtonTypes().addAll(create, ButtonType.CANCEL);
+        Button button = (Button) dialog.getDialogPane().lookupButton(create); button.setDisable(true);
+        Runnable validate = () -> button.setDisable(name.getText().isBlank() || members.getSelectionModel().isEmpty());
+        name.textProperty().addListener((o,a,b) -> validate.run()); members.getSelectionModel().getSelectedItems().addListener((javafx.collections.ListChangeListener<String>) c -> validate.run());
+        if (styled(dialog).showAndWait().orElse(ButtonType.CANCEL) == create) { String title = "Nhóm " + name.getText().trim(); if (!conversations.contains(title)) { conversations.add(title); messages.put(title, new ArrayList<>()); encryptedGroups.put(title, encrypted.isSelected()); groupMemberCounts.put(title, members.getSelectionModel().getSelectedItems().size() + 1); } selectAllFilter(); searchField.clear(); applyFilter(); conversationListView.getSelectionModel().select(title); }
+    }
+    @FXML private void handleRenameGroup() {
+        String oldName = current();
+        if (!isGroup(oldName)) return;
+        TextInputDialog dialog = new TextInputDialog(oldName); dialog.setTitle("Đổi tên nhóm"); dialog.setHeaderText("Đổi tên nhóm trong phiên này"); dialog.setContentText("Tên nhóm:");
+        styled(dialog).showAndWait().ifPresent(value -> {
+            String title = value.trim();
+            if (title.isEmpty()) return;
+            if (!title.startsWith("Nhóm ")) title = "Nhóm " + title;
+            if (title.substring(5).isBlank() || conversations.contains(title)) return;
+            int index = conversations.indexOf(oldName);
+            messages.put(title, messages.remove(oldName));
+            if (encryptedGroups.containsKey(oldName)) encryptedGroups.put(title, encryptedGroups.remove(oldName));
+            if (pinnedMessages.containsKey(oldName)) pinnedMessages.put(title, pinnedMessages.remove(oldName));
+            if (lastTimes.containsKey(oldName)) lastTimes.put(title, lastTimes.remove(oldName));
+            if (unread.containsKey(oldName)) unread.put(title, unread.remove(oldName));
+            if (groupMemberCounts.containsKey(oldName)) groupMemberCounts.put(title, groupMemberCounts.remove(oldName));
+            selectAllFilter(); searchField.clear();
+            conversations.set(index, title);
+            applyFilter(); conversationListView.getSelectionModel().select(title);
+        });
+    }
+    @FXML private void handleMembers() {
+        Dialog<Void> dialog = new Dialog<>(); dialog.setTitle("Quản lý thành viên"); dialog.setHeaderText("Chỉ admin được xóa thành viên · Minh họa");
+        ListView<String> list = new ListView<>(FXCollections.observableArrayList("Phạm Nhựt Anh · Admin", "Nguyễn Tiến Minh · Thành viên", "Bùi Nguyễn Đăng Khoa · Thành viên")); list.setPrefHeight(130);
+        Button add = new Button("Thêm thành viên"), admin = new Button("Gán admin"), remove = new Button("Xóa thành viên");
+        remove.getStyleClass().add("danger-outline");
+        add.setOnAction(e -> previewNotice()); admin.setOnAction(e -> previewNotice()); remove.setOnAction(e -> previewNotice());
+        dialog.getDialogPane().setContent(new VBox(10, list, new HBox(8, add, admin, remove))); dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE); styled(dialog).showAndWait();
+    }
+    /** Áp style chung cho dialog: CSS của User, nút tiếng Việt, bỏ icon mặc định, căn giữa trên cửa sổ app. */
+    private <D extends Dialog<?>> D styled(D dialog) {
+        DialogPane pane = dialog.getDialogPane();
+        if (!pane.getStyleClass().contains("app-dialog")) {
+            pane.getStylesheets().add(getClass().getResource("/com/group14/user/styles/user-style.css").toExternalForm());
+            pane.getStyleClass().add("app-dialog");
+            pane.setMinHeight(Region.USE_PREF_SIZE); // tránh Alert cắt chữ thành "..."
+            dialog.setGraphic(null);
+            if (dialog.getOwner() == null && messageInput.getScene() != null) dialog.initOwner(messageInput.getScene().getWindow());
+            pane.getButtonTypes().replaceAll(type ->
+                    type == ButtonType.OK ? new ButtonType("Đồng ý", ButtonBar.ButtonData.OK_DONE)
+                    : type == ButtonType.CANCEL ? new ButtonType("Hủy", ButtonBar.ButtonData.CANCEL_CLOSE)
+                    : type == ButtonType.CLOSE ? new ButtonType("Đóng", ButtonBar.ButtonData.CANCEL_CLOSE)
+                    : type);
+        }
+        return dialog;
+    }
+    @FXML private void handleReportSpam() { previewNotice(); }
+    private void previewNotice() { Alert alert = new Alert(Alert.AlertType.INFORMATION, "Đây là giao diện minh họa. Chức năng thực tế sẽ được tích hợp sau."); alert.setTitle("Thông báo"); alert.setHeaderText("Chức năng V2"); styled(alert).showAndWait(); }
 }

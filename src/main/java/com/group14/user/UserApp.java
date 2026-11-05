@@ -17,9 +17,9 @@ public class UserApp extends Application {
         Parent root = loader.load();
 
         primaryStage.setTitle("Chat Application - Nhóm 14 (User Client)");
-        primaryStage.setScene(new Scene(root, 960, 620));
-        primaryStage.setMinWidth(800);
-        primaryStage.setMinHeight(520);
+        primaryStage.setScene(new Scene(root, 1120, 700));
+        primaryStage.setMinWidth(960);
+        primaryStage.setMinHeight(600);
         primaryStage.show();
     }
 
