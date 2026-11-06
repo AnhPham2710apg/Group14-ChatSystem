@@ -4,6 +4,8 @@ INSERT INTO v1_b_draft.users_stub (user_id) VALUES (101), (102), (103);
 INSERT INTO v1_b_draft.chat_groups (group_id, group_name) VALUES (101, 'Nhom test');
 INSERT INTO v1_b_draft.group_members (group_id, user_id, role)
 VALUES (101, 101, 'OWNER'), (101, 102, 'ADMIN'), (101, 103, 'MEMBER');
+SET CONSTRAINTS ALL IMMEDIATE;
+SET CONSTRAINTS ALL DEFERRED;
 
 DO $$
 BEGIN
@@ -22,15 +24,50 @@ BEGIN
         RAISE EXCEPTION 'unknown user was accepted';
     EXCEPTION WHEN foreign_key_violation THEN NULL; END;
     BEGIN
-        INSERT INTO v1_b_draft.spam_reports (reporter_id, reported_id) VALUES (101, 101);
+        INSERT INTO v1_b_draft.spam_reports (reporter_id, reported_id, reason_code) VALUES (101, 101, 'SPAM');
         RAISE EXCEPTION 'self-report was accepted';
     EXCEPTION WHEN check_violation THEN NULL; END;
     BEGIN
-        INSERT INTO v1_b_draft.spam_reports (reporter_id, reported_id, status)
-            VALUES (101, 102, 'INVALID');
+        INSERT INTO v1_b_draft.spam_reports (reporter_id, reported_id, reason_code, status)
+            VALUES (101, 102, 'SPAM', 'INVALID');
         RAISE EXCEPTION 'invalid status was accepted';
     EXCEPTION WHEN check_violation THEN NULL; END;
+    BEGIN
+        INSERT INTO v1_b_draft.spam_reports (reporter_id, reported_id) VALUES (101, 102);
+        RAISE EXCEPTION 'missing reason was accepted';
+    EXCEPTION WHEN not_null_violation THEN NULL; END;
+    BEGIN
+        INSERT INTO v1_b_draft.spam_reports (reporter_id, reported_id, reason_code) VALUES (101, 102, '   ');
+        RAISE EXCEPTION 'blank reason was accepted';
+    EXCEPTION WHEN check_violation THEN NULL; END;
+    BEGIN
+        INSERT INTO v1_b_draft.chat_groups (group_id, group_name) VALUES (103, 'Ownerless');
+        SET CONSTRAINTS ALL IMMEDIATE;
+        RAISE EXCEPTION 'group without owner was accepted';
+    EXCEPTION WHEN check_violation THEN NULL; END;
+    BEGIN
+        DELETE FROM v1_b_draft.group_members WHERE group_id = 101 AND user_id = 101;
+        SET CONSTRAINTS ALL IMMEDIATE;
+        RAISE EXCEPTION 'deleting last owner was accepted';
+    EXCEPTION WHEN check_violation THEN NULL; END;
+    BEGIN
+        UPDATE v1_b_draft.group_members SET role = 'MEMBER' WHERE group_id = 101 AND user_id = 101;
+        SET CONSTRAINTS ALL IMMEDIATE;
+        RAISE EXCEPTION 'demoting last owner was accepted';
+    EXCEPTION WHEN check_violation THEN NULL; END;
 END $$;
+
+-- Transfer is a single transaction: demote existing OWNER before promoting another.
+UPDATE v1_b_draft.group_members SET role = 'ADMIN' WHERE group_id = 101 AND user_id = 101;
+UPDATE v1_b_draft.group_members SET role = 'OWNER' WHERE group_id = 101 AND user_id = 102;
+SET CONSTRAINTS ALL IMMEDIATE;
+SET CONSTRAINTS ALL DEFERRED;
+INSERT INTO v1_b_draft.spam_reports (reporter_id, reported_id, reason_code, reason_detail)
+VALUES (101, 102, 'SPAM', NULL);
+-- Deleting an entire group is allowed even though the member rows cascade.
+DELETE FROM v1_b_draft.chat_groups WHERE group_id = 101;
+SET CONSTRAINTS ALL IMMEDIATE;
+SET CONSTRAINTS ALL DEFERRED;
 
 INSERT INTO v1_b_draft.app_open_events (user_id, launch_id, opened_at) VALUES
     (101, '00000000-0000-0000-0000-000000000001', '2026-11-01 08:00:00+07'),
