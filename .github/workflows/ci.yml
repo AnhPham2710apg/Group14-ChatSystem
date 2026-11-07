@@ -1,3 +1,6 @@
+# Build check: chỉ xác nhận mã nguồn biên dịch được bằng Maven + JDK 21.
+# Repo chưa có test suite, nên CI xanh KHÔNG chứng minh nghiệp vụ (đăng nhập,
+# chat, socket, CSDL) chạy đúng. Không cần secrets hay PostgreSQL cho bước này.
 name: Java CI
 
 on:
@@ -27,5 +30,5 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Verify Maven build
+      - name: Build check (compile only, no tests yet)
         run: mvn --batch-mode --no-transfer-progress clean verify
