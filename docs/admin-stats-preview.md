@@ -17,7 +17,9 @@
 
 Script ưu tiên `JAVAFX_HOME`; nếu chưa đặt, script tìm `javafx-preview-deps` cùng cấp thư mục repo (cách đã dùng trên máy Khoa), rồi mới thử `lib/javafx-sdk-21.0.2/lib` trong repo. Bản SDK từ Git có thể thiếu thư viện native Windows: nếu báo `Graphics Device initialization failed` hoặc `no suitable pipeline found`, hãy dùng SDK đầy đủ như trên. Các thư viện ngoài repo không được đưa vào commit. Nếu báo không tìm thấy `java`/`javac`, kiểm tra lại JDK và PATH trong terminal.
 
-Thanh bên chuyển giữa các bản phác thảo: nhóm, spam, đăng ký mới, hoạt động và hai biểu đồ. Tất cả số liệu là ví dụ. Nhấn tiêu đề cột có thể sắp xếp dữ liệu mẫu; bộ lọc, chọn năm và hộp chọn sắp xếp chưa xử lý dữ liệu. Hộp thoại xem thành viên/quản trị viên còn là placeholder. Nút khóa không thay đổi tài khoản. Chưa có CSDL hay xử lý nghiệp vụ.
+Thanh bên chuyển giữa các bản phác thảo: nhóm, spam, đăng ký mới, hoạt động và hai biểu đồ. Tất cả số liệu là ví dụ. Nhấn tiêu đề cột có thể sắp xếp dữ liệu mẫu; bộ lọc, chọn năm và hộp chọn sắp xếp chưa xử lý dữ liệu. Chọn một nhóm rồi dùng **Xem thành viên** hoặc **Xem quản trị viên** để xem danh sách mẫu theo nhóm; OWNER được tính vào danh sách quản trị viên theo đề xuất đang chờ nhóm thống nhất. Ở cửa sổ nhỏ, kéo thanh cuộn ngang dưới bảng để xem các cột còn lại. Nút khóa không thay đổi tài khoản. Chưa có CSDL hay xử lý nghiệp vụ.
+
+Ảnh review tại kích thước scene 900×620 và hai hộp thoại có trong `docs/v1/screenshots/khoa-admin/`. Các ảnh này là dữ liệu mẫu; bố cục và vai trò vẫn chờ nhóm review. Có thể kiểm tra trên VS Code bằng chương trình `scripts/checks/AdminStatsReviewCheck.java` sau khi thiết lập JavaFX; chương trình kiểm tra 3 trang, 2 nhóm và tạo lại ảnh. Cần thêm module `javafx.swing` để ghi ảnh.
 
 Các tệp chính:
 
@@ -28,4 +30,4 @@ Các tệp chính:
 - `src/main/resources/com/group14/preview/khoa/admin-preview.css`: kiểu giao diện, dùng bảng màu chung của nhóm.
 - `scripts/preview-admin-stats.bat`: biên dịch và mở bản xem trước.
 
-Cần tiếp tục: xem trực tiếp từng màn hình, xác nhận cách điều hướng và vị trí tích hợp với nhóm, bổ sung dữ liệu minh họa cho chi tiết nhóm, ảnh màn hình và review. Không coi bản này là nghiệm thu cuối của #22.
+Cần tiếp tục: xem trực tiếp từng màn hình, xác nhận cách điều hướng, nội dung và vị trí tích hợp với nhóm. Không coi bản này là nghiệm thu cuối của #22.

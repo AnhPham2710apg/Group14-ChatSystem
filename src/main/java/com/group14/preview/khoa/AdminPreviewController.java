@@ -6,13 +6,23 @@ import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.scene.chart.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.scene.text.Text;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /** Điều hướng, dữ liệu mẫu và sắp xếp cho bản xem trước. */
 public class AdminPreviewController {
-    private record GroupRow(String name, LocalDate created, int members, String admin) {}
+    private record MemberRow(String username, String fullName, String role) {
+        boolean isAdmin() { return "OWNER".equals(role) || "ADMIN".equals(role); }
+    }
+    private record GroupRow(String name, LocalDate created, List<MemberRow> people) {
+        int members() { return people.size(); }
+        String admin() { return people.stream().filter(MemberRow::isAdmin)
+                .map(MemberRow::username).collect(Collectors.joining(", ")); }
+    }
     private record ReportRow(LocalDate date, String reporter, String reported, String reason, String status) {}
     private record RegistrationRow(String username, String name, String email, LocalDate created) {}
     private record ActivityRow(String username, String name, LocalDate created, int opens, int people, int groups) {}
@@ -41,15 +51,60 @@ public class AdminPreviewController {
         addDateColumn(table, "Ngày tạo", GroupRow::created);
         addColumn(table, "Thành viên", GroupRow::members);
         addColumn(table, "Quản trị viên", GroupRow::admin);
-        table.getItems().addAll(new GroupRow("Nhóm học lập trình Java", LocalDate.of(2026, 11, 1), 4, "minh.nguyen"),
-            new GroupRow("Bạn bè", LocalDate.of(2026, 10, 28), 3, "lan.tran"),
-            new GroupRow("Đồ án cuối kỳ", LocalDate.of(2026, 10, 20), 5, "anh.pham"));
+        table.getItems().addAll(
+            new GroupRow("Nhóm học lập trình Java", LocalDate.of(2026, 11, 1), List.of(
+                new MemberRow("minh.nguyen", "Nguyễn Tiến Minh", "OWNER"),
+                new MemberRow("lan.tran", "Trần Ngọc Lan", "ADMIN"),
+                new MemberRow("khoa.bui", "Bùi Nguyễn Đăng Khoa", "MEMBER"),
+                new MemberRow("anh.pham", "Phạm Nhựt Anh", "MEMBER"))),
+            new GroupRow("Bạn bè", LocalDate.of(2026, 10, 28), List.of(
+                new MemberRow("lan.tran", "Trần Ngọc Lan", "OWNER"),
+                new MemberRow("minh.nguyen", "Nguyễn Tiến Minh", "MEMBER"),
+                new MemberRow("khoa.bui", "Bùi Nguyễn Đăng Khoa", "MEMBER"))),
+            new GroupRow("Đồ án cuối kỳ", LocalDate.of(2026, 10, 20), List.of(
+                new MemberRow("anh.pham", "Phạm Nhựt Anh", "OWNER"),
+                new MemberRow("khoa.bui", "Bùi Nguyễn Đăng Khoa", "ADMIN"),
+                new MemberRow("minh.nguyen", "Nguyễn Tiến Minh", "MEMBER"),
+                new MemberRow("lan.tran", "Trần Ngọc Lan", "MEMBER"),
+                new MemberRow("mai.nguyen", "Nguyễn Mai", "MEMBER"))));
         configureTable(table);
         Button members = new Button("Xem thành viên");
-        members.setOnAction(e -> detail(table, "Thành viên nhóm", "Danh sách thành viên sẽ được kết nối với dữ liệu nhóm ở giai đoạn sau."));
+        members.setOnAction(e -> showGroupPeople(table, false));
         Button admins = new Button("Xem quản trị viên");
-        admins.setOnAction(e -> detail(table, "Quản trị viên nhóm", "Thông tin quản trị viên có trong cột Quản trị viên của bảng mẫu."));
+        admins.setOnAction(e -> showGroupPeople(table, true));
         return loadPage("groups.fxml", table, members, admins);
+    }
+
+    private void showGroupPeople(TableView<GroupRow> groups, boolean adminsOnly) {
+        GroupRow selected = groups.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION, "Vui lòng chọn một nhóm trước.", ButtonType.OK);
+            alert.initOwner(groups.getScene().getWindow());
+            alert.setHeaderText(null);
+            alert.showAndWait();
+            return;
+        }
+        Dialog<Void> dialog = new Dialog<>();
+        dialog.initOwner(groups.getScene().getWindow());
+        dialog.setTitle(adminsOnly ? "Quản trị viên nhóm" : "Thành viên nhóm");
+        dialog.setHeaderText((adminsOnly ? "Quản trị viên · " : "Thành viên · ") + selected.name());
+        dialog.getDialogPane().getButtonTypes().add(new ButtonType("Đóng", ButtonBar.ButtonData.CANCEL_CLOSE));
+        dialog.getDialogPane().setPrefWidth(620);
+        TableView<MemberRow> people = new TableView<>();
+        people.setId("groupPeopleTable");
+        addColumn(people, "Tên đăng nhập", MemberRow::username);
+        addColumn(people, "Họ và tên", MemberRow::fullName);
+        addColumn(people, "Vai trò", MemberRow::role);
+        people.getItems().setAll(selected.people().stream().filter(p -> !adminsOnly || p.isAdmin()).toList());
+        people.setPlaceholder(new Label("Không có thành viên để hiển thị"));
+        people.setPrefHeight(220);
+        configureTable(people);
+        Label note = new Label("Dữ liệu minh họa · OWNER được tính trong danh sách quản trị viên.");
+        note.setWrapText(true);
+        VBox body = new VBox(10, note, people);
+        dialog.getDialogPane().setContent(body);
+        dialog.getDialogPane().getStylesheets().add(getClass().getResource("/com/group14/preview/khoa/admin-preview.css").toExternalForm());
+        dialog.showAndWait();
     }
 
     private VBox reports() {
@@ -139,7 +194,11 @@ public class AdminPreviewController {
     private <R, T> TableColumn<R, T> addColumn(TableView<R> table, String heading, Function<R, T> value) {
         TableColumn<R, T> col = new TableColumn<>(heading);
         col.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(value.apply(cell.getValue())));
-        col.setPrefWidth(160);
+        Text header = new Text(heading);
+        header.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 13px; -fx-font-weight: bold;");
+        double width = Math.max(145, Math.ceil(header.getLayoutBounds().getWidth()) + 55);
+        col.setMinWidth(width);
+        col.setPrefWidth(width);
         table.getColumns().add(col);
         return col;
     }
@@ -153,7 +212,8 @@ public class AdminPreviewController {
         });
     }
     private <R> void configureTable(TableView<R> table) {
-        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        // Preserve readable headers at minimum width; TableView scrolls horizontally if needed.
+        table.setColumnResizePolicy(TableView.UNCONSTRAINED_RESIZE_POLICY);
     }
     private void detail(TableView<?> table, String title, String message) {
         if (table.getSelectionModel().getSelectedItem() == null) {
