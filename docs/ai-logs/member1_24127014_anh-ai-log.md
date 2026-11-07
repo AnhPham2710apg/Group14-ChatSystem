@@ -75,3 +75,9 @@
 1. **Làm chủ kỹ thuật Bảo mật mạng trong Java:** Hiểu sâu bản chất bắt tay TLS (TLS Handshake), cách quản lý chứng chỉ số bằng Java Keystore (`.p12`) thay vì chỉ code Socket truyền văn bản trần (Plaintext) như bài tập cơ bản.
 2. **Nâng cao năng lực Quản trị CSDL PostgreSQL:** Biết cách khai thác tính năng tìm kiếm văn bản toàn phần (Full-Text Search) với `tsvector` và chỉ mục `GIN`, hiểu cách viết câu truy vấn đệ quy cho mạng xã hội bạn bè.
 3. **Tư duy Kiến trúc Hệ thống:** Biết cách tách bạch các tầng cấu hình, tầng bảo mật và tầng truyền thông độc lập theo chuẩn công nghiệp.
+
+### Bổ sung 07/11/2026: Rà soát bố cục prototype Anh
+- Người dùng cung cấp ảnh và yêu cầu rà toàn bộ trang, nhóm lại mật khẩu/xác nhận và căn các khung ngay hàng.
+- Codex tổ chức lại FXML theo nhóm đăng nhập/cá nhân; thêm lưới thích ứng dùng chung cho form và bộ lọc; chỉnh nút, nhãn, lỗi mẫu, ngày sinh và tiêu đề bảng.
+- Kiểm tra runtime đạt 574 assertion; xuất và xem ảnh rà 14 trang ở desktop/cửa sổ nhỏ, cập nhật 22 ảnh báo cáo. Chưa thay thế kiểm tra bàn phím/thao tác tay hoặc xác nhận cá nhân của sinh viên.
+- Ghi nhận chi tiết tại docs/v1/anh-layout-review.md. Hướng dẫn UI/UX Pro Max được dùng cho nhãn và vị trí lỗi.

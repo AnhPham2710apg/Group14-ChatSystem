@@ -6,14 +6,14 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.*;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 
 /** Controller for the Scene Builder editable account and user forms. */
 public final class AccountFormController {
-    @FXML private Label heading, helper, validation, result, passwordLabel, newPasswordLabel;
-    @FXML private VBox identityFields, usernameField, passwordFields, newPasswordFields, contactFields, fullNameField;
-    @FXML private HBox confirmPasswordRow, nameEmailRow, actions;
+    @FXML private Label heading, helper, validation, result, passwordLabel, currentPasswordLabel, identityHeading, profileHeading;
+    @FXML private VBox identityFields, usernameField, passwordFields, currentPasswordFields, contactFields, fullNameField, emailField, confirmPasswordRow, profileSection;
+    @FXML private GridPane passwordPair, nameEmailRow, demographics;
+    @FXML private FlowPane actions, navigationActions;
     @FXML private TextField username, fullName, email, address;
     @FXML private PasswordField password, confirmPassword;
     @FXML private DatePicker dateOfBirth;
@@ -50,12 +50,15 @@ public final class AccountFormController {
     @FXML private void initialize() {
         hide(secondaryAction);
         hide(tertiaryAction);
+        var dateFormat = java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu")
+            .withResolverStyle(java.time.format.ResolverStyle.STRICT);
+        dateOfBirth.setConverter(new javafx.util.converter.LocalDateStringConverter(dateFormat, dateFormat));
         gender.getItems().setAll("Khác / không cung cấp", "Nam", "Nữ");
         gender.getSelectionModel().selectFirst();
         switch (page) {
             case LOGIN -> {
                 heading.setText("Chào mừng bạn trở lại");
-                hide(nameEmailRow, contactFields, newPasswordFields, confirmPasswordRow);
+                hide(profileSection, identityHeading, currentPasswordFields, confirmPasswordRow);
                 hide(secondaryAction); secondaryAction.setText("Quên mật khẩu");
                 tertiaryAction.setVisible(true); tertiaryAction.setManaged(true);
                 primaryAction.setText("Đăng nhập");
@@ -64,22 +67,27 @@ public final class AccountFormController {
             }
             case REGISTER -> {
                 heading.setText("Tạo tài khoản");
-                hide(newPasswordFields); secondaryAction.setText("Về đăng nhập");
+                hide(currentPasswordFields); secondaryAction.setText("Về đăng nhập");
                 primaryAction.setText("Đăng ký"); helper.setText("Thông tin dưới đây là dữ liệu minh họa.");
             }
             case PROFILE -> {
                 heading.setText("Thông tin cá nhân");
                 username.setText("minhhoa01"); username.setEditable(false);
-                hide(passwordFields, newPasswordFields, confirmPasswordRow); secondaryAction.setText("Đổi mật khẩu");
+                hide(passwordPair, currentPasswordFields); secondaryAction.setText("Đổi mật khẩu");
+                identityHeading.setText("Tài khoản");
+                helper.setText("Tên đăng nhập được giữ cố định; bạn có thể cập nhật thông tin cá nhân bên dưới.");
+                sampleProfile();
                 primaryAction.setText("Lưu thông tin");
             }
             case USER_CREATE, USER_EDIT -> {
                 boolean edit = page == PreviewPage.USER_EDIT;
                 heading.setText(edit ? "Cập nhật người dùng minh họa" : "Thông tin tài khoản mới");
-                hide(newPasswordFields);
+                hide(currentPasswordFields);
                 if (edit) {
                     username.setText("minhhoa01"); username.setEditable(false);
-                    hide(passwordFields, newPasswordFields, confirmPasswordRow);
+                    hide(passwordPair, currentPasswordFields);
+                    identityHeading.setText("Tài khoản");
+                    sampleProfile();
                 }
                 secondaryAction.setText("Hủy"); hide(secondaryAction);
                 primaryAction.setText(edit ? "Lưu thông tin" : "Tạo người dùng");
@@ -87,22 +95,26 @@ public final class AccountFormController {
             case ADMIN_PASSWORD, CHANGE_PASSWORD -> {
                 boolean personal = page == PreviewPage.CHANGE_PASSWORD;
                 heading.setText(personal ? "Đổi mật khẩu của bạn" : "Tài khoản đích: minhhoa01");
-                hide(usernameField, nameEmailRow, contactFields);
+                hide(usernameField, profileSection, identityHeading);
+                passwordLabel.setText("Mật khẩu mới");
+                password.setPromptText("Nhập mật khẩu mới");
                 if (personal) {
-                    passwordLabel.setText("Mật khẩu hiện tại");
-                    newPasswordFields.setVisible(true); newPasswordFields.setManaged(true);
-                    newPasswordLabel.setText("Mật khẩu mới");
+                    currentPasswordFields.setVisible(true); currentPasswordFields.setManaged(true);
+                    currentPasswordLabel.setText("Mật khẩu hiện tại");
                     helper.setText("Nhập mật khẩu hiện tại và mật khẩu mới.");
                 } else {
                     passwordLabel.setText("Mật khẩu mới");
-                    hide(newPasswordFields);
+                    hide(currentPasswordFields);
                     helper.setText("Đổi mật khẩu cho tài khoản minh họa.");
                 }
                 primaryAction.setText("Cập nhật mật khẩu"); hide(secondaryAction);
             }
             case RESET_PASSWORD -> {
                 heading.setText("Yêu cầu đặt lại mật khẩu");
-                hide(fullNameField, contactFields, passwordFields, newPasswordFields, confirmPasswordRow);
+                hide(fullNameField, contactFields, passwordPair, currentPasswordFields, identityHeading, profileHeading);
+                nameEmailRow.getChildren().remove(emailField);
+                identityFields.getChildren().add(emailField);
+                hide(profileSection);
                 helper.setText("Nhập tên đăng nhập và email của tài khoản. Contract nhận diện này cần nhóm xác nhận.");
                 primaryAction.setText("Yêu cầu đặt lại"); secondaryAction.setText("Về đăng nhập");
             }
@@ -113,6 +125,11 @@ public final class AccountFormController {
                 ? "Xác nhận mật khẩu: nội dung chưa trùng khớp (minh họa)."
                 : page == PreviewPage.LOGIN ? "Thông tin đăng nhập: tên hoặc mật khẩu không đúng (minh họa)."
                 : "Email: kiểm tra lại thông tin (lỗi minh họa).");
+            ((VBox) validation.getParent()).getChildren().remove(validation);
+            VBox target = page == PreviewPage.LOGIN ? passwordFields
+                : page == PreviewPage.CHANGE_PASSWORD || page == PreviewPage.ADMIN_PASSWORD ? confirmPasswordRow
+                : (VBox) email.getParent();
+            target.getChildren().add(validation);
         } else {
             hide(validation);
         }
@@ -125,6 +142,18 @@ public final class AccountFormController {
                 || page == PreviewPage.PROFILE) {
             secondaryAction.setVisible(true); secondaryAction.setManaged(true);
         }
+        if (!secondaryAction.isManaged() && !tertiaryAction.isManaged()) hide(navigationActions);
+        if (helper.getText() == null || helper.getText().isBlank()) hide(helper);
+        PreviewLayout.configure(passwordPair, 2);
+        PreviewLayout.configure(nameEmailRow, 2);
+        PreviewLayout.configure(demographics, 2);
+    }
+
+    private void sampleProfile() {
+        fullName.setText("Người dùng minh họa");
+        email.setText("user01@example.test");
+        address.setText("TP. Hồ Chí Minh");
+        dateOfBirth.setValue(java.time.LocalDate.of(2005, 6, 15));
     }
 
     @FXML private void submit() {

@@ -2,37 +2,43 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.group14.preview.anh.AccountFormController"
-      spacing="16" stylesheets="@preview.css">
+      spacing="20" stylesheets="@preview.css" styleClass="account-form">
     <Label fx:id="heading" styleClass="section-title" wrapText="true" />
-    <VBox fx:id="identityFields" spacing="14">
-        <HBox spacing="16">
-            <VBox fx:id="usernameField" spacing="6" HBox.hgrow="ALWAYS"><Label text="Tên đăng nhập" /><TextField fx:id="username" promptText="Ví dụ: minhhoa01" /></VBox>
-            <VBox fx:id="passwordFields" spacing="6" HBox.hgrow="ALWAYS"><Label fx:id="passwordLabel" text="Mật khẩu" /><PasswordField fx:id="password" promptText="Nhập mật khẩu" /></VBox>
-        </HBox>
-        <VBox fx:id="newPasswordFields" spacing="6"><Label fx:id="newPasswordLabel" text="Mật khẩu mới" /><PasswordField fx:id="newPassword" promptText="Nhập mật khẩu mới" /></VBox>
-        <HBox fx:id="confirmPasswordRow" spacing="16">
-            <VBox spacing="6" HBox.hgrow="ALWAYS"><Label text="Xác nhận mật khẩu" /><PasswordField fx:id="confirmPassword" promptText="Nhập lại mật khẩu" /></VBox>
-            <Region HBox.hgrow="ALWAYS" />
-        </HBox>
-        <HBox fx:id="nameEmailRow" spacing="16">
-            <VBox fx:id="fullNameField" spacing="6" HBox.hgrow="ALWAYS"><Label text="Họ tên" /><TextField fx:id="fullName" promptText="Họ tên người dùng" /></VBox>
-            <VBox fx:id="emailField" spacing="6" HBox.hgrow="ALWAYS"><Label text="Email" /><TextField fx:id="email" promptText="user01@example.test" /></VBox>
-        </HBox>
+    <Label fx:id="helper" styleClass="caption" wrapText="true" />
+    <VBox fx:id="identityFields" spacing="14" styleClass="form-section">
+        <Label fx:id="identityHeading" text="Thông tin đăng nhập" styleClass="form-section-title" />
+        <VBox fx:id="usernameField" spacing="6"><Label text="Tên đăng nhập" labelFor="${username}" /><TextField fx:id="username" promptText="Ví dụ: minhhoa01" /></VBox>
+        <VBox fx:id="currentPasswordFields" spacing="6"><Label fx:id="currentPasswordLabel" text="Mật khẩu hiện tại" labelFor="${currentPassword}" /><PasswordField fx:id="currentPassword" promptText="Nhập mật khẩu hiện tại" /></VBox>
+        <GridPane fx:id="passwordPair" hgap="16" vgap="14">
+            <columnConstraints><ColumnConstraints percentWidth="50" /><ColumnConstraints percentWidth="50" /></columnConstraints>
+            <VBox fx:id="passwordFields" spacing="6" GridPane.columnIndex="0"><Label fx:id="passwordLabel" text="Mật khẩu" labelFor="${password}" /><PasswordField fx:id="password" promptText="Nhập mật khẩu" /></VBox>
+            <VBox fx:id="confirmPasswordRow" spacing="6" GridPane.columnIndex="1"><Label text="Xác nhận mật khẩu" labelFor="${confirmPassword}" /><PasswordField fx:id="confirmPassword" promptText="Nhập lại mật khẩu" /></VBox>
+        </GridPane>
+    </VBox>
+    <VBox fx:id="profileSection" spacing="14" styleClass="form-section">
+        <Label fx:id="profileHeading" text="Thông tin cá nhân" styleClass="form-section-title" />
+        <GridPane fx:id="nameEmailRow" hgap="16" vgap="14">
+            <columnConstraints><ColumnConstraints percentWidth="50" /><ColumnConstraints percentWidth="50" /></columnConstraints>
+            <VBox fx:id="fullNameField" spacing="6" GridPane.columnIndex="0"><Label text="Họ tên" labelFor="${fullName}" /><TextField fx:id="fullName" promptText="Họ tên người dùng" /></VBox>
+            <VBox fx:id="emailField" spacing="6" GridPane.columnIndex="1"><Label text="Email" labelFor="${email}" /><TextField fx:id="email" promptText="user01@example.test" /></VBox>
+        </GridPane>
         <VBox fx:id="contactFields" spacing="14">
-            <VBox spacing="6"><Label text="Địa chỉ" /><TextField fx:id="address" promptText="Địa chỉ liên hệ" /></VBox>
-            <HBox spacing="16">
-                <VBox spacing="6" HBox.hgrow="ALWAYS"><Label text="Ngày sinh" /><DatePicker fx:id="dateOfBirth" promptText="Ngày / tháng / năm" /></VBox>
-                <VBox spacing="6" HBox.hgrow="ALWAYS"><Label text="Giới tính" /><ComboBox fx:id="gender" maxWidth="Infinity" /></VBox>
-            </HBox>
+            <VBox spacing="6"><Label text="Địa chỉ" labelFor="${address}" /><TextField fx:id="address" promptText="Địa chỉ liên hệ" /></VBox>
+            <GridPane fx:id="demographics" hgap="16" vgap="14">
+                <columnConstraints><ColumnConstraints percentWidth="50" /><ColumnConstraints percentWidth="50" /></columnConstraints>
+                <VBox spacing="6" GridPane.columnIndex="0"><Label text="Ngày sinh" labelFor="${dateOfBirth}" /><DatePicker fx:id="dateOfBirth" promptText="Ngày / tháng / năm" maxWidth="Infinity" /></VBox>
+                <VBox spacing="6" GridPane.columnIndex="1"><Label text="Giới tính" labelFor="${gender}" /><ComboBox fx:id="gender" maxWidth="Infinity" /></VBox>
+            </GridPane>
         </VBox>
     </VBox>
-    <Label fx:id="helper" styleClass="caption" wrapText="true" />
     <Label fx:id="validation" styleClass="error" wrapText="true" />
-    <HBox fx:id="actions" spacing="8">
+    <Label fx:id="result" styleClass="notice" wrapText="true" />
+    <FlowPane fx:id="actions" hgap="8" vgap="8" styleClass="form-actions">
         <Button fx:id="primaryAction" styleClass="primary" onAction="#submit" />
         <Button text="Hủy" onAction="#cancel" />
+    </FlowPane>
+    <FlowPane fx:id="navigationActions" hgap="8" vgap="8" styleClass="form-navigation">
         <Button fx:id="secondaryAction" onAction="#secondary" />
         <Button fx:id="tertiaryAction" text="Tạo tài khoản" onAction="#tertiary" />
-    </HBox>
-    <Label fx:id="result" styleClass="notice" wrapText="true" />
+    </FlowPane>
 </VBox>

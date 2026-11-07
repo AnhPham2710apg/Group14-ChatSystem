@@ -34,6 +34,16 @@ public final class AnhPreviewCheck {
                                 "Visible button has no label on " + page + "/" + state));
                     }
                 }
+                for (PreviewPage page : PreviewPage.values()) {
+                    for (int width : new int[]{1000, 860, 700}) {
+                        controller.showPage(page, "Lỗi");
+                        root.resize(width, 660);
+                        for (int pass = 0; pass < 4; pass++) { root.applyCss(); root.layout(); }
+                        checkGrids(page, width);
+                        checkPair("password", "confirmPassword", width);
+                        checkPair("dateOfBirth", "gender", width);
+                    }
+                }
                 route(PreviewPage.USERS, "Thêm", PreviewPage.USER_CREATE);
                 route(PreviewPage.USERS, "Sửa", PreviewPage.USER_EDIT);
                 route(PreviewPage.USERS, "Xóa", PreviewPage.USER_DELETE);
@@ -62,7 +72,7 @@ public final class AnhPreviewCheck {
                     controller.showPage(page, "Có dữ liệu"); root.resize(860, 540); root.applyCss(); root.layout(); root.snapshot(null, null);
                     require(!root.lookupAll(".scroll-pane").isEmpty(), "Small-size preview has no scroll container");
                 }
-                System.out.println("PASS: " + checks + " assertions; 56 page/state combinations, 11 button routes, cancel/reset feedback, 14 small-size snapshots.");
+                System.out.println("PASS: " + checks + " assertions; 56 page/state combinations, 11 button routes, cancel/reset feedback, 14 small-size snapshots, 42 responsive layouts with paired-field geometry and labels.");
                 System.out.println("NOT COVERED: OS keyboard/Tab, manual interaction, backend, DB or email.");
             } catch (Throwable error) { failed.set(true); error.printStackTrace(); }
             finally { done.countDown(); }
@@ -86,6 +96,37 @@ public final class AnhPreviewCheck {
             if (!current.isVisible()) return false;
         }
         return true;
+    }
+    private static void checkPair(String firstId, String secondId, int width) {
+        var first = root.lookup("#" + firstId);
+        var second = root.lookup("#" + secondId);
+        if (first == null || second == null || !isShown(first) || !isShown(second)) return;
+        var a = first.localToScene(first.getBoundsInLocal());
+        var b = second.localToScene(second.getBoundsInLocal());
+        require(Math.abs(a.getWidth() - b.getWidth()) < 1.1, "Unequal paired input widths: " + firstId);
+        if (width == 1000) require(Math.abs(a.getMinY() - b.getMinY()) < 1.1, "Pair is not aligned: " + firstId);
+        if (width == 700) require(b.getMinY() > a.getMaxY(), "Narrow form did not stack: " + firstId);
+        for (var node : new javafx.scene.Node[]{first, second}) {
+            require(root.lookupAll(".label").stream().anyMatch(label -> label instanceof Label l && l.getLabelFor() == node),
+                "Input has no associated label: " + node.getId());
+        }
+    }
+    private static void checkGrids(PreviewPage page, int width) {
+        root.lookupAll("GridPane").stream().filter(javafx.scene.layout.GridPane.class::isInstance)
+            .map(javafx.scene.layout.GridPane.class::cast).filter(AnhPreviewCheck::isShown).forEach(grid -> {
+                var fields = grid.getChildren().stream().filter(node -> node.isManaged() && node.isVisible()).toList();
+                for (int i = 0; i < fields.size(); i++) {
+                    var a = fields.get(i).getBoundsInParent();
+                    require(a.getMinX() >= -1 && a.getMaxX() <= grid.getWidth() + 1,
+                        "Field exceeds grid: " + page + "/" + width);
+                    for (int j = i + 1; j < fields.size(); j++) {
+                        var b = fields.get(j).getBoundsInParent();
+                        require(Math.min(a.getMaxX(), b.getMaxX()) - Math.max(a.getMinX(), b.getMinX()) < 1
+                            || Math.min(a.getMaxY(), b.getMaxY()) - Math.max(a.getMinY(), b.getMinY()) < 1,
+                            "Overlapping field groups: " + page + "/" + width);
+                    }
+                }
+            });
     }
     private static void layout() { root.resize(1000,660); root.applyCss(); root.layout(); }
     private static void require(boolean condition, String message) { checks++; if (!condition) throw new AssertionError(message); }

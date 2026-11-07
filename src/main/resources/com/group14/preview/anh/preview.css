@@ -24,3 +24,17 @@
 .table-view { -fx-fixed-cell-size: 40; }
 .scroll-pane, .scroll-pane > .viewport { -fx-background-color: transparent; }
 .state-bar { -fx-padding: 0 0 8 0; }
+/* Form sections and filters share the same equal-column grid and vertical rhythm. */
+.form-section { -fx-padding: 16 0 0 0; -fx-border-color: -border-default transparent transparent transparent; -fx-border-width: 1 0 0 0; }
+.form-section-title { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -text-secondary; }
+.form-actions { -fx-padding: 16 0 0 0; -fx-border-color: -border-default transparent transparent transparent; -fx-border-width: 1 0 0 0; }
+.form-navigation { -fx-padding: 0; }
+.button { -fx-background-color: -surface-subtle; -fx-text-fill: -text-primary; -fx-border-color: -border-default; -fx-border-radius: 5; -fx-background-radius: 5; }
+.button:hover { -fx-background-color: derive(-surface-subtle, -5%); }
+.button.primary { -fx-background-color: -brand-primary; -fx-text-fill: white; -fx-border-color: -brand-primary; }
+.button.primary:hover { -fx-background-color: -brand-primary-hover; }
+.button.danger { -fx-background-color: -state-danger; -fx-text-fill: white; -fx-border-color: -state-danger; }
+.password-field { -fx-min-height: 36; }
+.table-view .column-header { -fx-min-height: 44; }
+.table-heading { -fx-font-size: 12px; -fx-font-weight: bold; -fx-alignment: CENTER_LEFT; }
+.table-view .column-header, .table-view .filler { -fx-pref-height: 44; }

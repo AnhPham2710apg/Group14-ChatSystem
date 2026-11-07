@@ -17,6 +17,7 @@ public final class AnhPreviewController {
     private final ListView<PreviewPage> navigation = new ListView<>();
     private final ComboBox<String> state = new ComboBox<>();
     private final Label feedback = new Label();
+    private final ScrollPane contentScroll = new ScrollPane(workspace);
     private PreviewPage page = PreviewPage.USERS;
 
     @FXML public void initialize() {
@@ -31,8 +32,8 @@ public final class AnhPreviewController {
         rail.getStyleClass().add("rail");
         rail.setPrefWidth(230); VBox.setVgrow(navigation, Priority.ALWAYS);
         root.setLeft(rail);
-        ScrollPane scroll = new ScrollPane(workspace); scroll.setFitToWidth(true);
-        workspace.getStyleClass().add("workspace"); root.setCenter(scroll);
+        contentScroll.setFitToWidth(true);
+        workspace.getStyleClass().add("workspace"); root.setCenter(contentScroll);
         state.getItems().addAll("Có dữ liệu", "Rỗng", "Lỗi", "Thành công"); state.setValue("Có dữ liệu");
         state.setAccessibleText("Trạng thái minh họa"); state.setOnAction(e -> render());
         navigation.getSelectionModel().selectedItemProperty().addListener((o,a,b) -> {
@@ -49,6 +50,7 @@ public final class AnhPreviewController {
 
     private void render() {
         workspace.getChildren().clear();
+        contentScroll.setVvalue(0);
         boolean error = state.getValue().equals("Lỗi");
         feedback.setText(error ? "Trạng thái lỗi minh họa: kiểm tra các trường được đánh dấu bên dưới."
             : state.getValue().equals("Thành công") ? "Trạng thái thành công minh họa. Chưa ghi dữ liệu hoặc gửi email."
@@ -56,6 +58,7 @@ public final class AnhPreviewController {
         feedback.getStyleClass().setAll("label", error ? "error" : state.getValue().equals("Thành công") ? "success" : "caption");
         feedback.setWrapText(true);
         HBox stateBar = new HBox(10, label("Trạng thái preview", "caption"), state);
+        stateBar.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         stateBar.getStyleClass().add("state-bar");
         workspace.getChildren().addAll(label(page.section(), "caption"),
             label(page.title(), "title"),
@@ -95,18 +98,20 @@ public final class AnhPreviewController {
     }
 
     private void users(VBox panel) {
-        panel.getChildren().addAll(new HBox(10, field("Tên hoặc username", text("Tìm người dùng")),
+        panel.getChildren().addAll(PreviewLayout.fields(3, field("Tên hoặc username", text("Tìm người dùng")),
             field("Trạng thái", combo("Tất cả", "ACTIVE", "LOCKED")),
             field("Sắp xếp", combo("Tên A–Z", "Tên Z–A", "Ngày tạo mới nhất", "Ngày tạo cũ nhất"))),
             label("Bộ lọc chỉ thể hiện bố cục V1; chưa truy vấn dữ liệu.", "caption"),
             table(new String[]{"Username", "Họ tên", "Email", "Trạng thái", "Ngày tạo"}, new String[][]{
                 {"minhhoa01", "Người dùng minh họa", "user01@example.test", "ACTIVE", "05/11/2026"},
                 {"minhhoa02", "Tài khoản kiểm tra", "user02@example.test", "LOCKED", "04/11/2026"}}),
+            label("Quản lý tài khoản", "form-section-title"),
             actions(go("Thêm",PreviewPage.USER_CREATE), go("Sửa",PreviewPage.USER_EDIT), go("Xóa",PreviewPage.USER_DELETE), go("Khóa / mở",PreviewPage.USER_LOCK)),
+            label("Tra cứu và bảo mật", "form-section-title"),
             actions(go("Đổi mật khẩu",PreviewPage.ADMIN_PASSWORD), go("Lịch sử login",PreviewPage.LOGIN_HISTORY), go("Danh sách bạn",PreviewPage.USER_FRIENDS)));
     }
     private void logins(VBox panel) {
-        panel.getChildren().addAll(new HBox(12, field("Phạm vi", combo("Tất cả tài khoản", "minhhoa01")),
+        panel.getChildren().addAll(PreviewLayout.fields(2, field("Phạm vi", combo("Tất cả tài khoản", "minhhoa01")),
             field("Thứ tự thời gian", combo("Mới nhất trước", "Cũ nhất trước"))),
             table(new String[]{"Thời gian", "Username", "Họ tên", "Kết quả"}, new String[][]{
                 {"05/11/2026 09:30", "minhhoa01", "Người dùng minh họa", "SUCCESS"},
@@ -118,9 +123,9 @@ public final class AnhPreviewController {
                 {"minhhoa02", "Bạn minh họa A", "Trực tuyến"}, {"minhhoa03", "Bạn minh họa B", "Ngoại tuyến"}}));
     }
     private void stats(VBox panel) {
-        panel.getChildren().addAll(new HBox(12, field("Tên", text("Lọc theo họ tên")),
-            field("Số bạn trực tiếp", combo("Bằng (=)", "Nhỏ hơn (<)", "Lớn hơn (>)")), field("Số lượng", text("0"))),
+        panel.getChildren().addAll(PreviewLayout.fields(2, field("Tên", text("Lọc theo họ tên")),
             field("Sắp xếp", combo("Tên A–Z", "Tên Z–A", "Ngày tạo mới nhất", "Ngày tạo cũ nhất")),
+            field("Số bạn trực tiếp", combo("Bằng (=)", "Nhỏ hơn (<)", "Lớn hơn (>)")), field("Số lượng", text("0"))),
             table(new String[]{"Username", "Họ tên", "Bạn trực tiếp", "Tính cả bạn của bạn", "Ngày tạo"}, new String[][]{
                 {"minhhoa01", "Người dùng minh họa", "2", "3", "05/11/2026"},
                 {"minhhoa02", "Tài khoản kiểm tra", "1", "2", "04/11/2026"}}),
@@ -132,11 +137,19 @@ public final class AnhPreviewController {
     }
     private TableView<List<String>> table(String[] headers, String[][] rows) {
         TableView<List<String>> table = new TableView<>();
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         for (int i=0; i<headers.length; i++) {
             final int column=i;
             TableColumn<List<String>,String> c=new TableColumn<>(headers[i]);
+            Label header = label(headers[i], "table-heading");
+            header.setMinWidth(0);
+            header.setMinHeight(34);
+            header.setPrefHeight(34);
+            header.prefWidthProperty().bind(c.widthProperty().subtract(20));
+            header.setTooltip(new Tooltip(headers[i]));
+            c.setText(null); c.setGraphic(header);
             c.setCellValueFactory(v -> new SimpleStringProperty(v.getValue().get(column)));
-            c.setPrefWidth(headers.length > 4 ? 138 : 175); table.getColumns().add(c);
+            c.setMinWidth(90); c.setPrefWidth(headers.length > 4 ? 138 : 175); table.getColumns().add(c);
         }
         if (!state.getValue().equals("Rỗng")) for (String[] row:rows) table.getItems().add(List.of(row));
         table.setPlaceholder(label("Chưa có dữ liệu phù hợp. Thử thay đổi bộ lọc.","caption"));
@@ -147,7 +160,7 @@ public final class AnhPreviewController {
     private VBox field(String title, Control control) {
         Label label=label(title,""); label.setLabelFor(control); control.setAccessibleText(title);
         control.setMaxWidth(Double.MAX_VALUE); VBox box=new VBox(6,label,control);
-        box.setMinWidth(100); HBox.setHgrow(box,Priority.ALWAYS); return box;
+        box.setMinWidth(0); HBox.setHgrow(box,Priority.ALWAYS); return box;
     }
     private TextField text(String prompt) { TextField f=new TextField(); f.setPromptText(prompt); return f; }
     private PasswordField password() { PasswordField p=new PasswordField(); p.setPromptText("Nhập mật khẩu"); return p; }

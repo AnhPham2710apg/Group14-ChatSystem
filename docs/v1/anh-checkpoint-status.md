@@ -45,3 +45,7 @@ Cập nhật kích thước theo phản hồi desktop: cửa sổ mặc định 
 3. Nhóm review tách bảng chặn, chuẩn hóa cặp bạn và chính sách giữ login khi xóa user. SQL nháp khác schema hiện tại, không phải migration và không dùng để thay script chung trước khi chốt.
 4. Sau khi chốt, tích hợp view vào Admin/User và kiểm tra runtime ứng dụng thật; hoàn thiện DDL trên DB sạch. Đây là phần sau checkpoint draft.
 5. Commit phần mình xác nhận bằng tài khoản cá nhân, chụp ảnh Git/hội thoại thật, tự ghi phần học được và gửi nội dung/ảnh cho Minh ghép báo cáo. Không coi ảnh render UI là minh chứng hội thoại AI hoặc commit.
+
+## Cập nhật bố cục 07/11
+
+Đã tổ chức lại các nhóm trường, căn lưới bằng nhau, tách thao tác chính/chuyển trang và rà 14 trang. Kiểm tra mới đạt 574 assertion, gồm 42 bố cục ở ba mức rộng. Chi tiết và giới hạn tại [anh-layout-review.md](anh-layout-review.md); 22 ảnh hiện tại đã render lại.
