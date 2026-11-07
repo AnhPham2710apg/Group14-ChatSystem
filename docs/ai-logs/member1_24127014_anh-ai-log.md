@@ -68,3 +68,11 @@
 1. **Làm chủ kỹ thuật Bảo mật mạng trong Java:** Hiểu sâu bản chất bắt tay TLS (TLS Handshake), cách quản lý chứng chỉ số bằng Java Keystore (`.p12`) thay vì chỉ code Socket truyền văn bản trần (Plaintext) như bài tập cơ bản.
 2. **Nâng cao năng lực Quản trị CSDL PostgreSQL:** Biết cách khai thác tính năng tìm kiếm văn bản toàn phần (Full-Text Search) với `tsvector` và chỉ mục `GIN`, hiểu cách viết câu truy vấn đệ quy cho mạng xã hội bạn bè.
 3. **Tư duy Kiến trúc Hệ thống:** Biết cách tách bạch các tầng cấu hình, tầng bảo mật và tầng truyền thông độc lập theo chuẩn công nghiệp.
+
+### 07/11/2026 — Hỗ trợ task #47: thiết kế DB miền A
+- Công cụ: OpenAI Codex trên Codex Desktop; model phiên hiện tại GPT-6.1-sol.
+- Yêu cầu: thực hiện kế hoạch hoàn thiện miền A từ PR #37, tách nhánh và chuẩn bị review B/C.
+- AI hỗ trợ: rà contract/DDL/UI và dev f2e9a14; tạo bảng đối chiếu, phương án A1–A8, ERD/dictionary, DDL nháp và SQL check. Các phương án chưa có xác nhận của nhóm.
+- Kiểm chứng do Codex thực hiện: SQL trên PostgreSQL 17.7 thử riêng; tạo schema COMMIT, check ROLLBACK, tắt server; không dùng DB dự án. Chưa xác nhận PostgreSQL 16, concurrency hoặc nghiệp vụ V2.
+- Chi tiết: docs/v1/domain-a-review.md. Khoa/Minh và Anh cần xác nhận các lựa chọn trước tích hợp #51.
+- Ảnh hội thoại thật và phần tự đánh giá: Anh tự bổ sung sau khi đối chiếu; không khai nội dung AI viết thay là trải nghiệm cá nhân đã xác nhận.
