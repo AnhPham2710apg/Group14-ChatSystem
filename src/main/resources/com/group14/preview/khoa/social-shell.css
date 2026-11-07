@@ -1,0 +1,4 @@
+@import "../../user/styles/social-preview.css";
+.preview-rail { -fx-background-color: #0f4f4c; -fx-padding: 16 10; -fx-pref-width: 96; -fx-alignment: top-center; }
+.preview-rail-button { -fx-background-color: transparent; -fx-text-fill: white; -fx-font-size: 11px; -fx-padding: 10 5; }
+.preview-rail-button:hover, .preview-rail-button:focused { -fx-background-color: rgba(255,255,255,0.16); }

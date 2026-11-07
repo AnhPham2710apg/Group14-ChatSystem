@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.group14.user.controllers.SocialPreviewController" stylesheets="@../styles/social-preview.css" styleClass="social-root">
+    <top>
+        <VBox spacing="12" styleClass="social-header">
+            <Label text="Bạn bè" styleClass="social-title"/>
+            <Label text="Bản xem trước V1 · Tất cả tài khoản và thao tác đều là minh họa" wrapText="true" styleClass="social-muted"/>
+            <HBox spacing="6" styleClass="social-tabs">
+                <Button fx:id="friendsButton" text="Bạn bè" onAction="#showFriends" styleClass="social-tab"/>
+                <Button fx:id="requestsButton" text="Lời mời" onAction="#showRequests" styleClass="social-tab"/>
+                <Button fx:id="searchButton" text="Tìm người" onAction="#showSearch" styleClass="social-tab"/>
+            </HBox>
+        </VBox>
+    </top>
+    <center>
+        <VBox spacing="12" styleClass="social-content">
+            <Label fx:id="sectionTitle" styleClass="social-section-title"/>
+            <Label fx:id="sectionHint" wrapText="true" styleClass="social-muted"/>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <TextField fx:id="queryField" accessibleText="Tìm theo tên hoặc tên đăng nhập" HBox.hgrow="ALWAYS"/>
+                <HBox fx:id="statusFilterBox" spacing="8" alignment="CENTER_LEFT">
+                    <Label text="Trạng thái"/>
+                    <ComboBox fx:id="statusFilter" accessibleText="Lọc bạn bè theo trạng thái" prefWidth="145"/>
+                </HBox>
+            </HBox>
+            <ListView fx:id="peopleList" accessibleText="Danh sách người dùng mẫu" styleClass="social-people-list" VBox.vgrow="ALWAYS"/>
+            <Label fx:id="feedbackLabel" wrapText="true" styleClass="social-feedback"/>
+        </VBox>
+    </center>
+</BorderPane>
