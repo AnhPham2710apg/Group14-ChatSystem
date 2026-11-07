@@ -64,7 +64,20 @@
 
 ---
 
+### Phiên làm việc #004: Checkpoint V1 phần A và cấu hình JavaFX
+- **Ngày:** 05/11/2026; công cụ OpenAI Codex trong Codex Desktop.
+- **Yêu cầu:** làm các việc độc lập của Anh trong tuần; cấu hình JavaFX tương thích dev; review local theo đề; tách form FXML; tổng hợp và chuẩn bị thay đổi để review qua PR.
+- **AI hỗ trợ:** ma trận màn hình, contract/ERD và SQL nháp miền A; gallery JavaFX 14 trang, form tài khoản FXML dùng lại, script build/chạy và kiểm tra; tài liệu bàn giao và ảnh JavaFX snapshot tự động.
+- **Kiểm chứng:** Maven build thành công trên nền dev 6724f6d; kiểm tra JavaFX 159 assertion đạt. SQL nháp đã chạy trong cluster PostgreSQL 17.7 riêng, rollback dữ liệu kiểm tra và tắt server. Chưa xác nhận PostgreSQL 16, kiểm tra bàn phím qua hệ điều hành hoặc nghiệp vụ V2.
+- **Minh chứng:** nhật ký thao tác tại [2026-11-05-independent-v1.md](../ai-evidence/member1_24127014/2026-11-05-independent-v1.md); ảnh prototype trong docs/v1/screenshots/anh là ảnh render tự động. Ảnh hội thoại/Git thật và phần tự đọc, tự kiểm chứng, bài học cá nhân cần Anh bổ sung; chưa có xác nhận thay sinh viên.
+
 ## BẢN THÂN TÔI ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ SỬ DỤNG AI?
 1. **Làm chủ kỹ thuật Bảo mật mạng trong Java:** Hiểu sâu bản chất bắt tay TLS (TLS Handshake), cách quản lý chứng chỉ số bằng Java Keystore (`.p12`) thay vì chỉ code Socket truyền văn bản trần (Plaintext) như bài tập cơ bản.
 2. **Nâng cao năng lực Quản trị CSDL PostgreSQL:** Biết cách khai thác tính năng tìm kiếm văn bản toàn phần (Full-Text Search) với `tsvector` và chỉ mục `GIN`, hiểu cách viết câu truy vấn đệ quy cho mạng xã hội bạn bè.
 3. **Tư duy Kiến trúc Hệ thống:** Biết cách tách bạch các tầng cấu hình, tầng bảo mật và tầng truyền thông độc lập theo chuẩn công nghiệp.
+
+### Bổ sung 07/11/2026: Rà soát bố cục prototype Anh
+- Người dùng cung cấp ảnh và yêu cầu rà toàn bộ trang, nhóm lại mật khẩu/xác nhận và căn các khung ngay hàng.
+- Codex tổ chức lại FXML theo nhóm đăng nhập/cá nhân; thêm lưới thích ứng dùng chung cho form và bộ lọc; chỉnh nút, nhãn, lỗi mẫu, ngày sinh và tiêu đề bảng.
+- Kiểm tra runtime đạt 574 assertion; xuất và xem ảnh rà 14 trang ở desktop/cửa sổ nhỏ, cập nhật 22 ảnh báo cáo. Chưa thay thế kiểm tra bàn phím/thao tác tay hoặc xác nhận cá nhân của sinh viên.
+- Ghi nhận chi tiết tại docs/v1/anh-layout-review.md. Hướng dẫn UI/UX Pro Max được dùng cho nhãn và vị trí lỗi.
