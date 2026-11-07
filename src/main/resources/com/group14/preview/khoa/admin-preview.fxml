@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.group14.preview.khoa.AdminPreviewController" stylesheets="@admin-preview.css">
+ <left><VBox prefWidth="220" spacing="8" styleClass="preview-nav"><children>
+ <Label text="QUẢN TRỊ" styleClass="preview-brand"/><Label text="Chat System · Nhóm 14" styleClass="preview-subtitle"/><Separator/>
+ <Button text="Nhóm chat" maxWidth="Infinity" styleClass="preview-nav-button" onAction="#showGroups"/>
+ <Button text="Báo cáo spam" maxWidth="Infinity" styleClass="preview-nav-button" onAction="#showReports"/>
+ <Button text="Đăng ký mới" maxWidth="Infinity" styleClass="preview-nav-button" onAction="#showRegistrations"/>
+ <Button text="Hoạt động" maxWidth="Infinity" styleClass="preview-nav-button" onAction="#showActivity"/>
+ <Button text="Biểu đồ đăng ký" maxWidth="Infinity" styleClass="preview-nav-button" onAction="#showRegistrationsChart"/>
+ <Button text="Biểu đồ hoạt động" maxWidth="Infinity" styleClass="preview-nav-button" onAction="#showActivityChart"/>
+ </children></VBox></left>
+ <center><VBox spacing="12"><padding><Insets top="24" right="24" bottom="24" left="24"/></padding><children>
+ <Label text="BẢN XEM TRƯỚC V1 · DỮ LIỆU MINH HỌA" styleClass="preview-notice"/>
+ <Label fx:id="pageTitle" styleClass="preview-title"/>
+ <Label text="Các điều khiển bên dưới phục vụ xem bố cục; chưa kết nối cơ sở dữ liệu." styleClass="preview-hint"/>
+ <StackPane fx:id="content" VBox.vgrow="ALWAYS"/>
+ </children></VBox></center></BorderPane>

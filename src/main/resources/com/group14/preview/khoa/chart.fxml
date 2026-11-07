@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.chart.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" spacing="14" styleClass="preview-panel"><children><HBox alignment="CENTER_LEFT" spacing="10"><Label text="Chọn năm"/><ComboBox fx:id="yearChoice"/><Label text="Số liệu minh họa"/></HBox><BarChart fx:id="chart" animated="false" legendVisible="false" VBox.vgrow="ALWAYS"><xAxis><CategoryAxis label="Tháng"/></xAxis><yAxis><NumberAxis forceZeroInRange="true"/></yAxis></BarChart></children></VBox>

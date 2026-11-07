@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" spacing="12" styleClass="preview-panel">
+ <children>
+  <HBox alignment="CENTER_LEFT" spacing="10"><Label text="Từ ngày"/><DatePicker prefWidth="160"/><Label text="Đến ngày"/><DatePicker prefWidth="160"/></HBox>
+  <HBox alignment="CENTER_LEFT" spacing="10"><TextField promptText="Tên đăng nhập" prefWidth="220"/><Label text="Sắp xếp"/><ComboBox fx:id="reportSort" prefWidth="180"/></HBox>
+  <VBox fx:id="tableSlot" VBox.vgrow="ALWAYS"/>
+  <HBox fx:id="actionSlot" spacing="10"/>
+ </children>
+</VBox>

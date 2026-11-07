@@ -55,6 +55,9 @@
 > Repo hiện còn ở giai đoạn starter; một số controller và tính năng chưa hoàn thiện. Bảng trên mô tả file hiện có, không khẳng định các chức năng đã chạy đủ.
 
 ## 4. HƯỚNG DẪN KHỞI CHẠY HỆ THỐNG
+
+**Cấu hình JavaFX dùng chung:** JDK 21 + JavaFX 21.0.2. Xem [JAVAFX-SETUP.md](docs/JAVAFX-SETUP.md) để chạy bằng SDK Windows hoặc Maven. Maven có các profile `user`, `admin`, `anh-preview`: `mvn -Puser javafx:run`, `mvn -Padmin javafx:run`, `mvn -Panh-preview javafx:run`. Prototype phần A: `scripts/run-anh-preview.bat`; chưa yêu cầu DB/server.
+
 1. **Khởi tạo Database PostgreSQL:**
    - Tạo database `chat_system_group14` trên PostgreSQL.
    - Chạy script `script/01_create_database_postgres.sql` để tạo 7 bảng hiện có.
