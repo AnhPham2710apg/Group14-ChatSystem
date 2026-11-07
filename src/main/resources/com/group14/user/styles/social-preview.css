@@ -1,0 +1,20 @@
+@import "user-style.css";
+.social-root { -fx-background-color: -surface-app; }
+.social-header { -fx-background-color: -surface-panel; -fx-padding: 24 28 12 28; -fx-border-color: -border-default; -fx-border-width: 0 0 1 0; }
+.social-title { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: -text-primary; }
+.social-section-title { -fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: -text-primary; }
+.social-muted { -fx-text-fill: -text-secondary; -fx-font-size: 12px; }
+.social-tabs { -fx-background-color: -surface-app; -fx-background-radius: 10; -fx-padding: 4; }
+.social-tab { -fx-background-color: transparent; -fx-text-fill: -text-secondary; -fx-background-radius: 8; -fx-padding: 8 13; }
+.social-tab:hover { -fx-background-color: -surface-subtle; }
+.social-tab-active { -fx-background-color: -surface-panel; -fx-text-fill: -brand-primary; -fx-font-weight: bold; }
+.social-content { -fx-padding: 20 28 24 28; }
+.social-people-list .list-cell { -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-width: 0 0 1 0; -fx-padding: 12; }
+.social-people-list .list-cell:empty { -fx-background-color: transparent; -fx-border-width: 0; }
+.social-name { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: -text-primary; }
+.social-action { -fx-background-color: -surface-subtle; -fx-text-fill: -text-primary; -fx-padding: 7 10; }
+.social-action:hover { -fx-background-color: derive(-surface-subtle, -5%); }
+.social-danger { -fx-text-fill: -state-danger; }
+.social-feedback { -fx-text-fill: -brand-primary; -fx-font-size: 12px; }
+.social-field-label { -fx-font-weight: bold; -fx-text-fill: -text-primary; }
+.spam-content { -fx-padding: 8 0; }

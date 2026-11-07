@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.group14.user.controllers.SpamReportDialogController" spacing="12" prefWidth="400" styleClass="spam-content">
+    <Label text="Người bị báo cáo" styleClass="social-field-label"/>
+    <Label fx:id="personLabel" wrapText="true"/>
+    <Label text="Lý do (minh họa)" styleClass="social-field-label"/>
+    <TextArea fx:id="reasonField" promptText="Mô tả lý do báo cáo" prefRowCount="4" wrapText="true"/>
+    <Label text="Bản xem trước không gửi báo cáo đến server." wrapText="true" styleClass="social-muted"/>
+</VBox>
