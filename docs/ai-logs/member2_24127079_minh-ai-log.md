@@ -15,7 +15,9 @@
 | **#001** | 2026-11-04 21:17–22:07 | Claude Code (Opus 5.5) điều phối + Codex CLI (gpt-6.1-terra, effort high) qua Orca | Làm lại giao diện chat User (#25, #26), review chéo và sửa lỗi | [T1-task](../ai-evidence/member2_24127079/T1-task.md), [T1-result](../ai-evidence/member2_24127079/T1-result.md), [T2-task](../ai-evidence/member2_24127079/T2-task.md), [T2-result](../ai-evidence/member2_24127079/T2-result.md), [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-04-prompts.md) |
 | **#002** | 2026-11-04 22:12 | Claude Code (Opus 5.5) | Hoàn tất CI build check (#31), lập lộ trình học | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-04-prompts.md), PR #35 |
 | **#003** | 2026-11-04 21:02–21:13 | Claude Code (Opus 5.5) | Đọc quy định AI của môn, thiết lập quy trình làm việc với AI, xem tiến độ issue | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-04-prompts.md) |
-| **#004** | 2026-11-04 23:52–23:57; 2026-11-05 20:42 | Claude Code (Opus 5.5) | Giải thích lộ trình học, soạn tài liệu học `LEARNING-GUIDE.md`, cập nhật AI log | [LEARNING-GUIDE](../ai-evidence/member2_24127079/LEARNING-GUIDE.md), [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-04-05-prompts.md) |
+| **#004** | 2026-11-04 23:52–23:57; 2026-11-05 20:42–21:09 | Claude Code (Opus 5.5) | Giải thích lộ trình học, soạn tài liệu học `LEARNING-GUIDE.md`, cập nhật AI log | [LEARNING-GUIDE](../ai-evidence/member2_24127079/LEARNING-GUIDE.md), [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-04-05-prompts.md) |
+| **#005** | 2026-11-07 21:01–21:19 | Claude Code (Opus 5.5) | Đối chiếu tiến độ với đề và kế hoạch họp, xem UI nhánh của Khoa và kiểm tra xung đột | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md) |
+| **#006** | 2026-11-09 02:06–02:33 | Claude Code (Opus 5.5) điều phối + Codex CLI (gpt-6.1-sol, effort medium) qua Orca | Thiết kế DB miền C (#49), xác nhận inventory C (#44) | [T3-task](../ai-evidence/member2_24127079/T3-task.md), [T3-result](../ai-evidence/member2_24127079/T3-result.md), [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md), PR #55 |
 
 ---
 
@@ -76,7 +78,7 @@
 - **Nội dung sinh viên tự thực hiện & kiểm chứng:** Minh cung cấp thông báo và PDF của thầy; chọn quy tắc dùng skill (thêm taste skill, luôn bật caveman và ponytail); đối chiếu tiến độ với GitHub Project.
 
 ### Phiên làm việc #004: Tài liệu học theo lộ trình
-- **Thời gian truy cập:** 2026-11-04, 23:52–23:57 và 2026-11-05, 20:42 (giờ Việt Nam; mốc giờ lấy từ transcript).
+- **Thời gian truy cập:** 2026-11-04, 23:52–23:57 và 2026-11-05, 20:42–21:09 (giờ Việt Nam; mốc giờ lấy từ transcript).
 - **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5, CLI trên Windows.
 - **Mục đích sử dụng:** Giải thích từng mục trong `LEARNING-PATH.md` dựa trên code thật của dự án để Minh tự học, chuẩn bị vấn đáp V1 và nền cho V2; cập nhật AI log.
 - **Câu prompt đã dùng:**
@@ -87,10 +89,40 @@
   - `LEARNING-GUIDE.md`: giải thích mục 1.1–2.5 kèm số dòng code trong `MainChatController.java`, `main-chat.fxml`, `user-style.css`, `ci.yml`, `TLSUtil.java`; ví dụ mẫu (cell factory, server echo đa luồng, DDL `messages`, `PreparedStatement`, lệnh `keytool`). Ví dụ Giai đoạn 2 là code minh họa, chưa chạy thử.
   - AI phát hiện số bo góc bong bóng trong `LEARNING-PATH.md` (`16 16 4 16`) không khớp CSS hiện tại (`18 18 6 18`, `18 18 18 6`).
   - Mục phiên #004 trong log này và file lịch sử prompt.
+  - Mục tự đánh giá: AI hỏi Minh bằng câu hỏi lựa chọn, rồi chép lại đúng các ý Minh chọn/gõ, chỉ sửa chính tả; không thêm ý (21:07–21:09, prompt ở [session-2026-11-07-09-prompts.md](../ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md)).
 - **Nội dung sinh viên tự thực hiện & kiểm chứng:**
   - Minh yêu cầu tài liệu học và tự đọc `LEARNING-GUIDE.md`; Minh tự khai báo đã học xong ngày 2026-11-05.
   - Minh chưa tự làm bài tập thực hành nào trong `LEARNING-PATH.md`.
 - **Minh chứng:** [LEARNING-GUIDE.md](../ai-evidence/member2_24127079/LEARNING-GUIDE.md); [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-04-05-prompts.md).
+
+### Phiên làm việc #005: Rà tiến độ V1 và UI của Khoa
+- **Thời gian truy cập:** 2026-11-07, 21:01–21:19 (giờ Việt Nam; mốc giờ lấy từ transcript).
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5, CLI trên Windows.
+- **Mục đích sử dụng:** Xác định việc cần chuẩn bị cho checkpoint 08/11; đối chiếu phần của Minh với đề V1 và thông báo AI của thầy; xem UI Admin/Bạn bè của Khoa và kiểm tra xung đột với UI chat.
+- **Câu prompt đã dùng:** 6 prompt 21:01–21:19 trong [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Danh sách việc trước checkpoint và việc cần chốt trong họp (trả lời trong chat, không tạo file).
+  - Bảng đối chiếu mục 11–12 của đề với ảnh `c01`–`c16`; chỉ ra 2 chỗ lệch (11h "chỉnh" chưa gọi LLM; 11f/g chưa cuộn tới tin) và phần hồ sơ còn thiếu.
+  - Kiểm tra xung đột bằng `git merge-tree` giữa `dev` và nhánh của Khoa/Anh: không xung đột với file của Minh; nêu 2 điểm thiết kế cần thống nhất (`social-preview.css` import `user-style.css`; hai thanh điều hướng User chưa nối).
+  - Chạy 2 bản preview của Khoa trong worktree tạm (dùng JavaFX bản `-win` vì SDK trong `lib/` thiếu DLL native).
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:** Minh xem trực tiếp 2 cửa sổ preview của Khoa. Không có thay đổi code.
+
+### Phiên làm việc #006: Thiết kế DB miền C (#49) và inventory C (#44)
+- **Thời gian truy cập:** 2026-11-09, 02:06–02:33 (giờ Việt Nam; mốc giờ lấy từ transcript).
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5 (CLI trên Windows, điều phối, viết spec, review); Codex CLI, model gpt-6.1-sol, effort medium (worker do Orca giao, viết tài liệu và SQL).
+- **Mục đích sử dụng:** Làm task con #49 (contract, ERD, dictionary, SQL nháp miền C) và #44 (xác nhận C01–C08, điểm nối với Anh/Khoa); đưa log AI vào `dev`.
+- **Câu prompt đã dùng:**
+  > "cập nhật task mới của tôi và thực hiện tiếp tục V1"
+  > Minh chọn: mô hình bảng `conversations`; worker Codex gpt-6.1-sol medium; được push và mở PR cho log AI và thiết kế miền C.
+  > Spec giao Codex: [T3-task.md](../ai-evidence/member2_24127079/T3-task.md).
+- **Nội dung do AI tạo ra:**
+  - Claude: spec T3; nhánh `docs/minh-ai-log` và PR #54 (cherry-pick 5 commit log); review diff T3, bỏ `results/T3.md` khỏi commit; PR #55; mục #005, #006 trong log này.
+  - Codex (T3): `docs/v1/data-contract-c.md`, `docs/v1/schema-c-draft.sql`, `docs/v1/schema-c-check.sql`, mục "Xác nhận inventory C (Minh) — #44" trong `docs/v1/coordination-checklist.md` (xem [T3-result.md](../ai-evidence/member2_24127079/T3-result.md)).
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh chọn mô hình DB, model worker và phạm vi được push; duyệt hook Codex để worker chạy được.
+  - Đã kiểm chứng tự động (Claude chạy lại): PostgreSQL 16.15 trong Docker `postgres:16`, `schema-c-draft.sql` exit 0, `schema-c-check.sql` exit 0 với 8 dòng PASS.
+  - Chưa kiểm chứng: ghép vào script chung (chờ #45/#50), điểm nối với Anh/Khoa (chưa ai xác nhận), chạy UI.
+- **Minh chứng:** [T3-task.md](../ai-evidence/member2_24127079/T3-task.md), [T3-result.md](../ai-evidence/member2_24127079/T3-result.md), [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md), PR #54, PR #55.
 
 ---
 
