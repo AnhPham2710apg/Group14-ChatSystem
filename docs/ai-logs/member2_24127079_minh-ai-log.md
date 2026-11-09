@@ -18,6 +18,7 @@
 | **#004** | 2026-11-04 23:52–23:57; 2026-11-05 20:42–21:09 | Claude Code (Opus 5.5) | Giải thích lộ trình học, soạn tài liệu học `LEARNING-GUIDE.md`, cập nhật AI log | [LEARNING-GUIDE](../ai-evidence/member2_24127079/LEARNING-GUIDE.md), [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-04-05-prompts.md) |
 | **#005** | 2026-11-07 21:01–21:19 | Claude Code (Opus 5.5) | Đối chiếu tiến độ với đề và kế hoạch họp, xem UI nhánh của Khoa và kiểm tra xung đột | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md) |
 | **#006** | 2026-11-09 02:06–02:33 | Claude Code (Opus 5.5) điều phối + Codex CLI (gpt-6.1-sol, effort medium) qua Orca | Thiết kế DB miền C (#49), xác nhận inventory C (#44) | [T3-task](../ai-evidence/member2_24127079/T3-task.md), [T3-result](../ai-evidence/member2_24127079/T3-result.md), [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md), PR #55 |
+| **#007** | 2026-11-09 02:43–08:45 | Claude Code (Opus 5.5) điều phối + Codex CLI (gpt-6.1-sol, effort medium) qua Orca | Giải thích ERD, chốt quy tắc vào lại nhóm, README mục 4.2, nút AI chỉnh câu (11h), script ZIP và khung báo cáo | [T4-task](../ai-evidence/member2_24127079/T4-task.md), [T4-result](../ai-evidence/member2_24127079/T4-result.md), [T5-task](../ai-evidence/member2_24127079/T5-task.md), [T5-result](../ai-evidence/member2_24127079/T5-result.md), [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md), PR #55, #56, #57 |
 
 ---
 
@@ -123,6 +124,21 @@
   - Đã kiểm chứng tự động (Claude chạy lại): PostgreSQL 16.15 trong Docker `postgres:16`, `schema-c-draft.sql` exit 0, `schema-c-check.sql` exit 0 với 8 dòng PASS.
   - Chưa kiểm chứng: ghép vào script chung (chờ #45/#50), điểm nối với Anh/Khoa (chưa ai xác nhận), chạy UI.
 - **Minh chứng:** [T3-task.md](../ai-evidence/member2_24127079/T3-task.md), [T3-result.md](../ai-evidence/member2_24127079/T3-result.md), [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md), PR #54, PR #55.
+
+### Phiên làm việc #007: ERD, README, AI chỉnh câu, đóng gói ZIP và khung báo cáo
+- **Thời gian truy cập:** 2026-11-09, 02:43–08:45 (giờ Việt Nam; mốc giờ lấy từ transcript).
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5 (CLI trên Windows, điều phối, review, viết README/log); Codex CLI, model gpt-6.1-sol, effort medium (2 worker do Orca giao: T4, T5).
+- **Mục đích sử dụng:** Hiểu ERD miền C và chốt quy tắc vào lại nhóm; điền README mục 4.2; bổ sung phần "chỉnh" của đề mục 11h; script đóng gói ZIP V1 (#30) và khung báo cáo (#27); nhờ Anh/Khoa review và xác nhận.
+- **Câu prompt đã dùng:** 9 prompt 02:43–08:32 trong [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md); spec [T4-task.md](../ai-evidence/member2_24127079/T4-task.md), [T5-task.md](../ai-evidence/member2_24127079/T5-task.md).
+- **Nội dung do AI tạo ra:**
+  - Claude: giải thích ERD (trong chat); ghi lựa chọn "vào lại nhóm chỉ thấy tin từ lúc vào lại" vào `docs/v1/data-contract-c.md`, sửa link bằng chứng (PR #55); README mục 4.2 tổng hợp từ log; comment tag Anh/Khoa trên PR #54–#57; spec T4, T5; review và mở PR #56, #57; mục #007 này.
+  - Codex (T4): nút và dialog "AI chỉnh câu" trong `main-chat.fxml`, `MainChatController.java` (`handleRewriteMessage()`), `user-style.css`; ảnh `c17`, `c18`. Sau review của Claude sửa thiếu dấu câu ở bản "Lịch sự".
+  - Codex (T5): `scripts/package-v1.ps1`, `docs/v1/git-commits/README.md`, `docs/v1/report/BaoCao-V1-khung.md` (chỉ khung, bảng dữ kiện và chỗ trống, không viết nội dung báo cáo), `.gitignore`.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh chọn quy tắc vào lại nhóm, yêu cầu tag Anh/Khoa và giao làm các task còn lại.
+  - Đã kiểm chứng tự động (Claude chạy lại): T4 biên dịch 23 file bằng `javac` 25 `--release 21`, exit 0 (máy không có JDK 21; CI Java 21 kiểm lại trên PR); xem trực quan ảnh c17/c18. T5 `package-v1.ps1 -DryRun` exit 0; chạy thật khi thiếu báo cáo/ảnh git exit 1.
+  - Chưa kiểm chứng: harness JavaFX và đóng gói ZIP đầy đủ do worker chạy (output trong T4/T5-result); phím Tab vật lý; nội dung báo cáo và ảnh commit chưa có.
+- **Minh chứng:** [T4-task](../ai-evidence/member2_24127079/T4-task.md), [T4-result](../ai-evidence/member2_24127079/T4-result.md), [T5-task](../ai-evidence/member2_24127079/T5-task.md), [T5-result](../ai-evidence/member2_24127079/T5-result.md), [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md), PR #55, #56, #57.
 
 ---
 

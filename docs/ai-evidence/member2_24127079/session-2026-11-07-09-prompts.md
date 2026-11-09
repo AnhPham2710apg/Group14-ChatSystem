@@ -22,3 +22,17 @@
 | 2026-11-05 21:07 | học được FXML gắn controller, visible và managed, PreparedStatement |
 | 2026-11-05 21:08 | nên điền gì cho các mục đó, các mục nào cần điền bạn hãy hỏi tôi |
 | 2026-11-05 21:09 | trả lời bằng câu hỏi nhập submit đi (Minh chọn: 4 kỹ năng; tự làm ước 2-3 ngày; chưa làm bài tập; không chụp ảnh chat) |
+
+**Phiên #007 (2026-11-09):**
+
+| Ngày giờ | Prompt |
+|---|---|
+| 2026-11-09 02:43 | ERD hoàn thành chưa |
+| 2026-11-09 02:44 | Giải thích về ERD cho tôi |
+| 2026-11-09 08:15 | vậy theo bạn thì nên dùng cả 2 làm bảng chính ko |
+| 2026-11-09 08:16 | còn vào lại nhóm nhiều lận thì chưa có trường cho nó đúng không |
+| 2026-11-09 08:17 | chỉ thấy tin từ lúc vào lại |
+| 2026-11-09 08:19 | còn gì nữa không |
+| 2026-11-09 08:21 | nêu tag 2 bạn trong comment của commit đi, làm tất cả task còn lại |
+| 2026-11-09 08:32 | check tiến độ |
+| (gửi giữa lượt, không có mốc riêng) | nếu chưa accept hook thì tự accept giúp tôi |
