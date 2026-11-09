@@ -161,4 +161,4 @@ TLS (#2) bảo vệ client–server trên đường truyền; server vẫn đọ
 - [ ] Chốt namespace/version/envelope/rotation E2EE với B; tin mã hóa tìm ở client và phạm vi dữ liệu đã tải. Không lưu khóa rõ.
 - [ ] Chốt `pg_trgm`, collation/escape ký tự tìm, giới hạn input/page và hiệu năng dữ liệu lớn; quyết định tiện ích UI ngoài đề riêng.
 
-SQL chạy trong schema riêng `v1_c_draft` với stubs, không chứng minh schema tích hợp hoặc backend V2. Script không DROP; chạy lại draft trên schema đã có phải báo lỗi. Check dùng fixture transaction và ROLLBACK (sequence có thể tăng). Kết quả chạy thật và phạm vi chưa kiểm tra lưu ở [results/T3.md](../../results/T3.md); không coi bản nháp là nhóm đã thông qua.
+SQL chạy trong schema riêng `v1_c_draft` với stubs, không chứng minh schema tích hợp hoặc backend V2. Script không DROP; chạy lại draft trên schema đã có phải báo lỗi. Check dùng fixture transaction và ROLLBACK (sequence có thể tăng). Kết quả chạy thật và phạm vi chưa kiểm tra lưu ở [T3-result.md](../ai-evidence/member2_24127079/T3-result.md); không coi bản nháp là nhóm đã thông qua.
