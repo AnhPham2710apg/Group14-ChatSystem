@@ -82,4 +82,3 @@ Mục này chỉ xác nhận inventory/phân tích source theo đề xuất củ
 - Khoa đã phản hồi hướng điểm nối và phân vai dữ liệu trong comment #55 ngày 09/11: https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/55#issuecomment-6735777738 . Các câu 'chưa ai xác nhận' ở inventory ngày 09/11 là ghi nhận lịch sử tại lúc lập, không còn là trạng thái hiện tại.
 - Anh đã có phản hồi kỹ thuật trong review #55 ngày 11/11: ID INTEGER, hướng xóa mềm/RESTRICT ở #53, login/chat/profile theo session ID. Đây chưa phải xác nhận đã tích hợp hoặc biên bản cả nhóm chốt A1–A8.
 - #45/#50 tiếp tục lấy xác nhận owner và quyết định cuối; giữ nguyên các mục chưa xác nhận. PR #56 cần bản sửa payload #58; chưa nghiệm thu gói V1.
-
