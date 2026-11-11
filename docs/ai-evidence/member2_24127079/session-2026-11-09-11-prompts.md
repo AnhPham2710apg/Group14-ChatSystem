@@ -25,3 +25,10 @@
 | 2026-11-11 22:24 | tôi đăng nhập github, bạn hỗ trợ tôi chụp commit. Phần Minh tự điền thì bạn hỗ trợ tôi bằng submit question |
 | 2026-11-11 22:27 | mở trong orcal browser |
 | 2026-11-11 22:33 | (trả lời câu hỏi chọn) Tự làm: chọn phương án #53/#50, tự chạy thử UI PR #60, quyết định review, chuẩn bị môi trường. Kiến thức: thứ tự lock/deadlock, xóa mềm + RESTRICT, trigger updated_at, đóng gói và build lại. Kỹ năng: kiểm thử UI thủ công, review PR của người khác, phối hợp nhóm trên GitHub |
+| 2026-11-11 22:36 | khung báo cáo ở đâu của folder vậy |
+| 2026-11-11 22:37 | tại sao không có trong folder lại có trên nhánh |
+| 2026-11-11 22:39 | nên báo cáo thêm không, tôi thấy chưa đủ |
+| 2026-11-11 22:40 | ok làm đi |
+| 2026-11-11 22:44 | chuyển khung lên gg docs đi |
+| 2026-11-11 22:52 | giờ còn phần nào nữa |
+| 2026-11-11 22:54 | ok làm mục 3 đến 5 đi. Giờ task của tôi đã hoàn thành hết cho V1 và chỉ chờ review merge thôi đúng không |

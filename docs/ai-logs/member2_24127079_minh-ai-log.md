@@ -19,7 +19,7 @@
 | **#005** | 2026-11-07 21:01–21:19 | Claude Code (Opus 5.5) | Đối chiếu tiến độ với đề và kế hoạch họp, xem UI nhánh của Khoa và kiểm tra xung đột | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md) |
 | **#006** | 2026-11-09 02:06–02:33 | Claude Code (Opus 5.5) điều phối + Codex CLI (gpt-6.1-sol, effort medium) qua Orca | Thiết kế DB miền C (#49), xác nhận inventory C (#44) | [T3-task](../ai-evidence/member2_24127079/T3-task.md), [T3-result](../ai-evidence/member2_24127079/T3-result.md), [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md), PR #55 |
 | **#007** | 2026-11-09 02:43–08:45 | Claude Code (Opus 5.5) điều phối + Codex CLI (gpt-6.1-sol, effort medium) qua Orca | Giải thích ERD, chốt quy tắc vào lại nhóm, README mục 4.2, nút AI chỉnh câu (11h), script ZIP và khung báo cáo | [T4-task](../ai-evidence/member2_24127079/T4-task.md), [T4-result](../ai-evidence/member2_24127079/T4-result.md), [T5-task](../ai-evidence/member2_24127079/T5-task.md), [T5-result](../ai-evidence/member2_24127079/T5-result.md), [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md), PR #55, #56, #57 |
-| **#008** | 2026-11-09 13:55–14:03; 2026-11-11 21:19–22:34 | Claude Code (Opus 5.5) | Cập nhật tiến độ issue/board, review PR #58–#60, phản hồi #53/#50/#45, sửa khung báo cáo #56, chạy thử UI PR #60, ảnh commit #28 | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-09-11-prompts.md), PR #56, #58, #59, #60, #53 |
+| **#008** | 2026-11-09 13:55–14:03; 2026-11-11 21:19–22:55 | Claude Code (Opus 5.5) | Cập nhật tiến độ issue/board, review PR #58–#60, phản hồi #53/#50/#45, sửa khung báo cáo #56, chạy thử UI PR #60, ảnh commit #28 | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-09-11-prompts.md), PR #56, #58, #59, #60, #53 |
 
 ---
 
@@ -144,13 +144,14 @@
 ---
 
 ### Phiên làm việc #008: Tiến độ issue, review PR #58–#60 và chạy thử UI
-- **Thời gian truy cập:** 2026-11-09, 13:55–14:03 và 2026-11-11, 21:19–22:34 (giờ Việt Nam; mốc giờ lấy từ transcript).
+- **Thời gian truy cập:** 2026-11-09, 13:55–14:03 và 2026-11-11, 21:19–22:55 (giờ Việt Nam; mốc giờ lấy từ transcript).
 - **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5 (CLI trên Windows, có dùng `gh` CLI, Docker và trình duyệt tích hợp của Orca). Không giao worker Codex trong phiên này.
-- **Mục đích sử dụng:** Cập nhật tiến độ issue và Project board; review các PR Anh nhờ (#58, #59, #60, #53); trả lời các mục cần Minh xác nhận ở #53/#50/#45; sửa khung báo cáo theo #57 đã merge; chạy thử UI PR #60; chụp ảnh commit cho #28.
-- **Câu prompt đã dùng:** 21 prompt/trả lời 13:55 (09/11) đến 22:33 (11/11) trong [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-09-11-prompts.md).
+- **Mục đích sử dụng:** Cập nhật tiến độ issue và Project board; review các PR Anh nhờ (#58, #59, #60, #53); trả lời các mục cần Minh xác nhận ở #53/#50/#45; sửa và bổ sung khung báo cáo; chuyển khung lên Google Docs; chạy thử UI PR #60; chụp ảnh commit cho #28.
+- **Câu prompt đã dùng:** 28 prompt/trả lời 13:55 (09/11) đến 22:54 (11/11) trong [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-09-11-prompts.md).
 - **Nội dung do AI tạo ra:**
   - Comment tiến độ trên #27–#30, #44, #45, #49, #50, #52; cập nhật Status và "AI Used?" trên Project #2; tick tiêu chí đã đạt ở #44, #49.
   - Review #58 (request changes: ZIP thiếu `lib/`, ảnh commit bị chép đôi), approve #59, review phần chat #60 và review request changes #60 theo kết quả Minh chạy thử.
+  - Commit `dff410e`: thêm trang bìa, mục lục, chỗ "Các lựa chọn thiết kế", hướng dẫn chèn ảnh và Phụ lục "Ghi chú sử dụng AI" (chỉ tiêu đề và chỗ trống) vào khung báo cáo; đính chính comment sai ngày 09/11 trên #27 (khung khi đó chưa có phụ lục AI). Chuyển khung sang Google Doc "Báo cáo V1 - Nhóm 14 (khung)" trên Drive của Minh (HTML chuyển đổi bằng script trong scratchpad, đã đọc lại đủ 5 bảng).
   - Bản phản hồi A1–A8 (#53) và xác nhận #50, #45 theo các phương án Minh chọn.
   - Commit `1d05222` (merge `dev`, C04 dùng ảnh c17/c18, link contract C và `anh-report-facts.md` trong `docs/v1/report/BaoCao-V1-khung.md`), commit `9b0131d` (ảnh commit `docs/v1/git-commits/minh/`, chụp từ GitHub bằng trình duyệt Orca), hướng dẫn chạy thử UI trong chat, mục #008 này và [file lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-09-11-prompts.md).
 - **Nội dung sinh viên tự thực hiện & kiểm chứng:**
