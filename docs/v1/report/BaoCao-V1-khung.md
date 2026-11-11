@@ -1,5 +1,20 @@
 ﻿# Khung báo cáo phiên bản 1 — Nhóm 14
 
+## Trang bìa
+
+**Người phụ trách:** Phạm Nhựt Anh. [Phạm Nhựt Anh viết]
+
+- Trường, khoa, lớp: [điền]
+- Môn học: Lập trình ứng dụng Java — Đồ án cuối kỳ: Chat System
+- Tiêu đề: Báo cáo phiên bản 1 — Giao diện và cơ sở dữ liệu
+- Nhóm 14, danh sách thành viên (họ tên, MSSV): [điền]
+- Giảng viên hướng dẫn: [điền]
+- Ngày nộp: [điền]
+
+## Mục lục
+
+[Tạo mục lục tự động khi chuyển sang Google Docs/Word: Chèn → Mục lục. Thêm danh mục hình nếu chú thích hình theo mẫu "Hình X. …".]
+
 ## 1. Thông tin nhóm
 
 **Người phụ trách:** Phạm Nhựt Anh. [Phạm Nhựt Anh viết]
@@ -48,6 +63,7 @@ Nguồn assignee: GitHub Issues #19–#30, kiểm tra ngày 09/11/2026. Cột m�
 
 - ERD gộp: [Bùi Nguyễn Đăng Khoa viết — chèn ERD và chú thích tại đây].
 - Data dictionary: [Bùi Nguyễn Đăng Khoa viết — chèn bảng, thuộc tính, kiểu dữ liệu, khóa và quan hệ tại đây].
+- Các lựa chọn thiết kế: [mỗi miền do chủ miền tự viết: A — Phạm Nhựt Anh, B — Bùi Nguyễn Đăng Khoa, C — Nguyễn Tiến Minh. Ghi lựa chọn, lý do và phương án đã cân nhắc; chỉ ghi quyết định đã được nhóm chốt ở #50, phần chưa chốt ghi rõ là đề xuất].
 - Nguồn miền A: [docs/v1/data-contract-a.md](../data-contract-a.md).
 - Nguồn miền B: [docs/v1/khoa-data-contract-b.md](../khoa-data-contract-b.md).
 - Nguồn miền C: [docs/v1/data-contract-c.md](../data-contract-c.md) (PR #55, đã merge dev ngày 11/11/2026).
@@ -58,6 +74,8 @@ Nguồn assignee: GitHub Issues #19–#30, kiểm tra ngày 09/11/2026. Cột m�
 **Người phụ trách:** Nguyễn Tiến Minh ghép bảng/ảnh; chủ màn hình viết mô tả: A — Phạm Nhựt Anh, B — Bùi Nguyễn Đăng Khoa, C — Nguyễn Tiến Minh. [Phạm Nhựt Anh viết] [Bùi Nguyễn Đăng Khoa viết] [Nguyễn Tiến Minh viết]
 
 ID và tên theo [screen-matrix.md](../screen-matrix.md). File nguồn ghi đường dẫn thực tế hiện có, không dùng tên FXML đề xuất chưa tồn tại. Ảnh chỉ là liên kết tới file đang có trong repo; thành viên tự kiểm tra nội dung và bổ sung ảnh còn thiếu. Cột mô tả để chủ màn hình tự viết.
+
+Khi chuyển sang Google Docs/Word: chèn ảnh thật thay cho liên kết, mỗi ảnh có chú thích "Hình X. <ID> — <tên màn hình>" và đọc rõ chữ. Nếu PR #60 được merge, dùng ảnh theme mới trong `docs/v1/screenshots/shared/` theo bảng mapping ở `docs/v1/shared-ui-handoff.md`.
 
 | ID | Tên màn hình | File nguồn (từ gốc repo) | Ảnh | Mô tả |
 |---|---|---|---|---|
@@ -92,3 +110,30 @@ ID và tên theo [screen-matrix.md](../screen-matrix.md). File nguồn ghi đư�
 | C06 | Đổi tên nhóm | `src/main/resources/com/group14/user/views/main-chat.fxml`<br>`src/main/java/com/group14/user/controllers/MainChatController.java` | [c15-doi-ten-nhom.png](../../screenshots/user/c15-doi-ten-nhom.png) | |
 | C07 | Thành viên, thêm, gán admin, xóa, quyền admin minh họa | `src/main/resources/com/group14/user/views/main-chat.fxml`<br>`src/main/java/com/group14/user/controllers/MainChatController.java` | [c14-quan-ly-thanh-vien.png](../../screenshots/user/c14-quan-ly-thanh-vien.png) | |
 | C08 | Chat nhóm và lựa chọn/nhãn mã hóa | `src/main/resources/com/group14/user/views/main-chat.fxml`<br>`src/main/java/com/group14/user/controllers/MainChatController.java` | [c01-chat-nhom-ma-hoa.png](../../screenshots/user/c01-chat-nhom-ma-hoa.png)<br>[c13-tao-nhom.png](../../screenshots/user/c13-tao-nhom.png) | |
+
+## Phụ lục. Ghi chú sử dụng AI
+
+**Người phụ trách:** mỗi thành viên tự viết phần của mình. [Phạm Nhựt Anh viết] [Bùi Nguyễn Đăng Khoa viết] [Nguyễn Tiến Minh viết]
+
+Bắt buộc theo Quy định sử dụng AI, mục 5: mỗi thành viên chọn **một** tuyên bố. Không viết hay chọn thay người khác.
+
+- **Tuyên bố A**: "Trong suốt quá trình thực hiện đồ án / bài tập, sinh viên không sử dụng bất kỳ công cụ AI dưới bất kỳ hình thức nào."
+- **Tuyên bố B** (có dùng AI): ghi đủ 7 thông tin theo bảng dưới cho từng lần dùng; có thể tóm tắt và dẫn tới nhật ký AI chi tiết.
+
+| Thông tin bắt buộc (mục 5B) | Phạm Nhựt Anh | Bùi Nguyễn Đăng Khoa | Nguyễn Tiến Minh |
+|---|---|---|---|
+| Tuyên bố chọn (A hoặc B) | | | |
+| 1. Tên công cụ, phiên bản và nền tảng | | | |
+| 2. Thời gian truy cập (ngày và giờ) | | | |
+| 3. Câu prompt đã sử dụng | | | |
+| 4. Mục đích sử dụng | | | |
+| 5. Nội dung do AI tạo | | | |
+| 6. Nội dung tự thực hiện, cách chỉnh sửa và kiểm chứng | | | |
+| 7. Hình ảnh hoặc lịch sử chat tương ứng | | | |
+
+Nhật ký AI chi tiết và minh chứng của từng thành viên:
+- Phạm Nhựt Anh: [docs/ai-logs/member1_24127014_anh-ai-log.md](../../ai-logs/member1_24127014_anh-ai-log.md)
+- Nguyễn Tiến Minh: [docs/ai-logs/member2_24127079_minh-ai-log.md](../../ai-logs/member2_24127079_minh-ai-log.md), minh chứng trong `docs/ai-evidence/member2_24127079/`
+- Bùi Nguyễn Đăng Khoa: [docs/ai-logs/member3_24127421_khoa-ai-log.md](../../ai-logs/member3_24127421_khoa-ai-log.md)
+
+Ghi chú: nội dung khai báo phải khớp với nhật ký AI và README mục 4. Không tự tạo minh chứng hay tuyên bố thay thành viên khác.
