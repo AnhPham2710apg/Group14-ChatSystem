@@ -18,7 +18,9 @@ try {
         throw 'ZipName must be a file name ending in .zip.'
     }
     $tracked = @()
-    foreach ($folder in @('src', 'script')) {
+    # Include build/run instructions and referenced screenshots/evidence so the
+    # extracted submission can be built and its README links remain meaningful.
+    foreach ($folder in @('src', 'script', 'scripts', 'docs')) {
         if (-not (Test-Path -LiteralPath $folder -PathType Container)) {
             throw "Missing required directory: $folder"
         }
@@ -33,6 +35,14 @@ try {
             if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing tracked file: $file" }
         }
         $tracked += $files
+    }
+    foreach ($file in @('pom.xml', 'CONTRIBUTING.md', 'config.properties', 'docker-compose.yml')) {
+        $versioned = @(& git ls-files -- $file)
+        if ($file -eq 'pom.xml' -and $versioned.Count -eq 0) { throw 'Missing tracked pom.xml.' }
+        if ($versioned.Count -gt 0) {
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing tracked file: $file" }
+            $tracked += $file
+        }
     }
     if (-not (Test-Path -LiteralPath 'README.md' -PathType Leaf)) { throw 'Missing required README.md.' }
 
