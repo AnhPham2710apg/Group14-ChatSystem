@@ -56,7 +56,7 @@ Cách chạy chung cho C01–C08: từ thư mục gốc chạy `scripts\compile.
 | C01 | `US/main-chat.fxml`; MC `showConversation(String)`, `renderMessages()`, `handleSendMessage()` | `c02-chat-ca-nhan-truc-tuyen.png`, `c03-chat-ca-nhan-ngoai-tuyen.png` | Chọn hội thoại cá nhân trực tuyến/ngoại tuyến, nhập và gửi tin | Dữ liệu, online/offline và gửi chỉ trong bộ nhớ; realtime #7, lưu/giao offline #9 |
 | C02 | MC `handleSelectMessages()`, `handleClearHistory()` | `c11-xoa-tin-da-chon.png`, `c12-xoa-toan-bo-lich-su.png` | Mở panel chi tiết, chọn tin cần xóa hoặc xóa toàn bộ, xác nhận/hủy | Xóa danh sách mẫu trong phiên; chưa ghi state xóa riêng theo user trong DB; #36 và lưu lịch sử #9 |
 | C03 | MC `handleSearchHistory()`; tìm tên hội thoại riêng ở `applyFilter()` | `c10-tim-trong-lich-su.png`; `c08-tim-hoi-thoai.png` chỉ tìm tên hội thoại | Mở “Tìm trong lịch sử”, chọn một/tất cả hội thoại, tìm và nhấp đúp kết quả | Tìm chuỗi trong dữ liệu mẫu; kết quả chỉ mở đúng hội thoại bằng tên, chưa định vị/cuộn đến tin; #36. Không dùng ảnh c08 thay tìm nội dung |
-| C04 | MC `updateSuggestion(String)`, `editMessage(String)`; menu “Sao chép để sửa” | `c04-goi-y-ai-noi-tuyen.png`, `c07-chinh-sua-cau.png` | Gõ composer để xem gợi ý, Tab để dùng; menu tin mở “Sao chép để sửa” | Gợi ý mẫu, chưa gọi LLM. Ảnh c07 là sao chép nội dung đã sửa vào composer, không sửa tin gốc và không chứng minh AI chỉnh câu; #16 |
+| C04 | MC `updateSuggestion(String)`, `handleRewriteMessage()`; nút AI ở composer; `editMessage(String)` là tiện ích sao chép riêng | `c04-goi-y-ai-noi-tuyen.png`, `c17-ai-chinh-cau-nut.png`, `c18-ai-chinh-cau-dialog.png` | Gõ composer để xem gợi ý, Tab để dùng; nút AI mở dialog chỉnh câu, Dùng/Hủy | Gợi ý và chỉnh câu mẫu cục bộ, chưa gọi LLM; c07 chỉ là tiện ích sao chép để sửa riêng. PR #57 đã merge dev ngày 11/11; LLM thật ở #16 |
 | C05 | MC `handleCreateGroup()` | `c13-tao-nhom.png` | Nút tạo nhóm, nhập tên, chọn ít nhất một thành viên và tùy chọn mã hóa | Tạo hội thoại mẫu theo tên trong phiên; chưa kiểm tra user ID, membership/quyền hoặc DB; #15 |
 | C06 | MC `handleRenameGroup()` | `c15-doi-ten-nhom.png` | Chọn nhóm rồi nút đổi tên, nhập tên mới | Đổi các map mẫu trong bộ nhớ; chưa kiểm quyền, đồng bộ hoặc lưu DB; #15 |
 | C07 | MC `handleMembers()` | `c14-quan-ly-thanh-vien.png` | Chọn nhóm, mở quản lý thành viên | Danh sách mẫu; nút thêm/gán admin/xóa đều gọi `previewNotice()`, chưa có form thao tác hay kiểm quyền thật; #15 |
@@ -75,3 +75,11 @@ Các callback chưa có được mô tả bằng hành vi dự kiến, không kh
 | Bạn bè → mở chat / tạo nhóm | `US/social-view.fxml` / `SocialPreviewController` | `US/main-chat.fxml` / `MainChatController`; dialog tạo nhóm của MC | Nút Chat/Tạo nhóm của social hiện chỉ `notice(...)`. Đề xuất callback trả user ID hoặc danh sách ID đã chọn cho Minh, mở/lấy DIRECT duy nhất hoặc mở tạo nhóm với lựa chọn đó. Chưa có callback và chưa chốt chữ ký; `handleCreateGroup()` hiện private và chỉ dùng dữ liệu mẫu | Khoa → Minh | Chờ xác nhận |
 
 Mục này chỉ xác nhận inventory/phân tích source theo đề xuất của Minh. Việc Anh/Khoa đồng ý điểm nối, chọn người tích hợp và đóng #19/#44 cần biên bản/xác nhận riêng; chưa có trong phiên này.
+
+
+## Cập nhật sau review 11/11/2026
+- PR #54/#55/#57 đã merge vào dev; bản nháp miền C và AI chỉnh câu đã có source/ảnh để nhóm đối chiếu.
+- Khoa đã phản hồi hướng điểm nối và phân vai dữ liệu trong comment #55 ngày 09/11: https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/55#issuecomment-6735777738 . Các câu 'chưa ai xác nhận' ở inventory ngày 09/11 là ghi nhận lịch sử tại lúc lập, không còn là trạng thái hiện tại.
+- Anh đã có phản hồi kỹ thuật trong review #55 ngày 11/11: ID INTEGER, hướng xóa mềm/RESTRICT ở #53, login/chat/profile theo session ID. Đây chưa phải xác nhận đã tích hợp hoặc biên bản cả nhóm chốt A1–A8.
+- #45/#50 tiếp tục lấy xác nhận owner và quyết định cuối; giữ nguyên các mục chưa xác nhận. PR #56 cần bản sửa payload #58; chưa nghiệm thu gói V1.
+

@@ -116,3 +116,8 @@ Ngày 05/11 nhóm trưởng xác nhận #25/#26 hoàn thành phạm vi giao di�
 - [ ] Cả ba xác nhận ma trận trước khi dùng làm scope cuối/báo cáo; gắn PR/commit tài liệu để theo dõi.
 
 Các dấu tick trên chỉ thể hiện đầu ra của tài liệu; chưa sửa checkbox hoặc trạng thái issue GitHub. Bản nháp này do Codex hỗ trợ tổng hợp từ đề/source/issue; các quyết định cá nhân, ảnh và nghiệm thu phải được người thực hiện xác nhận thật.
+
+
+## Cập nhật C04 ngày 11/11/2026
+PR #57 đã merge: MainChatController.handleRewriteMessage và nút AI composer thể hiện chỉnh câu cục bộ với Dùng/Hủy; ảnh docs/screenshots/user/c17-ai-chinh-cau-nut.png và c18-ai-chinh-cau-dialog.png. Dùng hai ảnh này cho phần chỉnh câu trong báo cáo. c07 là sao chép để sửa, không thay thế ảnh AI chỉnh câu. Tất cả vẫn là prototype V1, API LLM thật thuộc #16. Inventory C bổ sung của Minh ở coordination-checklist.md đã vào dev qua #55; bảng kiểm kê ngày 05/11 phía trên là mốc lịch sử.
+
