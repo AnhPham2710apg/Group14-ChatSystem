@@ -14,7 +14,7 @@
 
 **Người phụ trách:** Phạm Nhựt Anh tổng hợp theo issue/commit; mỗi thành viên tự xác nhận phần việc. [Phạm Nhựt Anh viết] [Bùi Nguyễn Đăng Khoa viết] [Nguyễn Tiến Minh viết]
 
-Nguồn assignee: GitHub Issues #19–#30, kiểm tra ngày 09/11/2026. Cột mô tả và commit/PR để thành viên bổ sung theo thực tế.
+Nguồn assignee: GitHub Issues #19–#30, kiểm tra ngày 09/11/2026. Cột mô tả và commit/PR để thành viên bổ sung theo thực tế. Dữ kiện tham khảo phần A: [docs/v1/anh-report-facts.md](../anh-report-facts.md) (PR #59).
 
 | Issue | Đầu việc (tiêu đề issue) | Người làm (assignee) | Mô tả công việc | Commit/PR |
 |---|---|---|---|---|
@@ -50,7 +50,7 @@ Nguồn assignee: GitHub Issues #19–#30, kiểm tra ngày 09/11/2026. Cột m�
 - Data dictionary: [Bùi Nguyễn Đăng Khoa viết — chèn bảng, thuộc tính, kiểu dữ liệu, khóa và quan hệ tại đây].
 - Nguồn miền A: [docs/v1/data-contract-a.md](../data-contract-a.md).
 - Nguồn miền B: [docs/v1/khoa-data-contract-b.md](../khoa-data-contract-b.md).
-- Contract miền C: [PR #55](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/55), chưa merge tại thời điểm dựng khung.
+- Nguồn miền C: [docs/v1/data-contract-c.md](../data-contract-c.md) (PR #55, đã merge dev ngày 11/11/2026).
 - Trạng thái: **chờ #50 chốt và DDL tích hợp**.
 
 ## 5. Danh sách màn hình đã thiết kế
@@ -87,7 +87,7 @@ ID và tên theo [screen-matrix.md](../screen-matrix.md). File nguồn ghi đư�
 | C01 | Chat cá nhân, online/offline, lịch sử; hình thức gửi/nhận | `src/main/resources/com/group14/user/views/main-chat.fxml`<br>`src/main/java/com/group14/user/controllers/MainChatController.java` | [c02-chat-ca-nhan-truc-tuyen.png](../../screenshots/user/c02-chat-ca-nhan-truc-tuyen.png)<br>[c03-chat-ca-nhan-ngoai-tuyen.png](../../screenshots/user/c03-chat-ca-nhan-ngoai-tuyen.png) | |
 | C02 | Xóa toàn bộ và chọn một/nhiều tin; xác nhận/hủy | `src/main/resources/com/group14/user/views/main-chat.fxml`<br>`src/main/java/com/group14/user/controllers/MainChatController.java` | [c11-xoa-tin-da-chon.png](../../screenshots/user/c11-xoa-tin-da-chon.png)<br>[c12-xoa-toan-bo-lich-su.png](../../screenshots/user/c12-xoa-toan-bo-lich-su.png) | |
 | C03 | Tìm trong một/tất cả hội thoại; kết quả/rỗng; thể hiện vị trí đoạn khớp | `src/main/resources/com/group14/user/views/main-chat.fxml`<br>`src/main/java/com/group14/user/controllers/MainChatController.java` | [c10-tim-trong-lich-su.png](../../screenshots/user/c10-tim-trong-lich-su.png) | |
-| C04 | AI chỉnh/gợi ý tin nhắn | `src/main/resources/com/group14/user/views/main-chat.fxml`<br>`src/main/java/com/group14/user/controllers/MainChatController.java` | [c04-goi-y-ai-noi-tuyen.png](../../screenshots/user/c04-goi-y-ai-noi-tuyen.png)<br>[c07-chinh-sua-cau.png](../../screenshots/user/c07-chinh-sua-cau.png) | |
+| C04 | AI chỉnh/gợi ý tin nhắn | `src/main/resources/com/group14/user/views/main-chat.fxml`<br>`src/main/java/com/group14/user/controllers/MainChatController.java` | [c04-goi-y-ai-noi-tuyen.png](../../screenshots/user/c04-goi-y-ai-noi-tuyen.png)<br>[c17-ai-chinh-cau-nut.png](../../screenshots/user/c17-ai-chinh-cau-nut.png)<br>[c18-ai-chinh-cau-dialog.png](../../screenshots/user/c18-ai-chinh-cau-dialog.png) | |
 | C05 | Tạo nhóm; chọn ít nhất một người, tên nhóm, tùy chọn mã hóa | `src/main/resources/com/group14/user/views/main-chat.fxml`<br>`src/main/java/com/group14/user/controllers/MainChatController.java` | [c13-tao-nhom.png](../../screenshots/user/c13-tao-nhom.png) | |
 | C06 | Đổi tên nhóm | `src/main/resources/com/group14/user/views/main-chat.fxml`<br>`src/main/java/com/group14/user/controllers/MainChatController.java` | [c15-doi-ten-nhom.png](../../screenshots/user/c15-doi-ten-nhom.png) | |
 | C07 | Thành viên, thêm, gán admin, xóa, quyền admin minh họa | `src/main/resources/com/group14/user/views/main-chat.fxml`<br>`src/main/java/com/group14/user/controllers/MainChatController.java` | [c14-quan-ly-thanh-vien.png](../../screenshots/user/c14-quan-ly-thanh-vien.png) | |
