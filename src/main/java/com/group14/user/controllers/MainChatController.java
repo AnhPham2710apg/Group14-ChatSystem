@@ -27,6 +27,7 @@ public class MainChatController {
     @FXML private ScrollPane messagesScrollPane, detailsPane;
     @FXML private Region chatStatusDot;
     @FXML private ToggleButton detailsToggle;
+    @FXML private Button rewriteButton;
     @FXML private ToggleGroup filterGroup;
     @FXML private VBox messagesContainer, groupActions, personActions, memberPreview;
     @FXML private HBox pinnedBar, replyBar, suggestionOverlay, attachmentBar;
@@ -97,6 +98,9 @@ public class MainChatController {
         });
         conversationListView.getSelectionModel().selectedItemProperty().addListener((obs, old, selected) -> showConversation(selected));
         searchField.textProperty().addListener((obs, old, value) -> applyFilter());
+        rewriteButton.visibleProperty().bind(javafx.beans.binding.Bindings.createBooleanBinding(
+                () -> messageInput.getText() != null && !messageInput.getText().trim().isEmpty(), messageInput.textProperty()));
+        rewriteButton.managedProperty().bind(rewriteButton.visibleProperty());
         messageInput.textProperty().addListener((obs, old, value) -> updateSuggestion(value));
         messageInput.caretPositionProperty().addListener((obs, old, value) -> updateSuggestion(messageInput.getText()));
         messageInput.widthProperty().addListener((obs, old, value) -> updateSuggestion(messageInput.getText()));
@@ -280,6 +284,49 @@ public class MainChatController {
         suggestion = "";
         suggestionOverlay.setVisible(false); suggestionOverlay.setManaged(false);
         suggestionLabel.setVisible(false); suggestionLabel.setManaged(false);
+    }
+    @FXML private void handleRewriteMessage() {
+        String input = messageInput.getText();
+        if (input == null || input.trim().isEmpty()) return;
+        String text = input.trim().replaceAll("\\s+", " ");
+        String sentence = text.substring(0, text.offsetByCodePoints(0, 1)).toUpperCase(Locale.ROOT)
+                + text.substring(text.offsetByCodePoints(0, 1));
+        if (!sentence.matches(".*[.!?…]$")) sentence += ".";
+        // shortcut: biến đổi chuỗi minh họa cục bộ, thay bằng LLM khi triển khai nghiệp vụ V2.
+        String politeText = text.matches(".*[.!?…]$") ? text : text + ".";
+        String[] versions = {"Chào bạn, " + politeText + " Cảm ơn bạn!", text.split("(?<=[.!?…])\\s+", 2)[0], sentence};
+        Dialog<String> dialog = new Dialog<>();
+        dialog.setTitle("AI chỉnh câu · Minh họa");
+        dialog.getDialogPane().getStyleClass().add("rewrite-dialog");
+        dialog.setHeaderText("Chỉnh câu đang soạn");
+        TextArea original = new TextArea(input);
+        original.setEditable(false); original.setWrapText(true); original.setPrefRowCount(2);
+        original.setAccessibleText("Bản gốc");
+        TextArea result = new TextArea(versions[0]);
+        result.setEditable(false); result.setWrapText(true); result.setPrefRowCount(3);
+        result.setAccessibleText("Kết quả AI minh họa");
+        ToggleGroup tones = new ToggleGroup();
+        HBox choices = new HBox(12);
+        String[] names = {"Lịch sự", "Ngắn gọn", "Viết hoa, dấu câu"};
+        for (int i = 0; i < names.length; i++) {
+            RadioButton choice = new RadioButton(names[i]);
+            choice.setToggleGroup(tones); choice.setUserData(versions[i]);
+            choices.getChildren().add(choice);
+        }
+        tones.selectToggle(tones.getToggles().get(0));
+        tones.selectedToggleProperty().addListener((obs, old, selected) -> {
+            if (selected != null) result.setText((String) selected.getUserData());
+        });
+        Label notice = new Label("Kết quả minh họa, chưa gọi LLM. Chỉ biến đổi chuỗi cục bộ.");
+        notice.setWrapText(true);
+        dialog.getDialogPane().setContent(new VBox(10, new Label("Bản gốc"), original,
+                new Label("Giọng văn / cách chỉnh"), choices, new Label("Kết quả AI"), result, notice));
+        ButtonType use = new ButtonType("Dùng bản này", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(use, ButtonType.CANCEL);
+        dialog.setResultConverter(button -> button == use ? result.getText() : null);
+        styled(dialog).showAndWait().ifPresent(value -> {
+            messageInput.setText(value); messageInput.requestFocus(); messageInput.positionCaret(value.length());
+        });
     }
     private void editMessage(String message) {
         String[] parts = message.split(": ", 2);

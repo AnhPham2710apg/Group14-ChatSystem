@@ -71,6 +71,7 @@
                         <TextField fx:id="messageInput" promptText="Nhập tin nhắn…" accessibleText="Nội dung tin nhắn" onAction="#handleSendMessage" styleClass="message-input"/>
                         <HBox fx:id="suggestionOverlay" visible="false" managed="false" alignment="CENTER_LEFT" mouseTransparent="true" styleClass="suggestion-overlay"><Text fx:id="suggestionPrefix" styleClass="suggestion-prefix"/><Text fx:id="suggestionSuffix" styleClass="suggestion-suffix"/></HBox>
                     </StackPane>
+                    <Button fx:id="rewriteButton" visible="false" managed="false" accessibleText="AI chỉnh câu (minh họa)" onAction="#handleRewriteMessage" styleClass="composer-icon"><graphic><SVGPath content="M10 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z M19 2v6 M16 5h6" styleClass="action-icon"/></graphic><tooltip><Tooltip text="AI chỉnh câu (minh họa)"/></tooltip></Button>
                     <Button accessibleText="Gửi tin nhắn" onAction="#handleSendMessage" styleClass="composer-icon"><graphic><SVGPath content="M3 3.5l18 8.5-18 8.5 2.8-8.5z" styleClass="send-icon"/></graphic><tooltip><Tooltip text="Gửi (Enter)"/></tooltip></Button>
                 </HBox>
                 <Label fx:id="suggestionLabel" text="" visible="false" managed="false" styleClass="hint"/>
