@@ -24,46 +24,9 @@
     -state-danger: #b33c42;
     -state-info: #286b91;
 
-    /* Shared font family */
-    -font-body: "Segoe UI";
+    /* Reusable rail/selection/avatar colors */
+    -rail-background: #0f4f4c;
+    -selection-background: #e6f1ef;
+    -avatar-background: #d3e7e4;
 
-    -fx-font-family: -font-body;
-    -fx-font-size: 13px;
-    -fx-text-fill: -text-primary;
-    -fx-background-color: -surface-app;
-}
-
-.button {
-    -fx-background-radius: 5px;
-    -fx-padding: 8px 12px;
-    -fx-cursor: hand;
-}
-
-.text-field, .password-field, .combo-box, .date-picker {
-    -fx-background-radius: 5px;
-    -fx-border-radius: 5px;
-    -fx-border-color: -border-default;
-    -fx-background-color: -surface-panel;
-    -fx-prompt-text-fill: -text-secondary;
-}
-
-.text-field:focused, .password-field:focused, .combo-box:focused,
-.date-picker:focused, .button:focused {
-    -fx-focus-color: -brand-primary;
-    -fx-faint-focus-color: derive(-brand-primary, 82%);
-}
-
-.table-view, .list-view {
-    -fx-background-color: -surface-panel;
-    -fx-border-color: -border-default;
-    -fx-border-radius: 8px;
-    -fx-background-radius: 8px;
-}
-
-.table-view .column-header-background {
-    -fx-background-color: -surface-subtle;
-}
-
-.separator .line {
-    -fx-border-color: -border-default;
 }

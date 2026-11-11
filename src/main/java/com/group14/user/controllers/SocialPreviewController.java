@@ -30,6 +30,10 @@ public class SocialPreviewController {
     private final ObservableList<Person> displayed = FXCollections.observableArrayList();
     private final java.util.Set<String> sentRequests = new java.util.HashSet<>();
     private Page page = Page.FRIENDS;
+    private java.util.function.BiConsumer<String,String> chat;
+    private java.util.function.BiConsumer<String,String> createGroup;
+    public void setNavigation(java.util.function.BiConsumer<String,String> chat, java.util.function.BiConsumer<String,String> createGroup){this.chat=chat;this.createGroup=createGroup;}
+
 
     @FXML private Button friendsButton, requestsButton, searchButton;
     @FXML private Label sectionTitle, sectionHint, feedbackLabel;
@@ -93,7 +97,7 @@ public class SocialPreviewController {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION, message + "\nThay đổi chỉ áp dụng trong bản xem trước.", ButtonType.CANCEL, ButtonType.OK);
         alert.setTitle("Xác nhận · Minh họa"); alert.setHeaderText(null);
         if (peopleList.getScene() != null && peopleList.getScene().getWindow() != null) alert.initOwner(peopleList.getScene().getWindow());
-        if (alert.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) { action.run(); refresh(); }
+        if (com.group14.common.ui.AppDialogs.prepare(alert, peopleList.getScene().getWindow()).showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) { action.run(); refresh(); }
     }
     private class PersonCell extends ListCell<Person> {
         @Override protected void updateItem(Person person, boolean empty) {
@@ -112,7 +116,7 @@ public class SocialPreviewController {
                     Button request = button(sentRequests.contains(person.id()) ? "Đã gửi lời mời" : "Kết bạn", () -> { sentRequests.add(person.id()); feedbackLabel.setText("Đã gửi lời mời mẫu; không gửi yêu cầu thật."); refresh(); }, false);
                     request.setDisable(sentRequests.contains(person.id())); actions.getChildren().add(request);
                 }
-                actions.getChildren().addAll(button("Chat", () -> notice("Mở chat với " + person.name()), false), button("Tạo nhóm", () -> notice("Tạo nhóm với " + person.name()), false));
+                actions.getChildren().addAll(button("Chat", () -> { if(chat!=null) chat.accept(person.id(),person.name()); else notice("Mở chat với " + person.name()); }, false), button("Tạo nhóm", () -> { if(createGroup!=null) createGroup.accept(person.id(),person.name()); else notice("Tạo nhóm với " + person.name()); }, false));
                 if (page != Page.SEARCH) {
                     MenuItem unfriend = new MenuItem("Hủy kết bạn");
                     unfriend.setOnAction(e -> confirm("Hủy kết bạn với " + person.name() + "?", () -> { friends.remove(person); feedbackLabel.setText("Đã hủy kết bạn mẫu."); }));

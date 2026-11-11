@@ -1,4 +1,4 @@
-@import "user-style.css";
+@import "../../common/styles/components.css";
 .social-root { -fx-background-color: -surface-app; }
 .social-header { -fx-background-color: -surface-panel; -fx-padding: 24 28 12 28; -fx-border-color: -border-default; -fx-border-width: 0 0 1 0; }
 .social-title { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: -text-primary; }

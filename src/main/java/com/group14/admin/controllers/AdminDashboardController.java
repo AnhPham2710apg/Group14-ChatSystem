@@ -110,6 +110,6 @@ public class AdminDashboardController implements Initializable {
         alert.setTitle(title);
         alert.setHeaderText(null);
         alert.setContentText(content);
-        alert.showAndWait();
+        com.group14.common.ui.AppDialogs.prepare(alert, userTable.getScene().getWindow()).showAndWait();
     }
 }

@@ -31,6 +31,6 @@ public class SocialPreviewApp extends Application {
         root.setLeft(nav);
         root.getStylesheets().add(getClass().getResource("/com/group14/preview/khoa/social-shell.css").toExternalForm());
         stage.setTitle("Xem trước V1 · Bạn bè và báo spam");
-        stage.setScene(new Scene(root, 1120, 700)); stage.setMinWidth(960); stage.setMinHeight(600); stage.show();
+        stage.setScene(new Scene(root, 1120, 700)); stage.setMinWidth(960); stage.setMinHeight(600); com.group14.common.ui.WindowSizing.fit(stage,1120,700,960,600); stage.show();
     }
 }

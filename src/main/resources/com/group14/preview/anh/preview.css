@@ -1,7 +1,7 @@
-@import "../../common/styles/tokens.css";
+@import "../../common/styles/components.css";
 .root { -fx-font-family: "Segoe UI"; -fx-font-size: 13px; -fx-background-color: -surface-app; }
 .label { -fx-text-fill: -text-primary; }
-.rail { -fx-background-color: -brand-ink; -fx-padding: 24 16; }
+.rail { -fx-background-color: -rail-background; -fx-padding: 24 16; }
 .rail .label { -fx-text-fill: white; }
 .brand { -fx-font-size: 23px; -fx-font-weight: bold; }
 .rail .caption { -fx-text-fill: #d5dfdc; }
@@ -9,11 +9,11 @@
 .rail .list-cell { -fx-background-color: transparent; -fx-text-fill: white; -fx-padding: 10 8; }
 .rail .list-cell:filled:selected { -fx-background-color: -brand-primary; }
 .workspace { -fx-padding: 20; }
-.title { -fx-font-size: 25px; -fx-font-weight: bold; }
+.title { -fx-font-size: 24px; -fx-font-weight: bold; }
 .section-title { -fx-font-size: 16px; -fx-font-weight: bold; }
 .caption { -fx-text-fill: -text-secondary; }
 .notice { -fx-background-color: -surface-subtle; -fx-padding: 10 12; -fx-background-radius: 4; }
-.panel { -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-padding: 20; -fx-spacing: 16; -fx-background-radius: 6; -fx-border-radius: 6; }
+.panel { -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-padding: 20; -fx-spacing: 16; -fx-background-radius: 10; -fx-border-radius: 10; }
 .primary { -fx-background-color: -brand-primary; -fx-text-fill: white; }
 .primary:hover { -fx-background-color: -brand-primary-hover; }
 .danger { -fx-background-color: -state-danger; -fx-text-fill: white; }
@@ -29,11 +29,6 @@
 .form-section-title { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -text-secondary; }
 .form-actions { -fx-padding: 16 0 0 0; -fx-border-color: -border-default transparent transparent transparent; -fx-border-width: 1 0 0 0; }
 .form-navigation { -fx-padding: 0; }
-.button { -fx-background-color: -surface-subtle; -fx-text-fill: -text-primary; -fx-border-color: -border-default; -fx-border-radius: 5; -fx-background-radius: 5; }
-.button:hover { -fx-background-color: derive(-surface-subtle, -5%); }
-.button.primary { -fx-background-color: -brand-primary; -fx-text-fill: white; -fx-border-color: -brand-primary; }
-.button.primary:hover { -fx-background-color: -brand-primary-hover; }
-.button.danger { -fx-background-color: -state-danger; -fx-text-fill: white; -fx-border-color: -state-danger; }
 .password-field { -fx-min-height: 36; }
 .table-view .column-header { -fx-min-height: 44; }
 .table-heading { -fx-font-size: 12px; -fx-font-weight: bold; -fx-alignment: CENTER_LEFT; }

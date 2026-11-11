@@ -1,10 +1,10 @@
-@import "../../common/styles/tokens.css";
+@import "../../common/styles/components.css";
 
-.sidebar {
+.admin-sidebar {
     -fx-background-color: -brand-ink;
 }
 
-.sidebar .label {
+.admin-sidebar .label {
     -fx-text-fill: -text-on-brand;
 }
 
@@ -24,13 +24,13 @@
     -fx-font-weight: bold;
 }
 
-.sidebar .button {
+.admin-sidebar .button {
     -fx-background-color: transparent;
     -fx-text-fill: -text-on-brand;
     -fx-alignment: center-left;
 }
 
-.sidebar .button:hover, .sidebar .button:focused {
+.admin-sidebar .button:hover, .admin-sidebar .button:focused {
     -fx-background-color: derive(-brand-ink, 18%);
 }
 
@@ -42,3 +42,10 @@
 .button.primary:hover {
     -fx-background-color: -brand-primary-hover;
 }
+
+.admin-shell-rail { -fx-background-color: -rail-background; -fx-padding: 20 12; }
+.admin-shell-rail .label { -fx-text-fill: -text-on-brand; }
+.admin-brand { -fx-font-size: 20px; -fx-font-weight: bold; }
+.admin-navigation { -fx-background-color: transparent; -fx-border-width: 0; }
+.admin-navigation .list-cell { -fx-background-color: transparent; -fx-text-fill: -text-on-brand; -fx-padding: 10 8; }
+.admin-navigation .list-cell:filled:selected { -fx-background-color: rgba(255,255,255,.16); -fx-background-radius: 10; }
