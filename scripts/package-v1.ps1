@@ -20,7 +20,7 @@ try {
     $tracked = @()
     # Include build/run instructions and referenced screenshots/evidence so the
     # extracted submission can be built and its README links remain meaningful.
-    foreach ($folder in @('src', 'script', 'scripts', 'docs')) {
+    foreach ($folder in @('src', 'script', 'scripts', 'docs', 'lib')) {
         if (-not (Test-Path -LiteralPath $folder -PathType Container)) {
             throw "Missing required directory: $folder"
         }
@@ -38,6 +38,7 @@ try {
     }
     foreach ($file in @('pom.xml', 'CONTRIBUTING.md', 'config.properties', 'docker-compose.yml')) {
         $versioned = @(& git ls-files -- $file)
+        if ($LASTEXITCODE -ne 0) { throw "git ls-files failed for $file." }
         if ($file -eq 'pom.xml' -and $versioned.Count -eq 0) { throw 'Missing tracked pom.xml.' }
         if ($versioned.Count -gt 0) {
             if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing tracked file: $file" }
@@ -54,6 +55,12 @@ try {
             $_.Extension -match '^\.(png|jpe?g|gif|bmp|webp)$'
         })
     }
+    # Commit evidence has one canonical location in the ZIP: git/.
+    # Remove the selected image files from tracked payload, including a custom
+    # GitImages directory inside docs; keep its README/instructions.
+    $evidencePaths = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    foreach ($image in $imageFiles) { [void]$evidencePaths.Add($image.FullName) }
+    $tracked = @($tracked | Where-Object { -not $evidencePaths.Contains([IO.Path]::GetFullPath($_)) })
     $imageProblems = @()
     if ($imageFiles.Count -eq 0) { $imageProblems += "No Git commit images in: $GitImages" }
     foreach ($member in @('anh', 'minh', 'khoa')) {

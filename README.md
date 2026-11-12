@@ -1,4 +1,6 @@
 # ĐỒ ÁN CUỐI KỲ: HỆ THỐNG CHAT (CHAT SYSTEM) - NHÓM 14
+> **Chạy bản ZIP V1:** dùng JDK 21 và `mvn clean verify`, rồi `mvn -Puser javafx:run` (hoặc `-Padmin`, `-Panh-preview`). SDK JAR trong `lib/` không bảo đảm có DLL Windows; nếu dùng `.bat`, đặt `JAVAFX_HOME` tới JavaFX Windows x64 SDK 21.0.2 đầy đủ. Xem [hướng dẫn JavaFX](docs/JAVAFX-SETUP.md). Ảnh commit trong ZIP nằm tại `git/<member>/`.
+
 **Học phần:** Lập trình ứng dụng Java (LTUDJ) | **Lớp:** 24KTPM2  
 **Khoa:** Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM  
 **Giảng viên phụ trách:** ThS. Hồ Tuấn Thanh  
