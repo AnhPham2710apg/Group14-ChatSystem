@@ -112,9 +112,18 @@ try {
     }
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $temporaryZip = Join-Path $stage 'package.zip'
-    [IO.Compression.ZipFile]::CreateFromDirectory($payload, $temporaryZip)
+    # CreateFromDirectory on Windows PowerShell 5.1 writes '\' in entry names;
+    # the ZIP spec requires '/', so add each file with a normalized name.
+    $writer = [IO.Compression.ZipFile]::Open($temporaryZip, 'Create')
+    try {
+        Get-ChildItem -LiteralPath $payload -Recurse -File | ForEach-Object {
+            $entryName = $_.FullName.Substring($payload.Length + 1).Replace('\', '/')
+            [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($writer, $_.FullName, $entryName)
+        }
+    } finally { $writer.Dispose() }
     $archive = [IO.Compression.ZipFile]::OpenRead($temporaryZip)
     try {
+        if (@($archive.Entries | Where-Object { $_.FullName.Contains('\') }).Count -gt 0) { throw 'ZIP entry names must use /.' }
         Write-Output 'ZIP root entries:'
         $archive.Entries | ForEach-Object { ($_.FullName -split '[/\\]')[0] } | Sort-Object -Unique | Write-Output
     } finally { $archive.Dispose() }
