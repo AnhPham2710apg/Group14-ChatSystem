@@ -159,3 +159,5 @@
 .app-dialog .button.primary { -fx-background-color: -brand-primary; -fx-text-fill: -text-on-brand; }
 .app-dialog .button.primary:hover { -fx-background-color: -brand-primary-hover; }
 .text-field, .text-area { -fx-highlight-fill: #cfe5e2; -fx-highlight-text-fill: -text-primary; }
+
+.rewrite-dialog { -fx-accent: -brand-primary; -fx-focus-color: -brand-primary; -fx-faint-focus-color: derive(-brand-primary, 82%); }

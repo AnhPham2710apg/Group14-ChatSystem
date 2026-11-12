@@ -36,9 +36,42 @@ Ngày lập: 05/11/2026. Đọc cùng screen-matrix.md. Đây là đề xuất c
 |---|---|---|
 | Owner khung/menu Admin | Chưa chốt | — |
 | Inventory Khoa + đường dẫn preview | Chờ Khoa | — |
-| Inventory Minh + C03/C07 và điểm nối | Chờ Minh | — |
+| Inventory Minh + C03/C07 và điểm nối | Minh (đề xuất) | 09/11/2026; mục “Xác nhận inventory C (Minh) — #44” bên dưới; điểm nối chờ Anh/Khoa xác nhận |
 | Người tích hợp DDL; reviewer | Chưa chốt | — |
 | Giờ họp/cutoff nhận bản nháp | Chưa chốt | — |
 | Ma trận được cả ba đồng ý | Chưa chốt | — |
 
 Bản nháp dữ liệu/ERD miền A (#20) và prototype #21/#23 đã có trong nhánh checkpoint. Bước tiếp theo là nhóm review các đầu ra này, chốt ownership/contract và tích hợp các view vào khung ứng dụng.
+
+## Xác nhận inventory C (Minh) — #44
+
+09/11/2026 · Minh (đề xuất). Đối chiếu source và sự tồn tại file ảnh trên nhánh `feature/db-domain-c` từ `origin/dev`. #25/#26 đã nghiệm thu prototype V1, không mở lại nghiệm thu. Chưa có xác nhận điểm nối từ Anh/Khoa; bảng dưới không thay thế biên bản cả nhóm.
+
+Quy ước đường dẫn: **US** = `src/main/resources/com/group14/user/views/`; **MC** = `src/main/java/com/group14/user/controllers/MainChatController.java`; **SC** = `docs/screenshots/user/`. Tất cả ảnh liệt kê dưới đây hiện có trong SC; bước này kiểm kê file, chưa mở lại từng ảnh hoặc chạy UI để nghiệm thu trực quan.
+
+Cách chạy chung cho C01–C08: từ thư mục gốc chạy `scripts\compile.bat`, rồi `scripts\run-user.bat`. Script gọi `scripts/javafx.ps1 -App User`, chọn lớp thật `com.group14.user.UserLauncher`; lớp này gọi `UserApp`, nạp `US/main-chat.fxml`. Đây là đường chạy đã kiểm tra trong source/script, chưa phải khẳng định đã khởi chạy trong phiên T3. Dialog chat tạo bằng Java trong MC, không cần thêm FXML.
+
+| ID | File / hàm thực tế | Ảnh trong SC | Cách mở sau khi chạy chung | Giới hạn prototype / task V2 |
+|---|---|---|---|---|
+| C01 | `US/main-chat.fxml`; MC `showConversation(String)`, `renderMessages()`, `handleSendMessage()` | `c02-chat-ca-nhan-truc-tuyen.png`, `c03-chat-ca-nhan-ngoai-tuyen.png` | Chọn hội thoại cá nhân trực tuyến/ngoại tuyến, nhập và gửi tin | Dữ liệu, online/offline và gửi chỉ trong bộ nhớ; realtime #7, lưu/giao offline #9 |
+| C02 | MC `handleSelectMessages()`, `handleClearHistory()` | `c11-xoa-tin-da-chon.png`, `c12-xoa-toan-bo-lich-su.png` | Mở panel chi tiết, chọn tin cần xóa hoặc xóa toàn bộ, xác nhận/hủy | Xóa danh sách mẫu trong phiên; chưa ghi state xóa riêng theo user trong DB; #36 và lưu lịch sử #9 |
+| C03 | MC `handleSearchHistory()`; tìm tên hội thoại riêng ở `applyFilter()` | `c10-tim-trong-lich-su.png`; `c08-tim-hoi-thoai.png` chỉ tìm tên hội thoại | Mở “Tìm trong lịch sử”, chọn một/tất cả hội thoại, tìm và nhấp đúp kết quả | Tìm chuỗi trong dữ liệu mẫu; kết quả chỉ mở đúng hội thoại bằng tên, chưa định vị/cuộn đến tin; #36. Không dùng ảnh c08 thay tìm nội dung |
+| C04 | MC `updateSuggestion(String)`, `editMessage(String)`; menu “Sao chép để sửa” | `c04-goi-y-ai-noi-tuyen.png`, `c07-chinh-sua-cau.png` | Gõ composer để xem gợi ý, Tab để dùng; menu tin mở “Sao chép để sửa” | Gợi ý mẫu, chưa gọi LLM. Ảnh c07 là sao chép nội dung đã sửa vào composer, không sửa tin gốc và không chứng minh AI chỉnh câu; #16 |
+| C05 | MC `handleCreateGroup()` | `c13-tao-nhom.png` | Nút tạo nhóm, nhập tên, chọn ít nhất một thành viên và tùy chọn mã hóa | Tạo hội thoại mẫu theo tên trong phiên; chưa kiểm tra user ID, membership/quyền hoặc DB; #15 |
+| C06 | MC `handleRenameGroup()` | `c15-doi-ten-nhom.png` | Chọn nhóm rồi nút đổi tên, nhập tên mới | Đổi các map mẫu trong bộ nhớ; chưa kiểm quyền, đồng bộ hoặc lưu DB; #15 |
+| C07 | MC `handleMembers()` | `c14-quan-ly-thanh-vien.png` | Chọn nhóm, mở quản lý thành viên | Danh sách mẫu; nút thêm/gán admin/xóa đều gọi `previewNotice()`, chưa có form thao tác hay kiểm quyền thật; #15 |
+| C08 | `US/main-chat.fxml`; MC `showConversation(String)`, `handleCreateGroup()`, `handleSendMessage()` | `c01-chat-nhom-ma-hoa.png`, `c13-tao-nhom.png` | Chọn hội thoại nhóm; tùy chọn mã hóa lúc tạo nhóm để xem nhãn | Chat và nhãn mã hóa minh họa; không mã hóa payload thật, không phân phối/xoay khóa; nhóm/E2EE #15, realtime #7, lịch sử/offline #9 |
+
+### Điểm nối đề xuất, chưa ai xác nhận
+
+Các callback chưa có được mô tả bằng hành vi dự kiến, không khẳng định là API sẵn có. Khi tích hợp phải dùng user/group/conversation ID thật; tên trong prototype không phải contract nhận diện tài khoản.
+
+| Điểm nối | View nguồn | View đích | Callback / cách điều hướng dự kiến | Người cần xác nhận | Trạng thái |
+|---|---|---|---|---|---|
+| Đăng nhập → chat | `src/main/resources/com/group14/preview/anh/account-form.fxml`, `AccountFormController`, chế độ `PreviewPage.LOGIN` | `US/main-chat.fxml` / `MainChatController` | Đề xuất dùng callback thành công của login để nạp chat và chuyển session user. `AccountFormController` hiện có `Runnable success` trong preview, nhưng `load(...)`/constructor cấu hình là package-private, chưa là API tích hợp; Anh cần chốt cách công khai và truyền session | Anh và Minh | Chờ xác nhận |
+| Chat → hồ sơ | `US/main-chat.fxml`, avatar tài khoản ở thanh trái | `src/main/resources/com/group14/preview/anh/account-form.fxml`, chế độ `PreviewPage.PROFILE` | Đề xuất gắn sự kiện bàn phím/chuột cho avatar mở hồ sơ của session user và có đường quay lại chat. Avatar hiện là `Label`, chưa có handler mở hồ sơ; không nhầm với avatar người đang chat | Anh và Minh | Chờ xác nhận |
+| Chat → bạn bè / tìm người | `US/main-chat.fxml`, nút “Bạn bè” | `US/social-view.fxml` / `SocialPreviewController`, trang bạn bè rồi tab tìm người | `handleOpenFriends()` hiện chỉ `previewNotice()`; đề xuất nạp social-view, thống nhất giữ session và quay lại chat. `showFriends()`/`showSearch()` hiện private, chưa là API điều hướng công khai | Khoa và Minh | Chờ xác nhận |
+| Chat → báo spam | `US/main-chat.fxml`, chi tiết hội thoại cá nhân | `US/spam-report-dialog.fxml` / `SpamReportDialogController` | `handleReportSpam()` hiện chỉ `previewNotice()`; có thể nối `SpamReportDialogController.showPreview(Window owner, String displayName)` cho V1. V2 phải truyền user ID bị báo đã xác thực, không chỉ displayName | Khoa và Minh | Chờ xác nhận |
+| Bạn bè → mở chat / tạo nhóm | `US/social-view.fxml` / `SocialPreviewController` | `US/main-chat.fxml` / `MainChatController`; dialog tạo nhóm của MC | Nút Chat/Tạo nhóm của social hiện chỉ `notice(...)`. Đề xuất callback trả user ID hoặc danh sách ID đã chọn cho Minh, mở/lấy DIRECT duy nhất hoặc mở tạo nhóm với lựa chọn đó. Chưa có callback và chưa chốt chữ ký; `handleCreateGroup()` hiện private và chỉ dùng dữ liệu mẫu | Khoa → Minh | Chờ xác nhận |
+
+Mục này chỉ xác nhận inventory/phân tích source theo đề xuất của Minh. Việc Anh/Khoa đồng ý điểm nối, chọn người tích hợp và đóng #19/#44 cần biên bản/xác nhận riêng; chưa có trong phiên này.

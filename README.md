@@ -112,7 +112,32 @@
 - **Tuyên bố:** **Tuyên bố B (Declaration B) - Sử dụng AI có trách nhiệm và minh bạch**
 - **File nhật ký chi tiết:** [docs/ai-logs/member2_24127079_minh-ai-log.md](docs/ai-logs/member2_24127079_minh-ai-log.md)
 
-*(Thành viên điền tiếp các phiên làm việc và bài học nâng cấp bản thân từ file log cá nhân vào đây trước khi nộp bài)*
+#### Bảng tổng hợp các phiên làm việc với AI:
+| Mã phiên | Ngày giờ (ICT) | Công cụ AI | Mục đích sử dụng | Minh chứng |
+| :---: | :---: | :---: | :--- | :--- |
+| **#001** | 2026-11-04 21:17–22:07 | Claude Code (Opus 5.5) điều phối + Codex CLI (gpt-6.1-terra, effort high) qua Orca | Làm lại giao diện chat User (#25, #26), review chéo và sửa lỗi | [T1-task](docs/ai-evidence/member2_24127079/T1-task.md), [T1-result](docs/ai-evidence/member2_24127079/T1-result.md), [T2-task](docs/ai-evidence/member2_24127079/T2-task.md), [T2-result](docs/ai-evidence/member2_24127079/T2-result.md), [lịch sử prompt](docs/ai-evidence/member2_24127079/session-2026-11-04-prompts.md) |
+| **#002** | 2026-11-04 22:12 | Claude Code (Opus 5.5) | Hoàn tất CI build check (#31), lập lộ trình học | [lịch sử prompt](docs/ai-evidence/member2_24127079/session-2026-11-04-prompts.md), PR #35 |
+| **#003** | 2026-11-04 21:02–21:13 | Claude Code (Opus 5.5) | Đọc quy định AI của môn, thiết lập quy trình làm việc với AI, xem tiến độ issue | [lịch sử prompt](docs/ai-evidence/member2_24127079/session-2026-11-04-prompts.md) |
+| **#004** | 2026-11-04 23:52–23:57; 2026-11-05 20:42–21:09 | Claude Code (Opus 5.5) | Giải thích lộ trình học, soạn tài liệu học `LEARNING-GUIDE.md`, cập nhật AI log | [LEARNING-GUIDE](docs/ai-evidence/member2_24127079/LEARNING-GUIDE.md), [lịch sử prompt](docs/ai-evidence/member2_24127079/session-2026-11-04-05-prompts.md) |
+| **#005** | 2026-11-07 21:01–21:19 | Claude Code (Opus 5.5) | Đối chiếu tiến độ với đề và kế hoạch họp, xem UI nhánh của Khoa và kiểm tra xung đột | [lịch sử prompt](docs/ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md) |
+| **#006** | 2026-11-09 02:06–02:33 | Claude Code (Opus 5.5) điều phối + Codex CLI (gpt-6.1-sol, effort medium) qua Orca | Thiết kế DB miền C (#49), xác nhận inventory C (#44) | [T3-task](docs/ai-evidence/member2_24127079/T3-task.md), [T3-result](docs/ai-evidence/member2_24127079/T3-result.md), [lịch sử prompt](docs/ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md), PR #55 |
+| **#007** | 2026-11-09 02:43–08:45 | Claude Code (Opus 5.5) điều phối + Codex CLI (gpt-6.1-sol, effort medium) qua Orca | Giải thích ERD, chốt quy tắc vào lại nhóm, README mục 4.2, nút AI chỉnh câu (11h), script ZIP và khung báo cáo | [T4-task](docs/ai-evidence/member2_24127079/T4-task.md), [T4-result](docs/ai-evidence/member2_24127079/T4-result.md), [T5-task](docs/ai-evidence/member2_24127079/T5-task.md), [T5-result](docs/ai-evidence/member2_24127079/T5-result.md), [lịch sử prompt](docs/ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md), PR #55, #56, #57 |
+
+#### Tóm tắt cách dùng AI và kiểm chứng:
+- Prompt, phần AI tạo, phần tự làm và lệnh kiểm chứng của từng phiên ghi đầy đủ trong file nhật ký chi tiết; lịch sử prompt có mốc giờ và spec/kết quả của worker nằm trong `docs/ai-evidence/member2_24127079/`.
+- Quy trình: Claude Code điều phối và viết spec; Codex CLI thực thi qua Orca; mọi kết quả được review diff và chạy lại kiểm tra (biên dịch, SQL trên PostgreSQL 16) trước khi mở PR.
+
+#### Bản thân tôi đã nâng cấp được gì nhờ sử dụng AI?
+1. **Kiến thức kỹ thuật mới đã lĩnh hội được:**
+   - Cách FXML gắn với controller.
+   - Phân biệt `visible` và `managed`.
+   - `PreparedStatement`.
+2. **Kỹ năng đã cải thiện:**
+   - Nêu yêu cầu rõ ràng, cụ thể cho AI.
+   - Review code và kết quả AI tạo ra.
+   - Kiểm tra lại thông tin AI đưa ra trước khi dùng.
+   - Dùng Git/PR an toàn hơn.
+3. **Giá trị thời gian tiết kiệm được:** Phần giao diện chat (#25, #26) nếu tự làm ước mất khoảng 2-3 ngày; làm cùng AI xong trong một buổi tối.
 
 ---
 
