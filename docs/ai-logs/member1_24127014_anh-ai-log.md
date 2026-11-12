@@ -89,3 +89,9 @@
 - Đã quan sát cửa sổ User native ở work area hiện tại qua Computer Use; chưa xác nhận đủ Tab/Esc hoặc DPI 100/125/150%. Backend/DB/email/LLM thật không được thực thi.
 - Review cần Minh/Khoa xác nhận nhận diện và điểm nối, tiếp tục #19/#45; không ghi thay xác nhận cá nhân hoặc tự đánh giá. Chi tiết docs/v1/shared-ui-handoff.md; ảnh baseline Minh còn được giữ riêng, ảnh theme mới ở screenshots/shared.
 - Ảnh hội thoại thật và nội dung cá nhân do Anh bổ sung theo #29; không dùng snapshot UI làm minh chứng chat AI.
+
+
+### 12/11/2026 — Sửa phản hồi review #60
+- Codex sửa trùng hội thoại/initials, fixture tự xuất hiện trong bạn bè và logic compact theo Scene; bổ sung kiểm tra Stage resize sau pulse thay cho resize root đồng bộ.
+- Kiểm chứng: SharedUiCheck 38 kiểm tra đạt; runner UI hoàn tất và Maven clean verify 27 source thành công. Native DPI trên máy Minh cần reviewer xác nhận lại; không tự ghi nhận đã nghiệm thu.
+- Chi tiết và giới hạn preview: docs/v1/shared-ui-handoff.md. Ảnh hội thoại và tự đánh giá cá nhân vẫn do Anh bổ sung.

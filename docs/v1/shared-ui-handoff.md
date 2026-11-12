@@ -42,3 +42,12 @@ Các ảnh docs/screenshots/user/c01–c18 cũ giữ nguyên làm baseline của
 - Anh: form/profile và menu Admin A; các size tối thiểu và scroll; không mất nhóm mật khẩu/xác nhận/DOB/gender.
 - Native bàn phím và DPI trên các máy thành viên; xác nhận cách ghép shell tại #19/#45. Không tự đóng các task nghiệm thu hoặc merge thay review khác tác giả.
 - Login/register/reset vẫn có trong gallery A; UserApp khởi động preview chat như dev trước đó. Luồng auth thật/session ID và dữ liệu profile thật thuộc V2. Không coi callback preview là xác thực thành công.
+
+
+## Sửa theo review Minh tại #60 — 12/11/2026
+
+- Social dùng tên hiển thị thống nhất với danh sách chat mẫu: mở lại một người chọn hội thoại đã có, không thêm hậu tố username vào tên/avatar. Preselection tạo nhóm dùng cùng tên hiển thị. Đây là fixture V1; định danh hội thoại bằng ID thật thuộc V2, không dùng tên làm khóa dữ liệu production.
+- Bỏ tài khoản đang đăng nhập Minh khỏi fixture bạn bè; thay bằng Khoa, giữ đủ trạng thái online/offline để review.
+- Quyết định compact dựa trên chiều rộng Scene thay vì chiều rộng root bị ảnh hưởng bởi bố cục nội dung. Ghi trạng thái compact trước khi ẩn panel để tránh callback lồng nhau; đổi kích thước trong cùng chế độ compact không ghi đè lựa chọn mở lại của người dùng.
+- `SharedUiCheck` đạt 38 kiểm tra, trong đó có Stage resize qua nhiều pulse thực: tự thu gọn, mở lại, giữ mở khi resize trong vùng hẹp và panel nằm trong Scene. Bộ `verify-shared-ui.ps1` hoàn tất, gồm 574 assertion phần A và kiểm tra Admin; Maven offline clean verify thành công 27 source. Ảnh social cập nhật theo fixture.
+- Cần Minh re-review native DPI 125%/150% trên máy của Minh; kết quả tự động ở đây không thay thế xác nhận đó. Không merge khi review Changes Requested chưa được giải quyết bởi reviewer.

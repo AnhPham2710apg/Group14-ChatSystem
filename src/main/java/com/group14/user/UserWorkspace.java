@@ -19,7 +19,13 @@ public final class UserWorkspace {
   SocialPreviewController sc=friends.getController();
   sc.setNavigation((id,name)->{showChat();controller.openPreviewPerson(id,name);},(id,name)->{showChat();controller.createPreviewGroup(id,name);});
   controller.setNavigation(()->showContent(social,"Bạn bè"),()->showAccount(PreviewPage.PROFILE),this::showChat);
-  root.widthProperty().addListener((o,old,width)->{if(root.getCenter()==chat)controller.fitPreviewWidth(width.doubleValue());});
+  javafx.beans.value.ChangeListener<Number> viewportResize=(o,old,width)->{
+   if(root.getCenter()==chat)controller.fitPreviewWidth(width.doubleValue());
+  };
+  root.sceneProperty().addListener((o,old,scene)->{
+   if(old!=null)old.widthProperty().removeListener(viewportResize);
+   if(scene!=null){scene.widthProperty().addListener(viewportResize);controller.fitPreviewWidth(scene.getWidth());}
+  });
  }
  public Parent root(){return root;}
  private void showContent(Node page,String title){
@@ -33,7 +39,7 @@ public final class UserWorkspace {
  private void setRailActive(String destination){
   root.lookupAll(".rail-button").forEach(node->{node.getStyleClass().remove("rail-active");if(destination.equals(node.getAccessibleText()))node.getStyleClass().add("rail-active");});
  }
- public void showChat(){setRailActive("Tin nhắn");sidebar.setVisible(true);sidebar.setManaged(true);root.setCenter(chat);root.setRight(details);controller.fitPreviewWidth(root.getWidth());}
+ public void showChat(){setRailActive("Tin nhắn");sidebar.setVisible(true);sidebar.setManaged(true);root.setCenter(chat);root.setRight(details);controller.fitPreviewWidth(root.getScene()==null ? 0 : root.getScene().getWidth());}
  private void showAccount(PreviewPage page){
   try{
    Label feedback=new Label("Thông tin tài khoản mẫu · Chưa kết nối máy chủ");feedback.setWrapText(true);

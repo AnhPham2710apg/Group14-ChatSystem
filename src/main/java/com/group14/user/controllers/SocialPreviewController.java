@@ -21,7 +21,7 @@ public class SocialPreviewController {
     private record Person(String id, String name, boolean online) {}
     private final ObservableList<Person> friends = FXCollections.observableArrayList(
         new Person("lan.tran", "Trần Ngọc Lan", true),
-        new Person("minh.nguyen", "Nguyễn Tiến Minh", true),
+        new Person("khoa.bui", "Bùi Nguyễn Đăng Khoa", true),
         new Person("anh.pham", "Phạm Nhựt Anh", false));
     private final ObservableList<Person> requests = FXCollections.observableArrayList(
         new Person("an.le", "Lê An", true), new Person("mai.nguyen", "Nguyễn Mai", false));

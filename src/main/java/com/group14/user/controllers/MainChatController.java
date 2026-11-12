@@ -369,22 +369,23 @@ public class MainChatController {
     /** Auto-collapse only when entering compact mode; the toggle may reopen details. */
     public void fitPreviewWidth(double width) {
         boolean compact=width>0 && width<1040;
-        if(compact && !compactViewport){detailsToggle.setSelected(false);handleToggleDetails();}
-        compactViewport=compact;
+        boolean enteringCompact=compact && !compactViewport;
+        compactViewport=compact; // Set before changing layout to avoid reentrant collapse.
+        if(enteringCompact){detailsToggle.setSelected(false);handleToggleDetails();}
     }
     public void setNavigation(Runnable friends, Runnable profile, Runnable chat) { openFriends=friends;openProfile=profile;openChat=chat; }
     @FXML private void handleOpenChat() { openChat.run(); }
     @FXML private void handleOpenFriends() { openFriends.run(); }
     @FXML private void handleOpenProfile() { openProfile.run(); }
     public void openPreviewPerson(String username, String name) {
-        String title=name+" (@"+username+")";
+        String title=name;
         if(!conversations.contains(title)){conversations.add(title);messages.put(title,new ArrayList<>());}
         selectAllFilter();searchField.clear();applyFilter();conversationListView.getSelectionModel().select(title);
     }
     private String preselectedGroupMember;
     private String preselectedGroupName;
     public void createPreviewGroup(String username, String name) {
-        preselectedGroupMember=name+" (@"+username+")";
+        preselectedGroupMember=name;
         preselectedGroupName=name;
         try { handleCreateGroup(); } finally { preselectedGroupMember=null; preselectedGroupName=null; }
     }
