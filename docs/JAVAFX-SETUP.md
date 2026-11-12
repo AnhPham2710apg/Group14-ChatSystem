@@ -81,3 +81,28 @@ JAR Maven hiện là artifact build thông thường, không phải gói phân p
 
 - https://openjfx.io/openjfx-docs/
 - https://github.com/openjfx/javafx-maven-plugin
+
+
+## Gói ZIP V1 sau review #58 (12/11/2026)
+
+ZIP mang theo `pom.xml`, `scripts/`, `docs/` và các file `lib/` được Git theo dõi (kèm giấy phép). Không đưa build output hoặc SDK/cache ngoài repo vào ZIP. Ảnh commit chỉ đóng vào `git/<member>/`; hướng dẫn trong docs/v1/git-commits vẫn được giữ.
+
+Trên bản giải nén, cách build tái hiện ưu tiên là JDK 21 + Maven:
+
+```powershell
+mvn --batch-mode --no-transfer-progress clean verify
+mvn -Puser javafx:run
+# Hoặc -Padmin / -Panh-preview
+```
+
+Cần mạng ở lần Maven resolve dependency đầu, hoặc cache đã có. Nếu dùng `.bat`, các JAR SDK được track trong lib cho phép compile nhưng **không bảo đảm có native DLL Windows**: bin/ của SDK không có trong Git. Để chạy GUI bằng SDK mode, dùng JavaFX Windows x64 SDK 21.0.2 đầy đủ:
+
+```powershell
+$env:JAVAFX_HOME = 'C:\SDK\javafx-sdk-21.0.2'
+.\scripts\compile.bat
+.\scripts\run-user.bat
+```
+
+JAVAFX_HOME phải trỏ tới thư mục có lib/ và bin/glass.dll, không phải riêng lib/. Không coi việc thêm lib/ vào ZIP là đã phân phối SDK Windows hoàn chỉnh. Maven không cần JAVAFX_HOME. Hai đường chạy có cùng JDK 21/JavaFX 21.0.2; kiểm tra native Windows riêng trên máy người review.
+
+Kiểm chứng 12/11/2026: tạo repo fixture riêng từ các file tracked và nội dung đang review; thêm ảnh TEST ONLY cho đủ ba thành viên trong vị trí GitImages mặc định, stage các ảnh, dùng PDF TEST ONLY. DryRun và tạo ZIP đều exit 0; kiểm tra archive có lib/JAR/giấy phép và chỉ một bản ảnh ở git/ (không có ảnh lặp dưới docs/v1/git-commits). Giải nén sang thư mục mới: SDK CompileOnly dùng chính lib trong ZIP thành công 23 source; Maven offline clean verify với JDK 21 và cache dependency có sẵn BUILD SUCCESS. Không dùng fixture này làm bản nộp hoặc bằng chứng commit thật; chưa xác nhận GUI runtime của ZIP trên máy reviewer.
