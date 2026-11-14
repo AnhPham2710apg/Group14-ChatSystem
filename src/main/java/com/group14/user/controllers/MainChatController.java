@@ -106,7 +106,9 @@ public class MainChatController {
         messageInput.widthProperty().addListener((obs, old, value) -> updateSuggestion(messageInput.getText()));
         // Event filter runs before TextField's own Tab handling, which would move focus first.
         messageInput.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
-            if (event.getCode() == KeyCode.TAB && !suggestion.isEmpty()) {
+            // Only plain Tab accepts; Shift+Tab and other combos keep normal focus traversal.
+            boolean plainTab = event.getCode() == KeyCode.TAB && !event.isShiftDown() && !event.isControlDown() && !event.isAltDown() && !event.isMetaDown();
+            if (plainTab && !suggestion.isEmpty()) {
                 String completion = suggestion;
                 acceptingSuggestion = true;
                 messageInput.appendText(completion);
@@ -446,6 +448,10 @@ public class MainChatController {
                 box.setMouseTransparent(true); box.setFocusTraversable(false);
                 addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, e -> {
                     if (isEmpty()) return;
+                    // Only the primary button toggles; other buttons are swallowed so they cannot change ticks.
+                    if (e.getButton() != javafx.scene.input.MouseButton.PRIMARY) { e.consume(); return; }
+                    getListView().requestFocus();
+                    getListView().getFocusModel().focus(getIndex());
                     if (isSelected()) getListView().getSelectionModel().clearSelection(getIndex());
                     else getListView().getSelectionModel().select(getIndex());
                     e.consume();
