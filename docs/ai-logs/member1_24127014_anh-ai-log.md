@@ -81,3 +81,17 @@
 - Codex tổ chức lại FXML theo nhóm đăng nhập/cá nhân; thêm lưới thích ứng dùng chung cho form và bộ lọc; chỉnh nút, nhãn, lỗi mẫu, ngày sinh và tiêu đề bảng.
 - Kiểm tra runtime đạt 574 assertion; xuất và xem ảnh rà 14 trang ở desktop/cửa sổ nhỏ, cập nhật 22 ảnh báo cáo. Chưa thay thế kiểm tra bàn phím/thao tác tay hoặc xác nhận cá nhân của sinh viên.
 - Ghi nhận chi tiết tại docs/v1/anh-layout-review.md. Hướng dẫn UI/UX Pro Max được dùng cho nhãn và vị trí lỗi.
+
+### 11/11/2026 — Đồng bộ theme và shell JavaFX V1
+- Yêu cầu: kiểm tra lại kế hoạch đồng bộ UI và triển khai theo phong cách chat của Minh.
+- Codex hỗ trợ: tách base/components/dialogs/tokens, helper dialog giữ ButtonType identity, window sizing, shell Admin A/B, route chat/social/profile, avatar Button, callback tạo nhóm có người chọn sẵn; tài liệu, harness và ảnh snapshot.
+- Kiểm chứng: Maven Java 21 build thành công 27 source; kiểm tra theme A đạt 574 assertions, kiểm tra shell/route/draft và các dialog; ảnh được render tự động theo source. Bộ chạy tái hiện scripts/verify-shared-ui.ps1.
+- Đã quan sát cửa sổ User native ở work area hiện tại qua Computer Use; chưa xác nhận đủ Tab/Esc hoặc DPI 100/125/150%. Backend/DB/email/LLM thật không được thực thi.
+- Review cần Minh/Khoa xác nhận nhận diện và điểm nối, tiếp tục #19/#45; không ghi thay xác nhận cá nhân hoặc tự đánh giá. Chi tiết docs/v1/shared-ui-handoff.md; ảnh baseline Minh còn được giữ riêng, ảnh theme mới ở screenshots/shared.
+- Ảnh hội thoại thật và nội dung cá nhân do Anh bổ sung theo #29; không dùng snapshot UI làm minh chứng chat AI.
+
+
+### 12/11/2026 — Sửa phản hồi review #60
+- Codex sửa trùng hội thoại/initials, fixture tự xuất hiện trong bạn bè và logic compact theo Scene; bổ sung kiểm tra Stage resize sau pulse thay cho resize root đồng bộ.
+- Kiểm chứng: SharedUiCheck 38 kiểm tra đạt; runner UI hoàn tất và Maven clean verify 27 source thành công. Native DPI trên máy Minh cần reviewer xác nhận lại; không tự ghi nhận đã nghiệm thu.
+- Chi tiết và giới hạn preview: docs/v1/shared-ui-handoff.md. Ảnh hội thoại và tự đánh giá cá nhân vẫn do Anh bổ sung.

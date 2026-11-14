@@ -13,13 +13,13 @@ import javafx.stage.Stage;
 public class AdminApp extends Application {
     @Override
     public void start(Stage primaryStage) throws Exception {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/group14/admin/views/admin-dashboard.fxml"));
-        Parent root = loader.load();
+        Parent root = new AdminWorkspace();
 
         primaryStage.setTitle("Hệ Thống Quản Trị Hệ Thống Chat - Nhóm 14 (Admin Dashboard)");
         primaryStage.setScene(new Scene(root, 1050, 680));
         primaryStage.setMinWidth(900);
         primaryStage.setMinHeight(580);
+        com.group14.common.ui.WindowSizing.fit(primaryStage,1050,680,900,580);
         primaryStage.show();
     }
 

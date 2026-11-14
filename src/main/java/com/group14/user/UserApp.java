@@ -13,13 +13,13 @@ import javafx.stage.Stage;
 public class UserApp extends Application {
     @Override
     public void start(Stage primaryStage) throws Exception {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/group14/user/views/main-chat.fxml"));
-        Parent root = loader.load();
+        Parent root = new UserWorkspace().root();
 
         primaryStage.setTitle("Chat Application - Nhóm 14 (User Client)");
         primaryStage.setScene(new Scene(root, 1120, 700));
         primaryStage.setMinWidth(960);
         primaryStage.setMinHeight(600);
+        com.group14.common.ui.WindowSizing.fit(primaryStage,1120,700,960,600);
         primaryStage.show();
     }
 

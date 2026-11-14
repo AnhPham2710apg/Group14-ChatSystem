@@ -1,0 +1,66 @@
+@import "base.css";
+@import "dialogs.css";
+.button, .menu-button { -fx-background-color: -surface-app; -fx-text-fill: -text-primary; -fx-background-radius: 10; -fx-padding: 9 16; -fx-cursor: hand; }
+.button:hover, .menu-button:hover { -fx-background-color: -surface-subtle; }
+.button:disabled, .menu-button:disabled { -fx-opacity: 0.45; }
+.button.primary { -fx-background-color: -brand-primary; -fx-text-fill: -text-on-brand; -fx-font-weight: bold; }
+.button.primary:hover { -fx-background-color: -brand-primary-hover; }
+.button.danger, .button.danger-button { -fx-background-color: -state-danger; -fx-text-fill: -text-on-brand; }
+.button.danger:hover { -fx-background-color: derive(-state-danger,-12%); }
+.text-field, .password-field, .combo-box, .date-picker { -fx-min-height: 36; -fx-background-color: -surface-app; -fx-border-color: transparent; -fx-background-radius: 10; -fx-border-radius: 10; -fx-prompt-text-fill: -text-secondary; }
+.text-field, .password-field { -fx-padding: 8 10; }
+.text-field:focused, .password-field:focused, .combo-box:focused, .date-picker:focused { -fx-border-color: -brand-primary; }
+.combo-box > .list-cell { -fx-background-color: transparent; -fx-text-fill: -text-primary; }
+.combo-box-popup .list-cell:filled:selected { -fx-background-color: -selection-background; -fx-text-fill: -text-primary; }
+.date-picker > .arrow-button { -fx-background-color: -surface-subtle; -fx-background-radius: 0 10 10 0; }
+.table-view, .list-view { -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 1; }
+.table-view .column-header-background, .table-view .column-header, .table-view .filler { -fx-background-color: -surface-app; }
+.table-view .column-header { -fx-size: 40; -fx-border-color: transparent transparent -border-default transparent; }
+.table-view .column-header .label { -fx-font-weight: bold; -fx-text-fill: -text-secondary; }
+.table-row-cell { -fx-background-color: -surface-panel; -fx-cell-size: 40; }
+.table-row-cell:odd { -fx-background-color: derive(-surface-app,50%); }
+.table-row-cell:filled:selected { -fx-background-color: -selection-background; }
+.table-row-cell .table-cell { -fx-text-fill: -text-primary; -fx-padding: 10 12; -fx-border-color: transparent; }
+.table-row-cell:filled:selected .table-cell { -fx-text-fill: -text-primary; }
+.chart { -fx-background-color: -surface-panel; }
+.chart-plot-background { -fx-background-color: -surface-app; }
+.chart-bar { -fx-bar-fill: -brand-primary; }
+.chart-horizontal-grid-lines, .chart-vertical-grid-lines { -fx-stroke: -border-default; }
+.axis { -fx-tick-label-fill: -text-secondary; }
+/* ---------- Avatar và trạng thái ---------- */
+.avatar { -fx-background-color: -brand-primary; -fx-text-fill: -text-on-brand; -fx-font-weight: bold; -fx-font-size: 13px; -fx-alignment: center; -fx-min-width: 40; -fx-min-height: 40; -fx-max-width: 40; -fx-max-height: 40; -fx-background-radius: 20; }
+.large-avatar { -fx-min-width: 64; -fx-min-height: 64; -fx-max-width: 64; -fx-max-height: 64; -fx-background-radius: 32; -fx-font-size: 20px; }
+.list-avatar { -fx-background-color: -avatar-background; -fx-text-fill: -rail-background; }
+.group-avatar { -fx-background-radius: 12; }
+.list-cell:filled:selected .list-avatar { -fx-background-color: -brand-primary; -fx-text-fill: -text-on-brand; }
+.member-avatar { -fx-alignment: center; -fx-min-width: 32; -fx-min-height: 32; -fx-max-width: 32; -fx-max-height: 32; -fx-background-radius: 16; -fx-background-color: -avatar-background; -fx-text-fill: -rail-background; -fx-font-size: 11px; -fx-font-weight: bold; }
+.status-dot { -fx-min-width: 12; -fx-min-height: 12; -fx-max-width: 12; -fx-max-height: 12; -fx-background-radius: 6; -fx-border-color: -surface-panel; -fx-border-width: 2; -fx-border-radius: 6; }
+.small-dot { -fx-min-width: 10; -fx-min-height: 10; -fx-max-width: 10; -fx-max-height: 10; }
+.status-dot.online { -fx-background-color: #2f9e6b; }
+.status-dot.offline { -fx-background-color: #a7b3b6; }
+.status-dot.on-dark { -fx-border-color: -rail-background; }
+
+
+/* ---------- Thanh điều hướng ---------- */
+.nav-rail { -fx-background-color: -rail-background; -fx-padding: 16 12 16 12; -fx-pref-width: 68; -fx-min-width: 68; }
+.brand-mark { -fx-background-color: -text-on-brand; -fx-text-fill: -rail-background; -fx-font-weight: bold; -fx-font-size: 14px; -fx-alignment: center; -fx-min-width: 40; -fx-min-height: 40; -fx-background-radius: 12; }
+.rail-button { -fx-background-color: transparent; -fx-background-radius: 12; -fx-min-width: 44; -fx-min-height: 44; -fx-padding: 0; }
+.rail-button:hover { -fx-background-color: rgba(255,255,255,0.08); }
+.rail-active, .rail-active:hover { -fx-background-color: rgba(255,255,255,0.16); }
+.rail-icon { -fx-fill: transparent; -fx-stroke: rgba(255,255,255,0.6); -fx-stroke-width: 1.8; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; -fx-scale-x: 0.85; -fx-scale-y: 0.85; }
+.rail-active .rail-icon { -fx-stroke: -text-on-brand; }
+.rail-avatar { -fx-background-color: rgba(255,255,255,0.18); }
+
+/* Explicit focus border remains visible after replacing the Modena background layers. */
+.button, .menu-button { -fx-border-color: transparent; -fx-border-width: 1; -fx-border-radius: 10; }
+.button:focused, .menu-button:focused { -fx-border-color: -brand-accent; }
+.check-box, .radio-button { -fx-accent: -brand-primary; -fx-focus-color: -brand-primary; }
+
+.context-menu { -fx-background-color: -surface-panel; -fx-background-radius: 12; -fx-padding: 6; -fx-effect: dropshadow(gaussian, rgba(29,43,50,0.16), 14, 0, 0, 3); }
+.context-menu .menu-item { -fx-background-radius: 8; -fx-padding: 8 12; }
+.context-menu .menu-item .label { -fx-text-fill: -text-primary; -fx-font-size: 13px; }
+.context-menu .menu-item:focused { -fx-background-color: -surface-app; }
+.context-menu .menu-item:focused .label { -fx-text-fill: -text-primary; }
+.text-field, .text-area { -fx-highlight-fill: #cfe5e2; -fx-highlight-text-fill: -text-primary; }
+
+.radio-button:selected > .radio > .dot { -fx-background-color: -brand-primary; }

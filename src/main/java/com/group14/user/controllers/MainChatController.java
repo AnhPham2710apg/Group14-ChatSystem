@@ -362,7 +362,33 @@ public class MainChatController {
         boolean show = detailsToggle.isSelected() && current() != null;
         detailsPane.setVisible(show); detailsPane.setManaged(show);
     }
-    @FXML private void handleOpenFriends() { previewNotice(); }
+    private Runnable openFriends = this::previewNotice;
+    private Runnable openProfile = this::previewNotice;
+    private Runnable openChat = () -> {};
+    private boolean compactViewport;
+    /** Auto-collapse only when entering compact mode; the toggle may reopen details. */
+    public void fitPreviewWidth(double width) {
+        boolean compact=width>0 && width<1040;
+        boolean enteringCompact=compact && !compactViewport;
+        compactViewport=compact; // Set before changing layout to avoid reentrant collapse.
+        if(enteringCompact){detailsToggle.setSelected(false);handleToggleDetails();}
+    }
+    public void setNavigation(Runnable friends, Runnable profile, Runnable chat) { openFriends=friends;openProfile=profile;openChat=chat; }
+    @FXML private void handleOpenChat() { openChat.run(); }
+    @FXML private void handleOpenFriends() { openFriends.run(); }
+    @FXML private void handleOpenProfile() { openProfile.run(); }
+    public void openPreviewPerson(String username, String name) {
+        String title=name;
+        if(!conversations.contains(title)){conversations.add(title);messages.put(title,new ArrayList<>());}
+        selectAllFilter();searchField.clear();applyFilter();conversationListView.getSelectionModel().select(title);
+    }
+    private String preselectedGroupMember;
+    private String preselectedGroupName;
+    public void createPreviewGroup(String username, String name) {
+        preselectedGroupMember=name;
+        preselectedGroupName=name;
+        try { handleCreateGroup(); } finally { preselectedGroupMember=null; preselectedGroupName=null; }
+    }
     private void applyFilter() {
         String selected = current();
         String query = searchField.getText().toLowerCase(Locale.ROOT).trim();
@@ -412,6 +438,12 @@ public class MainChatController {
         Dialog<ButtonType> dialog = new Dialog<>(); dialog.setTitle("Tạo nhóm"); dialog.setHeaderText("Tạo nhóm trò chuyện · Minh họa");
         TextField name = new TextField(); name.setPromptText("Tên nhóm");
         ListView<String> members = new ListView<>(FXCollections.observableArrayList("Phạm Nhựt Anh", "Bùi Nguyễn Đăng Khoa", "Phạm Thị Dung")); members.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE); members.setPrefHeight(110);
+        if(preselectedGroupMember!=null) {
+            members.getItems().remove(preselectedGroupName);
+            members.getItems().add(0,preselectedGroupMember);
+            members.getSelectionModel().select(0);
+            members.scrollTo(0);
+        }
         CheckBox encrypted = new CheckBox("Nhóm mã hóa (minh họa)"); Label note = new Label("Chọn ít nhất một tên đăng nhập.");
         VBox content = new VBox(8, new Label("Tên nhóm"), name, new Label("Chọn thành viên"), members, encrypted, note); dialog.getDialogPane().setContent(content);
         ButtonType create = new ButtonType("Tạo nhóm", ButtonBar.ButtonData.OK_DONE); dialog.getDialogPane().getButtonTypes().addAll(create, ButtonType.CANCEL);
@@ -451,21 +483,12 @@ public class MainChatController {
     }
     /** Áp style chung cho dialog: CSS của User, nút tiếng Việt, bỏ icon mặc định, căn giữa trên cửa sổ app. */
     private <D extends Dialog<?>> D styled(D dialog) {
-        DialogPane pane = dialog.getDialogPane();
-        if (!pane.getStyleClass().contains("app-dialog")) {
-            pane.getStylesheets().add(getClass().getResource("/com/group14/user/styles/user-style.css").toExternalForm());
-            pane.getStyleClass().add("app-dialog");
-            pane.setMinHeight(Region.USE_PREF_SIZE); // tránh Alert cắt chữ thành "..."
-            dialog.setGraphic(null);
-            if (dialog.getOwner() == null && messageInput.getScene() != null) dialog.initOwner(messageInput.getScene().getWindow());
-            pane.getButtonTypes().replaceAll(type ->
-                    type == ButtonType.OK ? new ButtonType("Đồng ý", ButtonBar.ButtonData.OK_DONE)
-                    : type == ButtonType.CANCEL ? new ButtonType("Hủy", ButtonBar.ButtonData.CANCEL_CLOSE)
-                    : type == ButtonType.CLOSE ? new ButtonType("Đóng", ButtonBar.ButtonData.CANCEL_CLOSE)
-                    : type);
-        }
-        return dialog;
+        return com.group14.common.ui.AppDialogs.prepare(dialog,
+            messageInput.getScene() == null ? null : messageInput.getScene().getWindow());
     }
-    @FXML private void handleReportSpam() { previewNotice(); }
+
+    @FXML private void handleReportSpam() {
+        if(current()!=null && !isGroup(current())) SpamReportDialogController.showPreview(messageInput.getScene().getWindow(),current());
+    }
     private void previewNotice() { Alert alert = new Alert(Alert.AlertType.INFORMATION, "Đây là giao diện minh họa. Chức năng thực tế sẽ được tích hợp sau."); alert.setTitle("Thông báo"); alert.setHeaderText("Chức năng V2"); styled(alert).showAndWait(); }
 }

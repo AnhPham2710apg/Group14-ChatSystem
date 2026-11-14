@@ -40,7 +40,7 @@ public final class AccountFormController {
         this.success = success;
     }
 
-    static Parent load(PreviewPage page, String state, Consumer<String> feedback,
+    public static Parent load(PreviewPage page, String state, Consumer<String> feedback,
                        Consumer<PreviewPage> navigate, Runnable success) throws IOException {
         FXMLLoader loader = new FXMLLoader(AccountFormController.class.getResource("/com/group14/preview/anh/account-form.fxml"));
         loader.setControllerFactory(type -> new AccountFormController(page, state, feedback, navigate, success));

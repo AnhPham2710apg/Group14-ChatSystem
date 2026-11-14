@@ -1,35 +1,12 @@
-@import "../../common/styles/tokens.css";
+@import "../../common/styles/components.css";
 
 /*
  * Một họ màu duy nhất: teal (-brand-primary) + xám trung tính từ token chung.
- * Tint teal nhạt dùng lặp lại: #e6f1ef (nền chọn), #d3e7e4 (avatar), #0f4f4c (thanh điều hướng).
+ * Tint teal nhạt dùng lặp lại: -selection-background (nền chọn), -avatar-background (avatar), -rail-background (thanh điều hướng).
  */
 
-/* ---------- Thanh điều hướng ---------- */
-.nav-rail { -fx-background-color: #0f4f4c; -fx-padding: 16 12 16 12; -fx-pref-width: 68; -fx-min-width: 68; }
-.brand-mark { -fx-background-color: -text-on-brand; -fx-text-fill: #0f4f4c; -fx-font-weight: bold; -fx-font-size: 14px; -fx-alignment: center; -fx-min-width: 40; -fx-min-height: 40; -fx-background-radius: 12; }
-.rail-button { -fx-background-color: transparent; -fx-background-radius: 12; -fx-min-width: 44; -fx-min-height: 44; -fx-padding: 0; }
-.rail-button:hover { -fx-background-color: rgba(255,255,255,0.08); }
-.rail-active, .rail-active:hover { -fx-background-color: rgba(255,255,255,0.16); }
-.rail-icon { -fx-fill: transparent; -fx-stroke: rgba(255,255,255,0.6); -fx-stroke-width: 1.8; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; -fx-scale-x: 0.85; -fx-scale-y: 0.85; }
-.rail-active .rail-icon { -fx-stroke: -text-on-brand; }
-.rail-avatar { -fx-background-color: rgba(255,255,255,0.18); }
-
-/* ---------- Avatar và trạng thái ---------- */
-.avatar { -fx-background-color: -brand-primary; -fx-text-fill: -text-on-brand; -fx-font-weight: bold; -fx-font-size: 13px; -fx-alignment: center; -fx-min-width: 40; -fx-min-height: 40; -fx-max-width: 40; -fx-max-height: 40; -fx-background-radius: 20; }
-.large-avatar { -fx-min-width: 64; -fx-min-height: 64; -fx-max-width: 64; -fx-max-height: 64; -fx-background-radius: 32; -fx-font-size: 20px; }
-.list-avatar { -fx-background-color: #d3e7e4; -fx-text-fill: #0f4f4c; }
-.group-avatar { -fx-background-radius: 12; }
-.list-cell:filled:selected .list-avatar { -fx-background-color: -brand-primary; -fx-text-fill: -text-on-brand; }
-.member-avatar { -fx-alignment: center; -fx-min-width: 32; -fx-min-height: 32; -fx-max-width: 32; -fx-max-height: 32; -fx-background-radius: 16; -fx-background-color: #d3e7e4; -fx-text-fill: #0f4f4c; -fx-font-size: 11px; -fx-font-weight: bold; }
-.status-dot { -fx-min-width: 12; -fx-min-height: 12; -fx-max-width: 12; -fx-max-height: 12; -fx-background-radius: 6; -fx-border-color: -surface-panel; -fx-border-width: 2; -fx-border-radius: 6; }
-.small-dot { -fx-min-width: 10; -fx-min-height: 10; -fx-max-width: 10; -fx-max-height: 10; }
-.status-dot.online { -fx-background-color: #2f9e6b; }
-.status-dot.offline { -fx-background-color: #a7b3b6; }
-.status-dot.on-dark { -fx-border-color: #0f4f4c; }
-
 /* ---------- Danh sách hội thoại ---------- */
-.sidebar { -fx-padding: 20 14 14 14; -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-width: 0 1 0 0; }
+.user-conversation-sidebar { -fx-padding: 20 14 14 14; -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-width: 0 1 0 0; }
 .section-heading { -fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: -text-primary; }
 .search-field { -fx-background-color: -surface-app; -fx-border-color: transparent; -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 9 12 9 36; }
 .search-field:focused { -fx-border-color: -brand-primary; }
@@ -38,10 +15,10 @@
 .segment { -fx-background-color: transparent; -fx-text-fill: -text-secondary; -fx-font-size: 12px; -fx-padding: 6 8; -fx-background-radius: 8; -fx-cursor: hand; }
 .segment:hover { -fx-text-fill: -text-primary; }
 .segment:selected { -fx-background-color: -surface-panel; -fx-text-fill: -brand-primary; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, rgba(29,43,50,0.10), 4, 0, 0, 1); }
-.sidebar .list-view { -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; }
-.sidebar .list-cell { -fx-background-color: transparent; -fx-padding: 10 10; -fx-background-radius: 12; -fx-text-fill: -text-primary; }
-.sidebar .list-cell:filled:hover { -fx-background-color: -surface-app; }
-.sidebar .list-cell:filled:selected, .sidebar .list-view:focused .list-cell:filled:selected { -fx-background-color: #e6f1ef; }
+.user-conversation-sidebar .list-view { -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; }
+.user-conversation-sidebar .list-cell { -fx-background-color: transparent; -fx-padding: 10 10; -fx-background-radius: 12; -fx-text-fill: -text-primary; }
+.user-conversation-sidebar .list-cell:filled:hover { -fx-background-color: -surface-app; }
+.user-conversation-sidebar .list-cell:filled:selected, .user-conversation-sidebar .list-view:focused .list-cell:filled:selected { -fx-background-color: -selection-background; }
 .conversation-name { -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: -text-primary; }
 .conversation-time { -fx-font-size: 11px; -fx-text-fill: -text-secondary; }
 .conversation-preview { -fx-font-size: 12px; -fx-text-fill: -text-secondary; }
@@ -55,9 +32,9 @@
 .target-title { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -text-primary; }
 .muted, .hint { -fx-text-fill: -text-secondary; -fx-font-size: 12px; }
 .chip { -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 2 8; -fx-background-radius: 10; -fx-graphic-text-gap: 4; }
-.chip-secure { -fx-background-color: #e6f1ef; -fx-text-fill: #0f4f4c; }
+.chip-secure { -fx-background-color: -selection-background; -fx-text-fill: -rail-background; }
 .chip-admin { -fx-background-color: -surface-app; -fx-text-fill: -text-secondary; }
-.chip-icon { -fx-fill: transparent; -fx-stroke: #0f4f4c; -fx-stroke-width: 2.2; -fx-scale-x: 0.5; -fx-scale-y: 0.5; }
+.chip-icon { -fx-fill: transparent; -fx-stroke: -rail-background; -fx-stroke-width: 2.2; -fx-scale-x: 0.5; -fx-scale-y: 0.5; }
 .pinned-bar { -fx-background-color: -surface-panel; -fx-padding: 8 20; -fx-border-color: -border-default; -fx-border-width: 0 0 1 0; }
 .message-scroll, .message-scroll > .viewport { -fx-background-color: transparent; -fx-border-color: transparent; }
 .messages-container { -fx-padding: 20 28; }
@@ -94,7 +71,7 @@
 .icon-button { -fx-background-color: -surface-app; -fx-background-radius: 10; -fx-min-width: 36; -fx-min-height: 36; -fx-padding: 6; }
 .icon-button:hover, .ghost-icon-button:hover { -fx-background-color: -surface-subtle; }
 .ghost-icon-button { -fx-background-color: transparent; -fx-background-radius: 10; -fx-min-width: 36; -fx-min-height: 36; -fx-padding: 6; }
-.ghost-icon-button:selected { -fx-background-color: #e6f1ef; }
+.ghost-icon-button:selected { -fx-background-color: -selection-background; }
 .action-icon { -fx-fill: transparent; -fx-stroke: -text-primary; -fx-stroke-width: 1.8; -fx-stroke-line-cap: round; -fx-stroke-line-join: round; -fx-scale-x: 0.75; -fx-scale-y: 0.75; }
 .text-button { -fx-background-color: transparent; -fx-text-fill: -brand-primary; -fx-padding: 3 4; -fx-font-weight: bold; }
 .text-button:hover { -fx-underline: true; }
@@ -117,47 +94,12 @@
 .detail-button.danger .action-icon { -fx-stroke: -state-danger; }
 .composer > .hint { -fx-padding: 0 0 0 18; }
 
-/* ---------- Dialog sau khi chọn chức năng (xóa, tìm, tạo nhóm...) ---------- */
-.app-dialog { -fx-background-color: -surface-panel; -fx-padding: 0; -fx-pref-width: 460; }
-.app-dialog > .header-panel { -fx-background-color: -surface-panel; -fx-padding: 22 24 4 24; -fx-border-width: 0; }
-.app-dialog > .header-panel > .label { -fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: -text-primary; }
-.app-dialog > .content { -fx-padding: 10 24 8 24; -fx-font-size: 13px; }
-.app-dialog > .content.label { -fx-text-fill: -text-secondary; -fx-line-spacing: 3; }
-.app-dialog .label { -fx-text-fill: -text-primary; }
-.app-dialog > .button-bar > .container { -fx-padding: 14 24 20 24; }
-.app-dialog .button { -fx-background-color: -surface-app; -fx-text-fill: -text-primary; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 9 18; -fx-border-color: transparent; }
-.app-dialog .button:hover { -fx-background-color: -surface-subtle; }
-.app-dialog .button:default { -fx-background-color: -brand-primary; -fx-text-fill: -text-on-brand; }
-.app-dialog .button:default:hover { -fx-background-color: -brand-primary-hover; }
-.app-dialog .button.danger-button { -fx-background-color: -state-danger; -fx-text-fill: -text-on-brand; }
-.app-dialog .button.danger-button:hover { -fx-background-color: derive(-state-danger, -12%); }
-.app-dialog .button.danger-outline { -fx-background-color: transparent; -fx-text-fill: -state-danger; -fx-border-color: -state-danger; -fx-border-radius: 10; }
-.app-dialog .button:disabled { -fx-opacity: 0.45; }
-.app-dialog .text-field, .app-dialog .combo-box { -fx-background-color: -surface-app; -fx-border-color: transparent; -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 8 10; }
-.app-dialog .text-field:focused, .app-dialog .combo-box:focused { -fx-border-color: -brand-primary; }
-.app-dialog .text-area { -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: -border-default; }
-.app-dialog .text-area .content { -fx-background-color: -surface-panel; -fx-padding: 8; }
-.app-dialog .list-view { -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 4; }
-.app-dialog .list-cell { -fx-background-color: transparent; -fx-padding: 8 10; -fx-background-radius: 8; -fx-text-fill: -text-primary; }
-.app-dialog .list-cell:filled:hover { -fx-background-color: -surface-app; }
-.app-dialog .list-cell:filled:selected, .app-dialog .list-view:focused .list-cell:filled:selected { -fx-background-color: #e6f1ef; -fx-text-fill: #0f4f4c; }
-.app-dialog .scroll-pane, .app-dialog .scroll-pane > .viewport { -fx-background-color: transparent; -fx-border-color: transparent; }
-.app-dialog .check-box { -fx-padding: 4 0; }
-.app-dialog .check-box > .box { -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-radius: 5; -fx-background-radius: 5; -fx-padding: 3; }
-.app-dialog .check-box:selected > .box { -fx-background-color: -brand-primary; -fx-border-color: -brand-primary; }
-.app-dialog .check-box:selected > .box > .mark { -fx-background-color: -text-on-brand; }
-
 /* ---------- Menu 3 chấm của tin nhắn ---------- */
-.context-menu { -fx-background-color: -surface-panel; -fx-background-radius: 12; -fx-padding: 6; -fx-effect: dropshadow(gaussian, rgba(29,43,50,0.16), 14, 0, 0, 3); }
-.context-menu .menu-item { -fx-background-radius: 8; -fx-padding: 8 12; }
-.context-menu .menu-item .label { -fx-text-fill: -text-primary; -fx-font-size: 13px; }
-.context-menu .menu-item:focused { -fx-background-color: -surface-app; }
-.context-menu .menu-item:focused .label { -fx-text-fill: -text-primary; }
-.app-dialog > .content.label { -fx-wrap-text: true; }
-.app-dialog .combo-box { -fx-padding: 2 4; }
-.app-dialog .combo-box > .list-cell { -fx-background-color: transparent; -fx-text-fill: -text-primary; -fx-padding: 6 8; }
-.app-dialog .button.primary { -fx-background-color: -brand-primary; -fx-text-fill: -text-on-brand; }
-.app-dialog .button.primary:hover { -fx-background-color: -brand-primary-hover; }
-.text-field, .text-area { -fx-highlight-fill: #cfe5e2; -fx-highlight-text-fill: -text-primary; }
 
 .rewrite-dialog { -fx-accent: -brand-primary; -fx-focus-color: -brand-primary; -fx-faint-focus-color: derive(-brand-primary, 82%); }
+
+.workspace-toolbar { -fx-padding: 12 20; -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-width: 0 0 1 0; }
+.account-workspace { -fx-padding: 24; }
+.button.avatar { -fx-padding: 0; }
+.button.detail-button.danger { -fx-background-color: transparent; -fx-text-fill: -state-danger; }
+.button.detail-button.danger:hover { -fx-background-color: -surface-app; }

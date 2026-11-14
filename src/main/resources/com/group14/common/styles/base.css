@@ -1,0 +1,7 @@
+@import "tokens.css";
+.root { -fx-font-family: "Segoe UI"; -fx-font-size: 13px; -fx-text-fill: -text-primary; -fx-background-color: -surface-app; -fx-accent: -brand-primary; -fx-focus-color: -brand-primary; }
+.label { -fx-text-fill: -text-primary; }
+.text-field:focused, .password-field:focused, .combo-box:focused, .date-picker:focused, .button:focused, .menu-button:focused {
+ -fx-focus-color: -brand-primary; -fx-faint-focus-color: derive(-brand-primary, 82%);
+}
+.separator .line { -fx-border-color: -border-default; }

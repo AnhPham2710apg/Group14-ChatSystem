@@ -26,10 +26,10 @@ public class SpamReportDialogController {
             dialog.getDialogPane().getStyleClass().add("app-dialog");
             ButtonType send = new ButtonType("Gửi báo cáo", ButtonBar.ButtonData.OK_DONE);
             dialog.getDialogPane().getButtonTypes().addAll(ButtonType.CANCEL, send);
-            dialog.showAndWait().filter(send::equals).ifPresent(result -> {
+            com.group14.common.ui.AppDialogs.prepare(dialog, owner).showAndWait().filter(send::equals).ifPresent(result -> {
                 Alert alert = new Alert(Alert.AlertType.INFORMATION, "Đã ghi nhận thao tác minh họa. Không có báo cáo nào được gửi.", ButtonType.OK);
                 if (owner != null) alert.initOwner(owner);
-                alert.setTitle("Báo cáo spam"); alert.setHeaderText("Bản xem trước V1"); alert.showAndWait();
+                alert.setTitle("Báo cáo spam"); alert.setHeaderText("Bản xem trước V1"); com.group14.common.ui.AppDialogs.prepare(alert, owner).showAndWait();
             });
         } catch (IOException e) {
             throw new IllegalStateException("Không tải được hộp thoại báo cáo spam", e);

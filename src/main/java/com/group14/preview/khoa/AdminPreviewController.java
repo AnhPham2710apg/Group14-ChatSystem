@@ -36,6 +36,10 @@ public class AdminPreviewController {
     @FXML private void showActivity() { show(3); }
     @FXML private void showRegistrationsChart() { show(4); }
     @FXML private void showActivityChart() { show(5); }
+    public void showPage(int page) {
+        if(page<0 || page>5) throw new IllegalArgumentException("Unknown admin page");
+        show(page);
+    }
     private void show(int page) {
         VBox view = switch (page) {
             case 0 -> groups(); case 1 -> reports(); case 2 -> registrations(); case 3 -> activity();
@@ -81,7 +85,7 @@ public class AdminPreviewController {
             Alert alert = new Alert(Alert.AlertType.INFORMATION, "Vui lòng chọn một nhóm trước.", ButtonType.OK);
             alert.initOwner(groups.getScene().getWindow());
             alert.setHeaderText(null);
-            alert.showAndWait();
+            com.group14.common.ui.AppDialogs.prepare(alert, content.getScene().getWindow()).showAndWait();
             return;
         }
         Dialog<Void> dialog = new Dialog<>();
@@ -90,6 +94,7 @@ public class AdminPreviewController {
         dialog.setHeaderText((adminsOnly ? "Quản trị viên · " : "Thành viên · ") + selected.name());
         dialog.getDialogPane().getButtonTypes().add(new ButtonType("Đóng", ButtonBar.ButtonData.CANCEL_CLOSE));
         dialog.getDialogPane().setPrefWidth(620);
+        dialog.getDialogPane().getStyleClass().add("group-people-dialog");
         TableView<MemberRow> people = new TableView<>();
         people.setId("groupPeopleTable");
         addColumn(people, "Tên đăng nhập", MemberRow::username);
@@ -98,13 +103,15 @@ public class AdminPreviewController {
         people.getItems().setAll(selected.people().stream().filter(p -> !adminsOnly || p.isAdmin()).toList());
         people.setPlaceholder(new Label("Không có thành viên để hiển thị"));
         people.setPrefHeight(220);
+        people.getColumns().get(0).setPrefWidth(160);
+        people.getColumns().get(1).setPrefWidth(250);
         configureTable(people);
         Label note = new Label("Dữ liệu minh họa · OWNER được tính trong danh sách quản trị viên.");
         note.setWrapText(true);
         VBox body = new VBox(10, note, people);
         dialog.getDialogPane().setContent(body);
         dialog.getDialogPane().getStylesheets().add(getClass().getResource("/com/group14/preview/khoa/admin-preview.css").toExternalForm());
-        dialog.showAndWait();
+        com.group14.common.ui.AppDialogs.prepare(dialog, groups.getScene().getWindow()).showAndWait();
     }
 
     private VBox reports() {
@@ -217,10 +224,10 @@ public class AdminPreviewController {
     }
     private void detail(TableView<?> table, String title, String message) {
         if (table.getSelectionModel().getSelectedItem() == null) {
-            new Alert(Alert.AlertType.INFORMATION, "Vui lòng chọn một dòng dữ liệu mẫu.", ButtonType.OK).showAndWait();
+            com.group14.common.ui.AppDialogs.prepare(new Alert(Alert.AlertType.INFORMATION, "Vui lòng chọn một dòng dữ liệu mẫu.", ButtonType.OK), content.getScene().getWindow()).showAndWait();
             return;
         }
         Alert alert = new Alert(Alert.AlertType.INFORMATION, message, ButtonType.OK);
-        alert.setTitle(title); alert.setHeaderText(title + " · Minh họa"); alert.showAndWait();
+        alert.setTitle(title); alert.setHeaderText(title + " · Minh họa"); com.group14.common.ui.AppDialogs.prepare(alert, content.getScene().getWindow()).showAndWait();
     }
 }

@@ -11,7 +11,7 @@ Palette hiện tại: ink `#142B3B`, primary `#176B67`, accent `#D77A3E`, app su
 - Token chung: `com/group14/common/styles/tokens.css`.
 - Style riêng Admin: `com/group14/admin/styles/admin-style.css`.
 - Style riêng User: `com/group14/user/styles/user-style.css`.
-- Từ hai stylesheet riêng, import token bằng `@import "../../common/styles/tokens.css";`.
+- Từ stylesheet của các scene, import `@import "../../common/styles/components.css";`; components nạp base/token/dialog dùng chung.
 - FXML tham chiếu stylesheet bằng đường dẫn tương đối với chính file FXML, ví dụ `@../styles/admin-style.css`.
 
 ## Quy ước viết
@@ -32,3 +32,17 @@ Nút hành động chính dùng class `primary`. Trạng thái dữ liệu nên 
 2. Đặt FXML/CSS theo phân hệ, dùng relative resource path.
 3. Dùng `styleClass` để tái sử dụng style; thêm lookup color vào token chung khi ít nhất hai màn hình cần cùng vai trò màu.
 4. Mở màn hình để kiểm tra FXML load CSS, font, trạng thái và kích thước thực tế.
+
+## Theme và shell dùng chung — 11/11/2026
+
+- Import `common/styles/components.css` tại stylesheet của scene; file này nạp base/token và dialog. Social không import toàn bộ CSS chat.
+- `tokens.css` chỉ giữ màu ngữ nghĩa, bao gồm rail/selection/avatar teal của Minh; font và default ở base.css, control/avatar/table/chart ở components.css, app-dialog ở dialogs.css. Không dùng lookup color làm biến font hoặc kích thước.
+- User dùng `.user-conversation-sidebar`, Admin dùng `.admin-sidebar` hoặc `.admin-shell-rail`; không thêm rule `.sidebar` chung.
+- Control: `.button.primary`, `.button.danger`, `.button.danger-button`; hành động phụ nền trung tính; focus có viền accent rõ. Nút `.detail-button.danger` trong panel chat là biến thể chữ đỏ/nền trong, không áp nền đỏ đặc.
+- Nút avatar dùng `.button.avatar` với padding 0 để không che chữ; không áp padding nút thường vào avatar/icon nhỏ.
+- Dialog: gọi `AppDialogs.prepare(dialog, owner)` sau khi thêm ButtonType, trước showAndWait. Helper đổi chữ trên Button, giữ nguyên identity/ButtonData và result converter. Khi cần style riêng như rewrite-dialog, scene/controller vẫn chịu trách nhiệm gắn class đó.
+- `AdminApp` nạp `AdminWorkspace` (15 route A/B, một menu); FXML admin-dashboard cũ giữ để tương thích source, không là entrypoint hiện tại. `UserApp` nạp UserWorkspace, dùng lại cây chat/social để giữ bản nháp và mock state khi quay lại. Avatar tài khoản là Button hỗ trợ bàn phím.
+- Profile/account vẫn dùng form A với dữ liệu mẫu; đây chưa phải session xác thực. Account loader được công khai để dùng lại; không công khai cấu hình controller hoặc sửa model DB.
+- `WindowSizing.fit` giới hạn cửa sổ theo visual bounds; giữ size desktop khi màn hình đủ chỗ, giảm minimum nếu màn hình nhỏ hơn để không vượt work area. Các bảng lớn có scrollbar riêng; form dài cuộn dọc.
+- Kiểm chứng/recreate ảnh: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-shared-ui.ps1 -JavaFxSdk <SDK21.0.2>`. Script compile và chạy check rồi tái tạo ảnh, có sửa file ảnh đang track. Không phải test backend hoặc kiểm tra native DPI tự động.
+- Ảnh giao diện hiện tại bổ sung tại docs/v1/screenshots/shared/; xem docs/v1/shared-ui-handoff.md trước dùng ảnh cũ của Minh trong báo cáo.
