@@ -23,7 +23,7 @@ Hạn theo kế hoạch repo: 23:00 ngày 22/11/2026, giờ Việt Nam. Đây l�
 
 - [ ] Xác nhận thông tin nhóm/MSSV/email và mô tả công việc của mình; tự điền nội dung trải nghiệm/đóng góp, không mặc định chia đều 1/3.
 - [ ] Chụp ảnh commit thật của Anh trên GitHub, có tên tác giả, mã commit, mô tả phần việc; gửi/lưu vào docs/v1/git-commits/anh theo hướng dẫn #56. Không dùng PNG fixture TEST ONLY.
-- [ ] Lưu ảnh chat AI thật và đọc lại log của mình. README hiện có link screenshot-001-tls-setup.png của Anh nhưng file chưa tồn tại trên dev; cần cung cấp ảnh thật hoặc ghi rõ chưa có, không dựng ảnh thay thế.
+- [ ] Lưu ảnh chat AI thật và đọc lại log của mình. Rà soát phát hiện hai link screenshot-001-tls-setup.png và screenshot-002-postgres-schema.png của Anh không có file; PR này thay link hỏng bằng ghi chú chưa có ảnh. Anh cần cung cấp ảnh thật và kiểm chứng các mục cũ, không dựng ảnh thay thế.
 - [ ] Xác nhận inventory A #42 và review ma trận #46; các lựa chọn DOB/reset/thống kê theo D1/D2 cần rõ.
 - [ ] Sau khi được cung cấp build đúng commit cuối: thử Admin menu đủ 15 route A/B, form mật khẩu/xác nhận không lệch, field lỗi có nhãn và cuộn tới nút hành động; thử user chat → social/profile → quay lại, giữ composer, mở panel chi tiết ở cửa sổ hẹp. Minh đã test #60; bài này là kiểm tra chéo bản cuối sau tích hợp.
 - [ ] Khi có PDF/DOCX cuối, mở bằng trình đọc thật: chữ/ảnh đủ nét, mục lục/chú thích đúng, tỷ lệ 100%, không còn placeholder, đủ ERD/dictionary, ảnh theo UI cuối.
