@@ -1,0 +1,38 @@
+# Luồng ứng dụng V1
+
+Nhánh này tổ chức lại điều hướng để trình diễn như một ứng dụng desktop. Gallery A01–A13 vẫn giữ nguyên cho kiểm tra thiết kế; các cửa sổ Admin/User không dùng gallery làm menu.
+
+## Chạy và kiểm tra thủ công
+
+Dùng JDK 21 và JavaFX SDK Windows x64 đầy đủ (có thư mục `bin` chứa native DLL), hoặc cấu hình Maven của dự án.
+
+```powershell
+$env:JAVAFX_HOME = 'C:\duong-dan\javafx-sdk-21.0.2'
+.\scripts\run-admin.bat
+.\scripts\run-user.bat
+```
+
+1. Admin mở **Người dùng**. Chọn từng dòng rồi thử Sửa, Xóa, Khóa/mở, Đặt mật khẩu, Lịch sử đăng nhập và Danh sách bạn. Đối tượng trên trang phải đúng dòng đã chọn; Hủy/Quay lại phải về danh sách.
+2. Thử thêm tài khoản với mật khẩu xác nhận sai, email sai, ngày sinh không hợp lệ; sau đó nhập hợp lệ. Danh sách trong phiên phải cập nhật. Thử trùng username/email.
+3. Kiểm tra tìm kiếm, lọc trạng thái, sắp xếp và bảng không có kết quả. Mở các trang thống kê/biểu đồ của miền B qua menu chức năng.
+4. User mở trang đăng nhập riêng. Thử Đăng ký, Quên mật khẩu và Hủy/Về đăng nhập. **Đăng nhập** chỉ kiểm tra form và báo giới hạn V1; **Xem thử trò chuyện** mở chat mẫu rõ ràng.
+5. Trong chat, nhập bản nháp, mở avatar → hồ sơ → đổi mật khẩu → Hủy → quay lại chat. Bản nháp phải còn. Lưu hồ sơ rồi mở lại để kiểm tra thông tin trong phiên.
+6. Thu/phóng cửa sổ ở độ phân giải và DPI đang dùng. Kiểm tra cuộn tới cuối form đăng ký, vị trí nhãn/lỗi, Tab/Shift+Tab, Enter, lịch chọn ngày và danh sách giới tính bằng chuột/bàn phím.
+
+## Phạm vi dữ liệu
+
+- Thêm/sửa/xóa/khóa và hồ sơ chỉ thay đổi dữ liệu trong bộ nhớ của cửa sổ; đóng rồi mở lại sẽ trở về dữ liệu mẫu.
+- Chưa xác thực, chưa ghi PostgreSQL, chưa gửi email và chưa đổi mật khẩu thật. Thông báo trên UI thể hiện giới hạn này.
+- Lịch sử, quan hệ bạn và số thống kê là fixture để kiểm tra trình bày, không phải kết quả truy vấn/thuật toán backend.
+- Chưa tích hợp thay đổi composer của PR #63. Luồng này dựa trên dev `41fe4dd`.
+
+## Kiểm tra tự động
+
+```powershell
+.\scripts\verify-shared-ui.ps1 -JavaFxSdk $env:JAVAFX_HOME
+mvn clean verify
+```
+
+Kết quả ngày 14/11/2026: Maven build thành công; 574 assertion gallery, 32 kiểm tra shell/chuyển trang, AdminStatsReviewCheck và 36 kiểm tra ApplicationFlowCheck đều qua. Maven hiện chưa có JUnit test; các kiểm tra JavaFX chạy riêng qua script trên. Không thay thế kiểm tra bàn phím native, DPI, backend hoặc email.
+
+Ảnh `screenshots/application/` được chụp trực tiếp từ JavaFX bằng ApplicationFlowCheck, không chỉnh sửa bitmap. Màn hình đăng ký dài có thanh cuộn. Ảnh gallery cũ trong `screenshots/anh/` tiếp tục phục vụ thử trạng thái thiết kế.

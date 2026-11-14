@@ -5,17 +5,17 @@ import javafx.scene.Node;
 import javafx.scene.layout.*;
 
 /** Equal columns shared by forms and filters; reading order is preserved on resize. */
-final class PreviewLayout {
+public final class PreviewLayout {
     private PreviewLayout() {}
 
-    static GridPane fields(int maximumColumns, Node... fields) {
+    public static GridPane fields(int maximumColumns, Node... fields) {
         GridPane grid = new GridPane();
         grid.getChildren().addAll(fields);
         configure(grid, maximumColumns);
         return grid;
     }
 
-    static void configure(GridPane grid, int maximumColumns) {
+    public static void configure(GridPane grid, int maximumColumns) {
         grid.setHgap(16); grid.setVgap(14);
         Runnable arrange = () -> {
             List<Node> fields = grid.getChildren().stream().filter(Node::isManaged).toList();

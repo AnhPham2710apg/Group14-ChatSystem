@@ -13,13 +13,17 @@ import javafx.stage.Stage;
 public class UserApp extends Application {
     @Override
     public void start(Stage primaryStage) throws Exception {
-        Parent root = new UserWorkspace().root();
+        Parent root = new AuthWorkspace(() -> {
+            try {
+                primaryStage.setScene(new Scene(new UserWorkspace().root(),1120,700));
+                primaryStage.setTitle("Chat System · Trò chuyện minh họa");
+                com.group14.common.ui.WindowSizing.fit(primaryStage,1120,700,960,600);
+            } catch (java.io.IOException ex) { throw new IllegalStateException("Cannot open chat",ex); }
+        });
 
-        primaryStage.setTitle("Chat Application - Nhóm 14 (User Client)");
-        primaryStage.setScene(new Scene(root, 1120, 700));
-        primaryStage.setMinWidth(960);
-        primaryStage.setMinHeight(600);
-        com.group14.common.ui.WindowSizing.fit(primaryStage,1120,700,960,600);
+        primaryStage.setTitle("Chat System · Tài khoản");
+        primaryStage.setScene(new Scene(root, 940, 760));
+        com.group14.common.ui.WindowSizing.fit(primaryStage,940,760,560,540);
         primaryStage.show();
     }
 
