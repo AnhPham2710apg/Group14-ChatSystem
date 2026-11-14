@@ -451,14 +451,32 @@ public class MainChatController {
                     // Only the primary button toggles; other buttons are swallowed so they cannot change ticks.
                     if (e.getButton() != javafx.scene.input.MouseButton.PRIMARY) { e.consume(); return; }
                     getListView().requestFocus();
-                    getListView().getFocusModel().focus(getIndex());
                     if (isSelected()) getListView().getSelectionModel().clearSelection(getIndex());
                     else getListView().getSelectionModel().select(getIndex());
+                    getListView().getFocusModel().focus(getIndex());
                     e.consume();
                 });
             }
             @Override protected void updateItem(String item, boolean empty) { super.updateItem(item, empty); setText(empty ? null : item); setGraphic(empty ? null : box); }
             @Override public void updateSelected(boolean selected) { super.updateSelected(selected); box.setSelected(selected); }
+        });
+        // Arrow keys move row focus without dropping ticks; Space toggles the focused row.
+        members.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> {
+            int i = members.getFocusModel().getFocusedIndex();
+            switch (e.getCode()) {
+                case UP, DOWN -> {
+                    int next = Math.max(0, Math.min(members.getItems().size() - 1, i + (e.getCode() == KeyCode.UP ? -1 : 1)));
+                    members.getFocusModel().focus(next); members.scrollTo(next);
+                }
+                case SPACE -> {
+                    if (i < 0) return;
+                    if (members.getSelectionModel().isSelected(i)) members.getSelectionModel().clearSelection(i);
+                    else members.getSelectionModel().select(i);
+                    members.getFocusModel().focus(i); // clearSelection can move focus; keep it on this row
+                }
+                default -> { return; }
+            }
+            e.consume();
         });
         if(preselectedGroupMember!=null) {
             members.getItems().remove(preselectedGroupName);

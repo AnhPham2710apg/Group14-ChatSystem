@@ -3,7 +3,7 @@ import javafx.scene.*;
 import javafx.scene.control.*;
 import javafx.scene.input.*;
 import javafx.stage.*;
-/** Regression for #63: only plain Tab takes the suggestion; member rows toggle on primary click and take focus. */
+/** Regression for #63: only plain Tab takes the suggestion; member rows toggle on primary click and take focus; arrows keep ticks, Space toggles. */
 public class ComposerInputCheck extends Application {
  private int checks;
  private void check(boolean ok,String message){checks++;if(!ok)throw new AssertionError(message);}
@@ -11,6 +11,7 @@ public class ComposerInputCheck extends Application {
   Object key=new Object();var delay=new javafx.animation.PauseTransition(javafx.util.Duration.millis(180));
   delay.setOnFinished(e->Platform.exitNestedEventLoop(key,null));delay.play();Platform.enterNestedEventLoop(key);
  }
+ private KeyEvent key(KeyCode code){return new KeyEvent(KeyEvent.KEY_PRESSED,"","",code,false,false,false,false);}
  private KeyEvent tab(boolean shift,boolean ctrl){return new KeyEvent(KeyEvent.KEY_PRESSED,"","",KeyCode.TAB,shift,ctrl,false,false);}
  private MouseEvent press(MouseButton button){
   return new MouseEvent(MouseEvent.MOUSE_PRESSED,5,5,5,5,button,1,false,false,false,false,
@@ -40,7 +41,11 @@ public class ComposerInputCheck extends Application {
    check(members.getSelectionModel().getSelectedIndices().size()==2,"click did not tick two members");
    check(members.isFocused(),"click left focus in name field");check(members.getFocusModel().getFocusedIndex()==1,"focus not on clicked row");
    cells.get(0).fireEvent(press(MouseButton.PRIMARY));pulse();
-   check(members.getSelectionModel().getSelectedIndices().equals(java.util.List.of(1)),"second click did not untick");
+   check(members.getSelectionModel().getSelectedIndices().equals(java.util.List.of(1)),"second click did not untick");check(members.getFocusModel().getFocusedIndex()==0,"untick click moved focus off row");
+   members.fireEvent(key(KeyCode.DOWN));pulse();
+   check(members.getSelectionModel().getSelectedIndices().equals(java.util.List.of(1)),"arrow key dropped ticks");check(members.getFocusModel().getFocusedIndex()==1,"arrow did not move focus");
+   members.fireEvent(key(KeyCode.SPACE));pulse();check(members.getSelectionModel().isEmpty(),"Space did not untick focused row");
+   members.fireEvent(key(KeyCode.SPACE));pulse();check(members.getSelectionModel().getSelectedIndices().equals(java.util.List.of(1)),"Space did not tick focused row");
    pane.getScene().getWindow().hide();
   }catch(Throwable t){t.printStackTrace();System.exit(1);}});
   open.invoke(cc);
