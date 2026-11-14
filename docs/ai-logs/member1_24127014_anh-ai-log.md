@@ -124,3 +124,7 @@ Gemini #001/#002 bên dưới được giữ như ghi chép lịch sử **chưa 
 - Build đạt, 574 assertion A/38 SharedUiCheck/Admin PASS. Probe JavaFX thêm đạt 7 ca dương nhưng tái hiện Shift+Tab nhận gợi ý ngoài ý muốn, click thành viên không chuyển focus khỏi tên nhóm và right-click đổi tick. Đây là event dispatch, không tự nhận đã test OS native.
 - Đăng CHANGES_REQUESTED với hai inline comments, chưa merge #63. Chi tiết ở [pr63-review-result.md](../ai-evidence/member1_24127014/pr63-review-result.md).
 - Cập nhật anh-report-facts theo dev hiện tại; Minh đề xuất 34/33/33, chờ Anh/Khoa xác nhận. Chưa sửa Google Docs, chưa tự điền tỷ lệ/tự đánh giá hoặc xác nhận cá nhân thay Anh.
+
+### Phản hồi trực tiếp về tỷ lệ đóng góp — 14/11/2026
+- Khi được hỏi về đề xuất của Minh, người dùng trả lời nguyên văn: “Tiến Minh 34 còn lại 33”.
+- Ghi nhận ý kiến Anh: Nguyễn Tiến Minh 34%, Phạm Nhựt Anh 33%, Bùi Nguyễn Đăng Khoa 33%, tổng 100%. Codex cập nhật dữ kiện và phản hồi #27 để Minh/Khoa xác nhận; chưa coi đây là cả ba đã đồng ý, chưa sửa Google Docs hoặc merge PR.

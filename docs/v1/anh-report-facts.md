@@ -50,7 +50,7 @@ Nguồn code A hiện tại: `src/main/java/com/group14/preview/anh/AnhPreviewCo
 
 ## Điều kiện dùng trong báo cáo cuối
 
-- Minh đề xuất Anh 34%, Khoa 33%, Minh 33% trong [comment #27 ngày 14/11](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/27#issuecomment-6876686436). Đây là đề xuất, chưa có xác nhận Anh/Khoa; không tự điền vào bảng đóng góp cuối như đã chốt.
+- Minh ban đầu đề xuất Anh 34%, Khoa 33%, Minh 33% trong [comment #27 ngày 14/11](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/27#issuecomment-6876686436). Sau đó Anh phản hồi trực tiếp trong hội thoại: “Tiến Minh 34 còn lại 33”. Phương án Anh chọn là **Nguyễn Tiến Minh 34%, Phạm Nhựt Anh 33%, Bùi Nguyễn Đăng Khoa 33%**, tổng 100%. Anh đã xác nhận ý kiến của mình; chờ Minh/Khoa đồng ý trước khi ghi là tỷ lệ được cả nhóm chốt. Không dùng thứ tự số 34/33/33 thiếu tên vì dễ nhầm người nhận 34%.
 - Thông tin công khai có thể đối chiếu: Anh — MSSV 24127014, GitHub AnhPham2710apg, lớp 24KTPM2 theo README. Email, ngày nộp thực tế và các xác nhận cá nhân do Anh cung cấp; không suy email từ tên GitHub.
 - Chỉ mục evidence văn bản Anh tại [README evidence](../ai-evidence/member1_24127014/README.md); kết quả review #63 tại [ghi nhận review](../ai-evidence/member1_24127014/pr63-review-result.md). Không bắt buộc thêm ảnh chat khi đã có văn bản theo xác nhận người dùng. Ảnh lịch sử commit #28 vẫn riêng.
 
