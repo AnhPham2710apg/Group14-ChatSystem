@@ -95,3 +95,9 @@
 - Codex sửa trùng hội thoại/initials, fixture tự xuất hiện trong bạn bè và logic compact theo Scene; bổ sung kiểm tra Stage resize sau pulse thay cho resize root đồng bộ.
 - Kiểm chứng: SharedUiCheck 38 kiểm tra đạt; runner UI hoàn tất và Maven clean verify 27 source thành công. Native DPI trên máy Minh cần reviewer xác nhận lại; không tự ghi nhận đã nghiệm thu.
 - Chi tiết và giới hạn preview: docs/v1/shared-ui-handoff.md. Ảnh hội thoại và tự đánh giá cá nhân vẫn do Anh bổ sung.
+
+### 14/11/2026 — Review và chuẩn bị chốt V1
+- Người dùng yêu cầu thực hiện kế hoạch V1, báo các bước test thủ công và hỏi trước mọi merge.
+- Codex re-review #56 bằng fixture TEST ONLY riêng, DryRun/ZIP/giải nén/SDK compile/Maven JDK21 offline verify đạt; xác nhận entry ZIP dùng /, không lặp ảnh và thiếu hồ sơ bị từ chối. Review #61 dựa trên diff/link mới và phản hồi GitHub, không xác nhận thay transcript hoặc Google Docs riêng.
+- Chuẩn bị ma trận source/ảnh A/B/C cập nhật, checklist phát hành và bản đồ tích hợp DB; nêu các quyết định OWNER/xóa nhóm/thống kê/spam chưa chốt. Chưa sửa DDL chính hoặc merge; cần reviewer và chủ repo xác nhận đúng phạm vi.
+- README được ghi rõ hai ảnh AI cũ của Anh chưa có trong repo; không dựng minh chứng hoặc nội dung tự đánh giá cá nhân. Phần Anh tự đọc/kiểm chứng, ảnh thật và đóng góp vẫn do Anh xác nhận.

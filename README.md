@@ -82,14 +82,16 @@
 ---
 
 ### 4.1. Thành viên 1: Phạm Nhựt Anh - MSSV: 24127014 (Nhóm trưởng)
+
+> Rà soát 14/11: hai ảnh minh chứng #001/#002 dưới đây chưa tồn tại trong repo. Các mục mô tả/tự đánh giá được giữ để Anh kiểm chứng, chưa được xác nhận thay sinh viên. Theo dõi hoàn tất V1 tại [checklist](docs/v1/v1-finalization-status.md).
 - **Tuyên bố:** **Tuyên bố B (Declaration B) - Sử dụng AI có trách nhiệm và minh bạch**
 - **File nhật ký chi tiết:** [docs/ai-logs/member1_24127014_anh-ai-log.md](docs/ai-logs/member1_24127014_anh-ai-log.md)
 
 #### Bảng tổng hợp các phiên làm việc với AI:
 | Mã phiên | Ngày giờ (ICT) | Công cụ AI | Mục đích sử dụng | Minh chứng |
 | :---: | :---: | :---: | :--- | :--- |
-| **#001** | 2026-10-26 14:00 | Google Gemini Assistant | Tư vấn kiến trúc TCP Socket bảo mật với TLS (SSLServerSocket) | [screenshot-001-tls-setup.png](docs/ai-evidence/member1_24127014/screenshot-001-tls-setup.png) |
-| **#002** | 2026-10-26 14:45 | Google Gemini Assistant | Chuyển đổi mô hình CSDL từ MySQL sang PostgreSQL 16 (SERIAL, Index FTS) | [screenshot-002-postgres-schema.png](docs/ai-evidence/member1_24127014/screenshot-002-postgres-schema.png) |
+| **#001** | 2026-10-26 14:00 | Google Gemini Assistant | Tư vấn kiến trúc TCP Socket bảo mật với TLS (SSLServerSocket) | Chưa có ảnh trong repo; tên dự kiến `screenshot-001-tls-setup.png` |
+| **#002** | 2026-10-26 14:45 | Google Gemini Assistant | Chuyển đổi mô hình CSDL từ MySQL sang PostgreSQL 16 (SERIAL, Index FTS) | Chưa có ảnh trong repo; tên dự kiến `screenshot-002-postgres-schema.png` |
 
 #### Chi tiết các phiên làm việc tiêu biểu:
 - **Phiên #001 (Thiết lập Socket TCP TLS):** 

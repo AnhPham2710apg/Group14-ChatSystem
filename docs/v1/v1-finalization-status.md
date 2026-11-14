@@ -1,0 +1,36 @@
+# Cửa hoàn thành V1 — cập nhật 14/11/2026
+
+Hạn theo kế hoạch repo: 23:00 ngày 22/11/2026, giờ Việt Nam. Đây là kế hoạch làm việc đề xuất, không tự đổi deadline/assignee hoặc ghi nhóm đã xác nhận.
+
+| Cửa | Hiện trạng kiểm chứng | Việc tiếp theo / người nhận |
+|---|---|---|
+| UI #21–26 | Done trên Project; #60 head 7e1f94b đã Minh approve sau native 125%/150%, CI xanh | Anh xin ý chủ repo trước merge #59/#60; Khoa review inventory B #43 |
+| Scope #19/#46 | Ma trận cập nhật đủ 31 ID, source thực và ảnh phân biệt dev/PR | Anh/Khoa/Minh review; xác nhận ownership #45, chưa đóng #19 |
+| DB #20 | B #48 Done; C đã merge #55; A #53 còn Draft, Minh review PG16 đạt | Chốt D1–D6 trong db-integration-readiness.md, làm #51 rồi #52 |
+| Báo cáo #27 | #56 chỉ là khung có danh mục file/ảnh và chỗ tự điền | Anh thông tin nhóm/công việc A; Khoa ERD/dictionary; Minh ghép ảnh; cả ba xác nhận tỷ lệ tổng 100% |
+| Git #28 | #56 có hai ảnh thật Minh; chưa có ảnh Anh/Khoa | Anh/Khoa chụp lịch sử Git thật, đối chiếu tác giả/commit và bổ sung |
+| AI #29 | #61 log Minh #008; link mới tồn tại, CI xanh | Mỗi người kiểm chứng phần của mình, ảnh chat thật; xác nhận quy định áp dụng, không tự khai thay |
+| ZIP #30 | #56 f100206: re-test TEST ONLY thành công DryRun/ZIP/giải nén/SDK compile 23 source/Maven JDK21 offline verify; 206 entry, không backslash, không lặp ảnh; thiếu hồ sơ bị chặn exit 1 | Chỉ đóng gói thật khi có DB + báo cáo + ảnh; người kiểm tra khác người tạo; lưu SHA256, tag V1 và thời điểm nộp |
+
+## Mốc làm việc đề xuất
+
+- 14–15/11: hoàn tất review #56/#61, xin phép merge PR đã đạt; nhận xác nhận scope/DB và ảnh Git còn thiếu.
+- 15–17/11: tích hợp #51 sau khi chốt D1–D6, Khoa/Minh kiểm chứng #52; song song nội dung báo cáo.
+- 18–20/11: đối chiếu ảnh/source/DDL/báo cáo, hoàn thiện PDF/DOCX và kiểm tra ZIP độc lập.
+- 21/11: dành thời gian sửa lỗi cuối, chốt commit/tag/ZIP V1; nộp trước hạn chính thức. Mốc này là đề xuất để nhóm xác nhận.
+
+## Checklist thủ công dành cho Anh
+
+- [ ] Xác nhận thông tin nhóm/MSSV/email và mô tả công việc của mình; tự điền nội dung trải nghiệm/đóng góp, không mặc định chia đều 1/3.
+- [ ] Chụp ảnh commit thật của Anh trên GitHub, có tên tác giả, mã commit, mô tả phần việc; gửi/lưu vào docs/v1/git-commits/anh theo hướng dẫn #56. Không dùng PNG fixture TEST ONLY.
+- [ ] Lưu ảnh chat AI thật và đọc lại log của mình. README hiện có link screenshot-001-tls-setup.png của Anh nhưng file chưa tồn tại trên dev; cần cung cấp ảnh thật hoặc ghi rõ chưa có, không dựng ảnh thay thế.
+- [ ] Xác nhận inventory A #42 và review ma trận #46; các lựa chọn DOB/reset/thống kê theo D1/D2 cần rõ.
+- [ ] Sau khi được cung cấp build đúng commit cuối: thử Admin menu đủ 15 route A/B, form mật khẩu/xác nhận không lệch, field lỗi có nhãn và cuộn tới nút hành động; thử user chat → social/profile → quay lại, giữ composer, mở panel chi tiết ở cửa sổ hẹp. Minh đã test #60; bài này là kiểm tra chéo bản cuối sau tích hợp.
+- [ ] Khi có PDF/DOCX cuối, mở bằng trình đọc thật: chữ/ảnh đủ nét, mục lục/chú thích đúng, tỷ lệ 100%, không còn placeholder, đủ ERD/dictionary, ảnh theo UI cuối.
+- [ ] Đồng ý riêng trước mọi merge. Approve của reviewer không phải lời đồng ý merge của chủ repo.
+
+## Giới hạn và phụ thuộc
+
+Chưa có ZIP nộp thật, tag hay GitHub Release V1. Dev vẫn 3b702c3; main còn ed975bf. Không đóng task từ fixture hoặc chỉ vì build xanh. Không đưa DAO/socket/LLM/E2EE thật của V2 vào cửa nghiệm thu V1. Nội dung Google Docs của thành viên không được xem là đã kiểm tra nếu chưa truy cập được bản cụ thể.
+
+Các kiểm tra ở đây chỉ chứng minh công cụ đóng gói và mã nguồn tương ứng build được; không chứng minh nội dung PDF TEST ONLY là báo cáo hợp lệ. Lưu tag/ZIP V1 riêng trước tích hợp V2.
