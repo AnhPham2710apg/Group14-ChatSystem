@@ -4,7 +4,7 @@ Hạn theo kế hoạch repo: 23:00 ngày 22/11/2026, giờ Việt Nam. Đây l�
 
 | Cửa | Hiện trạng kiểm chứng | Việc tiếp theo / người nhận |
 |---|---|---|
-| UI #21–26 | Done trên Project; #60 head 7e1f94b đã Minh approve sau native 125%/150%, CI xanh | Anh xin ý chủ repo trước merge #59/#60; Khoa review inventory B #43 |
+| UI #21–26 | Done trên Project; #60 head 7e1f94b đã Minh approve sau native 125%/150%, CI xanh | Đã được chủ repo đồng ý và merge #59/#60; Khoa review inventory B #43 |
 | Scope #19/#46 | Ma trận cập nhật đủ 31 ID, source thực và ảnh phân biệt dev/PR | Anh/Khoa/Minh review; xác nhận ownership #45, chưa đóng #19 |
 | DB #20 | B #48 Done; C đã merge #55; A #53 còn Draft, Minh review PG16 đạt | Chốt D1–D6 trong db-integration-readiness.md, làm #51 rồi #52 |
 | Báo cáo #27 | #56 chỉ là khung có danh mục file/ảnh và chỗ tự điền | Anh thông tin nhóm/công việc A; Khoa ERD/dictionary; Minh ghép ảnh; cả ba xác nhận tỷ lệ tổng 100% |
@@ -31,6 +31,13 @@ Hạn theo kế hoạch repo: 23:00 ngày 22/11/2026, giờ Việt Nam. Đây l�
 
 ## Giới hạn và phụ thuộc
 
-Chưa có ZIP nộp thật, tag hay GitHub Release V1. Dev vẫn 3b702c3; main còn ed975bf. Không đóng task từ fixture hoặc chỉ vì build xanh. Không đưa DAO/socket/LLM/E2EE thật của V2 vào cửa nghiệm thu V1. Nội dung Google Docs của thành viên không được xem là đã kiểm tra nếu chưa truy cập được bản cụ thể.
+Chưa có ZIP nộp thật, tag hay GitHub Release V1. Dev đã lên 41fe4dd sau bốn PR được chủ repo cho phép merge; main vẫn ed975bf. #62 còn review, không nằm trong lần merge đã cho phép. Không đóng task từ fixture hoặc chỉ vì build xanh. Không đưa DAO/socket/LLM/E2EE thật của V2 vào cửa nghiệm thu V1. Nội dung Google Docs của thành viên không được xem là đã kiểm tra nếu chưa truy cập được bản cụ thể.
 
 Các kiểm tra ở đây chỉ chứng minh công cụ đóng gói và mã nguồn tương ứng build được; không chứng minh nội dung PDF TEST ONLY là báo cáo hợp lệ. Lưu tag/ZIP V1 riêng trước tích hợp V2.
+
+
+## Kiểm chứng sau merge 14/11
+
+Chủ repo đồng ý merge #59/#60/#56/#61. Bốn PR đã merge, CI dev 41fe4dd thành công; bản local sạch verify-current-dev được cập nhật cùng commit, Maven JDK21 offline clean verify BUILD SUCCESS (27 source). #62 đã retarget về dev và rebase, giữ các mục log AI ngày 11/12/14, không loại lịch sử khi giải quyết conflict. Đây không phải lời đồng ý merge #62/#53 hay lên main.
+
+Bộ scripts/verify-shared-ui.ps1 sau tích hợp hoàn tất: AnhPreviewCheck 574 assertions, SharedUiCheck 38 checks, AdminStatsReviewCheck PASS, capture C01–C08 và 22 ảnh A thành công. Chưa thực hiện lại OS keyboard/Tab hoặc DPI thủ công trên bản tích hợp; kết quả native trước đó thuộc review của Minh ở #60.

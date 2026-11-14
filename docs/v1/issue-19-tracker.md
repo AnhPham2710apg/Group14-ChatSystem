@@ -1,4 +1,4 @@
-> Cập nhật 14/11/2026: phần dưới là ghi chép lịch sử 05–09/11, không dùng các trạng thái chờ/Todo cũ làm hiện trạng. Xem [ma trận cập nhật](screen-matrix.md), [cửa hoàn thành V1](v1-finalization-status.md) và [chuẩn bị tích hợp DB](db-integration-readiness.md). #21–26 đã Done; Minh approve #60 ở 7e1f94b sau native DPI; #59/#60 chưa merge. Ownership/ma trận chung vẫn cần xác nhận, không tự đóng #19.
+> Cập nhật 14/11/2026: phần dưới là ghi chép lịch sử 05–09/11, không dùng các trạng thái chờ/Todo cũ làm hiện trạng. Xem [ma trận cập nhật](screen-matrix.md), [cửa hoàn thành V1](v1-finalization-status.md) và [chuẩn bị tích hợp DB](db-integration-readiness.md). #21–26 đã Done; Minh approve #60 ở 7e1f94b sau native DPI; #59/#60/#56/#61 đã merge dev 41fe4dd theo đồng ý chủ repo ngày 14/11; #62 còn review. Ownership/ma trận chung vẫn cần xác nhận, không tự đóng #19.
 
 # Theo dõi chốt phạm vi V1 — #19
 

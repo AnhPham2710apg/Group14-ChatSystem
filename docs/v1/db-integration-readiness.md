@@ -1,6 +1,6 @@
 # Chuẩn bị tích hợp DB V1 — #47/#50/#51/#52
 
-14/11/2026 · nền dev `3b702c3`, miền A tại PR #53 `ad8ca5a`. **Tài liệu chuẩn bị review, chưa phải quyết định chung hoặc nghiệm thu schema tích hợp.** Không thay script chính khi các quyết định bên dưới còn mở; JDBC/DAO, session, email và E2EE thật thuộc V2.
+14/11/2026 · nền dev `41fe4dd` sau #59/#60/#56/#61, miền A tại PR #53 `ad8ca5a`. **Tài liệu chuẩn bị review, chưa phải quyết định chung hoặc nghiệm thu schema tích hợp.** Không thay script chính khi các quyết định bên dưới còn mở; JDBC/DAO, session, email và E2EE thật thuộc V2.
 
 ## Nguồn và xác nhận đã có
 

@@ -101,3 +101,5 @@
 - Codex re-review #56 bằng fixture TEST ONLY riêng, DryRun/ZIP/giải nén/SDK compile/Maven JDK21 offline verify đạt; xác nhận entry ZIP dùng /, không lặp ảnh và thiếu hồ sơ bị từ chối. Review #61 dựa trên diff/link mới và phản hồi GitHub, không xác nhận thay transcript hoặc Google Docs riêng.
 - Chuẩn bị ma trận source/ảnh A/B/C cập nhật, checklist phát hành và bản đồ tích hợp DB; nêu các quyết định OWNER/xóa nhóm/thống kê/spam chưa chốt. Chưa sửa DDL chính hoặc merge; cần reviewer và chủ repo xác nhận đúng phạm vi.
 - README được ghi rõ hai ảnh AI cũ của Anh chưa có trong repo; không dựng minh chứng hoặc nội dung tự đánh giá cá nhân. Phần Anh tự đọc/kiểm chứng, ảnh thật và đóng góp vẫn do Anh xác nhận.
+
+- Cập nhật sau đó ngày 14/11: người dùng đồng ý merge #59/#60/#56/#61; đã merge đúng head được approve/CI xanh, dev lên 41fe4dd. Maven sau tích hợp đạt, CI dev xanh. #62 chỉ rebase/retarget và cập nhật tài liệu, chưa merge; #53/main giữ nguyên.
