@@ -19,6 +19,7 @@
 | **#005** | 2026-11-07 21:01–21:19 | Claude Code (Opus 5.5) | Đối chiếu tiến độ với đề và kế hoạch họp, xem UI nhánh của Khoa và kiểm tra xung đột | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md) |
 | **#006** | 2026-11-09 02:06–02:33 | Claude Code (Opus 5.5) điều phối + Codex CLI (gpt-6.1-sol, effort medium) qua Orca | Thiết kế DB miền C (#49), xác nhận inventory C (#44) | [T3-task](../ai-evidence/member2_24127079/T3-task.md), [T3-result](../ai-evidence/member2_24127079/T3-result.md), [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md), PR #55 |
 | **#007** | 2026-11-09 02:43–08:45 | Claude Code (Opus 5.5) điều phối + Codex CLI (gpt-6.1-sol, effort medium) qua Orca | Giải thích ERD, chốt quy tắc vào lại nhóm, README mục 4.2, nút AI chỉnh câu (11h), script ZIP và khung báo cáo | [T4-task](../ai-evidence/member2_24127079/T4-task.md), [T4-result](../ai-evidence/member2_24127079/T4-result.md), [T5-task](../ai-evidence/member2_24127079/T5-task.md), [T5-result](../ai-evidence/member2_24127079/T5-result.md), [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md), PR #55, #56, #57 |
+| **#008** | 2026-11-09 13:55–14:03; 2026-11-11 21:19–22:55 | Claude Code (Opus 5.5) | Cập nhật tiến độ issue/board, review PR #58–#60, phản hồi #53/#50/#45, sửa khung báo cáo #56, chạy thử UI PR #60, ảnh commit #28 | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-09-11-prompts.md), PR #56, #58, #59, #60, #53 |
 
 ---
 
@@ -142,14 +143,43 @@
 
 ---
 
+### Phiên làm việc #008: Tiến độ issue, review PR #58–#60 và chạy thử UI
+- **Thời gian truy cập:** 2026-11-09, 13:55–14:03 và 2026-11-11, 21:19–22:55 (giờ Việt Nam; mốc giờ lấy từ transcript).
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5 (CLI trên Windows, có dùng `gh` CLI, Docker và trình duyệt tích hợp của Orca). Không giao worker Codex trong phiên này.
+- **Mục đích sử dụng:** Cập nhật tiến độ issue và Project board; review các PR Anh nhờ (#58, #59, #60, #53); trả lời các mục cần Minh xác nhận ở #53/#50/#45; sửa và bổ sung khung báo cáo; chuyển khung lên Google Docs; chạy thử UI PR #60; chụp ảnh commit cho #28.
+- **Câu prompt đã dùng:** 28 prompt/trả lời 13:55 (09/11) đến 22:54 (11/11) trong [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-09-11-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Comment tiến độ trên #27–#30, #44, #45, #49, #50, #52; cập nhật Status và "AI Used?" trên Project #2; tick tiêu chí đã đạt ở #44, #49.
+  - Review #58 (request changes: ZIP thiếu `lib/`, ảnh commit bị chép đôi), approve #59, review phần chat #60 và review request changes #60 theo kết quả Minh chạy thử.
+  - Commit `dff410e`: thêm trang bìa, mục lục, chỗ "Các lựa chọn thiết kế", hướng dẫn chèn ảnh và Phụ lục "Ghi chú sử dụng AI" (chỉ tiêu đề và chỗ trống) vào khung báo cáo; đính chính comment sai ngày 09/11 trên #27 (khung khi đó chưa có phụ lục AI). Chuyển khung sang Google Doc "Báo cáo V1 - Nhóm 14 (khung)" trên Drive của Minh (HTML chuyển đổi bằng script trong scratchpad, đã đọc lại đủ 5 bảng).
+  - Bản phản hồi A1–A8 (#53) và xác nhận #50, #45 theo các phương án Minh chọn.
+  - Commit `1d05222` (merge `dev`, C04 dùng ảnh c17/c18, link contract C và `anh-report-facts.md` trong `docs/v1/report/BaoCao-V1-khung.md`), commit `9b0131d` (ảnh commit `docs/v1/git-commits/minh/`, chụp từ GitHub bằng trình duyệt Orca), hướng dẫn chạy thử UI trong chat, mục #008 này và [file lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-09-11-prompts.md).
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh tự chọn phương án cho #53/#50: user LOCKED/deleted không đăng nhập, gửi hay tải tin nhưng tin cũ vẫn giữ; thứ tự lock users → chat_groups → conversations → conversation_participants; `updated_at` dùng trigger DB chung; nhận vai trò reviewer DDL.
+  - Minh tự chạy thử UI PR #60 theo kịch bản: Tab, Esc, giữ ô soạn tin, thu nhỏ cửa sổ, DPI 125% và 150%; tự phát hiện lỗi nút "i" không mở lại panel và việc mất chữ khi đổi hội thoại.
+  - Minh quyết định: request changes #58 và #60, approve #59, đăng xác nhận #53/#50/#45.
+  - Minh tự bật Docker Desktop và đăng nhập GitHub trên trình duyệt Orca để chụp ảnh commit.
+  - Đã kiểm chứng tự động (Claude chạy): `package-v1.ps1 -DryRun` exit 0; đóng ZIP bằng fixture TEST ONLY exit 0; giải nén rồi `mvn clean verify` (Docker `maven:3.9-eclipse-temurin-21`) BUILD SUCCESS; `scripts/javafx.ps1 -CompileOnly` trên bản giải nén exit 1 (thiếu `lib/`). SQL miền A chạy trên PostgreSQL 16.15 sạch: PASS. PR #60 biên dịch bằng `javac` 25 `--release 21` exit 0; `SharedUiCheck` PASS 29, `AnhPreviewCheck` PASS 574, `AdminStatsReviewCheck` PASS. Ảnh commit khớp `git log origin/dev` (16 commit).
+  - Chưa kiểm chứng: Maven trên JDK 21 cài máy; ZIP nộp thật (chưa có báo cáo và đủ ảnh commit của nhóm).
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-09-11-prompts.md), PR #56, #58, #59, #60, #53; comment trên #28, #44, #45, #50.
+
+---
+
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
 1. **Kiến thức kỹ thuật mới đã lĩnh hội được:**
    - Cách FXML gắn với controller.
    - Phân biệt `visible` và `managed`.
    - `PreparedStatement`.
+   - Vì sao các transaction phải khóa theo cùng một thứ tự để tránh deadlock.
+   - Xóa mềm bằng `deleted_at` kết hợp FK `RESTRICT` để giữ lịch sử tin nhắn.
+   - Dùng trigger DB để cập nhật `updated_at`.
+   - Gói ZIP phải giải nén ra build/chạy được (Maven và thư mục `lib/` JavaFX).
 2. **Kỹ năng đã cải thiện:**
    - Nêu yêu cầu rõ ràng, cụ thể cho AI.
    - Review code và kết quả AI tạo ra.
    - Kiểm tra lại thông tin AI đưa ra trước khi dùng.
    - Dùng Git/PR an toàn hơn.
+   - Kiểm thử giao diện thủ công theo kịch bản (Tab/Esc, DPI, thu nhỏ cửa sổ).
+   - Review PR của người khác: chạy thử, phân biệt approve / comment / request changes.
+   - Phối hợp nhóm trên GitHub: issue, Project board, tick tiêu chí và xác nhận quyết định có nguồn.
 3. **Giá trị thời gian tiết kiệm được:** Phần giao diện chat (#25, #26) nếu tự làm ước mất khoảng 2-3 ngày; làm cùng AI xong trong một buổi tối.
