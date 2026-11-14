@@ -77,21 +77,24 @@
 ## 5. PHỤ LỤC: BÁO CÁO SỬ DỤNG AI & QUÁ TRÌNH NÂNG CẤP BẢN THÂN
 *(Tuân thủ nghiêm ngặt Quy định sử dụng AI của Khoa CNTT - HCMUS và thông báo của ThS. Hồ Tuấn Thanh)*
 
-> **Quy định nộp bài:** Báo cáo sử dụng AI được tích hợp trực tiếp vào file `README.md` tại thư mục gốc của đồ án khi nộp bài. Nhật ký chi tiết và ảnh chụp minh chứng gốc của từng thành viên được duy trì độc lập tại `docs/ai-logs/` và `docs/ai-evidence/`.
+> **Quy định nộp bài:** Báo cáo sử dụng AI được tích hợp trực tiếp vào file `README.md` tại thư mục gốc của đồ án khi nộp bài. Nhật ký chi tiết và minh chứng gốc dạng văn bản hoặc ảnh của từng thành viên được duy trì độc lập tại `docs/ai-logs/` và `docs/ai-evidence/`.
 
 ---
 
 ### 4.1. Thành viên 1: Phạm Nhựt Anh - MSSV: 24127014 (Nhóm trưởng)
 
-> Rà soát 14/11: hai ảnh minh chứng #001/#002 dưới đây chưa tồn tại trong repo. Các mục mô tả/tự đánh giá được giữ để Anh kiểm chứng, chưa được xác nhận thay sinh viên. Theo dõi hoàn tất V1 tại [checklist](docs/v1/v1-finalization-status.md).
+> Cập nhật 14/11: người dùng xác nhận evidence văn bản được chấp nhận. [Chỉ mục evidence Anh](docs/ai-evidence/member1_24127014/README.md) lưu prompt trích chọn, yêu cầu và kết quả theo cách Minh. Gemini #001/#002 cũ chưa có lịch sử gốc để đối chiếu; không dùng prompt Codex mới để xác nhận thay. Tự đánh giá cần Anh kiểm chứng. Theo dõi V1 tại [checklist](docs/v1/v1-finalization-status.md).
 - **Tuyên bố:** **Tuyên bố B (Declaration B) - Sử dụng AI có trách nhiệm và minh bạch**
 - **File nhật ký chi tiết:** [docs/ai-logs/member1_24127014_anh-ai-log.md](docs/ai-logs/member1_24127014_anh-ai-log.md)
 
 #### Bảng tổng hợp các phiên làm việc với AI:
 | Mã phiên | Ngày giờ (ICT) | Công cụ AI | Mục đích sử dụng | Minh chứng |
 | :---: | :---: | :---: | :--- | :--- |
-| **#001** | 2026-10-26 14:00 | Google Gemini Assistant | Tư vấn kiến trúc TCP Socket bảo mật với TLS (SSLServerSocket) | Chưa có ảnh trong repo; tên dự kiến `screenshot-001-tls-setup.png` |
-| **#002** | 2026-10-26 14:45 | Google Gemini Assistant | Chuyển đổi mô hình CSDL từ MySQL sang PostgreSQL 16 (SERIAL, Index FTS) | Chưa có ảnh trong repo; tên dự kiến `screenshot-002-postgres-schema.png` |
+| **#001** | 2026-10-26 14:00 | Google Gemini Assistant | Tư vấn kiến trúc TCP Socket bảo mật với TLS (SSLServerSocket) | Chưa có lịch sử gốc; [ghi chú đối chiếu](docs/ai-evidence/member1_24127014/README.md) |
+| **#002** | 2026-10-26 14:45 | Google Gemini Assistant | Chuyển đổi mô hình CSDL từ MySQL sang PostgreSQL 16 (SERIAL, Index FTS) | Chưa có lịch sử gốc; [ghi chú đối chiếu](docs/ai-evidence/member1_24127014/README.md) |
+| **V1 — Codex (trích chọn)** | Lượt cũ chưa có timestamp | Codex Desktop | Repo, JavaFX, DB A, UI và review V1 | [prompt](docs/ai-evidence/member1_24127014/conversation-prompts-undated.md), [task](docs/ai-evidence/member1_24127014/V1-task.md), [result](docs/ai-evidence/member1_24127014/V1-result.md) |
+| **14/11/2026** | Không có giờ/phút từng tin | OpenAI Codex, Codex Desktop | Review/merge được đồng ý, evidence văn bản | [prompt](docs/ai-evidence/member1_24127014/session-2026-11-14-prompts.md), [result](docs/ai-evidence/member1_24127014/V1-result.md) |
+
 
 #### Chi tiết các phiên làm việc tiêu biểu:
 - **Phiên #001 (Thiết lập Socket TCP TLS):** 

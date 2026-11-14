@@ -6,13 +6,22 @@
 
 ---
 
+## Minh chứng văn bản cập nhật 14/11/2026
+
+Theo xác nhận của người dùng, evidence văn bản được chấp nhận. [Chỉ mục](../ai-evidence/member1_24127014/README.md) gồm prompt trích chọn, yêu cầu và kết quả/kiểm chứng. Ảnh chat không bắt buộc; ảnh commit #28 là đầu việc khác.
+
+Gemini #001/#002 bên dưới được giữ như ghi chép lịch sử **chưa đối chiếu được transcript gốc**: ngày giờ/model/prompt và các câu “tự làm” chưa được xác nhận thêm trong phiên này. Không dùng prompt Codex mới để thay lịch sử Gemini thiếu. Phần tự đánh giá cũ cần Anh đọc và xác nhận đúng thực tế.
+
 ## BẢNG TỔNG HỢP CÁC PHIÊN LÀM VIỆC VỚI AI
 
-| Mã phiên | Ngày giờ (ICT) | Công cụ AI | Mục đích sử dụng | File ảnh minh chứng |
+| Mã phiên | Ngày giờ (ICT) | Công cụ AI | Mục đích sử dụng | Minh chứng văn bản / ảnh |
 | :---: | :---: | :---: | :--- | :--- |
-| **#001** | 2026-10-26 14:00 | Google Gemini Assistant | Tư vấn kiến trúc TCP Socket bảo mật với TLS (SSLServerSocket) | [screenshot-001-tls-setup.png](../ai-evidence/member1_24127014/screenshot-001-tls-setup.png) |
-| **#002** | 2026-10-26 14:45 | Google Gemini Assistant | Chuyển đổi mô hình CSDL từ MySQL sang PostgreSQL 16 (SERIAL, Index FTS) | [screenshot-002-postgres-schema.png](../ai-evidence/member1_24127014/screenshot-002-postgres-schema.png) |
+| **#001** | 2026-10-26 14:00 | Google Gemini Assistant | Tư vấn kiến trúc TCP Socket bảo mật với TLS (SSLServerSocket) | Chưa có lịch sử gốc; [cần đối chiếu](../ai-evidence/member1_24127014/README.md) |
+| **#002** | 2026-10-26 14:45 | Google Gemini Assistant | Chuyển đổi mô hình CSDL từ MySQL sang PostgreSQL 16 (SERIAL, Index FTS) | Chưa có lịch sử gốc; [cần đối chiếu](../ai-evidence/member1_24127014/README.md) |
 | **#003** | 2026-10-31 21:36 | OpenAI Codex (GPT-6), ứng dụng Codex Desktop | Rà soát cấu trúc repo, chuẩn bị kế hoạch V1, chuẩn hóa CSS JavaFX và đề xuất/thiết lập CI Maven | Phiên làm việc Codex ngày 2026-10-31; lưu ảnh hội thoại thật nếu nhóm yêu cầu |
+| **V1 — Codex (trích chọn)** | Lượt cũ chưa có timestamp | Codex Desktop; chưa xác minh model mọi lượt cũ | Repo, JavaFX, DB A, UI chung và review | [prompt](../ai-evidence/member1_24127014/conversation-prompts-undated.md), [task](../ai-evidence/member1_24127014/V1-task.md), [result](../ai-evidence/member1_24127014/V1-result.md) |
+| **14/11/2026 — tiếp tục V1** | 14/11; không có giờ/phút từng tin | OpenAI Codex, Codex Desktop | Review/merge có xác nhận, evidence văn bản | [prompt](../ai-evidence/member1_24127014/session-2026-11-14-prompts.md), [result](../ai-evidence/member1_24127014/V1-result.md) |
+
 
 ---
 
@@ -32,7 +41,7 @@
   - Tự viết lớp `TLSUtil.java` để tái sử dụng giữa Server và Client, thêm cơ chế cờ bật/tắt (Dual Mode) trong `config.properties`.
   - Kiểm thử bắt tay TLS thành công trên cổng `8814` qua PowerShell.
 - **Minh chứng (Screenshot):**
-  ![Minh chứng TLS](../ai-evidence/member1_24127014/screenshot-001-tls-setup.png)
+  Chưa có lịch sử/ảnh gốc; xem [ghi chú đối chiếu](../ai-evidence/member1_24127014/README.md).
 
 ---
 
@@ -48,7 +57,7 @@
   - Viết file `script/01_create_database_postgres.sql` hoàn chỉnh, kiểm tra các ràng buộc khóa ngoại `ON DELETE CASCADE`.
   - Viết file `docker-compose.yml` dự phòng để cả nhóm có thể chạy PostgreSQL nhanh bằng Docker nếu cần.
 - **Minh chứng (Screenshot):**
-  ![Minh chứng PostgreSQL](../ai-evidence/member1_24127014/screenshot-002-postgres-schema.png)
+  Chưa có lịch sử/ảnh gốc; xem [ghi chú đối chiếu](../ai-evidence/member1_24127014/README.md).
 
 ---
 
@@ -103,3 +112,9 @@
 - README được ghi rõ hai ảnh AI cũ của Anh chưa có trong repo; không dựng minh chứng hoặc nội dung tự đánh giá cá nhân. Phần Anh tự đọc/kiểm chứng, ảnh thật và đóng góp vẫn do Anh xác nhận.
 
 - Cập nhật sau đó ngày 14/11: người dùng đồng ý merge #59/#60/#56/#61; đã merge đúng head được approve/CI xanh, dev lên 41fe4dd. Maven sau tích hợp đạt, CI dev xanh. #62 chỉ rebase/retarget và cập nhật tài liệu, chưa merge; #53/main giữ nguyên.
+
+
+### 14/11/2026 — Evidence văn bản theo cách Minh
+- Người dùng xác nhận văn bản được chấp nhận; Codex trích chọn prompt nguyên văn trong hội thoại, tách lượt chưa có timestamp và lượt 14/11, thêm V1-task/V1-result và chỉ mục.
+- Task/result là tổng hợp có nguồn, không phải transcript nguyên văn. Không dựng lịch sử Gemini hoặc điền giờ/model chưa xác minh; bỏ link ảnh không tồn tại, giữ ghi chú cần đối chiếu.
+- Đồng bộ README/nhật ký/quy ước/checklist; không viết tự đánh giá thay Anh. Bổ sung vào PR #62 để review, chưa merge.

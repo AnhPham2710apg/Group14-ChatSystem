@@ -9,7 +9,7 @@ Hạn theo kế hoạch repo: 23:00 ngày 22/11/2026, giờ Việt Nam. Đây l�
 | DB #20 | B #48 Done; C đã merge #55; A #53 còn Draft, Minh review PG16 đạt | Chốt D1–D6 trong db-integration-readiness.md, làm #51 rồi #52 |
 | Báo cáo #27 | #56 chỉ là khung có danh mục file/ảnh và chỗ tự điền | Anh thông tin nhóm/công việc A; Khoa ERD/dictionary; Minh ghép ảnh; cả ba xác nhận tỷ lệ tổng 100% |
 | Git #28 | #56 có hai ảnh thật Minh; chưa có ảnh Anh/Khoa | Anh/Khoa chụp lịch sử Git thật, đối chiếu tác giả/commit và bổ sung |
-| AI #29 | #61 log Minh #008; link mới tồn tại, CI xanh | Mỗi người kiểm chứng phần của mình, ảnh chat thật; xác nhận quy định áp dụng, không tự khai thay |
+| AI #29 | #61 log Minh #008; link mới tồn tại, CI xanh | Người dùng xác nhận văn bản AI được chấp nhận; Anh có prompt/task/result. Mỗi người kiểm chứng nội dung và tự đánh giá; không tự khai thay |
 | ZIP #30 | #56 f100206: re-test TEST ONLY thành công DryRun/ZIP/giải nén/SDK compile 23 source/Maven JDK21 offline verify; 206 entry, không backslash, không lặp ảnh; thiếu hồ sơ bị chặn exit 1 | Chỉ đóng gói thật khi có DB + báo cáo + ảnh; người kiểm tra khác người tạo; lưu SHA256, tag V1 và thời điểm nộp |
 
 ## Mốc làm việc đề xuất
@@ -23,7 +23,7 @@ Hạn theo kế hoạch repo: 23:00 ngày 22/11/2026, giờ Việt Nam. Đây l�
 
 - [ ] Xác nhận thông tin nhóm/MSSV/email và mô tả công việc của mình; tự điền nội dung trải nghiệm/đóng góp, không mặc định chia đều 1/3.
 - [ ] Chụp ảnh commit thật của Anh trên GitHub, có tên tác giả, mã commit, mô tả phần việc; gửi/lưu vào docs/v1/git-commits/anh theo hướng dẫn #56. Không dùng PNG fixture TEST ONLY.
-- [ ] Lưu ảnh chat AI thật và đọc lại log của mình. Rà soát phát hiện hai link screenshot-001-tls-setup.png và screenshot-002-postgres-schema.png của Anh không có file; PR này thay link hỏng bằng ghi chú chưa có ảnh. Anh cần cung cấp ảnh thật và kiểm chứng các mục cũ, không dựng ảnh thay thế.
+- [ ] Đọc evidence văn bản AI đã lưu (prompt trích chọn/task/result), xác nhận phần tự làm/học được. Gemini #001/#002 cũ chưa có lịch sử gốc: bổ sung transcript thật nếu còn hoặc sửa khai báo đúng thực tế; không bắt buộc thêm ảnh chat và không dựng lịch sử. Ảnh commit #28 vẫn cần riêng.
 - [ ] Xác nhận inventory A #42 và review ma trận #46; các lựa chọn DOB/reset/thống kê theo D1/D2 cần rõ.
 - [ ] Sau khi được cung cấp build đúng commit cuối: thử Admin menu đủ 15 route A/B, form mật khẩu/xác nhận không lệch, field lỗi có nhãn và cuộn tới nút hành động; thử user chat → social/profile → quay lại, giữ composer, mở panel chi tiết ở cửa sổ hẹp. Minh đã test #60; bài này là kiểm tra chéo bản cuối sau tích hợp.
 - [ ] Khi có PDF/DOCX cuối, mở bằng trình đọc thật: chữ/ảnh đủ nét, mục lục/chú thích đúng, tỷ lệ 100%, không còn placeholder, đủ ERD/dictionary, ảnh theo UI cuối.
