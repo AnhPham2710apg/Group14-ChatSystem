@@ -8,6 +8,7 @@ Ngày 14/11/2026, người dùng xác nhận evidence văn bản được chấp
 | [session-2026-11-14-prompts.md](session-2026-11-14-prompts.md) | Prompt 14/11 và phạm vi xác nhận | Có ngày theo ứng dụng, không có giờ/phút từng tin |
 | [V1-task.md](V1-task.md) | Tổng hợp yêu cầu công việc | Codex tổng hợp từ prompt, không phải nguyên văn spec gốc |
 | [V1-result.md](V1-result.md) | Kết quả, commit/PR, kiểm chứng | Tách Codex thực hiện, Minh báo kết quả, người dùng quyết định |
+| [pr63-review-result.md](pr63-review-result.md) | Review độc lập sửa chat của Minh | Build/runner đạt nhưng Shift+Tab và focus thành viên còn lỗi; request changes trên head 3ca4b86 |
 | [2026-11-05-independent-v1.md](2026-11-05-independent-v1.md) | Ghi chép thao tác trợ lý checkpoint cũ | Tài liệu lịch sử, giữ giới hạn tại thời điểm ghi |
 
 Nhật ký tổng hợp: [member1_24127014_anh-ai-log.md](../../ai-logs/member1_24127014_anh-ai-log.md). README gốc liên kết các tài liệu này để đi kèm ZIP.

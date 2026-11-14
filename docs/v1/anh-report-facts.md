@@ -1,6 +1,6 @@
 # Dữ kiện phần Anh để viết báo cáo V1 — #27
 
-11/11/2026. Đây là ghi chú đối chiếu source/ảnh để Anh tự viết và xác nhận phần đóng góp theo #27, không phải lời tự đánh giá hoặc tỷ lệ đóng góp đã được xác nhận. Các màn hình là prototype; chưa có xác thực/DB/socket/email thật.
+14/11/2026. Đối chiếu dev `41fe4dd`, UI chung #60 `7e1f94b`; tài liệu #62 chưa merge. Đây là ghi chú dữ kiện để Anh tự viết và xác nhận phần đóng góp theo #27, không phải lời tự đánh giá hoặc tỷ lệ đóng góp đã được xác nhận. Các màn hình là prototype; chưa có xác thực/DB/socket/email thật. Chưa đọc hoặc sửa Google Docs riêng của nhóm; thông tin Minh đã điền chỉ được ghi nhận từ comment #27.
 
 ## Thông tin đã có trong repo
 
@@ -20,8 +20,11 @@ Email, tỷ lệ đóng góp và xác nhận cá nhân cần từng người cun
 | Gallery Admin/tài khoản A01–A13 | #21/#23; PR #37, commit 2de1291, 9143b16, 4194f07 | 14 trang do thêm/sửa tách route; có form FXML, lưới thích ứng và 22 ảnh; #37 đã merge dev |
 | Thiết kế miền A | #47; PR #53, commit 90aaeea và các commit đồng bộ | Contract/ERD/DDL thử độc lập, kiểm tra PostgreSQL 17.7; chưa phải schema tích hợp hoặc PostgreSQL 16 đã nghiệm thu |
 | Review chéo V1 | Review các PR #38–#41, #54–#57 | Review/merge prototype và tài liệu theo phạm vi; có yêu cầu sửa #38/#56 và kiểm chứng ghi trong review |
-| Bổ sung gói nộp tái hiện được | PR #58, commit 36882e0 | Sửa payload ZIP để có build/run/docs; đã thử với fixture có nhãn TEST ONLY; đang chờ Minh review, không là bản nộp thật |
-| Đồng bộ inventory sau merge Minh | PR #59 | C04 dùng ảnh c17/c18; phản hồi nhóm ghi đúng nguồn, chờ review khác tác giả |
+| Bổ sung gói nộp tái hiện được | PR #58, commit 36882e0 và 31f6796; #56 f100206 | #58 đã được Minh review/merge vào #56; #56 đã merge dev ngày 14/11. Có build/run/docs/lib, ảnh commit một chỗ và ZIP entry chuẩn; fixture TEST ONLY không là gói nộp thật |
+| Đồng bộ inventory sau merge Minh | PR #59 b662e1b | C04 dùng ảnh c17/c18; đã được Minh approve và merge dev ngày 14/11 |
+| Đồng bộ UI ba miền | PR #60 7e1f94b | Shared theme/dialog/shell Admin A/B, User chat/social/profile; sửa ba lỗi review, Minh approve sau native DPI125/150; đã merge dev |
+| Scope/evidence và chuẩn bị DB | PR #62 625c053 | Ma trận 31 ID, kế hoạch D1–D6/#51/#52, evidence văn bản Anh; chờ Minh/Khoa review, chưa phải scope/DDL cuối |
+| Review sửa chat của Minh | PR #63 3ca4b86 | Maven/runner đạt; probe thêm phát hiện Shift+Tab và focus thành viên; đã request changes, chưa merge. Không nhận code chat của Minh là đóng góp code Anh |
 
 Nguồn code A hiện tại: `src/main/java/com/group14/preview/anh/AnhPreviewController.java`, `AccountFormController.java`, `PreviewLayout.java`, `PreviewPage.java`; view `src/main/resources/com/group14/preview/anh/preview.fxml`, `account-form.fxml`, `preview.css`. Không ghi các tên AD/US đề xuất cũ thành file đã tồn tại.
 
@@ -46,6 +49,10 @@ Nguồn code A hiện tại: `src/main/java/com/group14/preview/anh/AnhPreviewCo
 | A13 | Username/email yêu cầu reset và thông báo mật khẩu ngẫu nhiên qua email ở mức minh họa | [Yêu cầu](screenshots/anh/a17-reset-request.png), [kết quả](screenshots/anh/a18-reset-result.png) |
 
 ## Điều kiện dùng trong báo cáo cuối
+
+- Minh đề xuất Anh 34%, Khoa 33%, Minh 33% trong [comment #27 ngày 14/11](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/27#issuecomment-6876686436). Đây là đề xuất, chưa có xác nhận Anh/Khoa; không tự điền vào bảng đóng góp cuối như đã chốt.
+- Thông tin công khai có thể đối chiếu: Anh — MSSV 24127014, GitHub AnhPham2710apg, lớp 24KTPM2 theo README. Email, ngày nộp thực tế và các xác nhận cá nhân do Anh cung cấp; không suy email từ tên GitHub.
+- Chỉ mục evidence văn bản Anh tại [README evidence](../ai-evidence/member1_24127014/README.md); kết quả review #63 tại [ghi nhận review](../ai-evidence/member1_24127014/pr63-review-result.md). Không bắt buộc thêm ảnh chat khi đã có văn bản theo xác nhận người dùng. Ảnh lịch sử commit #28 vẫn riêng.
 
 - #27 cần thành viên tự viết và xác nhận phần đóng góp; dùng ghi chú này làm dữ kiện, kiểm tra câu chữ/nội dung với source và trải nghiệm thật.
 - Giữ mô tả prototype khác với nghiệp vụ V2. Nhãn lỗi/thành công/email mẫu không phải bằng chứng server/DB/email đã chạy.

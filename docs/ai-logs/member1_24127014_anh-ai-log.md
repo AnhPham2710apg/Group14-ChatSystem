@@ -118,3 +118,9 @@ Gemini #001/#002 bên dưới được giữ như ghi chép lịch sử **chưa 
 - Người dùng xác nhận văn bản được chấp nhận; Codex trích chọn prompt nguyên văn trong hội thoại, tách lượt chưa có timestamp và lượt 14/11, thêm V1-task/V1-result và chỉ mục.
 - Task/result là tổng hợp có nguồn, không phải transcript nguyên văn. Không dựng lịch sử Gemini hoặc điền giờ/model chưa xác minh; bỏ link ảnh không tồn tại, giữ ghi chú cần đối chiếu.
 - Đồng bộ README/nhật ký/quy ước/checklist; không viết tự đánh giá thay Anh. Bổ sung vào PR #62 để review, chưa merge.
+
+### 14/11/2026 — Review #63 và cập nhật dữ kiện báo cáo Anh
+- Người dùng đồng ý thực hiện bước review #63 và chuẩn bị dữ kiện báo cáo; Codex đọc diff, build Maven JDK21 và chạy runner UI độc lập trong worktree riêng head 3ca4b86, không sửa source Minh.
+- Build đạt, 574 assertion A/38 SharedUiCheck/Admin PASS. Probe JavaFX thêm đạt 7 ca dương nhưng tái hiện Shift+Tab nhận gợi ý ngoài ý muốn, click thành viên không chuyển focus khỏi tên nhóm và right-click đổi tick. Đây là event dispatch, không tự nhận đã test OS native.
+- Đăng CHANGES_REQUESTED với hai inline comments, chưa merge #63. Chi tiết ở [pr63-review-result.md](../ai-evidence/member1_24127014/pr63-review-result.md).
+- Cập nhật anh-report-facts theo dev hiện tại; Minh đề xuất 34/33/33, chờ Anh/Khoa xác nhận. Chưa sửa Google Docs, chưa tự điền tỷ lệ/tự đánh giá hoặc xác nhận cá nhân thay Anh.
