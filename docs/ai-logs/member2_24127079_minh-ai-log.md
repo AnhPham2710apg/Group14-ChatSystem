@@ -20,6 +20,7 @@
 | **#006** | 2026-11-09 02:06–02:33 | Claude Code (Opus 5.5) điều phối + Codex CLI (gpt-6.1-sol, effort medium) qua Orca | Thiết kế DB miền C (#49), xác nhận inventory C (#44) | [T3-task](../ai-evidence/member2_24127079/T3-task.md), [T3-result](../ai-evidence/member2_24127079/T3-result.md), [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md), PR #55 |
 | **#007** | 2026-11-09 02:43–08:45 | Claude Code (Opus 5.5) điều phối + Codex CLI (gpt-6.1-sol, effort medium) qua Orca | Giải thích ERD, chốt quy tắc vào lại nhóm, README mục 4.2, nút AI chỉnh câu (11h), script ZIP và khung báo cáo | [T4-task](../ai-evidence/member2_24127079/T4-task.md), [T4-result](../ai-evidence/member2_24127079/T4-result.md), [T5-task](../ai-evidence/member2_24127079/T5-task.md), [T5-result](../ai-evidence/member2_24127079/T5-result.md), [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md), PR #55, #56, #57 |
 | **#008** | 2026-11-09 13:55–14:03; 2026-11-11 21:19–22:55 | Claude Code (Opus 5.5) | Cập nhật tiến độ issue/board, review PR #58–#60, phản hồi #53/#50/#45, sửa khung báo cáo #56, chạy thử UI PR #60, ảnh commit #28 | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-09-11-prompts.md), PR #56, #58, #59, #60, #53 |
+| **#009** | 2026-11-11 22:56; 2026-11-12 19:54–20:27; 2026-11-13 12:08–12:29; 2026-11-14 18:36–18:44; 2026-11-15 01:12–01:38 | Claude Code (Opus 5.5) điều phối + Codex CLI (gpt-6.1-terra, effort high) qua Orca | Chạy thử và approve #60, merge #58, sửa ZIP #56, điền phần Minh trong báo cáo Google Docs, review #62/#64, sửa composer #63 theo review | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-11-15-prompts.md), [T6-task](../ai-evidence/member2_24127079/T6-task.md), [T6-result](../ai-evidence/member2_24127079/T6-result.md), PR #56, #58, #60, #62, #63, #64, #65 |
 
 ---
 
@@ -162,6 +163,27 @@
   - Đã kiểm chứng tự động (Claude chạy): `package-v1.ps1 -DryRun` exit 0; đóng ZIP bằng fixture TEST ONLY exit 0; giải nén rồi `mvn clean verify` (Docker `maven:3.9-eclipse-temurin-21`) BUILD SUCCESS; `scripts/javafx.ps1 -CompileOnly` trên bản giải nén exit 1 (thiếu `lib/`). SQL miền A chạy trên PostgreSQL 16.15 sạch: PASS. PR #60 biên dịch bằng `javac` 25 `--release 21` exit 0; `SharedUiCheck` PASS 29, `AnhPreviewCheck` PASS 574, `AdminStatsReviewCheck` PASS. Ảnh commit khớp `git log origin/dev` (16 commit).
   - Chưa kiểm chứng: Maven trên JDK 21 cài máy; ZIP nộp thật (chưa có báo cáo và đủ ảnh commit của nhóm).
 - **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-09-11-prompts.md), PR #56, #58, #59, #60, #53; comment trên #28, #44, #45, #50.
+
+---
+
+### Phiên làm việc #009: Chạy thử #60, báo cáo V1, review #62/#64 và sửa composer #63
+- **Thời gian truy cập:** 2026-11-11 22:56; 2026-11-12 19:54–20:27; 2026-11-13 12:08–12:29; 2026-11-14 18:36–18:44; 2026-11-15 01:12–01:38 (giờ Việt Nam; mốc giờ lấy từ transcript).
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5 (CLI trên Windows, có dùng `gh` CLI, Docker, connector Google Docs/Drive). Ngày 15/11 giao một worker Codex CLI (gpt-6.1-terra, effort high) qua Orca để thử bản sửa #63 bằng phím và chuột thật.
+- **Mục đích sử dụng:** Chạy thử và approve #60; chạy lại và merge #58 vào nhánh #56; sửa đường dẫn trong ZIP; cập nhật Project board; điền phần của Minh trong báo cáo Google Docs; sửa ba lỗi chat Minh phát hiện khi thử #60 (PR #63) và sửa tiếp theo review của Anh; review #62 và #64; bổ sung quy tắc mốc đọc/giao miền C (PR #65).
+- **Câu prompt đã dùng:** 38 prompt/trả lời từ 22:56 (11/11) đến 01:37 (15/11) trong [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-11-15-prompts.md); spec worker [T6-task](../ai-evidence/member2_24127079/T6-task.md).
+- **Nội dung do AI tạo ra:**
+  - Danh sách thao tác thử #60, review approve #60 và #58, merge #58 vào `feature/v1-packaging` (`b15a627`); commit `f100206` trong #56: ghi ZIP bằng `ZipFile.Open` với tên entry dùng `/` và kiểm tra không còn `\`.
+  - Bản nháp phần Minh trong báo cáo (mục 1–5, Phụ lục AI cột Minh) từ các câu Minh chọn, điền lên Google Docs; sau đó đổi bảng đóng góp theo đề xuất của Anh mà Minh đồng ý.
+  - PR #63: `3ca4b86` (Tab nhận gợi ý bằng `addEventFilter`, dialog tạo nhóm dùng ô tick không cần Ctrl, Khoa 1 tin chưa đọc); `84192e2` (chỉ Tab không kèm phím bổ trợ, chỉ chuột trái đổi tick, chuyển focus vào danh sách); `bd4f223` (mũi tên giữ tick, Space tick dòng đang focus); check `scripts/checks/ComposerInputCheck.java`.
+  - Nội dung review #62 (approve phần C), comment #64, comment trên #63 và PR #65 (`data-contract-c.md`). Worker Codex viết báo cáo [T6-result](../ai-evidence/member2_24127079/T6-result.md).
+  - Mục #009 này và [file lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-11-15-prompts.md).
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh tự chạy thử #60 ở DPI 125% và 150%, phát hiện ba lỗi: Tab không nhận gợi ý, tạo nhóm chỉ chọn được một người, số tin chưa đọc của Khoa không khớp; yêu cầu không phải giữ Ctrl khi chọn thành viên. Minh tự thử lại bản sửa #63 và xác nhận đạt.
+  - Minh chọn nội dung báo cáo: các việc ghi ở mục 2, các lựa chọn thiết kế miền C, Tuyên bố B, cách điền C01–C08 và thông tin cá nhân; bỏ tiền tố "Minh:" trong mô tả; tự đổi quyền chia sẻ Google Docs.
+  - Minh quyết định: approve #60 và #58, sửa ZIP, các phương án D5/D6 và "đọc thì nâng mốc giao" ở #62, đăng review #62/#64, sửa thêm phím mũi tên ở #63, đồng ý tỷ lệ đóng góp mới.
+  - Đã kiểm chứng tự động (Claude chạy): `mvn clean verify` trong Docker BUILD SUCCESS cho #60; giải nén ZIP thử 205 file bằng `unzip` và `Expand-Archive` đạt; biên dịch `javac --release 21` exit 0; `SharedUiCheck` PASS 38, `ComposerInputCheck` PASS 18 (fail trên `3ca4b86` ở Shift+Tab). PR #64 (`b0b6a68`): `ApplicationFlowCheck` PASS 36, `SharedUiCheck` PASS 32. Worker Codex thử `84192e2` bằng SendKeys/mouse_event: 6/6 trường hợp đạt.
+  - Chưa kiểm chứng: phím mũi tên/Space của `bd4f223` bằng bàn phím thật; SQL miền C không chạy lại vì PR #65 chỉ sửa câu chữ.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-11-15-prompts.md), [T6-task](../ai-evidence/member2_24127079/T6-task.md), [T6-result](../ai-evidence/member2_24127079/T6-result.md), PR #56, #58, #60, #62, #63, #64, #65.
 
 ---
 
