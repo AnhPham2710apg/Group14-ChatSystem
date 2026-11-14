@@ -40,3 +40,4 @@ __pycache__/
 *.py[cod]
 scripts/merge_*.py
 scripts/merge-*.bat
+dist/
