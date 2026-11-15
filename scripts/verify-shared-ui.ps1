@@ -8,10 +8,11 @@ $runtime=Join-Path (Split-Path $compiler) 'java.exe'
 $output=Join-Path $projectDir 'bin/shared-check'
 New-Item -ItemType Directory -Force $output | Out-Null
 $checks=@('AnhPreviewCheck','SharedUiCheck','AdminStatsReviewCheck','ChatThemeCapture','AnhThemeCapture')
-$checks+='ApplicationFlowCheck'
 $sources=@($checks | ForEach-Object {Join-Path $PSScriptRoot "checks/$_.java"})
 $modulePath=Join-Path $JavaFxSdk 'lib'
 $classPath=(@($output,(Join-Path $projectDir 'bin'),(Join-Path $projectDir 'src/main/resources')) -join ';')
+$checks+='ApplicationFlowCheck'
+$sources+=Join-Path $PSScriptRoot 'checks/ApplicationFlowCheck.java'
 & $compiler --release 21 --module-path $modulePath --add-modules javafx.controls,javafx.fxml,javafx.swing -encoding UTF-8 -cp $classPath -d $output @sources
 if($LASTEXITCODE -ne 0){throw 'Shared UI checks failed to compile'}
 Push-Location $projectDir
