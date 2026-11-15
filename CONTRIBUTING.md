@@ -121,7 +121,7 @@ Khi hoàn thành một tính năng trên nhánh cá nhân, thành viên thực h
      ### 4. Khai báo sử dụng AI (Tuân thủ Quy định Thầy Thanh)
      - Task này có dùng AI không? (Có / Không)
      - Nếu có, AI hỗ trợ việc gì? (Tư vấn thuật toán / Tra cứu cú pháp / Debug...)
-     - Bằng chứng ảnh đã lưu tại: docs/ai-evidence/memberX_mssv/screenshot-XXX.png
+     - Minh chứng văn bản/ảnh đã lưu tại: docs/ai-evidence/memberX_mssv/<session-prompts.md hoặc screenshot-XXX.png>
      - Đã cập nhật file docs/ai-logs/memberX_... chưa? (Rồi / Chưa)
      - Bản thân học/nâng cấp được gì qua task này?
      ```
@@ -134,7 +134,7 @@ Khi hoàn thành một tính năng trên nhánh cá nhân, thành viên thực h
 ## 6. NGUYÊN TẮC SỬ DỤNG AI & HOÀN THIỆN README.MD KHI NỘP BÀI
 
 1. **Ghi chép liên tục trong suốt quá trình làm đồ án:**
-   - Mỗi lần trao đổi với AI để giải quyết vấn đề kỹ thuật: Chụp ảnh màn hình lưu vào `docs/ai-evidence/member[X]_[mssv]/`.
+   - Mỗi lần trao đổi với AI để giải quyết vấn đề kỹ thuật: Lưu minh chứng `.md`/`.txt` hoặc ảnh thật vào `docs/ai-evidence/member[X]_[mssv]/`; phân biệt nguyên văn/tóm tắt và không tự điền timestamp chưa có (chủ repo xác nhận 14/11/2026).
    - Ghi lại vào file cá nhân `docs/ai-logs/member[X]_[mssv]_[tentat]-ai-log.md`.
 2. **Hiểu sâu mã nguồn của mình:**
    - Bạn chịu trách nhiệm giải thích từng dòng code mà AI gợi ý khi Thầy vấn đáp trực tiếp.
