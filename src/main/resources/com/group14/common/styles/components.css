@@ -16,6 +16,8 @@
 .combo-box { -fx-padding: 0; }
 .combo-box > .list-cell { -fx-background-color: transparent; -fx-text-fill: -text-primary; -fx-padding: 8 16; }
 .combo-box-popup .list-cell { -fx-padding: 8 16; }
+.combo-box-popup .list-view { -fx-padding: 4; -fx-background-color: -surface-panel; -fx-border-color: -border-control; -fx-background-radius: 10; -fx-border-radius: 10; }
+.combo-box-popup .list-cell { -fx-background-radius: 6; }
 .combo-box-popup .list-cell:filled:selected { -fx-background-color: -selection-background; -fx-text-fill: -text-primary; }
 .date-picker > .arrow-button { -fx-background-color: -surface-subtle; -fx-background-radius: 0 10 10 0; }
 /* The picker owns the outline; its editor must not draw a second nested frame. */
