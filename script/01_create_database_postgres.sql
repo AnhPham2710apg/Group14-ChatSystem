@@ -85,18 +85,16 @@ CREATE INDEX idx_b_members_user ON public.group_members (user_id);
 -- Consistent lock order for membership moves; retry transaction on deadlock.
 CREATE FUNCTION public.lock_member_groups() RETURNS trigger
 LANGUAGE plpgsql AS $$
+DECLARE ids INTEGER[];
 BEGIN
-    IF TG_OP = 'INSERT' THEN
-        PERFORM 1 FROM public.chat_groups WHERE group_id = NEW.group_id FOR UPDATE;
-        RETURN NEW;
-    ELSIF TG_OP = 'DELETE' THEN
-        PERFORM 1 FROM public.chat_groups WHERE group_id = OLD.group_id FOR UPDATE;
-        RETURN OLD;
-    ELSE
-        PERFORM 1 FROM public.chat_groups
-        WHERE group_id IN (OLD.group_id, NEW.group_id) ORDER BY group_id FOR UPDATE;
-        RETURN NEW;
-    END IF;
+ IF TG_OP='INSERT' THEN ids=ARRAY[NEW.group_id];
+ ELSIF TG_OP='DELETE' THEN ids=ARRAY[OLD.group_id];
+ ELSE ids=ARRAY[OLD.group_id,NEW.group_id]; END IF;
+ PERFORM 1 FROM public.chat_groups WHERE group_id=ANY(ids) ORDER BY group_id FOR UPDATE;
+ IF EXISTS(SELECT 1 FROM public.chat_groups WHERE group_id=ANY(ids) AND closed_at IS NOT NULL) THEN
+  RAISE EXCEPTION 'Closed group membership is immutable' USING ERRCODE='23514';
+ END IF;
+ IF TG_OP='DELETE' THEN RETURN OLD; ELSE RETURN NEW; END IF;
 END $$;
 CREATE TRIGGER lock_member_groups
 BEFORE INSERT OR UPDATE OR DELETE ON public.group_members
@@ -196,11 +194,13 @@ CREATE TABLE public.conversation_participants (
     last_delivered_message_id BIGINT,
     cleared_before_message_id BIGINT,
     -- Inclusive numeric boundaries, not FKs: max ID + 1 may not exist yet.
-    history_visible_from_message_id BIGINT NOT NULL DEFAULT 1 CHECK (history_visible_from_message_id > 0),
+    history_visible_from_message_id BIGINT NOT NULL CHECK (history_visible_from_message_id > 0),
     history_visible_through_message_id BIGINT CHECK (history_visible_through_message_id >= 0),
     PRIMARY KEY (conversation_id, user_id),
     CHECK (COALESCE(last_read_message_id, 0) <= COALESCE(last_delivered_message_id, 0))
 );
+
+CREATE INDEX idx_c_participants_user ON public.conversation_participants(user_id);
 
 CREATE TABLE public.messages (
     message_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -288,9 +288,7 @@ BEGIN
   WHERE gm.group_id=p_group AND gm.user_id<>p_owner AND u.status='ACTIVE' AND u.deleted_at IS NULL
   ORDER BY CASE gm.role WHEN 'ADMIN' THEN 0 ELSE 1 END,gm.joined_at,gm.user_id LIMIT 1;
  END IF;
- IF chosen IS NULL THEN
-  UPDATE public.chat_groups SET closed_at=clock_timestamp() WHERE group_id=p_group;
- ELSE
+ IF chosen IS NOT NULL THEN
   UPDATE public.group_members SET role='MEMBER' WHERE group_id=p_group AND user_id=p_owner;
   UPDATE public.group_members SET role='OWNER' WHERE group_id=p_group AND user_id=chosen;
  END IF;
@@ -301,6 +299,7 @@ BEGIN
   FROM public.conversations c WHERE c.conversation_id=p.conversation_id AND c.group_id=p_group AND p.user_id=p_owner;
   DELETE FROM public.group_members WHERE group_id=p_group AND user_id=p_owner;
  END IF;
+ IF chosen IS NULL THEN UPDATE public.chat_groups SET closed_at=clock_timestamp() WHERE group_id=p_group; END IF;
  RETURN chosen;
 END $$;
 
@@ -404,8 +403,9 @@ LANGUAGE SQL STABLE AS $$
    WHERE m.sender_id=u.user_id AND c.type='DIRECT' AND m.created_at>=p_from AND m.created_at<p_until),
   (SELECT count(DISTINCT c.group_id) FROM public.messages m JOIN public.conversations c USING(conversation_id)
    WHERE m.sender_id=u.user_id AND c.type='GROUP' AND m.created_at>=p_from AND m.created_at<p_until)
- FROM public.users u JOIN public.app_open_events e ON e.user_id=u.user_id
- WHERE e.opened_at>=p_from AND e.opened_at<p_until GROUP BY u.user_id;
+ FROM public.users u LEFT JOIN public.app_open_events e ON e.user_id=u.user_id AND e.opened_at>=p_from AND e.opened_at<p_until
+ WHERE e.event_id IS NOT NULL OR EXISTS(SELECT 1 FROM public.messages m WHERE m.sender_id=u.user_id AND m.created_at>=p_from AND m.created_at<p_until)
+ GROUP BY u.user_id;
 $$;
 
 CREATE FUNCTION public.monthly_statistics(p_year INTEGER)

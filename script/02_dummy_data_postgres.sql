@@ -31,15 +31,16 @@ BEGIN
  INSERT INTO user_blocks(blocker_id,blocked_id) VALUES(a,k);
  INSERT INTO chat_groups(group_name) VALUES('Java demo') RETURNING group_id INTO g1;
  INSERT INTO chat_groups(group_name,is_encrypted) VALUES('Encrypted demo',TRUE) RETURNING group_id INTO g2;
- INSERT INTO chat_groups(group_name,closed_at) VALUES('Closed demo','2026-10-01 00:00+07') RETURNING group_id INTO g3;
+ INSERT INTO chat_groups(group_name) VALUES('Closed demo') RETURNING group_id INTO g3;
  INSERT INTO group_members(group_id,user_id,role,joined_at) VALUES
  (g1,a,'OWNER','2026-09-01 08:00+07'),(g1,m,'ADMIN','2026-09-02 08:00+07'),(g1,k,'MEMBER','2026-09-03 08:00+07'),
  (g1,l,'MEMBER','2026-09-01 08:00+07'),(g2,m,'OWNER','2026-09-01 08:00+07'),(g2,k,'ADMIN','2026-09-02 08:00+07'),(g3,gone,'OWNER','2026-09-01 08:00+07');
+ UPDATE chat_groups SET closed_at='2026-10-01 00:00+07' WHERE group_id=g3;
  INSERT INTO conversations(type,user_low_id,user_high_id) VALUES('DIRECT',LEAST(a,m),GREATEST(a,m)) RETURNING conversation_id INTO c1;
  INSERT INTO conversations(type,group_id) VALUES('GROUP',g1) RETURNING conversation_id INTO c2;
  INSERT INTO conversations(type,group_id) VALUES('GROUP',g2) RETURNING conversation_id INTO c3;
  INSERT INTO conversations(type,group_id) VALUES('GROUP',g3) RETURNING conversation_id INTO c4;
- INSERT INTO conversation_participants(conversation_id,user_id) VALUES(c1,a),(c1,m),(c2,a),(c2,m),(c2,k),(c2,l),(c3,m),(c3,k),(c4,gone);
+ INSERT INTO conversation_participants(conversation_id,user_id,history_visible_from_message_id) VALUES(c1,a,1),(c1,m,1),(c2,a,1),(c2,m,1),(c2,k,1),(c2,l,1),(c3,m,1),(c3,k,1),(c4,gone,1);
  INSERT INTO messages(conversation_id,sender_id,content,created_at) VALUES(c1,a,'Xin chao demo','2026-11-01 09:01+07') RETURNING message_id INTO msg;
  INSERT INTO messages(conversation_id,sender_id,content,created_at) VALUES(c1,m,'Da nhan','2026-11-01 09:02+07'),(c2,a,'Nhom Java demo','2026-11-01 09:03+07');
  INSERT INTO messages(conversation_id,sender_id,is_encrypted,ciphertext,key_version,created_at)

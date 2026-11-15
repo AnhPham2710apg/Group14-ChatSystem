@@ -49,3 +49,14 @@ if($first -ne 0 -or $second -eq 0){throw "DIRECT race unexpected exits $first/$s
 if((Get-Content (Join-Path $Work 'direct-two.err') -Raw) -notmatch 'duplicate key value violates unique constraint'){throw 'DIRECT race failed for an unrelated reason'}
 if((Query "SELECT count(*) FROM conversations WHERE user_low_id=LEAST($lo,$hi) AND user_high_id=GREATEST($lo,$hi)") -ne '1'){throw 'DIRECT race duplicated pair'}
 Write-Output 'PASS concurrency: duplicate DIRECT creation commits once'
+
+# Closing and joining the same group must serialize under the group row lock.
+$closedGroup=Query "WITH g AS (INSERT INTO chat_groups(group_name) VALUES('Concurrent closure') RETURNING group_id), gm AS (INSERT INTO group_members(group_id,user_id,role) SELECT group_id,$a,'OWNER' FROM g RETURNING group_id) SELECT group_id FROM gm"
+$one=Start-Sql 'close-one' "SET application_name='v1_close_one';BEGIN;SELECT resolve_group_owner($closedGroup,$a);SELECT pg_sleep(3);COMMIT;"
+Wait-Holding 'v1_close_one'
+$two=Start-Sql 'join-two' "BEGIN;INSERT INTO group_members(group_id,user_id,role) VALUES($closedGroup,$k,'MEMBER');COMMIT;"
+$first=Finish $one;$second=Finish $two
+if($first -ne 0 -or $second -eq 0){throw "Close/join race unexpected exits $first/$second"}
+if((Get-Content (Join-Path $Work 'join-two.err') -Raw) -notmatch 'Closed group membership is immutable'){throw 'Join failed for unrelated reason'}
+if((Query "SELECT count(*) FROM group_members WHERE group_id=$closedGroup") -ne '0'){throw 'Concurrent join entered closed group'}
+Write-Output 'PASS concurrency: group closure rejects a waiting membership insertion'

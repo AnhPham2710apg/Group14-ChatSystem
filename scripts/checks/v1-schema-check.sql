@@ -92,7 +92,7 @@ BEGIN
  INSERT INTO chat_groups(group_name) VALUES('Test closure') RETURNING group_id INTO g2;
  INSERT INTO group_members(group_id,user_id,role) VALUES(g2,a,'OWNER'),(g2,l,'ADMIN');
  INSERT INTO conversations(type,group_id) VALUES('GROUP',g2) RETURNING conversation_id INTO c2;
- INSERT INTO conversation_participants(conversation_id,user_id) VALUES(c2,a),(c2,l);
+ INSERT INTO conversation_participants(conversation_id,user_id,history_visible_from_message_id) VALUES(c2,a,1),(c2,l,1);
  INSERT INTO messages(conversation_id,sender_id,content,created_at) VALUES(c2,a,'Keep this history','2026-10-01 00:00+07');
  PERFORM pg_temp.ok(resolve_group_owner(g2,a) IS NULL,'no eligible successor closes group');
  PERFORM pg_temp.ok((SELECT closed_at IS NOT NULL FROM chat_groups WHERE group_id=g2),'closed_at set');
@@ -136,6 +136,28 @@ BEGIN
  UPDATE conversation_participants SET cleared_before_message_id=search_id WHERE conversation_id=c2 AND user_id=m;
  PERFORM pg_temp.ok(NOT EXISTS(SELECT 1 FROM visible_messages(m,c2) WHERE message_id<=search_id),'clear applies same visibility predicate');
  PERFORM pg_temp.ok(NOT EXISTS(SELECT 1 FROM visible_messages(l,NULL)),'locked account cannot load history');
+ SELECT group_id INTO g2 FROM chat_groups WHERE group_name='Closed demo';
+ PERFORM pg_temp.reject(format('INSERT INTO group_members(group_id,user_id,role) VALUES(%s,%s,''MEMBER'')',g2,k),'23514','closed group rejects new member');
+ PERFORM pg_temp.reject(format('UPDATE group_members SET role=''MEMBER'' WHERE group_id=%s',g2),'23514','closed group rejects membership update');
+ PERFORM pg_temp.reject(format('DELETE FROM group_members WHERE group_id=%s',g2),'23514','closed group rejects membership delete');
+ PERFORM pg_temp.reject(format('INSERT INTO conversation_participants(conversation_id,user_id) VALUES(%s,%s)',c2,k),'23502','history boundary must be explicit');
+ PERFORM pg_temp.ok(EXISTS(SELECT 1 FROM pg_indexes WHERE schemaname='public' AND indexname='idx_c_participants_user'),'participant user index exists');
+ -- Joining after old messages must not reveal those messages; a rejoin starts a new range.
+ SELECT group_id INTO g2 FROM chat_groups WHERE group_name='Java demo';
+ SELECT conversation_id INTO c FROM conversations WHERE group_id=g2;
+ SELECT COALESCE(max(message_id),0)+1 INTO search_id FROM messages WHERE conversation_id=c;
+ INSERT INTO group_members(group_id,user_id,role) VALUES(g2,m,'MEMBER');
+ UPDATE conversation_participants SET history_visible_from_message_id=search_id,history_visible_through_message_id=NULL WHERE conversation_id=c AND user_id=m;
+ PERFORM pg_temp.ok(NOT EXISTS(SELECT 1 FROM visible_messages(m,c)),'rejoin hides earlier history');
+ INSERT INTO messages(conversation_id,sender_id,content) VALUES(c,k,'After rejoin') RETURNING message_id INTO search_id;
+ PERFORM pg_temp.ok(EXISTS(SELECT 1 FROM visible_messages(m,c) WHERE message_id=search_id),'rejoined member sees new message');
+ UPDATE conversation_participants SET history_visible_through_message_id=search_id WHERE conversation_id=c AND user_id=m;
+ DELETE FROM group_members WHERE group_id=g2 AND user_id=m;
+ INSERT INTO messages(conversation_id,sender_id,content) VALUES(c,k,'After departure') RETURNING message_id INTO search_id;
+ PERFORM pg_temp.ok(NOT EXISTS(SELECT 1 FROM visible_messages(m,c) WHERE message_id=search_id),'departed member cannot see later message');
+ PERFORM pg_temp.ok(NOT EXISTS(SELECT 1 FROM eligible_senders WHERE conversation_id=c AND user_id=m),'departed member not eligible to send');
+ INSERT INTO messages(conversation_id,sender_id,content,created_at) VALUES(c2,a,'Still running on November 30','2026-11-30 10:00+07');
+ PERFORM pg_temp.ok((SELECT open_count=0 AND people_chatted=1 FROM activity_statistics('2026-11-30 00:00+07','2026-12-01 00:00+07') WHERE user_id=a),'chat-only activity remains with zero opens');
  SET CONSTRAINTS ALL IMMEDIATE;
  PERFORM pg_temp.ok(TRUE,'deferred owner constraints hold for final state');
 END $$;
