@@ -22,9 +22,11 @@
 .text-area .content { -fx-background-color: -surface-panel; -fx-background-radius: 10; }
 .text-area:focused { -fx-border-color: -brand-primary; }
 .table-view, .list-view { -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 1; }
-.table-view .column-header-background, .table-view .column-header, .table-view .filler { -fx-background-color: -surface-app; }
+.table-view { -fx-border-color: -brand-primary; }
+.table-view .column-header-background, .table-view .column-header, .table-view .filler { -fx-background-color: -brand-primary; -fx-background-insets: 0; }
 .table-view .column-header { -fx-size: 40; -fx-padding: 0; -fx-border-color: transparent transparent -border-default transparent; -fx-border-width: 0 0 1 0; }
-.table-view .column-header .label { -fx-font-weight: bold; -fx-text-fill: -text-secondary; -fx-alignment: center-left; -fx-padding: 0 12; }
+.table-view .column-header .label { -fx-font-weight: bold; -fx-text-fill: -text-on-brand; -fx-alignment: center-left; -fx-padding: 0 12; }
+.table-view .column-header .arrow { -fx-background-color: -text-on-brand; }
 .table-row-cell { -fx-background-color: -surface-panel; -fx-cell-size: 40; }
 .table-row-cell:odd { -fx-background-color: -surface-panel; }
 .table-row-cell:filled:selected { -fx-background-color: -selection-background; }
@@ -34,7 +36,7 @@
 .table-row-cell:filled:selected .table-cell { -fx-text-fill: -text-primary; }
 .chart { -fx-background-color: -surface-panel; }
 .chart-plot-background { -fx-background-color: -surface-app; }
-.chart-bar { -fx-bar-fill: -brand-primary; }
+.chart-bar { -fx-bar-fill: -brand-primary; -fx-background-color: -brand-primary; -fx-background-insets: 0; }
 .chart-horizontal-grid-lines, .chart-vertical-grid-lines { -fx-stroke: -border-default; }
 .axis { -fx-tick-label-fill: -text-secondary; }
 /* ---------- Avatar và trạng thái ---------- */
@@ -91,3 +93,17 @@
 .segmented .segment:hover, .social-tabs .social-tab:hover { -fx-background-color: -surface-subtle; -fx-text-fill: -text-primary; }
 .segmented .segment:selected, .social-tabs .social-tab-active { -fx-background-color: -surface-panel; -fx-border-color: -border-control; -fx-text-fill: -brand-primary; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, rgba(29,43,50,0.10), 4, 0, 0, 1); }
 .segmented .segment:focused, .social-tabs .social-tab:focused { -fx-border-color: -brand-accent; }
+
+/* Replace remaining Modena skin gradients with a single solid fill. */
+.button, .menu-button, .text-field, .password-field, .combo-box, .date-picker { -fx-background-insets: 0; }
+.check-box > .box, .radio-button > .radio { -fx-background-color: -surface-panel; -fx-background-insets: 0; -fx-border-color: -border-control; -fx-border-width: 1; }
+.radio-button > .radio { -fx-border-radius: 20; -fx-background-radius: 20; }
+.check-box:selected > .box { -fx-background-color: -brand-primary; }
+.check-box:selected > .box > .mark { -fx-background-color: -text-on-brand; }
+.combo-box > .arrow-button { -fx-background-color: transparent; }
+.scroll-bar, .scroll-bar > .track, .scroll-bar > .track-background { -fx-background-color: -surface-app; -fx-background-insets: 0; }
+.scroll-bar > .thumb { -fx-background-color: -border-control; -fx-background-insets: 2; -fx-background-radius: 8; }
+.scroll-bar > .increment-button, .scroll-bar > .decrement-button { -fx-background-color: -surface-app; -fx-background-insets: 0; }
+.date-picker-popup { -fx-background-color: -surface-panel; -fx-border-color: -border-control; }
+.date-picker-popup > .month-year-pane { -fx-background-color: -surface-subtle; -fx-background-insets: 0; }
+.date-picker-popup .spinner .button { -fx-background-color: -surface-panel; -fx-background-insets: 0; }
