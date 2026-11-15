@@ -33,6 +33,7 @@ public final class AdminUsersView extends BorderPane {
     private final Set<String> deletedUsernames=new HashSet<>();
     private final Set<String> deletedEmails=new HashSet<>();
     private String selectedUsername;
+    private TableView<UserRow> activeUsersTable;
     private static String statusLabel(String status){return status.equals("ACTIVE") ? "Hoạt động" : "Đã khóa";}
     private final Label feedback = new Label();
     private PreviewPage page;
@@ -47,7 +48,7 @@ public final class AdminUsersView extends BorderPane {
     public void showUsers() {
         usersNavigation.run();
         page=PreviewPage.USERS;
-        TableView<UserRow> table=new TableView<>();table.setId("adminUsersTable");
+        TableView<UserRow> table=new TableView<>();activeUsersTable=table;table.setId("adminUsersTable");
         column(table,"Tên đăng nhập",UserRow::username);column(table,"Họ tên",UserRow::name);
         column(table,"Email",UserRow::email);column(table,"Trạng thái",u->statusLabel(u.status()));
         column(table,"Ngày tạo",r->date(r.created()));
@@ -58,7 +59,7 @@ public final class AdminUsersView extends BorderPane {
         SortedList<UserRow> sorted=new SortedList<>(filtered);table.setItems(sorted);
         // Sorting is controlled by the labeled combo, never by a misleading header.
         table.getColumns().forEach(c->c.setSortable(false));
-        table.getSelectionModel().selectedItemProperty().addListener((o,old,row)->{if(row!=null)selectedUsername=row.username();});
+        table.getSelectionModel().selectedItemProperty().addListener((o,old,row)->{if(row!=null&&page==PreviewPage.USERS&&activeUsersTable==table)selectedUsername=row.username();});
         Runnable refresh=()->{
             String term=query.getText().trim().toLowerCase(Locale.ROOT);
             filtered.setPredicate(u->(u.name().toLowerCase(Locale.ROOT).contains(term)||u.username().toLowerCase(Locale.ROOT).contains(term))
@@ -177,6 +178,7 @@ public final class AdminUsersView extends BorderPane {
         setPage("Thống kê bạn bè",null,PreviewLayout.fields(2,field("Tên",query),field("Sắp xếp",order),field("Số bạn trực tiếp",comparison),field("Số lượng",count)),note,table);refresh.run();
     }
     private void setPage(String title,UserRow context,Node... content) {
+        if(page!=PreviewPage.USERS)activeUsersTable=null;
         Label heading=new Label(title);heading.getStyleClass().add("application-page-title");
         VBox body=new VBox(16);body.getStyleClass().add("application-page");
         if(page!=PreviewPage.USERS)body.getChildren().add(button("← Danh sách người dùng","",this::showUsers));

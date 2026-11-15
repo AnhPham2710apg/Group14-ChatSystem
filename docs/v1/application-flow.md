@@ -52,3 +52,7 @@ AdminAccountReviewCheck kiểm tra giữ lịch sử khi khóa/mở, giữ đún
 ### Định danh tài khoản đã xóa
 
 Trong phiên minh họa, xóa khỏi danh sách vẫn giữ username/email đã dùng trong tập định danh không được tái sử dụng (không phân biệt hoa thường). Nhờ vậy tạo tài khoản mới không thể nhận lịch sử cũ qua username trùng. Các tập này chỉ tồn tại trong phiên, giống dữ liệu mẫu; DB tích hợp giữ unique trên cả user đã xóa mềm. AdminAccountReviewCheck bổ sung xóa → tạo lại username/email khác casing bị từ chối và tài khoản mới hợp lệ không có login cũ (15 kiểm tra).
+
+### Listener của bảng đã rời màn hình
+
+Review Minh tái hiện lỗi trên runtime JDK25: bảng cũ có thể đổi selection khi danh sách users thay đổi. Listener nay chỉ ghi selectedUsername nếu trang USERS đang mở và chính table đó là activeUsersTable; chuyển sang trang khác bỏ active reference. Kiểm tra chủ động đổi selection bảng cũ cả khi trang khác đang mở và khi danh sách mới đã dựng. Kiểm tra mới fail trên bản trước sửa, PASS 16 sau sửa trên JDK21; runtime JDK25 cần Minh xác nhận lại. Form sửa hiện giữ username chỉ đọc; khi nối DB vẫn dùng user_id bất biến cho login.

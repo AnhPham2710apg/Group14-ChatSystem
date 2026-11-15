@@ -17,8 +17,11 @@ public class AdminAccountReviewCheck extends Application {
  public void start(Stage stage){try{
   var r=new AdminWorkspace();stage.setScene(new Scene(r,1120,800));stage.show();layout(r);
   ok(users(r).getColumns().stream().noneMatch(TableColumn::isSortable),"headers falsely advertise sorting");
-  users(r).getSelectionModel().select(1);button(r,"Lịch sử đăng nhập").fire();layout(r);var before=history(r);
+  users(r).getSelectionModel().select(1);var staleTable=users(r);button(r,"Lịch sử đăng nhập").fire();layout(r);var before=history(r);staleTable.getSelectionModel().selectFirst();
   button(r,"← Danh sách người dùng").fire();layout(r);ok(selected(r).contains("username=minhhoa02,"),"back changed target");
+  staleTable.getSelectionModel().select(1);staleTable.getSelectionModel().selectFirst();
+  button(r,"Lịch sử đăng nhập").fire();layout(r);button(r,"← Danh sách người dùng").fire();layout(r);
+  ok(selected(r).contains("username=minhhoa02,"),"obsolete table changed active-page target");
   button(r,"Khóa / mở").fire();layout(r);button(r,"Mở khóa").fire();layout(r);ok(selected(r).contains("username=minhhoa02,"),"unlock changed target");
   button(r,"Lịch sử đăng nhập").fire();layout(r);ok(history(r).equals(before),"unlock rewrote historical results");
   button(r,"← Danh sách người dùng").fire();layout(r);button(r,"Khóa / mở").fire();layout(r);button(r,"Khóa tài khoản").fire();layout(r);
