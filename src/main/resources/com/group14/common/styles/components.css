@@ -109,4 +109,4 @@
 .scroll-bar > .increment-button, .scroll-bar > .decrement-button { -fx-background-color: -surface-app; -fx-background-insets: 0; }
 .date-picker-popup { -fx-background-color: -surface-panel; -fx-border-color: -border-control; }
 .date-picker-popup > .month-year-pane { -fx-background-color: -surface-subtle; -fx-background-insets: 0; }
-.date-picker-popup .spinner .button { -fx-background-color: -surface-panel; -fx-background-insets: 0; }
+.date-picker-popup .spinner .button { -fx-background-color: -surface-panel; -fx-background-insets: 0; -fx-min-width: 28; -fx-pref-width: 28; -fx-max-width: 28; -fx-min-height: 28; -fx-pref-height: 28; -fx-max-height: 28; -fx-padding: 4; -fx-border-radius: 7; -fx-background-radius: 7; }
