@@ -1,6 +1,6 @@
 # Luồng ứng dụng V1
 
-Nhánh này tổ chức lại điều hướng để trình diễn như một ứng dụng desktop. Gallery A01–A13 vẫn giữ nguyên cho kiểm tra thiết kế; các cửa sổ Admin/User không dùng gallery làm menu.
+Bản dev `53affb1` sau khi merge #64/#69 tổ chức lại điều hướng để trình diễn như một ứng dụng desktop. Gallery A01–A13 vẫn giữ nguyên cho kiểm tra thiết kế; các cửa sổ Admin/User không dùng gallery làm menu.
 
 ## Chạy và kiểm tra thủ công
 
@@ -24,7 +24,7 @@ $env:JAVAFX_HOME = 'C:\duong-dan\javafx-sdk-21.0.2'
 - Thêm/sửa/xóa/khóa và hồ sơ chỉ thay đổi dữ liệu trong bộ nhớ của cửa sổ; đóng rồi mở lại sẽ trở về dữ liệu mẫu.
 - Chưa xác thực, chưa ghi PostgreSQL, chưa gửi email và chưa đổi mật khẩu thật. Thông báo trên UI thể hiện giới hạn này.
 - Lịch sử, quan hệ bạn và số thống kê là fixture để kiểm tra trình bày, không phải kết quả truy vấn/thuật toán backend.
-- Chưa tích hợp thay đổi composer của PR #63. Luồng này dựa trên dev `41fe4dd`.
+- Composer #63 và các sửa đổi tiếp theo đã nằm trong baseline `53affb1`; runner giữ cả ComposerInputCheck và ApplicationFlowCheck. Xem [ma trận 31 màn hình](screen-matrix.md).
 
 ## Kiểm tra tự động
 
@@ -33,7 +33,7 @@ $env:JAVAFX_HOME = 'C:\duong-dan\javafx-sdk-21.0.2'
 mvn clean verify
 ```
 
-Kết quả ngày 14/11/2026: Maven build thành công; 574 assertion gallery, 32 kiểm tra shell/chuyển trang, AdminStatsReviewCheck và 42 kiểm tra ApplicationFlowCheck đều qua. Maven hiện chưa có JUnit test; các kiểm tra JavaFX chạy riêng qua script trên. Không thay thế kiểm tra bàn phím native, DPI, backend hoặc email.
+Kết quả chạy lại script JavaFX ngày 15/11/2026 trên dev `53affb1`: PASS 574 assertion gallery, 32 SharedUiCheck, 19 ComposerInputCheck, AdminStatsReviewCheck, 7 SpamReasonCheck, 42 ApplicationFlowCheck và 16 AdminAccountReviewCheck. Đây không phải kết quả chạy lại Maven; Maven build và kiểm tra JavaFX là hai lệnh riêng. Maven hiện chưa có JUnit test; các kiểm tra JavaFX chạy riêng qua script trên. Không thay thế kiểm tra bàn phím native, DPI, backend hoặc email.
 
 Ảnh `screenshots/application/` được chụp trực tiếp từ JavaFX bằng ApplicationFlowCheck, không chỉnh sửa bitmap. Màn hình đăng ký dài có thanh cuộn. Ảnh gallery cũ trong `screenshots/anh/` tiếp tục phục vụ thử trạng thái thiết kế.
 
@@ -41,7 +41,7 @@ Kết quả ngày 14/11/2026: Maven build thành công; 574 assertion gallery, 3
 
 Đã thêm callback Đăng xuất → dựng lại AuthWorkspace và phiên chat mới khi mở lại; nút nằm trên thanh trên của hồ sơ/bạn bè, không bị che bởi form cuộn. Trim địa chỉ nhất quán với họ tên/email ở cả User và Admin. ApplicationFlowCheck kiểm tra trim, vòng đăng nhập → demo → hồ sơ → đăng xuất → đăng nhập và không tái dùng bản nháp cũ.
 
-Runner giữ danh sách nền, thêm ApplicationFlowCheck bằng dòng riêng để hạn chế xung đột với ComposerInputCheck của #63; cần giữ cả hai check khi tích hợp. Chưa tự coi test JavaFX là kiểm tra Tab/DPI native hoặc nghiệm thu của Khoa/Minh.
+Runner tích hợp hiện giữ cả ComposerInputCheck và ApplicationFlowCheck; không còn phụ thuộc merge #63/#64. Chưa tự coi test JavaFX là kiểm tra Tab/DPI native hoặc nghiệm thu của Khoa/Minh.
 
 ## Sửa phản hồi Admin của Khoa và Minh
 
@@ -51,8 +51,12 @@ AdminAccountReviewCheck kiểm tra giữ lịch sử khi khóa/mở, giữ đún
 
 ### Định danh tài khoản đã xóa
 
-Trong phiên minh họa, xóa khỏi danh sách vẫn giữ username/email đã dùng trong tập định danh không được tái sử dụng (không phân biệt hoa thường). Nhờ vậy tạo tài khoản mới không thể nhận lịch sử cũ qua username trùng. Các tập này chỉ tồn tại trong phiên, giống dữ liệu mẫu; DB tích hợp giữ unique trên cả user đã xóa mềm. AdminAccountReviewCheck bổ sung xóa → tạo lại username/email khác casing bị từ chối và tài khoản mới hợp lệ không có login cũ (15 kiểm tra).
+Trong phiên minh họa, xóa khỏi danh sách vẫn giữ username/email đã dùng trong tập định danh không được tái sử dụng (không phân biệt hoa thường). Nhờ vậy tạo tài khoản mới không thể nhận lịch sử cũ qua username trùng. Các tập này chỉ tồn tại trong phiên, giống dữ liệu mẫu; DB tích hợp giữ unique trên cả user đã xóa mềm. AdminAccountReviewCheck bổ sung xóa → tạo lại username/email khác casing bị từ chối và tài khoản mới hợp lệ không có login cũ (bộ cuối có 16 kiểm tra, gồm hồi quy listener bên dưới).
 
 ### Listener của bảng đã rời màn hình
 
-Review Minh tái hiện lỗi trên runtime JDK25: bảng cũ có thể đổi selection khi danh sách users thay đổi. Listener nay chỉ ghi selectedUsername nếu trang USERS đang mở và chính table đó là activeUsersTable; chuyển sang trang khác bỏ active reference. Kiểm tra chủ động đổi selection bảng cũ cả khi trang khác đang mở và khi danh sách mới đã dựng. Kiểm tra mới fail trên bản trước sửa, PASS 16 sau sửa trên JDK21; runtime JDK25 cần Minh xác nhận lại. Form sửa hiện giữ username chỉ đọc; khi nối DB vẫn dùng user_id bất biến cho login.
+Review Minh tái hiện lỗi trên runtime JDK25: bảng cũ có thể đổi selection khi danh sách users thay đổi. Listener nay chỉ ghi selectedUsername nếu trang USERS đang mở và chính table đó là activeUsersTable; chuyển sang trang khác bỏ active reference. Kiểm tra chủ động đổi selection bảng cũ cả khi trang khác đang mở và khi danh sách mới đã dựng. Kiểm tra mới fail trên bản trước sửa, PASS 16 sau sửa trên JDK21; Minh đã re-review head `5080cd8` trên runtime JDK25, AdminAccountReviewCheck PASS 3/3 lần trước merge #64. Đây là kết quả reviewer, không phải lần chạy local hiện tại. Form sửa hiện giữ username chỉ đọc; khi nối DB vẫn dùng user_id bất biến cho login.
+
+## Baseline, ảnh và nghiệm thu tiếp theo
+
+#64 đã merge tại `74eab49`; #69 đã merge tại `53affb1`. Ảnh ứng dụng tracked được giữ nguyên trong lần đồng bộ tài liệu này; chưa tự chốt toàn bộ là ảnh nộp cuối. Xem [ma trận](screen-matrix.md) và [evidence baseline](baseline-verification-2026-11-15.md). Bước tiếp theo là nhóm kiểm tra thủ công Windows trên commit được chọn, ghi môi trường/kết quả và chỉ thay ảnh không còn khớp UI. Không tự xem lần chạy JavaFX thành nghiệm thu native hoặc hoàn tất báo cáo/ZIP.

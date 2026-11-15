@@ -1,4 +1,23 @@
-# Cửa hoàn thành V1 — cập nhật 14/11/2026
+# Cửa hoàn thành V1 — cập nhật 15/11/2026
+
+## Hiện trạng hiện hành — 15/11/2026, dev `53affb1`
+
+Baseline đối chiếu đầy đủ: `53affb1378014dedefca9bd21755fd24e2ac12af`. #64 đã merge tại `74eab49`, #69 đã merge tại `53affb1`; #62/#65/#68/#70 cũng đã merge. #53 đã đóng không merge, DDL chung dùng kết quả #68. Không còn PR mở tại thời điểm kiểm tra; main chưa phải baseline này.
+
+Quyết định nhóm xem [biên bản](decisions-2026-11-15.md); schema/ERD/dictionary xem [DB V1](database-v1.md). Tỷ lệ Minh 34%, Anh 33%, Khoa 33% được Anh xác nhận đã thống nhất cùng Minh/Khoa; không giả chữ ký riêng của từng người.
+
+Kiểm tra sau tích hợp trên baseline: UI PASS (574 gallery, 32 shared, 19 composer, AdminStatsReviewCheck, 7 spam, 42 application flow, 16 account); DB PostgreSQL 16.16 PASS 76 assertions và 3 ca hai kết nối. Xem [evidence và giới hạn](baseline-verification-2026-11-15.md).
+
+| Phần | Hiện trạng | Cửa còn lại |
+|---|---|---|
+| UI #19/#46 | Có ứng dụng Admin 9 đích và User auth → demo chat → social/profile → quay lại/đăng xuất; ma trận 31 ID đã cập nhật | Nhóm nghiệm thu Windows và chọn ảnh nộp theo baseline |
+| DB #20/#51/#52 | DDL/seed chung 12 bảng đã merge và kiểm chứng trên dev | Đối chiếu ERD/dictionary/báo cáo; chạy từ gói giải nén sạch; ghi xác nhận theo bằng chứng |
+| Báo cáo/đóng gói #27–#30 | Không được coi là hoàn tất từ việc merge UI/DB | Ghép nội dung/ảnh cuối, hồ sơ Git/AI thực tế, kiểm tra ZIP rồi chốt tag V1 riêng |
+
+Chưa tự đổi trạng thái Project hoặc ghi nghiệm thu thủ công bản cuối thay thành viên. Việc hiện tại là đồng bộ tài liệu bước 1, chưa triển khai backend V2.
+
+<details>
+<summary>Lịch sử trước khi đồng bộ baseline — các trạng thái chờ bên dưới đã được thay bằng bảng hiện hành</summary>
 
 ## Hiện trạng ngày 15/11 sau review
 
@@ -50,3 +69,5 @@ Các kiểm tra ở đây chỉ chứng minh công cụ đóng gói và mã ngu�
 Chủ repo đồng ý merge #59/#60/#56/#61. Bốn PR đã merge, CI dev 41fe4dd thành công; bản local sạch verify-current-dev được cập nhật cùng commit, Maven JDK21 offline clean verify BUILD SUCCESS (27 source). #62 đã retarget về dev và rebase, giữ các mục log AI ngày 11/12/14, không loại lịch sử khi giải quyết conflict. Đây không phải lời đồng ý merge #62/#53 hay lên main.
 
 Bộ scripts/verify-shared-ui.ps1 sau tích hợp hoàn tất: AnhPreviewCheck 574 assertions, SharedUiCheck 38 checks, AdminStatsReviewCheck PASS, capture C01–C08 và 22 ảnh A thành công. Chưa thực hiện lại OS keyboard/Tab hoặc DPI thủ công trên bản tích hợp; kết quả native trước đó thuộc review của Minh ở #60.
+
+</details>
