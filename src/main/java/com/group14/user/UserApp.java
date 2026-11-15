@@ -17,16 +17,16 @@ public class UserApp extends Application {
 
     private void showAuthentication(Stage stage) {
         stage.setTitle("Chat System · Tài khoản");
-        stage.setScene(new Scene(new AuthWorkspace(() -> showChat(stage)), 940, 760));
-        com.group14.common.ui.WindowSizing.fit(stage,940,760,560,540);
+        stage.setScene(new Scene(new AuthWorkspace(() -> showChat(stage)), 940, 798));
+        com.group14.common.ui.WindowSizing.fit(stage,940,798,560,540);
     }
 
     private void showChat(Stage stage) {
         try {
             UserWorkspace workspace = new UserWorkspace(() -> showAuthentication(stage));
-            stage.setScene(new Scene(workspace.root(),1120,700));
+            stage.setScene(new Scene(workspace.root(),1120,735));
             stage.setTitle("Chat System · Trò chuyện minh họa");
-            com.group14.common.ui.WindowSizing.fit(stage,1120,700,960,600);
+            com.group14.common.ui.WindowSizing.fit(stage,1120,735,960,600);
         } catch (java.io.IOException ex) { throw new IllegalStateException("Cannot open chat",ex); }
     }
 
