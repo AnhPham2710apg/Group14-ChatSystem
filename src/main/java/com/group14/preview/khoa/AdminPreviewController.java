@@ -220,7 +220,8 @@ public class AdminPreviewController {
         col.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(value.apply(cell.getValue())));
         Text header = new Text(heading);
         header.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 13px; -fx-font-weight: bold;");
-        double width = Math.max(110, Math.ceil(header.getLayoutBounds().getWidth()) + 42);
+        // 32px horizontal padding plus sorting indicator and skin insets.
+        double width = Math.max(110, Math.ceil(header.getLayoutBounds().getWidth()) + 54);
         col.setMinWidth(width);
         col.setPrefWidth(Math.max(145, width));
         table.getColumns().add(col);

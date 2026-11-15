@@ -14,16 +14,16 @@
 .app-dialog .button.danger-button:hover { -fx-background-color: derive(-state-danger, -12%); }
 .app-dialog .button.danger-outline { -fx-background-color: transparent; -fx-text-fill: -state-danger; -fx-border-color: -state-danger; -fx-border-radius: 10; }
 .app-dialog .button:disabled { -fx-opacity: 0.45; }
-.app-dialog .text-field, .app-dialog .combo-box { -fx-background-color: -surface-panel; -fx-border-color: -border-control; -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 8 10; }
+.app-dialog .text-field, .app-dialog .combo-box { -fx-background-color: -surface-panel; -fx-border-color: -border-control; -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 8 16; }
 .app-dialog .text-field:focused, .app-dialog .combo-box:focused { -fx-border-color: -brand-primary; }
 .app-dialog .text-area { -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: -border-control; }
-.app-dialog .text-area .content { -fx-background-color: -surface-panel; -fx-padding: 8; }
+.app-dialog .text-area .content { -fx-background-color: -surface-panel; -fx-padding: 10 16; }
 .app-dialog .list-view { -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 4; }
-.app-dialog .list-cell { -fx-background-color: transparent; -fx-padding: 8 10; -fx-background-radius: 8; -fx-text-fill: -text-primary; }
+.app-dialog .list-cell { -fx-background-color: transparent; -fx-padding: 8 16; -fx-background-radius: 8; -fx-text-fill: -text-primary; }
 .app-dialog .list-cell:filled:hover { -fx-background-color: -surface-app; }
 .app-dialog .list-cell:filled:selected, .app-dialog .list-view:focused .list-cell:filled:selected { -fx-background-color: -selection-background; -fx-text-fill: -rail-background; }
 /* Viền cho dòng đang focus bàn phím (mũi tên/Space); padding trừ 2px để không xô lệch. */
-.app-dialog .list-view:focused .list-cell:filled:focused { -fx-border-color: -brand-primary; -fx-border-width: 2; -fx-border-radius: 8; -fx-padding: 6 8; }
+.app-dialog .list-view:focused .list-cell:filled:focused { -fx-border-color: -brand-primary; -fx-border-width: 2; -fx-border-radius: 8; -fx-padding: 6 14; }
 .app-dialog .scroll-pane, .app-dialog .scroll-pane > .viewport { -fx-background-color: transparent; -fx-border-color: transparent; }
 .app-dialog .check-box { -fx-padding: 4 0; }
 .app-dialog .check-box > .box { -fx-background-color: -surface-panel; -fx-border-color: -border-control; -fx-border-radius: 5; -fx-background-radius: 5; -fx-padding: 3; }
@@ -32,8 +32,8 @@
 
 
 .app-dialog > .content.label { -fx-wrap-text: true; }
-.app-dialog .combo-box { -fx-padding: 2 4; }
-.app-dialog .combo-box > .list-cell { -fx-background-color: transparent; -fx-text-fill: -text-primary; -fx-padding: 6 8; }
+.app-dialog .combo-box { -fx-padding: 0; }
+.app-dialog .combo-box > .list-cell { -fx-background-color: transparent; -fx-text-fill: -text-primary; -fx-padding: 8 16; }
 .app-dialog .button.primary { -fx-background-color: -brand-primary; -fx-text-fill: -text-on-brand; }
 .app-dialog .button.primary:hover { -fx-background-color: -brand-primary-hover; }
 
