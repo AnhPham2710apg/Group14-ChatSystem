@@ -57,6 +57,8 @@ public class SocialPreviewController {
 
     private void setPage(Page next) {
         page = next;
+        peopleList.getStyleClass().remove("friends-list");
+        if (page == Page.FRIENDS) peopleList.getStyleClass().add("friends-list");
         queryField.clear(); feedbackLabel.setText("");
         for (Button button : List.of(friendsButton, requestsButton, searchButton)) button.getStyleClass().remove("social-tab-active");
         Button selected = switch (page) { case FRIENDS -> friendsButton; case REQUESTS -> requestsButton; case SEARCH -> searchButton; };
