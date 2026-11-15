@@ -1,5 +1,8 @@
 # Đặc tả miền A và ERD nháp — #20
 
+> Cập nhật 15/11/2026: các quyết định cuối và schema tích hợp được ghi tại [quyết định nhóm](decisions-2026-11-15.md) và [thiết kế chung](database-v1.md). Nội dung nháp bên dưới giữ để truy nguồn, không dùng các mục “chờ nhóm chốt” cũ thay quyết định mới. Script nộp là script/01_create_database_postgres.sql, không phải schema miền có namespace/stub.
+
+
 05/11/2026 · AnhPham · **Đề xuất checkpoint 08/11, chưa được nhóm thông qua**.
 Nguồn: Final Project.pdf tr.2–4, script/01_create_database_postgres.sql, User.java.
 Không sửa model/DDL chung; bản SQL minh họa riêng ở schema-a-draft.sql. JDBC/DAO và nghiệp vụ thật thuộc V2.

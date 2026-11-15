@@ -4,7 +4,9 @@
 <VBox xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.group14.user.controllers.SpamReportDialogController" spacing="12" prefWidth="400" styleClass="spam-content">
     <Label text="Người bị báo cáo" styleClass="social-field-label"/>
     <Label fx:id="personLabel" wrapText="true"/>
-    <Label text="Lý do (minh họa)" styleClass="social-field-label"/>
+    <Label text="Lý do báo cáo" labelFor="$reasonChoice" styleClass="social-field-label"/>
+    <ComboBox fx:id="reasonChoice" maxWidth="Infinity" accessibleText="Lý do báo cáo"/>
+    <Label fx:id="reasonDetailLabel" labelFor="$reasonField" styleClass="social-field-label"/>
     <TextArea fx:id="reasonField" promptText="Mô tả lý do báo cáo" prefRowCount="4" wrapText="true"/>
     <Label text="Bản xem trước không gửi báo cáo đến server." wrapText="true" styleClass="social-muted"/>
 </VBox>
