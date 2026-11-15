@@ -6,7 +6,7 @@
 .app-dialog > .content.label { -fx-text-fill: -text-secondary; -fx-line-spacing: 3; }
 .app-dialog .label { -fx-text-fill: -text-primary; }
 .app-dialog > .button-bar > .container { -fx-padding: 14 24 20 24; }
-.app-dialog .button { -fx-background-color: -surface-app; -fx-text-fill: -text-primary; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 9 18; -fx-border-color: transparent; }
+.app-dialog .button { -fx-background-color: -surface-panel; -fx-text-fill: -text-primary; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 9 18; -fx-border-color: -border-control; }
 .app-dialog .button:hover { -fx-background-color: -surface-subtle; }
 .app-dialog .button:default { -fx-background-color: -brand-primary; -fx-text-fill: -text-on-brand; }
 .app-dialog .button:default:hover { -fx-background-color: -brand-primary-hover; }
@@ -14,9 +14,9 @@
 .app-dialog .button.danger-button:hover { -fx-background-color: derive(-state-danger, -12%); }
 .app-dialog .button.danger-outline { -fx-background-color: transparent; -fx-text-fill: -state-danger; -fx-border-color: -state-danger; -fx-border-radius: 10; }
 .app-dialog .button:disabled { -fx-opacity: 0.45; }
-.app-dialog .text-field, .app-dialog .combo-box { -fx-background-color: -surface-app; -fx-border-color: transparent; -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 8 10; }
+.app-dialog .text-field, .app-dialog .combo-box { -fx-background-color: -surface-panel; -fx-border-color: -border-control; -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 8 10; }
 .app-dialog .text-field:focused, .app-dialog .combo-box:focused { -fx-border-color: -brand-primary; }
-.app-dialog .text-area { -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: -border-default; }
+.app-dialog .text-area { -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: -border-control; }
 .app-dialog .text-area .content { -fx-background-color: -surface-panel; -fx-padding: 8; }
 .app-dialog .list-view { -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 4; }
 .app-dialog .list-cell { -fx-background-color: transparent; -fx-padding: 8 10; -fx-background-radius: 8; -fx-text-fill: -text-primary; }
@@ -40,5 +40,7 @@
 .app-dialog .text-area { -fx-background-color: -surface-app; -fx-background-insets: 0; }
 .app-dialog .text-area .content { -fx-background-color: -surface-app; }
 .app-dialog .text-area:focused { -fx-border-color: -brand-primary; }
+.app-dialog .button:default, .app-dialog .button.primary, .app-dialog .button.danger-button { -fx-border-color: transparent; }
+.app-dialog .button:focused { -fx-border-color: -brand-accent; }
 
 .app-dialog.group-people-dialog { -fx-pref-width: 620; }

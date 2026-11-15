@@ -1,0 +1,13 @@
+# Căn tiêu đề bảng và làm rõ khung điều khiển
+
+Thay đổi trên nhánh `fix/v1-control-outlines`, tiếp nối tài liệu baseline dev `53affb1`. Đây là thay đổi local sau baseline, chưa merge dev/main.
+
+- Tiêu đề mọi TableView dùng CSS chung căn trái, padding 12px và đường phân cách cột; áp dụng cả Admin A/B và bảng trong dialog.
+- Thêm token `-border-control` dùng cho ô nhập, mật khẩu, ComboBox, DatePicker, TextArea, ô tìm chat và nút phụ. Nền điều khiển sáng, viền giữ nguyên độ dày khi focus để tránh xô bố cục.
+- DatePicker chỉ có một khung ngoài; editor không vẽ thêm khung con. Ô soạn chat có khung ở composer-box thay vì bao riêng text field.
+- Nút chính/nguy hiểm giữ màu chức năng; nút biểu tượng, rail và liên kết giữ thiết kế gọn. Nút nguy hiểm trong panel chi tiết có viền đỏ. Dialog được đồng bộ viền, vẫn có focus bàn phím.
+- Chụp lại ảnh tracked qua runner JavaFX; ảnh là dữ liệu mẫu, không phải kết quả nghiệm thu native của nhóm.
+
+Kiểm chứng: runner `verify-shared-ui.ps1` trên JDK 21 / JavaFX 21.0.2 PASS: 574 assertions gallery, 32 shared, 19 composer, AdminStatsReviewCheck, 7 spam, 42 application flow và 16 account. Sau chỉnh viền nút nguy hiểm trong panel chat, chạy lại ChatThemeCapture và SharedUiCheck để đối chiếu phần bị ảnh hưởng. Log runner local: `../temp/v1-control-outlines-check.log` tính từ repo.
+
+Đã mở ảnh render Người dùng, Nhóm chat, Bạn bè và Chat cá nhân để kiểm tra trực quan. Cần người dùng tiếp tục xem trên Windows/DPI thực tế và xác nhận độ rõ của viền, focus, bảng hẹp và dialog. Chưa tick Done nghiệm thu hoặc tự merge.

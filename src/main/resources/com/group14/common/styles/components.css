@@ -1,22 +1,27 @@
 @import "base.css";
 @import "dialogs.css";
-.button, .menu-button { -fx-background-color: -surface-app; -fx-text-fill: -text-primary; -fx-background-radius: 10; -fx-padding: 9 16; -fx-cursor: hand; }
+.button, .menu-button { -fx-background-color: -surface-panel; -fx-text-fill: -text-primary; -fx-background-radius: 10; -fx-padding: 9 16; -fx-cursor: hand; }
 .button:hover, .menu-button:hover { -fx-background-color: -surface-subtle; }
 .button:disabled, .menu-button:disabled { -fx-opacity: 0.45; }
 .button.primary { -fx-background-color: -brand-primary; -fx-text-fill: -text-on-brand; -fx-font-weight: bold; }
 .button.primary:hover { -fx-background-color: -brand-primary-hover; }
 .button.danger, .button.danger-button { -fx-background-color: -state-danger; -fx-text-fill: -text-on-brand; }
 .button.danger:hover { -fx-background-color: derive(-state-danger,-12%); }
-.text-field, .password-field, .combo-box, .date-picker { -fx-min-height: 36; -fx-background-color: -surface-app; -fx-border-color: transparent; -fx-background-radius: 10; -fx-border-radius: 10; -fx-prompt-text-fill: -text-secondary; }
+.text-field, .password-field, .combo-box, .date-picker { -fx-min-height: 36; -fx-background-color: -surface-panel; -fx-border-color: -border-control; -fx-border-width: 1; -fx-background-radius: 10; -fx-border-radius: 10; -fx-prompt-text-fill: -text-secondary; }
 .text-field, .password-field { -fx-padding: 8 10; }
 .text-field:focused, .password-field:focused, .combo-box:focused, .date-picker:focused { -fx-border-color: -brand-primary; }
 .combo-box > .list-cell { -fx-background-color: transparent; -fx-text-fill: -text-primary; }
 .combo-box-popup .list-cell:filled:selected { -fx-background-color: -selection-background; -fx-text-fill: -text-primary; }
 .date-picker > .arrow-button { -fx-background-color: -surface-subtle; -fx-background-radius: 0 10 10 0; }
+/* The picker owns the outline; its editor must not draw a second nested frame. */
+.date-picker > .text-field { -fx-background-color: transparent; -fx-border-color: transparent; -fx-background-radius: 10 0 0 10; }
+.text-area { -fx-background-color: -surface-panel; -fx-border-color: -border-control; -fx-border-radius: 10; -fx-background-radius: 10; }
+.text-area .content { -fx-background-color: -surface-panel; -fx-background-radius: 10; }
+.text-area:focused { -fx-border-color: -brand-primary; }
 .table-view, .list-view { -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 1; }
 .table-view .column-header-background, .table-view .column-header, .table-view .filler { -fx-background-color: -surface-app; }
-.table-view .column-header { -fx-size: 40; -fx-border-color: transparent transparent -border-default transparent; }
-.table-view .column-header .label { -fx-font-weight: bold; -fx-text-fill: -text-secondary; }
+.table-view .column-header { -fx-size: 40; -fx-padding: 0; -fx-border-color: transparent -border-default -border-default transparent; -fx-border-width: 0 1 1 0; }
+.table-view .column-header .label { -fx-font-weight: bold; -fx-text-fill: -text-secondary; -fx-alignment: center-left; -fx-padding: 0 12; }
 .table-row-cell { -fx-background-color: -surface-panel; -fx-cell-size: 40; }
 .table-row-cell:odd { -fx-background-color: derive(-surface-app,50%); }
 .table-row-cell:filled:selected { -fx-background-color: -selection-background; }
@@ -52,7 +57,10 @@
 .rail-avatar { -fx-background-color: rgba(255,255,255,0.18); }
 
 /* Explicit focus border remains visible after replacing the Modena background layers. */
-.button, .menu-button { -fx-border-color: transparent; -fx-border-width: 1; -fx-border-radius: 10; }
+.button, .menu-button { -fx-border-color: -border-control; -fx-border-width: 1; -fx-border-radius: 10; }
+.button.primary, .button.danger, .button.danger-button { -fx-border-color: transparent; }
+/* Compact navigation/icon/link actions keep their intentionally flat appearance. */
+.rail-button, .rail-avatar, .icon-button, .ghost-icon-button, .composer-icon, .text-button, .message-actions { -fx-border-color: transparent; }
 .button:focused, .menu-button:focused { -fx-border-color: -brand-accent; }
 .check-box, .radio-button { -fx-accent: -brand-primary; -fx-focus-color: -brand-primary; }
 
