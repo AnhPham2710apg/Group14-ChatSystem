@@ -21,6 +21,7 @@
 | **#007** | 2026-11-09 02:43–08:45 | Claude Code (Opus 5.5) điều phối + Codex CLI (gpt-6.1-sol, effort medium) qua Orca | Giải thích ERD, chốt quy tắc vào lại nhóm, README mục 4.2, nút AI chỉnh câu (11h), script ZIP và khung báo cáo | [T4-task](../ai-evidence/member2_24127079/T4-task.md), [T4-result](../ai-evidence/member2_24127079/T4-result.md), [T5-task](../ai-evidence/member2_24127079/T5-task.md), [T5-result](../ai-evidence/member2_24127079/T5-result.md), [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md), PR #55, #56, #57 |
 | **#008** | 2026-11-09 13:55–14:03; 2026-11-11 21:19–22:55 | Claude Code (Opus 5.5) | Cập nhật tiến độ issue/board, review PR #58–#60, phản hồi #53/#50/#45, sửa khung báo cáo #56, chạy thử UI PR #60, ảnh commit #28 | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-09-11-prompts.md), PR #56, #58, #59, #60, #53 |
 | **#009** | 2026-11-11 22:56; 2026-11-12 19:54–20:27; 2026-11-13 12:08–12:29; 2026-11-14 18:36–18:44; 2026-11-15 01:12–01:37 | Claude Code (Opus 5.5) điều phối + Codex CLI (gpt-6.1-terra, effort high) qua Orca | Chạy thử và approve #60, merge #58, sửa ZIP #56, điền phần Minh trong báo cáo Google Docs, review #62/#64, sửa composer #63 theo review | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-11-15-prompts.md), [T6-task](../ai-evidence/member2_24127079/T6-task.md), [T6-result](../ai-evidence/member2_24127079/T6-result.md), PR #56, #58, #60, #62, #63, #64, #65 |
+| **#010** | 2026-11-15 01:49; 2026-11-15 09:42–11:06 | Claude Code (Opus 5.5) | Sửa evidence #66 theo review, sửa viền dòng thành viên (#67), review/approve #64 và #69, review miền C của #68, cập nhật C05 và tỷ lệ đóng góp trên Google Docs | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-15-prompts.md), PR #62, #64, #66, #67, #68, #69 |
 
 ---
 
@@ -184,6 +185,28 @@
   - Đã kiểm chứng tự động (Claude chạy): `mvn clean verify` trong Docker BUILD SUCCESS cho #60; giải nén ZIP thử 205 file bằng `unzip` và `Expand-Archive` đạt; biên dịch `javac --release 21` exit 0; `SharedUiCheck` PASS 38, `ComposerInputCheck` PASS 18 (fail trên `3ca4b86` ở Shift+Tab). PR #64 (`b0b6a68`): `ApplicationFlowCheck` PASS 36, `SharedUiCheck` PASS 32. Worker Codex thử `84192e2` bằng SendKeys/mouse_event: 6/6 trường hợp đạt.
   - Chưa kiểm chứng: phím mũi tên/Space của `bd4f223` bằng bàn phím thật; SQL miền C không chạy lại vì PR #65 chỉ sửa câu chữ.
 - **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-11-15-prompts.md), [T6-task](../ai-evidence/member2_24127079/T6-task.md), [T6-result](../ai-evidence/member2_24127079/T6-result.md), PR #56, #58, #60, #62, #63, #64, #65.
+
+---
+
+### Phiên làm việc #010: Sửa evidence #66, viền dòng thành viên #67, review #64/#68/#69
+- **Thời gian truy cập:** 2026-11-15 01:49; 2026-11-15 09:42–11:06 (giờ Việt Nam; mốc giờ lấy từ transcript).
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5 (CLI trên Windows, có dùng `gh` CLI, Docker `postgres:16-alpine`, connector Google Docs). Không giao worker Codex trong phiên này.
+- **Mục đích sử dụng:** Sửa evidence #66 theo review, sửa viền dòng thành viên (#67), review/approve #64 và #69, review miền C của #68, cập nhật C05 và tỷ lệ đóng góp trên Google Docs.
+- **Câu prompt đã dùng:** 28 prompt/trả lời từ 01:49 đến 11:06 (15/11) trong [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-15-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Comment đính chính trên #62 (CHECK đọc ≤ giao đã có trong contract C).
+  - Commit `9040cb9` trong #66: xóa hai dòng bị trích nhầm (output của script trích transcript lúc 01:38, không phải prompt), sửa số prompt 38 → 36; comment trả lời Anh.
+  - PR #67 (`fix/member-focus-ring`): rule CSS viền 2px cho dòng đang focus trong ListView của hộp thoại (`dialogs.css`) và một kiểm tra trong `ComposerInputCheck`.
+  - Nội dung review: approve #64 (kèm 3 góp ý phần Admin), comment rồi approve lại miền C của #68, approve #69; comment ghi nhận Khoa review qua meeting trên #64 và #68.
+  - Sửa mô tả C05 và ô xác nhận của Khoa ở mục 3 trong báo cáo Google Docs.
+  - Mục #010 này và [file lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-15-prompts.md).
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh tự thử #64 (đăng nhập, Tab/Shift+Tab/Enter, bản nháp, đăng xuất, Admin) ở DPI 125% và 150%; tự phát hiện dòng thành viên đang focus không có dấu hiệu khi dùng mũi tên/Space.
+  - Minh tự thử bố cục #69 ở cửa sổ hẹp.
+  - Minh quyết định: push và mở PR #67, approve #64 và #69, comment #68, ghi nhận Khoa đã review phần Admin/B qua meeting, chốt tỷ lệ 33/33/34 theo meeting nhóm.
+  - Đã kiểm chứng tự động (Claude chạy): `ComposerInputCheck` PASS 19 (fail đúng khi bỏ rule CSS); trên bản ghép #64 + `dev` + #67: `ApplicationFlowCheck` PASS 42, `AdminStatsReviewCheck` PASS; #69: `AdminStatsReviewCheck` PASS, `ApplicationFlowCheck` PASS 42, `SharedUiCheck` PASS 32, ảnh chụp 6 màn ở 1120/900/760 px; #68 trên PostgreSQL 16.15: head `ce2a942` PASS 66, head `5780ac0` PASS 76, thêm participant thiếu `history_visible_from_message_id` bị NOT NULL chặn, truy vấn theo user dùng index.
+  - Chưa kiểm chứng: `v1-schema-concurrency.ps1` nguyên bản (máy không có PostgreSQL bản Windows); viền focus #67 ở DPI 150% chỉ xem qua bản ghép.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-15-prompts.md), PR #62, #64, #66, #67, #68, #69.
 
 ---
 
