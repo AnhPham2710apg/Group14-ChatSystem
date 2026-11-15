@@ -1,6 +1,6 @@
 # Quyết định V1 được nhóm xác nhận ngày 15/11/2026
 
-Nguồn xác nhận: Anh cho biết Minh và Khoa đã đồng ý trong hội thoại làm việc với Codex. Đây là bản ghi quyết định được Anh chuyển lại; không giả là comment hoặc chữ ký trực tiếp của hai thành viên trên GitHub. Triển khai trên nhánh feature/v1-db-integration, nền dev cccec2b, chờ review và chủ repo cho phép merge.
+Nguồn xác nhận: Anh cho biết Minh và Khoa đã đồng ý trong hội thoại làm việc với Codex. Đây là bản ghi quyết định được Anh chuyển lại; không giả là comment hoặc chữ ký trực tiếp của hai thành viên trên GitHub. Triển khai ban đầu trên nhánh feature/v1-db-integration, nền dev cccec2b; sau review Khoa/Minh, #68 đã merge vào dev tại d5a6bbb. Các trạng thái task cần đối chiếu bằng chứng nghiệm thu, không tự đổi từ biên bản này.
 
 ## Nhóm và OWNER
 
@@ -36,4 +36,4 @@ Nguồn xác nhận: Anh cho biết Minh và Khoa đã đồng ý trong hội th
 
 - 6A: Minh 34%, Anh 33%, Khoa 33%, tổng 100%; xác nhận nhóm theo thông tin Anh cung cấp ngày 15/11.
 - UI/commit dùng cho báo cáo **chưa chốt**. Không coi quyết định DB là đồng ý merge #64 hoặc chọn ảnh nộp cuối.
-- Quyết định #50 đã được xác nhận; #51 là triển khai chờ review; #52 cần Khoa/Minh review/kiểm chứng độc lập. Thành công kiểm tra của trợ lý không thay nghiệm thu của reviewer hoặc lần nộp thật.
+- Quyết định #50 đã được xác nhận; bản tích hợp phục vụ #51 đã merge qua #68 sau review Khoa/Minh. #52 cần tổng hợp bằng chứng review PostgreSQL 16 độc lập và lần chạy từ bản bàn giao sạch. Thành công kiểm tra của trợ lý không thay nghiệm thu của reviewer hoặc lần nộp thật.
