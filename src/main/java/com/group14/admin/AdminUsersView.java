@@ -30,6 +30,8 @@ public final class AdminUsersView extends BorderPane {
         new LoginEvent(LocalDateTime.of(2026,10,31,10,0),"minhhoa01","Người dùng minh họa","SUCCESS"),
         new LoginEvent(LocalDateTime.of(2026,11,1,8,0),"minhhoa01","Người dùng minh họa","FAILED"),
         new LoginEvent(LocalDateTime.of(2026,11,5,9,15),"minhhoa02","Tài khoản kiểm tra","FAILED"));
+    private final Set<String> deletedUsernames=new HashSet<>();
+    private final Set<String> deletedEmails=new HashSet<>();
     private String selectedUsername;
     private static String statusLabel(String status){return status.equals("ACTIVE") ? "Hoạt động" : "Đã khóa";}
     private final Label feedback = new Label();
@@ -99,8 +101,8 @@ public final class AdminUsersView extends BorderPane {
                     showUsers();feedback.setText("Đã xem trước thao tác đặt mật khẩu. Mật khẩu thật không thay đổi.");return;
                 }
                 String username=value(form[0],"username").trim();String email=value(form[0],"email").trim();
-                boolean duplicate=users.stream().anyMatch(u->u!=user&&(u.username().equalsIgnoreCase(username)||u.email().equalsIgnoreCase(email)));
-                if(duplicate){feedback.setText("Tên đăng nhập hoặc email đã có trong danh sách minh họa.");return;}
+                boolean duplicate=deletedUsernames.contains(username.toLowerCase(Locale.ROOT))||deletedEmails.contains(email.toLowerCase(Locale.ROOT))||users.stream().anyMatch(u->u!=user&&(u.username().equalsIgnoreCase(username)||u.email().equalsIgnoreCase(email)));
+                if(duplicate){feedback.setText("Tên đăng nhập hoặc email đã được sử dụng, kể cả tài khoản đã xóa trong phiên minh họa.");return;}
                 UserRow updated=new UserRow(username,value(form[0],"fullName").trim(),email,value(form[0],"address").trim(),
                     ((DatePicker)form[0].lookup("#dateOfBirth")).getValue(),String.valueOf(((ComboBox<?>)form[0].lookup("#gender")).getValue()),
                     user==null ? "ACTIVE" : user.status(),user==null ? LocalDate.now() : user.created());
@@ -114,7 +116,7 @@ public final class AdminUsersView extends BorderPane {
     private void confirmDelete(UserRow user) {
         page=PreviewPage.USER_DELETE;
         Label warning=new Label("Bạn muốn xóa tài khoản này khỏi danh sách minh họa? Dữ liệu trong hệ thống thật không thay đổi.");warning.setWrapText(true);
-        setPage("Xóa người dùng",user,warning,new HBox(8,button("Xác nhận xóa","danger",()->{users.remove(user);showUsers();feedback.setText("Đã xóa khỏi danh sách trong phiên minh họa.");}),button("Hủy","",this::showUsers)));
+        setPage("Xóa người dùng",user,warning,new HBox(8,button("Xác nhận xóa","danger",()->{deletedUsernames.add(user.username().toLowerCase(Locale.ROOT));deletedEmails.add(user.email().toLowerCase(Locale.ROOT));users.remove(user);showUsers();feedback.setText("Đã xóa khỏi danh sách trong phiên minh họa.");}),button("Hủy","",this::showUsers)));
     }
     private void confirmLock(UserRow user) {
         page=PreviewPage.USER_LOCK;boolean locked=user.status().equals("LOCKED");

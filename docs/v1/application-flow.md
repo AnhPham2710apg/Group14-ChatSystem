@@ -48,3 +48,7 @@ Runner giữ danh sách nền, thêm ApplicationFlowCheck bằng dòng riêng đ
 Lịch sử đăng nhập được giữ bằng các sự kiện mẫu có thời điểm/kết quả riêng, không dựng lại SUCCESS/FAILED từ trạng thái khóa hiện tại. Bộ lọc thời gian dùng LocalDateTime, gồm fixture qua hai tháng. Bảng người dùng chỉ sắp xếp bằng hộp chọn có nhãn; tiêu đề không nhận thao tác sort giả. Sau sửa/khóa/quay lại, giữ chọn bằng username ổn định; nếu tài khoản không còn trong kết quả thì bỏ chọn, không tự chọn nhầm dòng đầu. Trạng thái được hiển thị Hoạt động/Đã khóa.
 
 AdminAccountReviewCheck kiểm tra giữ lịch sử khi khóa/mở, giữ đúng người sau đổi tên làm thay thứ tự, mục tiêu thao tác Xóa tiếp theo, nhãn trạng thái và thứ tự lịch sử qua tháng. Đây là kiểm tra JavaFX, chưa phải nghiệm thu input native.
+
+### Định danh tài khoản đã xóa
+
+Trong phiên minh họa, xóa khỏi danh sách vẫn giữ username/email đã dùng trong tập định danh không được tái sử dụng (không phân biệt hoa thường). Nhờ vậy tạo tài khoản mới không thể nhận lịch sử cũ qua username trùng. Các tập này chỉ tồn tại trong phiên, giống dữ liệu mẫu; DB tích hợp giữ unique trên cả user đã xóa mềm. AdminAccountReviewCheck bổ sung xóa → tạo lại username/email khác casing bị từ chối và tài khoản mới hợp lệ không có login cũ (15 kiểm tra).
