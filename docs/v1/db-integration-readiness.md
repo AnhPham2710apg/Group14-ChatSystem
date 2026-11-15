@@ -1,5 +1,7 @@
 # Chuẩn bị tích hợp DB V1 — #47/#50/#51/#52
 
+**Đã chốt phương án DB V1:** Anh chấp nhận schema/seed hiện tại trên PostgreSQL 16, các quyết định nghiệp vụ, review #68 và kiểm chứng từ source sạch (76 + 3 PASS). Chỉ sửa SQL khi có lỗi cụ thể; hoàn thiện báo cáo theo cùng schema. Xem [biên bản xác nhận](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/71). Những mục chờ nghiệm thu bên dưới cần đọc theo cập nhật này.
+
 ## Hiện trạng hiện hành — 15/11/2026, dev `53affb1`
 
 Baseline đối chiếu đầy đủ: `53affb1378014dedefca9bd21755fd24e2ac12af`. #64 đã merge tại `74eab49`, #69 đã merge tại `53affb1`; #62/#65/#68/#70 cũng đã merge. #53 đã đóng không merge, DDL chung dùng kết quả #68. Không còn PR mở tại thời điểm kiểm tra; main chưa phải baseline này.

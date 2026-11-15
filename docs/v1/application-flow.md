@@ -1,5 +1,8 @@
 # Luồng ứng dụng V1
 
+Bản polish local: xem [thiết kế cuối và kiểm chứng](control-outlines-2026-11-15.md). Anh đã test và xác nhận UI ổn; cửa sổ User hiện mở ở 94% chiều cao vùng làm việc, Admin giữ giới hạn cũ. Khoa/Minh review bản này trước merge.
+
+
 Bản dev `53affb1` sau khi merge #64/#69 tổ chức lại điều hướng để trình diễn như một ứng dụng desktop. Gallery A01–A13 vẫn giữ nguyên cho kiểm tra thiết kế; các cửa sổ Admin/User không dùng gallery làm menu.
 
 ## Chạy và kiểm tra thủ công

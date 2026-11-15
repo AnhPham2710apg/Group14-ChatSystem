@@ -11,7 +11,7 @@ Kiểm tra sau tích hợp trên baseline: UI PASS (574 gallery, 32 shared, 19 c
 | Phần | Hiện trạng | Cửa còn lại |
 |---|---|---|
 | UI #19/#46 | Có ứng dụng Admin 9 đích và User auth → demo chat → social/profile → quay lại/đăng xuất; ma trận 31 ID đã cập nhật | Nhóm nghiệm thu Windows và chọn ảnh nộp theo baseline |
-| DB #20/#51/#52 | DDL/seed chung 12 bảng đã merge và kiểm chứng trên dev | Đối chiếu ERD/dictionary/báo cáo; chạy từ gói giải nén sạch; ghi xác nhận theo bằng chứng |
+| DB #20/#51/#52 | DDL/seed chung 12 bảng đã merge; source giải nén PostgreSQL 16.16 PASS 76 + 3; Anh đã chấp nhận chốt DB V1 ngày 15/11 | Hoàn thiện báo cáo theo schema đã chốt; cập nhật task theo bằng chứng; chỉ sửa SQL khi có lỗi cụ thể. Xem [xác nhận](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/71) |
 | Báo cáo/đóng gói #27–#30 | Không được coi là hoàn tất từ việc merge UI/DB | Ghép nội dung/ảnh cuối, hồ sơ Git/AI thực tế, kiểm tra ZIP rồi chốt tag V1 riêng |
 
 Chưa tự đổi trạng thái Project hoặc ghi nghiệm thu thủ công bản cuối thay thành viên. Việc hiện tại là đồng bộ tài liệu bước 1, chưa triển khai backend V2.
