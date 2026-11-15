@@ -24,7 +24,7 @@
 .text-area .content { -fx-background-color: -surface-panel; -fx-background-radius: 10; -fx-padding: 10 16; }
 .text-area:focused { -fx-border-color: -brand-primary; }
 .table-view, .list-view { -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 1; }
-.table-view { -fx-border-color: -brand-primary; }
+.table-view { -fx-border-color: -brand-primary; -fx-border-radius: 0; -fx-background-radius: 0; }
 .table-view .column-header-background, .table-view .column-header, .table-view .filler { -fx-background-color: -brand-primary; -fx-background-insets: 0; }
 .table-view .column-header { -fx-size: 40; -fx-padding: 0; -fx-border-color: transparent transparent -border-default transparent; -fx-border-width: 0 0 1 0; }
 .table-view .column-header .label { -fx-font-weight: bold; -fx-text-fill: -text-on-brand; -fx-alignment: center-left; -fx-padding: 0 16; }
