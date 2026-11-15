@@ -26,6 +26,8 @@
 .table-row-cell:odd { -fx-background-color: derive(-surface-app,50%); }
 .table-row-cell:filled:selected { -fx-background-color: -selection-background; }
 .table-row-cell .table-cell { -fx-text-fill: -text-primary; -fx-padding: 10 12; -fx-border-color: transparent; }
+/* Separate populated rows across all tables without drawing a grid in empty space. */
+.table-row-cell:filled .table-cell { -fx-border-color: transparent transparent -border-default transparent; -fx-border-width: 0 0 1 0; -fx-padding: 10 12 9 12; }
 .table-row-cell:filled:selected .table-cell { -fx-text-fill: -text-primary; }
 .chart { -fx-background-color: -surface-panel; }
 .chart-plot-background { -fx-background-color: -surface-app; }
