@@ -11,7 +11,11 @@ public final class UserWorkspace {
  private final Node chat, details, sidebar;
  private final Parent social;
  private final MainChatController controller;
- public UserWorkspace() throws java.io.IOException {
+ private final Runnable logout;
+ private AccountFormController.FormData account = new AccountFormController.FormData("minh.nguyen","Nguyễn Tiến Minh","minh@example.test","TP. Hồ Chí Minh",java.time.LocalDate.of(2005,6,15),"Khác / không cung cấp");
+ public UserWorkspace() throws java.io.IOException { this(null); }
+ public UserWorkspace(Runnable logout) throws java.io.IOException {
+  this.logout=logout;
   FXMLLoader loader=new FXMLLoader(getClass().getResource("/com/group14/user/views/main-chat.fxml"));
   root=loader.load();controller=loader.getController();chat=root.getCenter();details=root.getRight();
   sidebar=root.lookup("#conversationSidebar");
@@ -34,6 +38,11 @@ public final class UserWorkspace {
   Button back=new Button("← Quay lại trò chuyện");back.setOnAction(e->showChat());
   back.setAccessibleText("Quay lại trò chuyện từ " + title);
   HBox bar=new HBox(16,back);bar.setAlignment(javafx.geometry.Pos.CENTER_LEFT);bar.getStyleClass().add("workspace-toolbar");
+  if(logout!=null){
+   Region gap=new Region();HBox.setHgrow(gap,Priority.ALWAYS);
+   Button signOut=new Button("Đăng xuất");signOut.setAccessibleText("Kết thúc phiên minh họa và về đăng nhập");
+   signOut.setOnAction(e->logout.run());bar.getChildren().addAll(gap,signOut);
+  }
   BorderPane wrapper=new BorderPane(page);wrapper.setTop(bar);root.setCenter(wrapper);
  }
  private void setRailActive(String destination){
@@ -42,14 +51,17 @@ public final class UserWorkspace {
  public void showChat(){setRailActive("Tin nhắn");sidebar.setVisible(true);sidebar.setManaged(true);root.setCenter(chat);root.setRight(details);controller.fitPreviewWidth(root.getScene()==null ? 0 : root.getScene().getWidth());}
  private void showAccount(PreviewPage page){
   try{
-   Label feedback=new Label("Thông tin tài khoản mẫu · Chưa kết nối máy chủ");feedback.setWrapText(true);
-   Parent form=AccountFormController.load(page,"Có dữ liệu",feedback::setText,this::showAccount,()->feedback.setText("Đã ghi nhận thao tác minh họa. Chưa lưu dữ liệu."));
+   Label feedback=new Label("Dữ liệu tài khoản minh họa");feedback.setWrapText(true);
+   Parent[] holder=new Parent[1];
+   Parent form=AccountFormController.loadApplication(page,feedback::setText,this::showAccount,()->{
+    if(page==PreviewPage.PROFILE){
+     account=new AccountFormController.FormData(account.username(),((TextField)holder[0].lookup("#fullName")).getText().trim(),((TextField)holder[0].lookup("#email")).getText().trim(),
+         ((TextField)holder[0].lookup("#address")).getText().trim(),((DatePicker)holder[0].lookup("#dateOfBirth")).getValue(),String.valueOf(((ComboBox<?>)holder[0].lookup("#gender")).getValue()));
+     feedback.setText("Đã lưu thông tin trong phiên minh họa.");
+    }else feedback.setText("Đã xem trước thao tác đổi mật khẩu. Mật khẩu thật không thay đổi.");
+   },()->{if(page==PreviewPage.CHANGE_PASSWORD)showAccount(PreviewPage.PROFILE);else showChat();},account);
+   holder[0]=form;
    form.getStyleClass().add("panel");
-   if(page==PreviewPage.PROFILE) {
-    ((TextField)form.lookup("#username")).setText("nguyentienminh");
-    ((TextField)form.lookup("#fullName")).setText("Nguyễn Tiến Minh");
-    ((TextField)form.lookup("#email")).setText("minh@example.test");
-   }
    VBox body=new VBox(16,form,feedback);body.getStyleClass().add("account-workspace");
    body.getStylesheets().add(getClass().getResource("/com/group14/preview/anh/preview.css").toExternalForm());
    ScrollPane scroll=new ScrollPane(body);scroll.setFitToWidth(true);showContent(scroll,page.title());

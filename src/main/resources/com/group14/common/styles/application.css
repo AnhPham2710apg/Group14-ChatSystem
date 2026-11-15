@@ -1,0 +1,12 @@
+@import "components.css";
+.application-brand { -fx-font-size: 23px; -fx-font-weight: bold; -fx-text-fill: -brand-primary; }
+.auth-workspace { -fx-background-color: -surface-app; }
+.auth-brand-bar { -fx-padding: 24 24 8 24; }
+.auth-content { -fx-padding: 20 24; }
+.auth-card { -fx-padding: 24; -fx-background-color: -surface-panel; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: -border-default; }
+.auth-footer { -fx-padding: 8 24 20 24; }
+.application-page { -fx-padding: 24; -fx-spacing: 16; }
+.application-page-title { -fx-font-size: 24px; -fx-font-weight: bold; }
+.application-context { -fx-font-size: 14px; -fx-font-weight: bold; }
+.application-toolbar { -fx-spacing: 8; }
+.account-workspace { -fx-padding: 20 24; }

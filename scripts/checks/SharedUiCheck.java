@@ -52,10 +52,10 @@ public class SharedUiCheck extends Application {
   Dialog<ButtonType> d=new Dialog<>();
 d.getDialogPane().getButtonTypes().addAll(ButtonType.OK,ButtonType.CANCEL);AppDialogs.prepare(d,stage);
   check(d.getDialogPane().getButtonTypes().contains(ButtonType.OK),"OK identity changed");check(d.getDialogPane().getButtonTypes().contains(ButtonType.CANCEL),"Cancel identity changed");check(d.getOwner()==stage,"owner missing");check(((Button)d.getDialogPane().lookupButton(ButtonType.CANCEL)).getText().equals("Hủy"),"cancel translation");
-  var admin=new AdminWorkspace();stage.setScene(new Scene(admin,1000,660));layout(admin);var menu=(ListView<?>)admin.lookup(".admin-navigation");check(menu.getItems().size()==15,"missing A/B routes");
-  for(int i=0;i<15;i++){menu.getSelectionModel().select(i);layout(admin);check(admin.getCenter()!=null,"empty admin route");save(admin,"admin-"+i);}
-  stage.getScene().setRoot(new BorderPane());stage.setScene(new Scene(admin,884,581));layout(admin);save(admin,"admin-compact");
-  System.out.println("PASS SharedUiCheck: "+checks+" checks; 15 admin routes, social/profile draft preservation, dialog identity/owner");
+  var admin=new AdminWorkspace();stage.setScene(new Scene(admin,1000,660));layout(admin);var menu=(ListView<?>)admin.lookup(".admin-navigation");check(menu.getItems().size()==9,"missing A/B routes");
+  for(int i=0;i<9;i++){menu.getSelectionModel().select(i);layout(admin);check(admin.getCenter()!=null,"empty admin route");}
+  stage.getScene().setRoot(new BorderPane());stage.setScene(new Scene(admin,884,581));layout(admin);
+  System.out.println("PASS SharedUiCheck: "+checks+" checks; 9 Admin destinations, social/profile draft preservation, dialog identity/owner");
  }finally{Platform.exit();}}
  public static void main(String[]args){launch(args);}
 }

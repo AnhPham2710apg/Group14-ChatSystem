@@ -11,6 +11,10 @@ $checks=@('AnhPreviewCheck','SharedUiCheck','ComposerInputCheck','AdminStatsRevi
 $sources=@($checks | ForEach-Object {Join-Path $PSScriptRoot "checks/$_.java"})
 $modulePath=Join-Path $JavaFxSdk 'lib'
 $classPath=(@($output,(Join-Path $projectDir 'bin'),(Join-Path $projectDir 'src/main/resources')) -join ';')
+$checks+='ApplicationFlowCheck'
+$checks+='AdminAccountReviewCheck'
+$sources+=Join-Path $PSScriptRoot 'checks/AdminAccountReviewCheck.java'
+$sources+=Join-Path $PSScriptRoot 'checks/ApplicationFlowCheck.java'
 & $compiler --release 21 --module-path $modulePath --add-modules javafx.controls,javafx.fxml,javafx.swing -encoding UTF-8 -cp $classPath -d $output @sources
 if($LASTEXITCODE -ne 0){throw 'Shared UI checks failed to compile'}
 Push-Location $projectDir

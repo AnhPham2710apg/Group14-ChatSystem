@@ -71,8 +71,9 @@
    - Chạy file: `scripts/compile.bat`
 3. **Chạy các ứng dụng:**
    - Mở Server Socket: `scripts/run-server.bat` (Lắng nghe cổng TLS 8814)
-   - Mở Giao diện Người dùng: `scripts/run-user.bat`
-   - Mở Giao diện Quản trị viên: `scripts/run-admin.bat`
+   - Mở Giao diện Người dùng: `scripts/run-user.bat` (bắt đầu tại đăng nhập; nút **Xem thử trò chuyện** mở chat mẫu V1).
+   - Mở Giao diện Quản trị viên: `scripts/run-admin.bat` (menu chức năng; thao tác tài khoản từ dòng được chọn).
+   - Cách thử luồng, giới hạn dữ liệu minh họa và ảnh mới: [Luồng ứng dụng V1](docs/v1/application-flow.md).
 
 ---
 

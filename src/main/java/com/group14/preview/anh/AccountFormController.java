@@ -10,6 +10,8 @@ import javafx.scene.layout.*;
 
 /** Controller for the Scene Builder editable account and user forms. */
 public final class AccountFormController {
+    public record FormData(String username, String fullName, String email, String address,
+                           java.time.LocalDate dateOfBirth, String gender) {}
     @FXML private Label heading, helper, validation, result, passwordLabel, currentPasswordLabel, identityHeading, profileHeading;
     @FXML private VBox identityFields, usernameField, passwordFields, currentPasswordFields, contactFields, fullNameField, emailField, confirmPasswordRow, profileSection;
     @FXML private GridPane passwordPair, nameEmailRow, demographics;
@@ -25,6 +27,9 @@ public final class AccountFormController {
     private final Consumer<String> feedback;
     private final Consumer<PreviewPage> navigate;
     private final Runnable success;
+    private boolean applicationMode;
+    private Runnable cancelAction;
+    private FormData data;
 
     /** Allows Scene Builder to instantiate the document while editing its layout. */
     public AccountFormController() {
@@ -44,6 +49,20 @@ public final class AccountFormController {
                        Consumer<PreviewPage> navigate, Runnable success) throws IOException {
         FXMLLoader loader = new FXMLLoader(AccountFormController.class.getResource("/com/group14/preview/anh/account-form.fxml"));
         loader.setControllerFactory(type -> new AccountFormController(page, state, feedback, navigate, success));
+        return loader.load();
+    }
+
+    /** Reuse the form in an application flow, without gallery scenarios or a fake login. */
+    public static Parent loadApplication(PreviewPage page, Consumer<String> feedback,
+            Consumer<PreviewPage> navigate, Runnable submit, Runnable cancel, FormData data) throws IOException {
+        FXMLLoader loader = new FXMLLoader(AccountFormController.class.getResource("/com/group14/preview/anh/account-form.fxml"));
+        loader.setControllerFactory(type -> {
+            AccountFormController controller = new AccountFormController(page, "Có dữ liệu", feedback, navigate, submit);
+            controller.applicationMode = true;
+            controller.cancelAction = cancel;
+            controller.data = data;
+            return controller;
+        });
         return loader.load();
     }
 
@@ -147,6 +166,18 @@ public final class AccountFormController {
         PreviewLayout.configure(passwordPair, 2);
         PreviewLayout.configure(nameEmailRow, 2);
         PreviewLayout.configure(demographics, 2);
+        if (applicationMode) {
+            if (page == PreviewPage.USER_EDIT) heading.setText("Cập nhật thông tin người dùng");
+            if (page == PreviewPage.REGISTER) helper.setText("Nhập thông tin tài khoản và hồ sơ của bạn.");
+            if (page == PreviewPage.RESET_PASSWORD) helper.setText("Nhập tên đăng nhập và email đã đăng ký.");
+            if (page == PreviewPage.ADMIN_PASSWORD) helper.setText("Nhập mật khẩu mới và xác nhận cho tài khoản được chọn.");
+            if (data != null) {
+                username.setText(data.username()); fullName.setText(data.fullName()); email.setText(data.email());
+                address.setText(data.address()); dateOfBirth.setValue(data.dateOfBirth());
+                gender.setValue(data.gender() == null ? "Khác / không cung cấp" : data.gender());
+                if (page == PreviewPage.ADMIN_PASSWORD) heading.setText("Đặt mật khẩu · " + data.username());
+            }
+        }
     }
 
     private void sampleProfile() {
@@ -157,11 +188,54 @@ public final class AccountFormController {
     }
 
     @FXML private void submit() {
+        if (applicationMode && !validInput()) return;
         success.run();
     }
 
     @FXML private void cancel() {
+        if (applicationMode) { cancelAction.run(); return; }
         feedback.accept("Đã hủy thao tác mẫu. Không có dữ liệu được thay đổi.");
+    }
+
+    private boolean shown(javafx.scene.Node field) {
+        javafx.scene.Node formRoot = heading.getParent();
+        for (javafx.scene.Node n = field; n != null; n = n.getParent()) {
+            if (!n.isManaged() || !n.isVisible()) return false;
+            if (n == formRoot) break; // Skin viewport nodes can be unmanaged while the form is visible.
+        }
+        return true;
+    }
+
+    private boolean invalid(Control field, String message) {
+        if (validation.getParent() instanceof Pane previous) previous.getChildren().remove(validation);
+        if (field.getParent() instanceof VBox container) container.getChildren().add(validation);
+        validation.setLabelFor(field);
+        validation.setText(message); validation.setManaged(true); validation.setVisible(true);
+        field.requestFocus(); return false;
+    }
+
+    private boolean validInput() {
+        if (shown(username) && username.getText().isBlank()) return invalid(username,"Vui lòng nhập tên đăng nhập.");
+        if (shown(password) && password.getText().isBlank()) return invalid(password,"Vui lòng nhập mật khẩu.");
+        if (shown(confirmPassword) && !password.getText().equals(confirmPassword.getText()))
+            return invalid(confirmPassword,"Xác nhận mật khẩu chưa trùng khớp.");
+        if (shown(currentPasswordFields)) {
+            PasswordField current = (PasswordField) currentPasswordFields.lookup(".password-field");
+            if (current.getText().isBlank()) return invalid(current,"Vui lòng nhập mật khẩu hiện tại.");
+        }
+        if (shown(fullName) && fullName.getText().isBlank()) return invalid(fullName,"Vui lòng nhập họ tên.");
+        if (shown(email) && !email.getText().trim().matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+"))
+            return invalid(email,"Vui lòng nhập email hợp lệ.");
+        if (shown(dateOfBirth)) {
+            try {
+                String typed = dateOfBirth.getEditor().getText().trim();
+                java.time.LocalDate date = typed.isEmpty() ? null : dateOfBirth.getConverter().fromString(typed);
+                if (date != null && date.isAfter(java.time.LocalDate.now()))
+                    return invalid(dateOfBirth,"Ngày sinh không được ở tương lai.");
+                dateOfBirth.setValue(date);
+            } catch (RuntimeException ex) { return invalid(dateOfBirth,"Ngày sinh cần có dạng ngày/tháng/năm hợp lệ."); }
+        }
+        hide(validation); return true;
     }
 
     @FXML private void secondary() {
