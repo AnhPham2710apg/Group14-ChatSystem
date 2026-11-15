@@ -43,7 +43,7 @@ public class MainChatController {
     // Dữ liệu mẫu V1: trạng thái online, giờ tin cuối, số tin chưa đọc.
     private final Map<String, Boolean> online = Map.of("Phạm Nhựt Anh", true, "Bùi Nguyễn Đăng Khoa", true, "Phạm Thị Dung", false);
     private final Map<String, String> lastTimes = new HashMap<>(Map.of("Nhóm Đồ Án Nhóm 14", "10:42", "Phạm Nhựt Anh", "10:25", "Bùi Nguyễn Đăng Khoa", "Hôm qua", "Phạm Thị Dung", "Thứ 2"));
-    private final Map<String, Integer> unread = new HashMap<>(Map.of("Bùi Nguyễn Đăng Khoa", 2));
+    private final Map<String, Integer> unread = new HashMap<>(Map.of("Bùi Nguyễn Đăng Khoa", 1));
     private String filter = "all";
     private String suggestion = "";
     private boolean acceptingSuggestion;
@@ -104,8 +104,11 @@ public class MainChatController {
         messageInput.textProperty().addListener((obs, old, value) -> updateSuggestion(value));
         messageInput.caretPositionProperty().addListener((obs, old, value) -> updateSuggestion(messageInput.getText()));
         messageInput.widthProperty().addListener((obs, old, value) -> updateSuggestion(messageInput.getText()));
-        messageInput.setOnKeyPressed(event -> {
-            if (event.getCode() == KeyCode.TAB && !suggestion.isEmpty()) {
+        // Event filter runs before TextField's own Tab handling, which would move focus first.
+        messageInput.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
+            // Only plain Tab accepts; Shift+Tab and other combos keep normal focus traversal.
+            boolean plainTab = event.getCode() == KeyCode.TAB && !event.isShiftDown() && !event.isControlDown() && !event.isAltDown() && !event.isMetaDown();
+            if (plainTab && !suggestion.isEmpty()) {
                 String completion = suggestion;
                 acceptingSuggestion = true;
                 messageInput.appendText(completion);
@@ -438,6 +441,43 @@ public class MainChatController {
         Dialog<ButtonType> dialog = new Dialog<>(); dialog.setTitle("Tạo nhóm"); dialog.setHeaderText("Tạo nhóm trò chuyện · Minh họa");
         TextField name = new TextField(); name.setPromptText("Tên nhóm");
         ListView<String> members = new ListView<>(FXCollections.observableArrayList("Phạm Nhựt Anh", "Bùi Nguyễn Đăng Khoa", "Phạm Thị Dung")); members.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE); members.setPrefHeight(110);
+        // Each row shows a tick box; a plain click toggles that member, no Ctrl needed.
+        members.setCellFactory(list -> new ListCell<>() {
+            private final CheckBox box = new CheckBox();
+            {
+                box.setMouseTransparent(true); box.setFocusTraversable(false);
+                addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, e -> {
+                    if (isEmpty()) return;
+                    // Only the primary button toggles; other buttons are swallowed so they cannot change ticks.
+                    if (e.getButton() != javafx.scene.input.MouseButton.PRIMARY) { e.consume(); return; }
+                    getListView().requestFocus();
+                    if (isSelected()) getListView().getSelectionModel().clearSelection(getIndex());
+                    else getListView().getSelectionModel().select(getIndex());
+                    getListView().getFocusModel().focus(getIndex());
+                    e.consume();
+                });
+            }
+            @Override protected void updateItem(String item, boolean empty) { super.updateItem(item, empty); setText(empty ? null : item); setGraphic(empty ? null : box); }
+            @Override public void updateSelected(boolean selected) { super.updateSelected(selected); box.setSelected(selected); }
+        });
+        // Arrow keys move row focus without dropping ticks; Space toggles the focused row.
+        members.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> {
+            int i = members.getFocusModel().getFocusedIndex();
+            switch (e.getCode()) {
+                case UP, DOWN -> {
+                    int next = Math.max(0, Math.min(members.getItems().size() - 1, i + (e.getCode() == KeyCode.UP ? -1 : 1)));
+                    members.getFocusModel().focus(next); members.scrollTo(next);
+                }
+                case SPACE -> {
+                    if (i < 0) return;
+                    if (members.getSelectionModel().isSelected(i)) members.getSelectionModel().clearSelection(i);
+                    else members.getSelectionModel().select(i);
+                    members.getFocusModel().focus(i); // clearSelection can move focus; keep it on this row
+                }
+                default -> { return; }
+            }
+            e.consume();
+        });
         if(preselectedGroupMember!=null) {
             members.getItems().remove(preselectedGroupName);
             members.getItems().add(0,preselectedGroupMember);
