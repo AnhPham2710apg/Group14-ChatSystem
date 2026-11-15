@@ -20,7 +20,7 @@
 .text-area:focused { -fx-border-color: -brand-primary; }
 .table-view, .list-view { -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 1; }
 .table-view .column-header-background, .table-view .column-header, .table-view .filler { -fx-background-color: -surface-app; }
-.table-view .column-header { -fx-size: 40; -fx-padding: 0; -fx-border-color: transparent -border-default -border-default transparent; -fx-border-width: 0 1 1 0; }
+.table-view .column-header { -fx-size: 40; -fx-padding: 0; -fx-border-color: transparent transparent -border-default transparent; -fx-border-width: 0 0 1 0; }
 .table-view .column-header .label { -fx-font-weight: bold; -fx-text-fill: -text-secondary; -fx-alignment: center-left; -fx-padding: 0 12; }
 .table-row-cell { -fx-background-color: -surface-panel; -fx-cell-size: 40; }
 .table-row-cell:odd { -fx-background-color: derive(-surface-app,50%); }

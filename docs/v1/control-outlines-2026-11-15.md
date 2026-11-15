@@ -2,7 +2,7 @@
 
 Thay đổi trên nhánh `fix/v1-control-outlines`, tiếp nối tài liệu baseline dev `53affb1`. Đây là thay đổi local sau baseline, chưa merge dev/main.
 
-- Tiêu đề mọi TableView dùng CSS chung căn trái, padding 12px và đường phân cách cột; áp dụng cả Admin A/B và bảng trong dialog.
+- Tiêu đề mọi TableView dùng CSS chung căn trái, padding 12px; theo yêu cầu cuối, bỏ đường phân cách dọc giữa các tiêu đề, chỉ giữ đường ngang dưới header. Áp dụng cả Admin A/B và bảng trong dialog.
 - Bổ sung đường kẻ ngang 1px dưới mỗi hàng có dữ liệu; dùng màu border-default chung, không kẻ ở các hàng trống. Giảm padding dưới 1px tương ứng để giữ chiều cao/nội dung hàng ổn định. Cập nhật ảnh ứng dụng, gallery và dialog bảng; chạy lại ApplicationFlowCheck PASS 42 và AdminStatsReviewCheck PASS, xem trực tiếp ảnh Lịch sử đăng nhập.
 - Thêm token `-border-control` dùng cho ô nhập, mật khẩu, ComboBox, DatePicker, TextArea, ô tìm chat và nút phụ. Nền điều khiển sáng, viền giữ nguyên độ dày khi focus để tránh xô bố cục.
 - DatePicker chỉ có một khung ngoài; editor không vẽ thêm khung con. Ô soạn chat có khung ở composer-box thay vì bao riêng text field.
