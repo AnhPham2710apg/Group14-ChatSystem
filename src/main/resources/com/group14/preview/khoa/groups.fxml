@@ -3,7 +3,7 @@
 <?import javafx.scene.layout.*?>
 <VBox xmlns:fx="http://javafx.com/fxml/1" spacing="16">
     <GridPane fx:id="filters">
-        <VBox spacing="6"><Label text="Tìm nhóm"/><TextField promptText="Tên nhóm"/></VBox>
+        <VBox spacing="6"><Label text="Tìm nhóm"/><TextField promptText="Tên nhóm" styleClass="search-input"/></VBox>
         <VBox spacing="6"><Label text="Sắp xếp"/><ComboBox fx:id="sortChoice"/></VBox>
     </GridPane>
     <FlowPane fx:id="actionSlot" hgap="8" vgap="8"/>

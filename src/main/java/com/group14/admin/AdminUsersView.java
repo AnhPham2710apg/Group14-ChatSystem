@@ -52,7 +52,7 @@ public final class AdminUsersView extends BorderPane {
         column(table,"Tên đăng nhập",UserRow::username);column(table,"Họ tên",UserRow::name);
         column(table,"Email",UserRow::email);column(table,"Trạng thái",u->statusLabel(u.status()));
         column(table,"Ngày tạo",r->date(r.created()));
-        TextField query=new TextField();query.setPromptText("Tên hoặc tên đăng nhập");
+        TextField query=new TextField();query.setPromptText("Tên hoặc tên đăng nhập");query.getStyleClass().add("search-input");
         ComboBox<String> status=combo("Tất cả","Hoạt động","Đã khóa");
         ComboBox<String> order=combo("Tên A–Z","Tên Z–A","Ngày tạo mới nhất","Ngày tạo cũ nhất");
         FilteredList<UserRow> filtered=new FilteredList<>(users);
@@ -157,7 +157,7 @@ public final class AdminUsersView extends BorderPane {
         TableView<List<String>> table=rows(new String[]{"Tên đăng nhập","Họ tên","Bạn trực tiếp","Tính cả bạn của bạn","Ngày tạo"},
             users.stream().map(u->List.of(u.username(),u.name(),u.username().equals("minhhoa01") ? "2" : "1",u.username().equals("minhhoa01") ? "3" : "2",date(u.created()))).toList());
         ObservableList<List<String>> data=FXCollections.observableArrayList(table.getItems());
-        TextField query=new TextField();query.setPromptText("Lọc theo họ tên");
+        TextField query=new TextField();query.setPromptText("Lọc theo họ tên");query.getStyleClass().add("search-input");
         TextField count=new TextField();count.setPromptText("Nhập số bạn");
         ComboBox<String> comparison=combo("Bằng (=)","Nhỏ hơn (<)","Lớn hơn (>)");
         ComboBox<String> order=combo("Tên A–Z","Tên Z–A","Ngày tạo mới nhất","Ngày tạo cũ nhất");
@@ -190,7 +190,14 @@ public final class AdminUsersView extends BorderPane {
     private static String value(Parent root,String id){return ((TextField)root.lookup("#"+id)).getText();}
     private static String date(LocalDate date){return date.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));}
     private static <T> void column(TableView<T> table,String name,Function<T,String> value) {
-        TableColumn<T,String> column=new TableColumn<>(name);column.setCellValueFactory(v->new SimpleStringProperty(value.apply(v.getValue())));column.setMinWidth(100);column.setPrefWidth(160);table.getColumns().add(column);
+        javafx.scene.text.Text heading=new javafx.scene.text.Text(name);
+        heading.setStyle("-fx-font-family: 'Segoe UI'; -fx-font-size: 13px; -fx-font-weight: bold;");
+        double minimum=Math.max(100,Math.ceil(heading.getLayoutBounds().getWidth())+54);
+        TableColumn<T,String> column=new TableColumn<>(name);column.setCellValueFactory(v->new SimpleStringProperty(value.apply(v.getValue())));column.setMinWidth(minimum);column.setPrefWidth(Math.max(160,minimum));table.getColumns().add(column);
+        if(table.getColumns().size()==1)table.widthProperty().addListener((o,before,after)->{
+            double needed=table.getColumns().stream().mapToDouble(TableColumn::getMinWidth).sum()+20;
+            table.setColumnResizePolicy(after.doubleValue()>=needed ? TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN : TableView.UNCONSTRAINED_RESIZE_POLICY);
+        });
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);table.setPrefHeight(320);table.setPlaceholder(new Label("Chưa có dữ liệu phù hợp."));
     }
     private static TableView<List<String>> rows(String[] labels,List<List<String>> data) {

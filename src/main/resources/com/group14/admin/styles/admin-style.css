@@ -1,7 +1,7 @@
 @import "../../common/styles/components.css";
 
 .admin-sidebar {
-    -fx-background-color: -brand-ink;
+    -fx-background-color: -rail-background;
 }
 
 .admin-sidebar .label {
@@ -26,12 +26,13 @@
 
 .admin-sidebar .button {
     -fx-background-color: transparent;
+    -fx-border-color: transparent;
     -fx-text-fill: -text-on-brand;
     -fx-alignment: center-left;
 }
 
 .admin-sidebar .button:hover, .admin-sidebar .button:focused {
-    -fx-background-color: derive(-brand-ink, 18%);
+    -fx-background-color: derive(-rail-background, 18%);
 }
 
 .button.primary {
@@ -47,5 +48,5 @@
 .admin-shell-rail .label { -fx-text-fill: -text-on-brand; }
 .admin-brand { -fx-font-size: 20px; -fx-font-weight: bold; }
 .admin-navigation { -fx-background-color: transparent; -fx-border-width: 0; }
-.admin-navigation .list-cell { -fx-background-color: transparent; -fx-text-fill: -text-on-brand; -fx-padding: 10 8; }
+.admin-navigation .list-cell { -fx-background-color: transparent; -fx-text-fill: -text-on-brand; -fx-padding: 10 16; }
 .admin-navigation .list-cell:filled:selected { -fx-background-color: rgba(255,255,255,.16); -fx-background-radius: 10; }

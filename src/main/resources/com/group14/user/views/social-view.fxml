@@ -2,15 +2,16 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
 <BorderPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.group14.user.controllers.SocialPreviewController" stylesheets="@../styles/social-preview.css" styleClass="social-root">
     <top>
         <VBox spacing="12" styleClass="social-header">
             <Label text="Bạn bè" styleClass="social-title"/>
             <Label text="Bản xem trước V1 · Tất cả tài khoản và thao tác đều là minh họa" wrapText="true" styleClass="social-muted"/>
-            <HBox spacing="6" styleClass="social-tabs">
-                <Button fx:id="friendsButton" text="Bạn bè" onAction="#showFriends" styleClass="social-tab"/>
-                <Button fx:id="requestsButton" text="Lời mời" onAction="#showRequests" styleClass="social-tab"/>
-                <Button fx:id="searchButton" text="Tìm người" onAction="#showSearch" styleClass="social-tab"/>
+            <HBox maxWidth="360" styleClass="social-tabs">
+                <Button fx:id="friendsButton" text="Bạn bè" onAction="#showFriends" styleClass="social-tab" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Button fx:id="requestsButton" text="Lời mời" onAction="#showRequests" styleClass="social-tab" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Button fx:id="searchButton" text="Tìm người" onAction="#showSearch" styleClass="social-tab" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
             </HBox>
         </VBox>
     </top>
@@ -19,7 +20,10 @@
             <Label fx:id="sectionTitle" styleClass="social-section-title"/>
             <Label fx:id="sectionHint" wrapText="true" styleClass="social-muted"/>
             <HBox spacing="12" alignment="CENTER_LEFT">
-                <TextField fx:id="queryField" accessibleText="Tìm theo tên hoặc tên đăng nhập" HBox.hgrow="ALWAYS"/>
+                <StackPane HBox.hgrow="ALWAYS">
+                    <TextField fx:id="queryField" accessibleText="Tìm theo tên hoặc tên đăng nhập" styleClass="search-field"/>
+                    <SVGPath content="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4" mouseTransparent="true" styleClass="field-icon" StackPane.alignment="CENTER_LEFT"/>
+                </StackPane>
                 <HBox fx:id="statusFilterBox" spacing="8" alignment="CENTER_LEFT">
                     <Label text="Trạng thái"/>
                     <ComboBox fx:id="statusFilter" accessibleText="Lọc bạn bè theo trạng thái" prefWidth="145"/>

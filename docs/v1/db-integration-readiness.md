@@ -1,5 +1,26 @@
 # Chuẩn bị tích hợp DB V1 — #47/#50/#51/#52
 
+**Đã chốt phương án DB V1:** Anh chấp nhận schema/seed hiện tại trên PostgreSQL 16, các quyết định nghiệp vụ, review #68 và kiểm chứng từ source sạch (76 + 3 PASS). Chỉ sửa SQL khi có lỗi cụ thể; hoàn thiện báo cáo theo cùng schema. Xem [biên bản xác nhận](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/71). Những mục chờ nghiệm thu bên dưới cần đọc theo cập nhật này.
+
+## Hiện trạng hiện hành — 15/11/2026, dev `53affb1`
+
+Baseline đối chiếu đầy đủ: `53affb1378014dedefca9bd21755fd24e2ac12af`. #64 đã merge tại `74eab49`, #69 đã merge tại `53affb1`; #62/#65/#68/#70 cũng đã merge. #53 đã đóng không merge, DDL chung dùng kết quả #68. Không còn PR mở tại thời điểm kiểm tra; main chưa phải baseline này.
+
+Quyết định nhóm xem [biên bản](decisions-2026-11-15.md); schema/ERD/dictionary xem [DB V1](database-v1.md). Tỷ lệ Minh 34%, Anh 33%, Khoa 33% được Anh xác nhận đã thống nhất cùng Minh/Khoa; không giả chữ ký riêng của từng người.
+
+Kiểm tra sau tích hợp trên baseline: UI PASS (574 gallery, 32 shared, 19 composer, AdminStatsReviewCheck, 7 spam, 42 application flow, 16 account); DB PostgreSQL 16.16 PASS 76 assertions và 3 ca hai kết nối. Xem [evidence và giới hạn](baseline-verification-2026-11-15.md).
+
+| Phần | Hiện trạng | Cửa còn lại |
+|---|---|---|
+| UI #19/#46 | Có ứng dụng Admin 9 đích và User auth → demo chat → social/profile → quay lại/đăng xuất; ma trận 31 ID đã cập nhật | Nhóm nghiệm thu Windows và chọn ảnh nộp theo baseline |
+| DB #20/#51/#52 | DDL/seed chung 12 bảng đã merge và kiểm chứng trên dev | Đối chiếu ERD/dictionary/báo cáo; chạy từ gói giải nén sạch; ghi xác nhận theo bằng chứng |
+| Báo cáo/đóng gói #27–#30 | Không được coi là hoàn tất từ việc merge UI/DB | Ghép nội dung/ảnh cuối, hồ sơ Git/AI thực tế, kiểm tra ZIP rồi chốt tag V1 riêng |
+
+Chưa tự đổi trạng thái Project hoặc ghi nghiệm thu thủ công bản cuối thay thành viên. Việc hiện tại là đồng bộ tài liệu bước 1, chưa triển khai backend V2.
+
+<details>
+<summary>Lịch sử trước khi đồng bộ baseline — các trạng thái chờ bên dưới đã được thay bằng bảng hiện hành</summary>
+
 ## Hiện trạng ngày 15/11 sau review
 
 Các mục ngày 14/11 bên dưới là lịch sử, không thay trạng thái mới. #65 đã merge. Các quyết định nhóm được xác nhận ngày 15/11; #68 head 5780ac0 đã được Khoa/Minh approve và merge vào dev d5a6bbb. Schema/seed đạt 76 kiểm tra PostgreSQL 16 và ba ca hai kết nối. Xem [quyết định nhóm](https://github.com/AnhPham2710apg/Group14-ChatSystem/blob/dev/docs/v1/decisions-2026-11-15.md), [schema chung](https://github.com/AnhPham2710apg/Group14-ChatSystem/blob/dev/docs/v1/database-v1.md). Kiểm chứng tích hợp sau merge và đồng bộ ERD/báo cáo/ZIP vẫn cần đối chiếu tại #52/#30; chưa đóng các cửa này chỉ từ bản nháp cũ.
@@ -72,3 +93,5 @@ Chưa tick Done #47/#49/#50/#51/#52 trong tài liệu này. D1–D6 có thể đ
 - D6: Minh chọn tạo pg_trgm trong script, tìm chuỗi bằng tham số bind và escape ký tự đặc biệt; cần ghi quyền CREATE và namespace khi tích hợp. D1–D4 và các quyết định phía B chưa được coi là đã chốt.
 - CHECK read <= delivered **đã có** trong schema-c-draft.sql:32 và dictionary C. Minh đã đính chính nhận xét ban đầu; PR #65 chỉ làm rõ service nâng đồng thời cả mốc đọc và mốc giao bằng GREATEST trong cùng transaction, không thêm CHECK mới. PR #65 đang review, chưa merge.
 - Sau khi #50 chốt, #51 mới tích hợp DDL; không dùng approve phần C của #62 để đóng toàn bộ #50/#51.
+
+</details>

@@ -8,13 +8,7 @@
 /* ---------- Danh sách hội thoại ---------- */
 .user-conversation-sidebar { -fx-padding: 20 14 14 14; -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-width: 0 1 0 0; }
 .section-heading { -fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: -text-primary; }
-.search-field { -fx-background-color: -surface-app; -fx-border-color: transparent; -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 9 12 9 36; }
-.search-field:focused { -fx-border-color: -brand-primary; }
-.field-icon { -fx-fill: transparent; -fx-stroke: -text-secondary; -fx-stroke-width: 1.8; -fx-stroke-line-cap: round; -fx-scale-x: 0.7; -fx-scale-y: 0.7; -fx-translate-x: 8; }
-.segmented { -fx-background-color: -surface-app; -fx-background-radius: 10; -fx-padding: 3; -fx-spacing: 2; }
-.segment { -fx-background-color: transparent; -fx-text-fill: -text-secondary; -fx-font-size: 12px; -fx-padding: 6 8; -fx-background-radius: 8; -fx-cursor: hand; }
-.segment:hover { -fx-text-fill: -text-primary; }
-.segment:selected { -fx-background-color: -surface-panel; -fx-text-fill: -brand-primary; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, rgba(29,43,50,0.10), 4, 0, 0, 1); }
+.segment { -fx-font-size: 12px; }
 .user-conversation-sidebar .list-view { -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; }
 .user-conversation-sidebar .list-cell { -fx-background-color: transparent; -fx-padding: 10 10; -fx-background-radius: 12; -fx-text-fill: -text-primary; }
 .user-conversation-sidebar .list-cell:filled:hover { -fx-background-color: -surface-app; }
@@ -55,7 +49,7 @@
 
 /* ---------- Ô soạn tin ---------- */
 .composer { -fx-background-color: -surface-app; -fx-padding: 4 20 16 20; }
-.composer-box { -fx-background-color: -surface-panel; -fx-background-radius: 24; -fx-padding: 4 8; -fx-effect: dropshadow(gaussian, rgba(29,43,50,0.08), 8, 0, 0, 1); }
+.composer-box { -fx-background-color: -surface-panel; -fx-background-radius: 24; -fx-border-color: -border-control; -fx-border-radius: 24; -fx-padding: 4 8; -fx-effect: dropshadow(gaussian, rgba(29,43,50,0.08), 8, 0, 0, 1); }
 .message-input, .message-input:focused { -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 9 4; -fx-font-size: 13px; -fx-faint-focus-color: transparent; -fx-focus-color: transparent; }
 .composer-icon { -fx-background-color: transparent; -fx-background-radius: 18; -fx-min-width: 36; -fx-min-height: 36; -fx-padding: 6; }
 .composer-icon:hover { -fx-background-color: -surface-app; }
@@ -101,5 +95,6 @@
 .workspace-toolbar { -fx-padding: 12 20; -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-width: 0 0 1 0; }
 .account-workspace { -fx-padding: 24; }
 .button.avatar { -fx-padding: 0; }
-.button.detail-button.danger { -fx-background-color: transparent; -fx-text-fill: -state-danger; }
+.button.detail-button.danger { -fx-background-color: transparent; -fx-text-fill: -state-danger; -fx-border-color: -state-danger; }
+.button.detail-button.danger:focused { -fx-border-color: -brand-accent; }
 .button.detail-button.danger:hover { -fx-background-color: -surface-app; }

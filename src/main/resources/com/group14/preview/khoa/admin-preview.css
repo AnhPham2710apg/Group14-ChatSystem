@@ -3,7 +3,7 @@
 .preview-nav { -fx-background-color: -rail-background; -fx-padding: 24 14; }
 .preview-brand { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -text-on-brand; }
 .preview-subtitle { -fx-text-fill: #c4d2d3; -fx-padding: 0 0 12 0; }
-.preview-nav-button { -fx-background-color: transparent; -fx-text-fill: -text-on-brand; -fx-alignment: center-left; -fx-padding: 11 12; }
+.preview-nav-button { -fx-background-color: transparent; -fx-border-color: transparent; -fx-text-fill: -text-on-brand; -fx-alignment: center-left; -fx-padding: 11 16; }
 .preview-nav-button:hover, .preview-nav-button:focused { -fx-background-color: derive(-rail-background, 22%); }
 .admin-filter-note { -fx-text-fill: -text-secondary; }
 .admin-chart {
