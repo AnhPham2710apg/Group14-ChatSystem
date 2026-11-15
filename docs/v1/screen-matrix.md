@@ -38,14 +38,14 @@ Cập nhật 14/11/2026 cho #19/#46. **Bản tổng hợp để review, chưa ph
 | B08 | tr.3 User 6b và 9 / #24 | Tìm người theo tên/username; yêu cầu kết bạn/chat/tạo nhóm; kết quả/rỗng | US/social-view.fxml + SocialPreviewController | [theme mới #60](screenshots/shared/social-search.png) | Khoa xác nhận nội dung/ảnh/route #43 và #60 |
 | B09 | tr.3 User 7 / #24 | Lời mời kết bạn; lọc tên, đồng ý/từ chối, rỗng | US/social-view.fxml + SocialPreviewController | [theme mới #60](screenshots/shared/social-requests.png) | Khoa xác nhận nội dung/ảnh/route #43 và #60 |
 | B10 | tr.3 User 10 / #24 | Dialog báo spam từ chat; người bị báo, xác nhận/hủy, kết quả mẫu | US/spam-report-dialog.fxml + SpamReportDialogController | [theme mới #60](screenshots/shared/social-spam.png) | Khoa xác nhận nội dung/ảnh/route #43 và #60 |
-| C01 | tr.3 User 11a–c / #25 | Chat cá nhân, online/offline, lịch sử; hình thức gửi/nhận | US/main-chat.fxml + MC | [baseline](../screenshots/user/c02-chat-ca-nhan-truc-tuyen.png) | Minh đã xác nhận inventory #44, approve #60; chờ xác nhận ma trận chung #46 |
-| C02 | tr.3 User 11d–e / #25 | Xóa toàn bộ và chọn một/nhiều tin; xác nhận/hủy | US/main-chat.fxml + MC | [baseline](../screenshots/user/c11-xoa-tin-da-chon.png) | Minh đã xác nhận inventory #44, approve #60; chờ xác nhận ma trận chung #46 |
-| C03 | tr.3 User 11f–g / #25 | Tìm trong một/tất cả hội thoại; kết quả/rỗng; thể hiện vị trí đoạn khớp | US/main-chat.fxml + MC | [baseline](../screenshots/user/c10-tim-trong-lich-su.png) | Minh đã xác nhận inventory #44, approve #60; chờ xác nhận ma trận chung #46 |
-| C04 | tr.3 User 11h / #25 | AI chỉnh/gợi ý tin nhắn | US/main-chat.fxml + MC: updateSuggestion(), handleRewriteMessage() (nút/dialog #57) | [baseline](../screenshots/user/c17-ai-chinh-cau-nut.png) | Minh đã xác nhận inventory #44, approve #60; chờ xác nhận ma trận chung #46 |
-| C05 | tr.3 User 12a / #26 | Tạo nhóm; chọn ít nhất một người, tên nhóm, tùy chọn mã hóa | US/main-chat.fxml + MC | [baseline](../screenshots/user/c13-tao-nhom.png) | Minh đã xác nhận inventory #44, approve #60; chờ xác nhận ma trận chung #46 |
-| C06 | tr.3 User 12b / #26 | Đổi tên nhóm | US/main-chat.fxml + MC | [baseline](../screenshots/user/c15-doi-ten-nhom.png) | Minh đã xác nhận inventory #44, approve #60; chờ xác nhận ma trận chung #46 |
-| C07 | tr.3 User 12c–e / #26 | Thành viên, thêm, gán admin, xóa, quyền admin minh họa | US/main-chat.fxml + MC | [baseline](../screenshots/user/c14-quan-ly-thanh-vien.png) | Minh đã xác nhận inventory #44, approve #60; chờ xác nhận ma trận chung #46 |
-| C08 | tr.3 User 12f–g / #26 | Chat nhóm và lựa chọn/nhãn mã hóa | US/main-chat.fxml + MC | [baseline](../screenshots/user/c01-chat-nhom-ma-hoa.png) | Minh đã xác nhận inventory #44, approve #60; chờ xác nhận ma trận chung #46 |
+| C01 | tr.3 User 11a–c / #25 | Chat cá nhân, online/offline, lịch sử; hình thức gửi/nhận | US/main-chat.fxml + MC | [baseline](../screenshots/user/c02-chat-ca-nhan-truc-tuyen.png); [theme mới 1](screenshots/shared/c01-person.png), [theme mới 2](screenshots/shared/c01-offline.png) | Minh đã xác nhận inventory #44, approve #60; chờ xác nhận ma trận chung #46 |
+| C02 | tr.3 User 11d–e / #25 | Xóa toàn bộ và chọn một/nhiều tin; xác nhận/hủy | US/main-chat.fxml + MC | [baseline](../screenshots/user/c11-xoa-tin-da-chon.png); [theme mới 1](screenshots/shared/c02-clear.png) | Minh đã xác nhận inventory #44, approve #60; chờ xác nhận ma trận chung #46 |
+| C03 | tr.3 User 11f–g / #25 | Tìm trong một/tất cả hội thoại; kết quả/rỗng; thể hiện vị trí đoạn khớp | US/main-chat.fxml + MC | [baseline](../screenshots/user/c10-tim-trong-lich-su.png); [theme mới 1](screenshots/shared/c03-search.png) | Minh đã xác nhận inventory #44, approve #60; chờ xác nhận ma trận chung #46 |
+| C04 | tr.3 User 11h / #25 | AI chỉnh/gợi ý tin nhắn | US/main-chat.fxml + MC: updateSuggestion(), handleRewriteMessage() (nút/dialog #57) | [baseline](../screenshots/user/c17-ai-chinh-cau-nut.png); [theme mới 1](screenshots/shared/c04-rewrite-button.png), [theme mới 2](screenshots/shared/c04-rewrite-dialog.png) | Minh đã xác nhận inventory #44, approve #60; chờ xác nhận ma trận chung #46 |
+| C05 | tr.3 User 12a / #26 | Tạo nhóm; chọn ít nhất một người, tên nhóm, tùy chọn mã hóa | US/main-chat.fxml + MC | [baseline](../screenshots/user/c13-tao-nhom.png); [theme mới 1](screenshots/shared/c05-create-group.png) | Minh đã xác nhận inventory #44, approve #60; chờ xác nhận ma trận chung #46 |
+| C06 | tr.3 User 12b / #26 | Đổi tên nhóm | US/main-chat.fxml + MC | [baseline](../screenshots/user/c15-doi-ten-nhom.png); [theme mới 1](screenshots/shared/c06-rename-group.png) | Minh đã xác nhận inventory #44, approve #60; chờ xác nhận ma trận chung #46 |
+| C07 | tr.3 User 12c–e / #26 | Thành viên, thêm, gán admin, xóa, quyền admin minh họa | US/main-chat.fxml + MC | [baseline](../screenshots/user/c14-quan-ly-thanh-vien.png); [theme mới 1](screenshots/shared/c07-members.png) | Minh đã xác nhận inventory #44, approve #60; chờ xác nhận ma trận chung #46 |
+| C08 | tr.3 User 12f–g / #26 | Chat nhóm và lựa chọn/nhãn mã hóa | US/main-chat.fxml + MC | [baseline](../screenshots/user/c01-chat-nhom-ma-hoa.png); [theme mới 1](screenshots/shared/c08-group.png) | Minh đã xác nhận inventory #44, approve #60; chờ xác nhận ma trận chung #46 |
 
 ## Cách mở và giới hạn
 
@@ -64,3 +64,8 @@ Cập nhật 14/11/2026 cho #19/#46. **Bản tổng hợp để review, chưa ph
 - [ ] Đồng bộ ảnh/báo cáo theo commit UI cuối và cập nhật dashboard theo bằng chứng.
 
 Merge phải được chủ repo đồng ý trước (yêu cầu 14/11); approve CI/review không tự thay quyền merge. Chốt tag/ZIP V1 riêng trước nghiệp vụ V2.
+
+## Phản hồi review Minh ngày 15/11/2026
+
+Minh đã approve phần C ở PR #62 tại head 7e4d46c; C01–C08 và source/ảnh baseline được xác nhận. Bổ sung link shared cạnh baseline để dùng theme đã merge #60. Không coi xác nhận C là nghiệm thu thay phần A/B hoặc toàn bộ #46.
+PR #64 đang review luồng ứng dụng mới trên nhánh feature/v1-application-flow; ảnh ở đó chưa thay ảnh dev trong ma trận này. Khi #64 được phép merge, cập nhật source/ảnh phần A và luồng mở User theo commit cuối.

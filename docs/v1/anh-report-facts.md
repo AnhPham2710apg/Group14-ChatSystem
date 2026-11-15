@@ -24,7 +24,7 @@ Email, tỷ lệ đóng góp và xác nhận cá nhân cần từng người cun
 | Đồng bộ inventory sau merge Minh | PR #59 b662e1b | C04 dùng ảnh c17/c18; đã được Minh approve và merge dev ngày 14/11 |
 | Đồng bộ UI ba miền | PR #60 7e1f94b | Shared theme/dialog/shell Admin A/B, User chat/social/profile; sửa ba lỗi review, Minh approve sau native DPI125/150; đã merge dev |
 | Scope/evidence và chuẩn bị DB | PR #62 625c053 | Ma trận 31 ID, kế hoạch D1–D6/#51/#52, evidence văn bản Anh; chờ Minh/Khoa review, chưa phải scope/DDL cuối |
-| Review sửa chat của Minh | PR #63 3ca4b86 | Maven/runner đạt; probe thêm phát hiện Shift+Tab và focus thành viên; đã request changes, chưa merge. Không nhận code chat của Minh là đóng góp code Anh |
+| Review sửa chat của Minh | PR #63 3ca4b86 → bd4f223 | Review đầu phát hiện Shift+Tab và focus, đã request changes. Re-review 15/11 tại bd4f223: Maven JDK21, 574 assertion gallery, 38 shell, 18 ComposerInputCheck và AdminStatsReviewCheck đạt; đã approve bản sửa, chưa merge. Không nhận code chat của Minh là đóng góp code Anh |
 
 Nguồn code A hiện tại: `src/main/java/com/group14/preview/anh/AnhPreviewController.java`, `AccountFormController.java`, `PreviewLayout.java`, `PreviewPage.java`; view `src/main/resources/com/group14/preview/anh/preview.fxml`, `account-form.fxml`, `preview.css`. Không ghi các tên AD/US đề xuất cũ thành file đã tồn tại.
 
@@ -59,3 +59,7 @@ Nguồn code A hiện tại: `src/main/java/com/group14/preview/anh/AnhPreviewCo
 - Số assertion/layout trong tài liệu review là kiểm tra tự động ở commit cụ thể, không thay kiểm tra native bàn phím/DPI hay nghiệm thu từng thành viên.
 - Cập nhật ảnh sau khi triển khai kế hoạch đồng bộ UI; không dùng bộ ảnh cũ nếu diện mạo source đã đổi.
 - Báo cáo cuối phải có ERD toàn hệ thống khớp script tích hợp, tỷ lệ tổng 100% được cả ba xác nhận, ảnh Git thật và minh chứng AI thật theo #28/#29; các mục này hiện chưa đủ để đóng #27/#30.
+
+## Cập nhật review ngày 15/11/2026
+
+Minh approve phần C của #62 và xác nhận luồng User/chat ở #64; còn thử tay và review Admin/B. #65 làm rõ mốc đọc/giao, đã được Anh review approve; CHECK đã tồn tại, không phải DDL mới. #66 đã request changes vì hai dòng prompt cuối lặp/ngắt nội dung cần đối chiếu transcript. Các trạng thái trên không thay nghiệm thu V1 hoặc quyền merge của chủ repo. Bản Word phần Anh lưu local đã có 17 ảnh luồng #64 tại b0b6a68; sau thay đổi UI/merge cuối cần cập nhật lại ảnh theo đúng commit, không tự gọi bản hiện tại là báo cáo nhóm đã chốt.

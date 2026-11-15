@@ -56,3 +56,10 @@ Thứ tự triển khai sau D1–D6:
 | Báo cáo/ZIP | ERD/dictionary/script/seed đúng một commit; giải nén và chạy lại độc lập | Khoa/Minh xác nhận đầu ra trước #30 |
 
 Chưa tick Done #47/#49/#50/#51/#52 trong tài liệu này. D1–D6 có thể được phản hồi qua review/issue, không cần đợi có backend V2 chạy.
+
+## Phản hồi C tại review #62 và PR #65 ngày 15/11/2026
+
+- Minh đồng ý phần DISTINCT và giữ lịch sử ở D5; launch_id, lượt mở và các điểm phía B vẫn chờ Khoa.
+- D6: Minh chọn tạo pg_trgm trong script, tìm chuỗi bằng tham số bind và escape ký tự đặc biệt; cần ghi quyền CREATE và namespace khi tích hợp. D1–D4 và các quyết định phía B chưa được coi là đã chốt.
+- CHECK read <= delivered **đã có** trong schema-c-draft.sql:32 và dictionary C. Minh đã đính chính nhận xét ban đầu; PR #65 chỉ làm rõ service nâng đồng thời cả mốc đọc và mốc giao bằng GREATEST trong cùng transaction, không thêm CHECK mới. PR #65 đang review, chưa merge.
+- Sau khi #50 chốt, #51 mới tích hợp DDL; không dùng approve phần C của #62 để đóng toàn bộ #50/#51.
