@@ -52,7 +52,7 @@ public final class AdminUsersView extends BorderPane {
         column(table,"Tên đăng nhập",UserRow::username);column(table,"Họ tên",UserRow::name);
         column(table,"Email",UserRow::email);column(table,"Trạng thái",u->statusLabel(u.status()));
         column(table,"Ngày tạo",r->date(r.created()));
-        TextField query=new TextField();query.setPromptText("Tên hoặc tên đăng nhập");
+        TextField query=new TextField();query.setPromptText("Tên hoặc tên đăng nhập");query.getStyleClass().add("search-input");
         ComboBox<String> status=combo("Tất cả","Hoạt động","Đã khóa");
         ComboBox<String> order=combo("Tên A–Z","Tên Z–A","Ngày tạo mới nhất","Ngày tạo cũ nhất");
         FilteredList<UserRow> filtered=new FilteredList<>(users);
@@ -157,7 +157,7 @@ public final class AdminUsersView extends BorderPane {
         TableView<List<String>> table=rows(new String[]{"Tên đăng nhập","Họ tên","Bạn trực tiếp","Tính cả bạn của bạn","Ngày tạo"},
             users.stream().map(u->List.of(u.username(),u.name(),u.username().equals("minhhoa01") ? "2" : "1",u.username().equals("minhhoa01") ? "3" : "2",date(u.created()))).toList());
         ObservableList<List<String>> data=FXCollections.observableArrayList(table.getItems());
-        TextField query=new TextField();query.setPromptText("Lọc theo họ tên");
+        TextField query=new TextField();query.setPromptText("Lọc theo họ tên");query.getStyleClass().add("search-input");
         TextField count=new TextField();count.setPromptText("Nhập số bạn");
         ComboBox<String> comparison=combo("Bằng (=)","Nhỏ hơn (<)","Lớn hơn (>)");
         ComboBox<String> order=combo("Tên A–Z","Tên Z–A","Ngày tạo mới nhất","Ngày tạo cũ nhất");
