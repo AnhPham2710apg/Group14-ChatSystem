@@ -1,6 +1,8 @@
 # ĐỒ ÁN CUỐI KỲ: HỆ THỐNG CHAT (CHAT SYSTEM) - NHÓM 14
 > **Chạy bản ZIP V1:** dùng JDK 21 và `mvn clean verify`, rồi `mvn -Puser javafx:run` (hoặc `-Padmin`, `-Panh-preview`). SDK JAR trong `lib/` không bảo đảm có DLL Windows; nếu dùng `.bat`, đặt `JAVAFX_HOME` tới JavaFX Windows x64 SDK 21.0.2 đầy đủ. Xem [hướng dẫn JavaFX](docs/JAVAFX-SETUP.md). Ảnh commit trong ZIP nằm tại `git/<member>/`.
 
+**DB V1 tích hợp:** schema 12 bảng trong `script/01_create_database_postgres.sql`, seed trong `script/02_dummy_data_postgres.sql`; chỉ chạy trên DB mới rỗng. Xem [thiết kế/ERD/từ điển](docs/v1/database-v1.md), [quyết định nhóm 15/11](docs/v1/decisions-2026-11-15.md) và [kiểm chứng](docs/v1/db-verification-2026-11-15.md). Schema khung cũ không được nâng cấp tự động; Compose chỉ init trên volume mới. Backend Java chưa được nối vào schema này.
+
 **Học phần:** Lập trình ứng dụng Java (LTUDJ) | **Lớp:** 24KTPM2  
 **Khoa:** Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM  
 **Giảng viên phụ trách:** ThS. Hồ Tuấn Thanh  
@@ -182,7 +184,7 @@ Group14-ChatSystem/
 ├── release/
 │   └── config.properties                   # Cấu hình mẫu trong khu vực phát hành
 ├── script/
-│   ├── 01_create_database_postgres.sql      # Tạo schema PostgreSQL (hiện có 7 bảng)
+│   ├── 01_create_database_postgres.sql      # Tạo schema V1 tích hợp (12 bảng)
 │   └── 02_dummy_data_postgres.sql           # Nạp dữ liệu mẫu
 ├── scripts/
 │   ├── compile.bat                         # Biên dịch Java vào bin/ bằng javac và JavaFX cục bộ

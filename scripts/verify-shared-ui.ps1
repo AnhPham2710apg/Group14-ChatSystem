@@ -7,7 +7,7 @@ $compiler=if($env:JAVA_HOME){Join-Path $env:JAVA_HOME 'bin/javac.exe'}else{(Get-
 $runtime=Join-Path (Split-Path $compiler) 'java.exe'
 $output=Join-Path $projectDir 'bin/shared-check'
 New-Item -ItemType Directory -Force $output | Out-Null
-$checks=@('AnhPreviewCheck','SharedUiCheck','ComposerInputCheck','AdminStatsReviewCheck','ChatThemeCapture','AnhThemeCapture')
+$checks=@('AnhPreviewCheck','SharedUiCheck','ComposerInputCheck','AdminStatsReviewCheck','ChatThemeCapture','AnhThemeCapture','SpamReasonCheck')
 $sources=@($checks | ForEach-Object {Join-Path $PSScriptRoot "checks/$_.java"})
 $modulePath=Join-Path $JavaFxSdk 'lib'
 $classPath=(@($output,(Join-Path $projectDir 'bin'),(Join-Path $projectDir 'src/main/resources')) -join ';')

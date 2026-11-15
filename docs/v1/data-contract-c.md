@@ -1,5 +1,8 @@
 # Contract miền C — hội thoại, tin nhắn, lịch sử (#49)
 
+> Cập nhật 15/11/2026: các quyết định cuối và schema tích hợp được ghi tại [quyết định nhóm](decisions-2026-11-15.md) và [thiết kế chung](database-v1.md). Nội dung nháp bên dưới giữ để truy nguồn, không dùng các mục “chờ nhóm chốt” cũ thay quyết định mới. Script nộp là script/01_create_database_postgres.sql, không phải schema miền có namespace/stub.
+
+
 09/11/2026 · Nguyễn Tiến Minh · **Đề xuất của Minh, chờ #50; chưa phải quyết định chung.**
 
 Phục vụ UI V1 #25/#26 và thiết kế nền V2 #7/#9/#15/#36. Không mở lại nghiệm thu UI, không sửa schema dùng chung, không phải migration hay hiện thực backend. Đọc cùng [miền A](data-contract-a.md), [miền B](khoa-data-contract-b.md), [DDL nháp](schema-c-draft.sql) và [kiểm tra](schema-c-check.sql). Mọi quy tắc và cấu trúc đề xuất dưới đây đều chờ nhóm chốt ở #50.

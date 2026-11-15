@@ -9,8 +9,28 @@ import javafx.stage.Window;
 
 /** Dialog độc lập: chỉ hiển thị xác nhận, chưa gửi báo cáo thật. */
 public class SpamReportDialogController {
+    public enum ReportReason {
+        SPAM("Tin nhắn rác / quảng cáo"), HARASSMENT("Quấy rối"), SCAM("Lừa đảo"), OTHER("Lý do khác");
+        private final String label;
+        ReportReason(String label) { this.label=label; }
+        @Override public String toString() { return label; }
+    }
     @FXML private Label personLabel;
+    @FXML private Label reasonDetailLabel;
+    @FXML private ComboBox<ReportReason> reasonChoice;
     @FXML private TextArea reasonField;
+
+    @FXML private void initialize() {
+        reasonChoice.getItems().setAll(ReportReason.values());
+        reasonChoice.getSelectionModel().selectFirst();
+        reasonChoice.valueProperty().addListener((o,old,value) -> updateDetailLabel());
+        updateDetailLabel();
+    }
+
+    private void updateDetailLabel() {
+        reasonDetailLabel.setText(reasonChoice.getValue()==ReportReason.OTHER
+            ? "Mô tả lý do khác (bắt buộc)" : "Mô tả thêm (tùy chọn)");
+    }
 
     public static void showPreview(Window owner, String displayName) {
         try {
@@ -26,6 +46,11 @@ public class SpamReportDialogController {
             dialog.getDialogPane().getStyleClass().add("app-dialog");
             ButtonType send = new ButtonType("Gửi báo cáo", ButtonBar.ButtonData.OK_DONE);
             dialog.getDialogPane().getButtonTypes().addAll(ButtonType.CANCEL, send);
+            dialog.getDialogPane().lookupButton(send).disableProperty().bind(
+                javafx.beans.binding.Bindings.createBooleanBinding(
+                    () -> controller.reasonChoice.getValue()==null ||
+                        (controller.reasonChoice.getValue()==ReportReason.OTHER && controller.reasonField.getText().isBlank()),
+                    controller.reasonChoice.valueProperty(),controller.reasonField.textProperty()));
             com.group14.common.ui.AppDialogs.prepare(dialog, owner).showAndWait().filter(send::equals).ifPresent(result -> {
                 Alert alert = new Alert(Alert.AlertType.INFORMATION, "Đã ghi nhận thao tác minh họa. Không có báo cáo nào được gửi.", ButtonType.OK);
                 if (owner != null) alert.initOwner(owner);

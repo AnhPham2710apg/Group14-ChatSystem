@@ -1,5 +1,8 @@
 # Đặc tả dữ liệu miền B — bản nháp issue #20
 
+> Cập nhật 15/11/2026: các quyết định cuối và schema tích hợp được ghi tại [quyết định nhóm](decisions-2026-11-15.md) và [thiết kế chung](database-v1.md). Nội dung nháp bên dưới giữ để truy nguồn, không dùng các mục “chờ nhóm chốt” cũ thay quyết định mới. Script nộp là script/01_create_database_postgres.sql, không phải schema miền có namespace/stub.
+
+
 Ngày 06/11/2026 · Bùi Nguyễn Đăng Khoa · **Đề xuất cá nhân, chưa được nhóm thông qua**.
 
 Phạm vi: nhóm và quyền, báo cáo spam, dữ liệu cho đăng ký và hoạt động. Dựa trên đề Final Project trang 2–4, `script/01_create_database_postgres.sql`, trao đổi với Khoa và bản nháp miền A tại PR #37 (commit `9143b16`). Không phải hợp đồng cuối, migration hay schema dùng cho ứng dụng. Đề V1 yêu cầu giao diện và thiết kế CSDL; xử lý sự kiện, kết nối và nghiệp vụ thật thuộc V2. Codex hỗ trợ đối chiếu, soạn bản nháp và giải thích; Khoa đề xuất các quy tắc, xem xét và tự chạy thử. Nhật ký AI cá nhân và minh chứng hội thoại cần tiếp tục bổ sung theo thực tế.
