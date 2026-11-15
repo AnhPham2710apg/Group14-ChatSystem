@@ -44,6 +44,7 @@ public class ComposerInputCheck extends Application {
    check(members.getSelectionModel().getSelectedIndices().equals(java.util.List.of(1)),"second click did not untick");check(members.getFocusModel().getFocusedIndex()==0,"untick click moved focus off row");
    members.fireEvent(key(KeyCode.DOWN));pulse();
    check(members.getSelectionModel().getSelectedIndices().equals(java.util.List.of(1)),"arrow key dropped ticks");check(members.getFocusModel().getFocusedIndex()==1,"arrow did not move focus");
+   var ring=cells.get(1).getBorder();check(ring!=null&&!ring.getStrokes().isEmpty()&&cells.get(0).getBorder()==null,"focused row has no visible ring");
    members.fireEvent(key(KeyCode.SPACE));pulse();check(members.getSelectionModel().isEmpty(),"Space did not untick focused row");
    members.fireEvent(key(KeyCode.SPACE));pulse();check(members.getSelectionModel().getSelectedIndices().equals(java.util.List.of(1)),"Space did not tick focused row");
    pane.getScene().getWindow().hide();

@@ -22,6 +22,8 @@
 .app-dialog .list-cell { -fx-background-color: transparent; -fx-padding: 8 10; -fx-background-radius: 8; -fx-text-fill: -text-primary; }
 .app-dialog .list-cell:filled:hover { -fx-background-color: -surface-app; }
 .app-dialog .list-cell:filled:selected, .app-dialog .list-view:focused .list-cell:filled:selected { -fx-background-color: -selection-background; -fx-text-fill: -rail-background; }
+/* Viền cho dòng đang focus bàn phím (mũi tên/Space); padding trừ 2px để không xô lệch. */
+.app-dialog .list-view:focused .list-cell:filled:focused { -fx-border-color: -brand-primary; -fx-border-width: 2; -fx-border-radius: 8; -fx-padding: 6 8; }
 .app-dialog .scroll-pane, .app-dialog .scroll-pane > .viewport { -fx-background-color: transparent; -fx-border-color: transparent; }
 .app-dialog .check-box { -fx-padding: 4 0; }
 .app-dialog .check-box > .box { -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-radius: 5; -fx-background-radius: 5; -fx-padding: 3; }
