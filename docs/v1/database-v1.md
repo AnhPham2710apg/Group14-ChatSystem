@@ -1,12 +1,14 @@
 # Thiết kế cơ sở dữ liệu tích hợp V1
 
-DDL nộp: script/01_create_database_postgres.sql. Dữ liệu mẫu: script/02_dummy_data_postgres.sql. Quyết định: [biên bản 15/11](decisions-2026-11-15.md). Những schema-a/b/c-draft và contract miền giữ lại để truy nguồn thiết kế; chúng không phải script nộp hoặc migration. Bản này tích hợp A từ #53 ad8ca5a, B từ dev và C sau #65; chưa merge vào dev.
+DDL nộp: script/01_create_database_postgres.sql. Dữ liệu mẫu: script/02_dummy_data_postgres.sql. Quyết định: [biên bản 15/11](decisions-2026-11-15.md). Những schema-a/b/c-draft và contract miền giữ lại để truy nguồn thiết kế; chúng không phải script nộp hoặc migration. Bản tích hợp #68 đã được merge vào dev tại d5a6bbb; #53 đóng không merge vì được thay bằng bản tích hợp. Baseline dev đối chiếu là 53affb1; các thay đổi UI local không sửa DDL/seed.
 
 ## ERD
 
+Chốt DB V1: Anh đã chấp nhận bộ schema/seed hiện tại, PostgreSQL 16 và kết quả review/kiểm chứng source sạch ngày 15/11/2026. Chỉ sửa schema/seed khi phát hiện lỗi cụ thể; báo cáo theo cùng bản này. Xem [xác nhận chốt DB](db-meeting-closeout-2026-11-15.md).
+
 ```mermaid
 erDiagram
- USERS ||--o{ LOGINS : attempts
+ USERS o|--o{ LOGINS : attempts
  USERS ||--o{ FRIENDSHIPS : endpoints_requester
  USERS ||--o{ USER_BLOCKS : blocker_target
  USERS ||--o{ GROUP_MEMBERS : membership
