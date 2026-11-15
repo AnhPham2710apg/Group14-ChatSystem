@@ -1,5 +1,14 @@
 # Cửa hoàn thành V1 — cập nhật 14/11/2026
 
+## Hiện trạng ngày 15/11 sau review
+
+Các mục ngày 14/11 bên dưới là lịch sử, không thay trạng thái mới. #65 đã merge. Các quyết định nhóm được xác nhận ngày 15/11; #68 head 5780ac0 đã được Khoa/Minh approve và merge vào dev d5a6bbb. Schema/seed đạt 76 kiểm tra PostgreSQL 16 và ba ca hai kết nối. Xem [quyết định nhóm](https://github.com/AnhPham2710apg/Group14-ChatSystem/blob/dev/docs/v1/decisions-2026-11-15.md), [schema chung](https://github.com/AnhPham2710apg/Group14-ChatSystem/blob/dev/docs/v1/database-v1.md). Kiểm chứng tích hợp sau merge và đồng bộ ERD/báo cáo/ZIP vẫn cần đối chiếu tại #52/#30; chưa đóng các cửa này chỉ từ bản nháp cũ.
+
+#64 đã sửa request tại a523305, CI xanh, chờ Khoa/Minh re-review. #69 đã approve nhưng phụ thuộc #64. Khi chọn UI #64 cho bản cuối, kiểm tra 9 đích điều hướng Admin và các thao tác tài khoản theo dòng được chọn; không dùng số 15 trang gallery làm menu ứng dụng. UI/ảnh nộp cuối chưa chốt; tỷ lệ Minh34/Anh33/Khoa33 đã được nhóm xác nhận qua Anh.
+
+## Mốc lịch sử trước cập nhật
+
+
 Hạn theo kế hoạch repo: 23:00 ngày 22/11/2026, giờ Việt Nam. Đây là kế hoạch làm việc đề xuất, không tự đổi deadline/assignee hoặc ghi nhóm đã xác nhận.
 
 | Cửa | Hiện trạng kiểm chứng | Việc tiếp theo / người nhận |
@@ -25,7 +34,7 @@ Hạn theo kế hoạch repo: 23:00 ngày 22/11/2026, giờ Việt Nam. Đây l�
 - [ ] Chụp ảnh commit thật của Anh trên GitHub, có tên tác giả, mã commit, mô tả phần việc; gửi/lưu vào docs/v1/git-commits/anh theo hướng dẫn #56. Không dùng PNG fixture TEST ONLY.
 - [ ] Đọc evidence văn bản AI đã lưu (prompt trích chọn/task/result), xác nhận phần tự làm/học được. Gemini #001/#002 cũ chưa có lịch sử gốc: bổ sung transcript thật nếu còn hoặc sửa khai báo đúng thực tế; không bắt buộc thêm ảnh chat và không dựng lịch sử. Ảnh commit #28 vẫn cần riêng.
 - [ ] Xác nhận inventory A #42 và review ma trận #46; các lựa chọn DOB/reset/thống kê theo D1/D2 cần rõ.
-- [ ] Sau khi được cung cấp build đúng commit cuối: thử Admin menu đủ 15 route A/B, form mật khẩu/xác nhận không lệch, field lỗi có nhãn và cuộn tới nút hành động; thử user chat → social/profile → quay lại, giữ composer, mở panel chi tiết ở cửa sổ hẹp. Minh đã test #60; bài này là kiểm tra chéo bản cuối sau tích hợp.
+- [ ] Sau khi được cung cấp build đúng commit cuối: nếu dùng #64, thử Admin đủ 9 đích điều hướng và các thao tác tài khoản theo dòng, form mật khẩu/xác nhận không lệch, field lỗi có nhãn và cuộn tới nút hành động; thử user chat → social/profile → quay lại, giữ composer, mở panel chi tiết ở cửa sổ hẹp. Minh đã test #60; bài này là kiểm tra chéo bản cuối sau tích hợp.
 - [ ] Khi có PDF/DOCX cuối, mở bằng trình đọc thật: chữ/ảnh đủ nét, mục lục/chú thích đúng, tỷ lệ 100%, không còn placeholder, đủ ERD/dictionary, ảnh theo UI cuối.
 - [ ] Đồng ý riêng trước mọi merge. Approve của reviewer không phải lời đồng ý merge của chủ repo.
 

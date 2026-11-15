@@ -1,5 +1,14 @@
 # Chuẩn bị tích hợp DB V1 — #47/#50/#51/#52
 
+## Hiện trạng ngày 15/11 sau review
+
+Các mục ngày 14/11 bên dưới là lịch sử, không thay trạng thái mới. #65 đã merge. Các quyết định nhóm được xác nhận ngày 15/11; #68 head 5780ac0 đã được Khoa/Minh approve và merge vào dev d5a6bbb. Schema/seed đạt 76 kiểm tra PostgreSQL 16 và ba ca hai kết nối. Xem [quyết định nhóm](https://github.com/AnhPham2710apg/Group14-ChatSystem/blob/dev/docs/v1/decisions-2026-11-15.md), [schema chung](https://github.com/AnhPham2710apg/Group14-ChatSystem/blob/dev/docs/v1/database-v1.md). Kiểm chứng tích hợp sau merge và đồng bộ ERD/báo cáo/ZIP vẫn cần đối chiếu tại #52/#30; chưa đóng các cửa này chỉ từ bản nháp cũ.
+
+#64 đã sửa request tại a523305, CI xanh, chờ Khoa/Minh re-review. #69 đã approve nhưng phụ thuộc #64. Khi chọn UI #64 cho bản cuối, kiểm tra 9 đích điều hướng Admin và các thao tác tài khoản theo dòng được chọn; không dùng số 15 trang gallery làm menu ứng dụng. UI/ảnh nộp cuối chưa chốt; tỷ lệ Minh34/Anh33/Khoa33 đã được nhóm xác nhận qua Anh.
+
+## Mốc lịch sử trước cập nhật
+
+
 14/11/2026 · nền dev `41fe4dd` sau #59/#60/#56/#61, miền A tại PR #53 `ad8ca5a`. **Tài liệu chuẩn bị review, chưa phải quyết định chung hoặc nghiệm thu schema tích hợp.** Không thay script chính khi các quyết định bên dưới còn mở; JDBC/DAO, session, email và E2EE thật thuộc V2.
 
 ## Nguồn và xác nhận đã có
