@@ -1,6 +1,7 @@
 import com.group14.admin.AdminWorkspace;
 import com.group14.user.AuthWorkspace;
 import com.group14.user.UserWorkspace;
+import com.group14.user.UserApp;
 import com.group14.preview.anh.PreviewPage;
 import javafx.application.*;
 import javafx.scene.*;
@@ -56,9 +57,19 @@ public class ApplicationFlowCheck extends Application {
   for(int i=3;i<9;i++){menu.getSelectionModel().select(i);layout(admin);check(admin.getCenter()!=null,"B destination missing "+i);save(admin,"admin-b-"+(i-3));}
   UserWorkspace user=new UserWorkspace();Parent userRoot=user.root();display(userRoot,1120,760);
   TextField composer=(TextField)userRoot.lookup("#messageInput");composer.setText("Bản nháp cần giữ");((Button)userRoot.lookup(".rail-avatar")).fire();layout(userRoot);check(userRoot.lookup(".rail")==null,"profile contains gallery rail");save(userRoot,"a15-profile");
-  input(userRoot,"fullName","Tên lưu trong phiên");button(userRoot,"Lưu thông tin").fire();
+  input(userRoot,"fullName","Tên lưu trong phiên");input(userRoot,"address","  Địa chỉ cần trim  ");button(userRoot,"Lưu thông tin").fire();
   button(userRoot,"Đổi mật khẩu").fire();layout(userRoot);save(userRoot,"a16-change-password");button(userRoot,"Hủy").fire();layout(userRoot);check(userRoot.lookup("#fullName")!=null,"password cancel did not return to profile");check(((TextField)userRoot.lookup("#fullName")).getText().equals("Tên lưu trong phiên"),"saved profile lost on navigation");
+  check(((TextField)userRoot.lookup("#address")).getText().equals("Địa chỉ cần trim"),"profile address not trimmed");
   button(userRoot,"← Quay lại trò chuyện").fire();layout(userRoot);check(composer.getText().equals("Bản nháp cần giữ"),"account navigation lost draft");
+  new UserApp().start(stage);pulse();Parent authRoot=stage.getScene().getRoot();
+  check(authRoot instanceof AuthWorkspace,"UserApp did not start at auth");
+  button(authRoot,"Xem thử trò chuyện").fire();pulse();Parent firstChat=stage.getScene().getRoot();
+  ((TextField)firstChat.lookup("#messageInput")).setText("Phiên cần kết thúc");
+  ((Button)firstChat.lookup(".rail-avatar")).fire();pulse();save(firstChat,"user-logout");button(firstChat,"Đăng xuất").fire();pulse();
+  Parent returned=stage.getScene().getRoot();check(returned instanceof AuthWorkspace,"logout did not return to authentication");
+  check(((AuthWorkspace)returned).currentPage()==PreviewPage.LOGIN,"logout did not reset login page");
+  button(returned,"Xem thử trò chuyện").fire();pulse();Parent nextChat=stage.getScene().getRoot();
+  check(nextChat!=firstChat,"logout reused old workspace");check(((TextField)nextChat.lookup("#messageInput")).getText().isEmpty(),"logout retained old draft");
   System.out.println("PASS ApplicationFlowCheck: "+checks+" checks; contextual Admin, auth links, cancel, session rows and user account return");
  }catch(Throwable failure){failure.printStackTrace();System.exit(1);}finally{Platform.exit();}});}
  public static void main(String[] args){launch(args);}

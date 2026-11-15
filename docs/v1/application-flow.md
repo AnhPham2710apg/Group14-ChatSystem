@@ -16,7 +16,7 @@ $env:JAVAFX_HOME = 'C:\duong-dan\javafx-sdk-21.0.2'
 2. Thử thêm tài khoản với mật khẩu xác nhận sai, email sai, ngày sinh không hợp lệ; sau đó nhập hợp lệ. Danh sách trong phiên phải cập nhật. Thử trùng username/email.
 3. Kiểm tra tìm kiếm, lọc trạng thái, sắp xếp và bảng không có kết quả. Mở các trang thống kê/biểu đồ của miền B qua menu chức năng.
 4. User mở trang đăng nhập riêng. Thử Đăng ký, Quên mật khẩu và Hủy/Về đăng nhập. **Đăng nhập** chỉ kiểm tra form và báo giới hạn V1; **Xem thử trò chuyện** mở chat mẫu rõ ràng.
-5. Trong chat, nhập bản nháp, mở avatar → hồ sơ → đổi mật khẩu → Hủy → quay lại chat. Bản nháp phải còn. Lưu hồ sơ rồi mở lại để kiểm tra thông tin trong phiên.
+5. Trong chat, nhập bản nháp, mở avatar → hồ sơ → đổi mật khẩu → Hủy → quay lại chat. Bản nháp phải còn. Lưu hồ sơ rồi mở lại để kiểm tra thông tin trong phiên. Tại hồ sơ/bạn bè, chọn Đăng xuất trên thanh trên để về đăng nhập; mở lại chat mẫu phải là phiên mới, không còn bản nháp hoặc hồ sơ đã sửa của phiên cũ.
 6. Thu/phóng cửa sổ ở độ phân giải và DPI đang dùng. Kiểm tra cuộn tới cuối form đăng ký, vị trí nhãn/lỗi, Tab/Shift+Tab, Enter, lịch chọn ngày và danh sách giới tính bằng chuột/bàn phím.
 
 ## Phạm vi dữ liệu
@@ -33,6 +33,12 @@ $env:JAVAFX_HOME = 'C:\duong-dan\javafx-sdk-21.0.2'
 mvn clean verify
 ```
 
-Kết quả ngày 14/11/2026: Maven build thành công; 574 assertion gallery, 32 kiểm tra shell/chuyển trang, AdminStatsReviewCheck và 36 kiểm tra ApplicationFlowCheck đều qua. Maven hiện chưa có JUnit test; các kiểm tra JavaFX chạy riêng qua script trên. Không thay thế kiểm tra bàn phím native, DPI, backend hoặc email.
+Kết quả ngày 14/11/2026: Maven build thành công; 574 assertion gallery, 32 kiểm tra shell/chuyển trang, AdminStatsReviewCheck và 42 kiểm tra ApplicationFlowCheck đều qua. Maven hiện chưa có JUnit test; các kiểm tra JavaFX chạy riêng qua script trên. Không thay thế kiểm tra bàn phím native, DPI, backend hoặc email.
 
 Ảnh `screenshots/application/` được chụp trực tiếp từ JavaFX bằng ApplicationFlowCheck, không chỉnh sửa bitmap. Màn hình đăng ký dài có thanh cuộn. Ảnh gallery cũ trong `screenshots/anh/` tiếp tục phục vụ thử trạng thái thiết kế.
+
+## Phản hồi review ngày 15/11/2026
+
+Đã thêm callback Đăng xuất → dựng lại AuthWorkspace và phiên chat mới khi mở lại; nút nằm trên thanh trên của hồ sơ/bạn bè, không bị che bởi form cuộn. Trim địa chỉ nhất quán với họ tên/email ở cả User và Admin. ApplicationFlowCheck kiểm tra trim, vòng đăng nhập → demo → hồ sơ → đăng xuất → đăng nhập và không tái dùng bản nháp cũ.
+
+Runner giữ danh sách nền, thêm ApplicationFlowCheck bằng dòng riêng để hạn chế xung đột với ComposerInputCheck của #63; cần giữ cả hai check khi tích hợp. Chưa tự coi test JavaFX là kiểm tra Tab/DPI native hoặc nghiệm thu của Khoa/Minh.

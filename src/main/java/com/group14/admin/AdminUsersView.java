@@ -84,7 +84,7 @@ public final class AdminUsersView extends BorderPane {
                 String username=value(form[0],"username").trim();String email=value(form[0],"email").trim();
                 boolean duplicate=users.stream().anyMatch(u->u!=user&&(u.username().equalsIgnoreCase(username)||u.email().equalsIgnoreCase(email)));
                 if(duplicate){feedback.setText("Tên đăng nhập hoặc email đã có trong danh sách minh họa.");return;}
-                UserRow updated=new UserRow(username,value(form[0],"fullName").trim(),email,value(form[0],"address"),
+                UserRow updated=new UserRow(username,value(form[0],"fullName").trim(),email,value(form[0],"address").trim(),
                     ((DatePicker)form[0].lookup("#dateOfBirth")).getValue(),String.valueOf(((ComboBox<?>)form[0].lookup("#gender")).getValue()),
                     user==null ? "ACTIVE" : user.status(),user==null ? LocalDate.now() : user.created());
                 if(user==null)users.add(updated);else users.set(users.indexOf(user),updated);
