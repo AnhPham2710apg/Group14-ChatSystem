@@ -7,6 +7,7 @@ Thay đổi trên nhánh `fix/v1-control-outlines`, tiếp nối tài liệu bas
 - Thêm token `-border-control` dùng cho ô nhập, mật khẩu, ComboBox, DatePicker, TextArea, ô tìm chat và nút phụ. Nền điều khiển sáng, viền giữ nguyên độ dày khi focus để tránh xô bố cục.
 - DatePicker chỉ có một khung ngoài; editor không vẽ thêm khung con. Ô soạn chat có khung ở composer-box thay vì bao riêng text field.
 - Nút chính/nguy hiểm giữ màu chức năng; nút biểu tượng, rail và liên kết giữ thiết kế gọn. Nút nguy hiểm trong panel chi tiết có viền đỏ. Dialog được đồng bộ viền, vẫn có focus bàn phím.
+- Đồng bộ Admin theo User: bỏ nền/khung ScrollPane mặc định Modena, dùng canvas surface-app ở trang Admin, bảng nền trắng với đường ngang thay nền xen kẽ, rail Admin cũ chuyển về cùng rail-background teal. Không đổi token màu hoặc làm nhạt các viền điều khiển đã được yêu cầu.
 - Chụp lại ảnh tracked qua runner JavaFX; ảnh là dữ liệu mẫu, không phải kết quả nghiệm thu native của nhóm.
 
 Kiểm chứng: runner `verify-shared-ui.ps1` trên JDK 21 / JavaFX 21.0.2 PASS: 574 assertions gallery, 32 shared, 19 composer, AdminStatsReviewCheck, 7 spam, 42 application flow và 16 account. Sau chỉnh viền nút nguy hiểm trong panel chat, chạy lại ChatThemeCapture và SharedUiCheck để đối chiếu phần bị ảnh hưởng. Log runner local: `../temp/v1-control-outlines-check.log` tính từ repo.

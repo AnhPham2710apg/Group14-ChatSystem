@@ -1,7 +1,7 @@
 @import "../../common/styles/components.css";
 
 .admin-sidebar {
-    -fx-background-color: -brand-ink;
+    -fx-background-color: -rail-background;
 }
 
 .admin-sidebar .label {
@@ -32,7 +32,7 @@
 }
 
 .admin-sidebar .button:hover, .admin-sidebar .button:focused {
-    -fx-background-color: derive(-brand-ink, 18%);
+    -fx-background-color: derive(-rail-background, 18%);
 }
 
 .button.primary {
