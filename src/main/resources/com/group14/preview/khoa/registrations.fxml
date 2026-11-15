@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<VBox xmlns:fx="http://javafx.com/fxml/1" spacing="12" styleClass="preview-panel">
- <children>
-  <HBox alignment="CENTER_LEFT" spacing="10"><Label text="Từ ngày"/><DatePicker prefWidth="160"/><Label text="Đến ngày"/><DatePicker prefWidth="160"/></HBox>
-  <HBox alignment="CENTER_LEFT" spacing="10"><TextField promptText="Lọc theo tên" prefWidth="220"/><Label text="Sắp xếp"/><ComboBox fx:id="userSort" prefWidth="180"/></HBox>
-  <VBox fx:id="tableSlot" VBox.vgrow="ALWAYS"/>
- </children>
+<VBox xmlns:fx="http://javafx.com/fxml/1" spacing="16">
+    <GridPane fx:id="filters">
+        <VBox spacing="6"><Label text="Tìm người dùng"/><TextField promptText="Họ và tên"/></VBox>
+        <VBox spacing="6"><Label text="Sắp xếp"/><ComboBox fx:id="userSort"/></VBox>
+        <VBox spacing="6"><Label text="Từ ngày"/><DatePicker promptText="Chọn ngày"/></VBox>
+        <VBox spacing="6"><Label text="Đến ngày"/><DatePicker promptText="Chọn ngày"/></VBox>
+    </GridPane>
+    <VBox fx:id="tableSlot"/>
 </VBox>
