@@ -24,7 +24,6 @@ public final class AdminWorkspace extends BorderPane {
   Label subtitle=new Label("Quản trị\nDữ liệu minh họa");subtitle.setWrapText(true);
   VBox rail=new VBox(16,title,subtitle,menu);rail.getStyleClass().add("admin-shell-rail");rail.setPrefWidth(220);VBox.setVgrow(menu,Priority.ALWAYS);setLeft(rail);
   getStylesheets().add(getClass().getResource("/com/group14/admin/styles/admin-style.css").toExternalForm());
-  statistics.lookupAll(".preview-notice, .preview-hint").forEach(n->{n.setManaged(false);n.setVisible(false);});
   accounts.setOnUsersNavigation(()->{menu.getSelectionModel().select(0);setCenter(accounts);});
   menu.getSelectionModel().selectedItemProperty().addListener((o,old,d)->{
    if(d==null)return;

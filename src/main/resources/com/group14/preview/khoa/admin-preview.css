@@ -1,13 +1,15 @@
-@import "../../common/styles/components.css";
+@import "../../common/styles/application.css";
 
-.root { -fx-font-family: "Segoe UI"; -fx-font-size: 13px; -fx-background-color: -surface-app; }
 .preview-nav { -fx-background-color: -rail-background; -fx-padding: 24 14; }
-.preview-brand { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -surface-panel; }
+.preview-brand { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -text-on-brand; }
 .preview-subtitle { -fx-text-fill: #c4d2d3; -fx-padding: 0 0 12 0; }
-.preview-nav-button { -fx-background-color: transparent; -fx-text-fill: -surface-panel; -fx-alignment: center-left; -fx-padding: 11 12; }
+.preview-nav-button { -fx-background-color: transparent; -fx-text-fill: -text-on-brand; -fx-alignment: center-left; -fx-padding: 11 12; }
 .preview-nav-button:hover, .preview-nav-button:focused { -fx-background-color: derive(-rail-background, 22%); }
-.preview-title { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: -text-primary; }
-.preview-hint { -fx-text-fill: -text-secondary; }
-.preview-notice { -fx-text-fill: -brand-primary; -fx-font-weight: bold; -fx-font-size: 11px; }
-.preview-panel { -fx-background-color: -surface-panel; -fx-background-radius: 10; -fx-padding: 20; -fx-border-color: -border-default; -fx-border-radius: 10; }
-.button.primary { -fx-background-color: -brand-primary; -fx-text-fill: -surface-panel; }
+.admin-filter-note { -fx-text-fill: -text-secondary; }
+.admin-chart {
+    -fx-background-radius: 10;
+    -fx-border-color: -border-default;
+    -fx-border-radius: 10;
+    -fx-padding: 14;
+}
+.admin-chart .chart-title { -fx-font-size: 15px; -fx-font-weight: bold; }
