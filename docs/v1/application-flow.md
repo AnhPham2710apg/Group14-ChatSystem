@@ -42,3 +42,9 @@ Kết quả ngày 14/11/2026: Maven build thành công; 574 assertion gallery, 3
 Đã thêm callback Đăng xuất → dựng lại AuthWorkspace và phiên chat mới khi mở lại; nút nằm trên thanh trên của hồ sơ/bạn bè, không bị che bởi form cuộn. Trim địa chỉ nhất quán với họ tên/email ở cả User và Admin. ApplicationFlowCheck kiểm tra trim, vòng đăng nhập → demo → hồ sơ → đăng xuất → đăng nhập và không tái dùng bản nháp cũ.
 
 Runner giữ danh sách nền, thêm ApplicationFlowCheck bằng dòng riêng để hạn chế xung đột với ComposerInputCheck của #63; cần giữ cả hai check khi tích hợp. Chưa tự coi test JavaFX là kiểm tra Tab/DPI native hoặc nghiệm thu của Khoa/Minh.
+
+## Sửa phản hồi Admin của Khoa và Minh
+
+Lịch sử đăng nhập được giữ bằng các sự kiện mẫu có thời điểm/kết quả riêng, không dựng lại SUCCESS/FAILED từ trạng thái khóa hiện tại. Bộ lọc thời gian dùng LocalDateTime, gồm fixture qua hai tháng. Bảng người dùng chỉ sắp xếp bằng hộp chọn có nhãn; tiêu đề không nhận thao tác sort giả. Sau sửa/khóa/quay lại, giữ chọn bằng username ổn định; nếu tài khoản không còn trong kết quả thì bỏ chọn, không tự chọn nhầm dòng đầu. Trạng thái được hiển thị Hoạt động/Đã khóa.
+
+AdminAccountReviewCheck kiểm tra giữ lịch sử khi khóa/mở, giữ đúng người sau đổi tên làm thay thứ tự, mục tiêu thao tác Xóa tiếp theo, nhãn trạng thái và thứ tự lịch sử qua tháng. Đây là kiểm tra JavaFX, chưa phải nghiệm thu input native.

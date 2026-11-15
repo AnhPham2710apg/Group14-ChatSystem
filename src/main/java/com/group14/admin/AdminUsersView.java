@@ -10,6 +10,8 @@ import javafx.scene.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.function.Function;
 
@@ -21,6 +23,15 @@ public final class AdminUsersView extends BorderPane {
     private final ObservableList<UserRow> users = FXCollections.observableArrayList(
         new UserRow("minhhoa01","Người dùng minh họa","user01@example.test","TP. Hồ Chí Minh",LocalDate.of(2005,6,15),"Khác / không cung cấp","ACTIVE",LocalDate.of(2026,11,5)),
         new UserRow("minhhoa02","Tài khoản kiểm tra","user02@example.test","",null,"Khác / không cung cấp","LOCKED",LocalDate.of(2026,11,4)));
+    private record LoginEvent(LocalDateTime time,String username,String name,String result) {}
+    private static final DateTimeFormatter LOGIN_TIME=DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private final List<LoginEvent> loginEvents=List.of(
+        new LoginEvent(LocalDateTime.of(2026,11,5,9,30),"minhhoa01","Người dùng minh họa","SUCCESS"),
+        new LoginEvent(LocalDateTime.of(2026,10,31,10,0),"minhhoa01","Người dùng minh họa","SUCCESS"),
+        new LoginEvent(LocalDateTime.of(2026,11,1,8,0),"minhhoa01","Người dùng minh họa","FAILED"),
+        new LoginEvent(LocalDateTime.of(2026,11,5,9,15),"minhhoa02","Tài khoản kiểm tra","FAILED"));
+    private String selectedUsername;
+    private static String statusLabel(String status){return status.equals("ACTIVE") ? "Hoạt động" : "Đã khóa";}
     private final Label feedback = new Label();
     private PreviewPage page;
     private Runnable usersNavigation = () -> {};
@@ -36,20 +47,26 @@ public final class AdminUsersView extends BorderPane {
         page=PreviewPage.USERS;
         TableView<UserRow> table=new TableView<>();table.setId("adminUsersTable");
         column(table,"Tên đăng nhập",UserRow::username);column(table,"Họ tên",UserRow::name);
-        column(table,"Email",UserRow::email);column(table,"Trạng thái",UserRow::status);
+        column(table,"Email",UserRow::email);column(table,"Trạng thái",u->statusLabel(u.status()));
         column(table,"Ngày tạo",r->date(r.created()));
         TextField query=new TextField();query.setPromptText("Tên hoặc tên đăng nhập");
-        ComboBox<String> status=combo("Tất cả","ACTIVE","LOCKED");
+        ComboBox<String> status=combo("Tất cả","Hoạt động","Đã khóa");
         ComboBox<String> order=combo("Tên A–Z","Tên Z–A","Ngày tạo mới nhất","Ngày tạo cũ nhất");
         FilteredList<UserRow> filtered=new FilteredList<>(users);
         SortedList<UserRow> sorted=new SortedList<>(filtered);table.setItems(sorted);
+        // Sorting is controlled by the labeled combo, never by a misleading header.
+        table.getColumns().forEach(c->c.setSortable(false));
+        table.getSelectionModel().selectedItemProperty().addListener((o,old,row)->{if(row!=null)selectedUsername=row.username();});
         Runnable refresh=()->{
             String term=query.getText().trim().toLowerCase(Locale.ROOT);
             filtered.setPredicate(u->(u.name().toLowerCase(Locale.ROOT).contains(term)||u.username().toLowerCase(Locale.ROOT).contains(term))
-                && (status.getValue().equals("Tất cả")||status.getValue().equals(u.status())));
+                && (status.getValue().equals("Tất cả")||status.getValue().equals(statusLabel(u.status()))));
             Comparator<UserRow> comparator=order.getValue().startsWith("Tên") ? Comparator.comparing(UserRow::name) : Comparator.comparing(UserRow::created);
             if(order.getValue().equals("Tên Z–A")||order.getValue().equals("Ngày tạo mới nhất"))comparator=comparator.reversed();
-            sorted.setComparator(comparator);if(!table.getItems().isEmpty())table.getSelectionModel().selectFirst();
+            String wanted=selectedUsername;
+            sorted.setComparator(comparator);table.getSelectionModel().clearSelection();
+            if(wanted==null&&!table.getItems().isEmpty())table.getSelectionModel().selectFirst();
+            else table.getItems().stream().filter(u->u.username().equals(wanted)).findFirst().ifPresent(u->table.getSelectionModel().select(u));
         };
         query.textProperty().addListener((o,a,b)->refresh.run());status.setOnAction(e->refresh.run());order.setOnAction(e->refresh.run());
         Button add=button("Thêm người dùng","primary",()->showForm(PreviewPage.USER_CREATE,null));
@@ -88,6 +105,7 @@ public final class AdminUsersView extends BorderPane {
                     ((DatePicker)form[0].lookup("#dateOfBirth")).getValue(),String.valueOf(((ComboBox<?>)form[0].lookup("#gender")).getValue()),
                     user==null ? "ACTIVE" : user.status(),user==null ? LocalDate.now() : user.created());
                 if(user==null)users.add(updated);else users.set(users.indexOf(user),updated);
+                selectedUsername=updated.username();
                 showUsers();feedback.setText("Đã lưu thay đổi trong phiên minh họa.");
             },this::showUsers,user==null ? null : user.formData());
             setPage(destination.title(),user,form[0]);
@@ -100,7 +118,7 @@ public final class AdminUsersView extends BorderPane {
     }
     private void confirmLock(UserRow user) {
         page=PreviewPage.USER_LOCK;boolean locked=user.status().equals("LOCKED");
-        setPage(locked ? "Mở khóa tài khoản" : "Khóa tài khoản",user,new Label("Trạng thái hiện tại: "+user.status()),
+        setPage(locked ? "Mở khóa tài khoản" : "Khóa tài khoản",user,new Label("Trạng thái hiện tại: "+statusLabel(user.status())),
             new HBox(8,button(locked ? "Mở khóa" : "Khóa tài khoản",locked ? "primary" : "danger",()->{
                 users.set(users.indexOf(user),new UserRow(user.username(),user.name(),user.email(),user.address(),user.birth(),user.gender(),locked ? "ACTIVE" : "LOCKED",user.created()));
                 showUsers();feedback.setText("Đã cập nhật trạng thái trong phiên minh họa.");
@@ -109,14 +127,16 @@ public final class AdminUsersView extends BorderPane {
     public void showLogins() { showLogins(null); }
     private void showLogins(UserRow target) {
         page=PreviewPage.LOGIN_HISTORY;
-        List<List<String>> history=users.stream().filter(u->target==null||u==target)
-            .map(u->List.of(u.username().equals("minhhoa01") ? "05/11/2026 09:30" : "05/11/2026 09:15",u.username(),u.name(),u.status().equals("ACTIVE") ? "SUCCESS" : "FAILED")).toList();
+        List<List<String>> history=loginEvents.stream().filter(e->target==null||e.username().equals(target.username()))
+            .map(e->List.of(e.time().format(LOGIN_TIME),e.username(),e.name(),e.result())).toList();
         TableView<List<String>> table=rows(new String[]{"Thời gian","Tên đăng nhập","Họ tên","Kết quả"},history);
+        table.getColumns().getFirst().setComparator(Comparator.comparing(t->LocalDateTime.parse(t.toString(),LOGIN_TIME)));
+        table.setId("adminLoginHistory");
         ComboBox<String> scope=combo("Tất cả tài khoản");users.forEach(u->scope.getItems().add(u.username()));
         ComboBox<String> order=combo("Mới nhất trước","Cũ nhất trước");
         Runnable refresh=()->{
             java.util.stream.Stream<List<String>> stream=history.stream().filter(r->target!=null||scope.getValue().equals("Tất cả tài khoản")||r.get(1).equals(scope.getValue()));
-            Comparator<List<String>> comparator=Comparator.comparing(r->r.get(0));
+            Comparator<List<String>> comparator=Comparator.comparing(r->LocalDateTime.parse(r.get(0),LOGIN_TIME));
             table.getItems().setAll(stream.sorted(order.getValue().equals("Mới nhất trước") ? comparator.reversed() : comparator).toList());
         };
         scope.setOnAction(e->refresh.run());order.setOnAction(e->refresh.run());

@@ -23,3 +23,7 @@ Chưa xác thực, ghi DB, gửi email hoặc đổi mật khẩu thật. Kiểm
 Anh yêu cầu kiểm tra repo và đồng ý thực hiện các bước review/sửa phản hồi. Codex re-review #63 tại bd4f223 bằng JDK21/Maven và runner (574 assertion gallery, 38 shell, 18 ComposerInputCheck, AdminStatsReviewCheck đạt), approve #63/#65; request changes #66 về hai dòng prompt cuối bị lặp/ngắt và timestamp cần đối chiếu. Không tạo transcript thay Minh.
 
 Theo góp ý Minh ở #64, Codex thêm callback đăng xuất về đăng nhập, tạo phiên chat mới khi mở lại, trim địa chỉ cả User/Admin; thêm 6 kiểm tra, ApplicationFlowCheck đạt 42. Bộ UI chung cũng đạt; hướng dẫn và ảnh nút đăng xuất được bổ sung. #62 bổ sung link ảnh C/shared, phản hồi D5/D6 và phân biệt CHECK C đã có với quy tắc service được làm rõ. Không thực hiện merge hoặc tự nghiệm thu bàn phím/DPI; người dùng và reviewer vẫn cần thử trực tiếp.
+
+### Sửa review Admin #64
+
+Anh yêu cầu sửa theo request. Codex tách fixture login khỏi trạng thái user, sửa comparator thời gian, vô hiệu sort tiêu đề bảng user khi nguồn sort là combo, giữ lựa chọn theo username và Việt hóa trạng thái. Thêm kiểm tra hồi quy. Không nhận các thay đổi này là code Anh tự gõ hoặc kiểm tra tự động là thao tác thủ công của Anh; chưa merge.
