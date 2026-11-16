@@ -10,15 +10,15 @@
 
 Theo xác nhận của người dùng, evidence văn bản được chấp nhận. [Chỉ mục](../ai-evidence/member1_24127014/README.md) gồm prompt trích chọn, yêu cầu và kết quả/kiểm chứng. Ảnh chat không bắt buộc; ảnh commit #28 là đầu việc khác.
 
-Gemini #001/#002 bên dưới được giữ như ghi chép lịch sử **chưa đối chiếu được transcript gốc**: ngày giờ/model/prompt và các câu “tự làm” chưa được xác nhận thêm trong phiên này. Không dùng prompt Codex mới để thay lịch sử Gemini thiếu. Phần tự đánh giá cũ cần Anh đọc và xác nhận đúng thực tế.
+Đính chính 16/11/2026: Anh xác nhận có dùng AI cho hai nội dung TLS/PostgreSQL cũ nhưng dùng Codex/ChatGPT, không phải Gemini. Tên Gemini trong bản ghi trước là sai; chưa xác định được nguồn ghi nhầm. Chưa có lịch sử gốc để xác minh ngày giờ, model, prompt nguyên văn và từng thao tác tự làm.
 
 ## BẢNG TỔNG HỢP CÁC PHIÊN LÀM VIỆC VỚI AI
 
 | Mã phiên | Ngày giờ (ICT) | Công cụ AI | Mục đích sử dụng | Minh chứng văn bản / ảnh |
 | :---: | :---: | :---: | :--- | :--- |
-| **#001** | 2026-10-26 14:00 | Google Gemini Assistant | Tư vấn kiến trúc TCP Socket bảo mật với TLS (SSLServerSocket) | Chưa có lịch sử gốc; [cần đối chiếu](../ai-evidence/member1_24127014/README.md) |
-| **#002** | 2026-10-26 14:45 | Google Gemini Assistant | Chuyển đổi mô hình CSDL từ MySQL sang PostgreSQL 16 (SERIAL, Index FTS) | Chưa có lịch sử gốc; [cần đối chiếu](../ai-evidence/member1_24127014/README.md) |
 | **#003** | 2026-10-31 21:36 | OpenAI Codex (GPT-6), ứng dụng Codex Desktop | Rà soát cấu trúc repo, chuẩn bị kế hoạch V1, chuẩn hóa CSS JavaFX và đề xuất/thiết lập CI Maven | Phiên làm việc Codex ngày 2026-10-31; lưu ảnh hội thoại thật nếu nhóm yêu cầu |
+| **#001 — đính chính** | Chưa xác minh ngày/giờ | Codex/ChatGPT (Anh xác nhận; chưa xác minh model) | Hỗ trợ nội dung TLS trong Java; mô tả cũ cần đối chiếu lịch sử gốc | Xem ghi chú đính chính tại chỉ mục evidence |
+| **#002 — đính chính** | Chưa xác minh ngày/giờ | Codex/ChatGPT (Anh xác nhận; chưa xác minh model) | Hỗ trợ nội dung PostgreSQL; mô tả cũ cần đối chiếu lịch sử gốc | Xem ghi chú đính chính tại chỉ mục evidence |
 | **V1 — Codex (trích chọn)** | Lượt cũ chưa có timestamp | Codex Desktop; chưa xác minh model mọi lượt cũ | Repo, JavaFX, DB A, UI chung và review | [prompt](../ai-evidence/member1_24127014/conversation-prompts-undated.md), [task](../ai-evidence/member1_24127014/V1-task.md), [result](../ai-evidence/member1_24127014/V1-result.md) |
 | **14/11/2026 — tiếp tục V1** | 14/11; không có giờ/phút từng tin | OpenAI Codex, Codex Desktop | Review/merge có xác nhận, evidence văn bản | [prompt](../ai-evidence/member1_24127014/session-2026-11-14-prompts.md), [result](../ai-evidence/member1_24127014/V1-result.md) |
 
@@ -27,39 +27,7 @@ Gemini #001/#002 bên dưới được giữ như ghi chép lịch sử **chưa 
 
 ## CHI TIẾT CÁC PHIÊN LÀM VIỆC
 
-### Phiên làm việc #001: Thiết lập Socket TCP bảo mật bằng TLS (SSL/TLS Keystore)
-- **Thời gian truy cập:** 2026-10-26 lúc 14:00 (ICT).
-- **Công cụ & Nền tảng:** Google Gemini 1.5 Flash thông qua ứng dụng trợ lý lập trình trên Windows.
-- **Mục đích:** Tìm hiểu cách tích hợp giao thức mã hóa đường truyền TLS vào `java.net.ServerSocket` thuần mà không dùng thư viện ngoài, đảm bảo đáp ứng yêu cầu "Socket/TCP có TLS" của đồ án.
-- **Câu Prompt đã dùng:**
-  > *"Tôi cần thiết lập Socket TCP có mã hóa TLS trong Java 21 bằng SSLServerSocket và SSLSocket sử dụng chứng chỉ tự ký PKCS12 (.p12). Hãy hướng dẫn các bước khởi tạo SSLContext và mã lệnh keytool tương ứng."*
-- **Nội dung AI tạo ra:**
-  - Đưa ra lệnh `keytool -genkeypair` để tạo keystore `chat_keystore.p12`.
-  - Cung cấp đoạn mã Java mẫu nạp `KeyStore`, khởi tạo `KeyManagerFactory`, `TrustManagerFactory` và `SSLContext.getInstance("TLS")`.
-- **Nội dung sinh viên tự làm & kiểm chứng:**
-  - Tự chạy lệnh `keytool` tạo file keystore lưu vào `src/main/resources/certs/chat_keystore.p12` với mật khẩu riêng của nhóm `group14secret`.
-  - Tự viết lớp `TLSUtil.java` để tái sử dụng giữa Server và Client, thêm cơ chế cờ bật/tắt (Dual Mode) trong `config.properties`.
-  - Kiểm thử bắt tay TLS thành công trên cổng `8814` qua PowerShell.
-- **Minh chứng (Screenshot):**
-  Chưa có lịch sử/ảnh gốc; xem [ghi chú đối chiếu](../ai-evidence/member1_24127014/README.md).
-
----
-
-### Phiên làm việc #002: Chuyển đổi Cơ sở dữ liệu sang PostgreSQL 16
-- **Thời gian truy cập:** 2026-10-26 lúc 14:45 (ICT).
-- **Công cụ & Nền tảng:** Google Gemini 1.5 Flash.
-- **Mục đích:** Rà soát và chuyển đổi cú pháp SQL từ MySQL sang PostgreSQL chuẩn (thay `AUTO_INCREMENT` bằng `SERIAL`, đổi kiểu dữ liệu ngày giờ và chỉ mục tìm kiếm văn bản).
-- **Câu Prompt đã dùng:**
-  > *"So sánh cú pháp bảng tin nhắn và chỉ mục tìm kiếm full-text giữa MySQL và PostgreSQL. Viết lại script DDL tạo 8 bảng cho PostgreSQL 16 kèm chỉ mục tìm kiếm nhanh."*
-- **Nội dung AI tạo ra:**
-  - Hướng dẫn dùng kiểu `SERIAL`, `TIMESTAMP WITH TIME ZONE` và hàm `to_tsvector('simple', content)` của PostgreSQL.
-- **Nội dung sinh viên tự làm & kiểm chứng:**
-  - Viết file `script/01_create_database_postgres.sql` hoàn chỉnh, kiểm tra các ràng buộc khóa ngoại `ON DELETE CASCADE`.
-  - Viết file `docker-compose.yml` dự phòng để cả nhóm có thể chạy PostgreSQL nhanh bằng Docker nếu cần.
-- **Minh chứng (Screenshot):**
-  Chưa có lịch sử/ảnh gốc; xem [ghi chú đối chiếu](../ai-evidence/member1_24127014/README.md).
-
----
+Đính chính 16/11/2026: Anh xác nhận có dùng AI cho hai nội dung TLS/PostgreSQL cũ nhưng dùng Codex/ChatGPT, không phải Gemini. Tên Gemini trong bản ghi trước là sai; chưa xác định được nguồn ghi nhầm. Chưa có lịch sử gốc để xác minh ngày giờ, model, prompt nguyên văn và từng thao tác tự làm.
 
 ### Phiên làm việc #003: Tài liệu dự án, chia việc, CSS JavaFX và CI
 - **Thời gian truy cập:** 2026-10-31 lúc 21:36 (ICT, theo phiên làm việc).
@@ -80,10 +48,13 @@ Gemini #001/#002 bên dưới được giữ như ghi chép lịch sử **chưa 
 - **Kiểm chứng:** Maven build thành công trên nền dev 6724f6d; kiểm tra JavaFX 159 assertion đạt. SQL nháp đã chạy trong cluster PostgreSQL 17.7 riêng, rollback dữ liệu kiểm tra và tắt server. Chưa xác nhận PostgreSQL 16, kiểm tra bàn phím qua hệ điều hành hoặc nghiệp vụ V2.
 - **Minh chứng:** nhật ký thao tác tại [2026-11-05-independent-v1.md](../ai-evidence/member1_24127014/2026-11-05-independent-v1.md); ảnh prototype trong docs/v1/screenshots/anh là ảnh render tự động. Ảnh hội thoại/Git thật và phần tự đọc, tự kiểm chứng, bài học cá nhân cần Anh bổ sung; chưa có xác nhận thay sinh viên.
 
-## BẢN THÂN TÔI ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ SỬ DỤNG AI?
-1. **Làm chủ kỹ thuật Bảo mật mạng trong Java:** Hiểu sâu bản chất bắt tay TLS (TLS Handshake), cách quản lý chứng chỉ số bằng Java Keystore (`.p12`) thay vì chỉ code Socket truyền văn bản trần (Plaintext) như bài tập cơ bản.
-2. **Nâng cao năng lực Quản trị CSDL PostgreSQL:** Biết cách khai thác tính năng tìm kiếm văn bản toàn phần (Full-Text Search) với `tsvector` và chỉ mục `GIN`, hiểu cách viết câu truy vấn đệ quy cho mạng xã hội bạn bè.
-3. **Tư duy Kiến trúc Hệ thống:** Biết cách tách bạch các tầng cấu hình, tầng bảo mật và tầng truyền thông độc lập theo chuẩn công nghiệp.
+$11. Hiểu thêm vai trò FXML, controller và CSS trong JavaFX.
+2. Biết nhóm trường liên quan, căn khoảng cách và xem bố cục khi resize.
+3. Phân biệt JDK, JavaFX SDK/JAR/native DLL và Maven.
+4. Hiểu thêm khóa/ràng buộc DB, xóa mềm và quan hệ bạn bè/chặn.
+5. Hiểu quy trình branch, PR, review và kiểm chứng trước merge.
+
+Các nội dung này dựa trên lựa chọn L1–L5 Anh đã xác nhận trong hội thoại; không khẳng định đã thành thạo toàn bộ source.
 
 ### Bổ sung 07/11/2026: Rà soát bố cục prototype Anh
 - Người dùng cung cấp ảnh và yêu cầu rà toàn bộ trang, nhóm lại mật khẩu/xác nhận và căn các khung ngay hàng.
@@ -128,3 +99,14 @@ Gemini #001/#002 bên dưới được giữ như ghi chép lịch sử **chưa 
 ### Phản hồi trực tiếp về tỷ lệ đóng góp — 14/11/2026
 - Khi được hỏi về đề xuất của Minh, người dùng trả lời nguyên văn: “Tiến Minh 34 còn lại 33”.
 - Ghi nhận ý kiến Anh: Nguyễn Tiến Minh 34%, Phạm Nhựt Anh 33%, Bùi Nguyễn Đăng Khoa 33%, tổng 100%. Codex cập nhật dữ kiện và phản hồi #27 để Minh/Khoa xác nhận; chưa coi đây là cả ba đã đồng ý, chưa sửa Google Docs hoặc merge PR.
+
+### Bổ sung chốt V1 — ghi nhận 16/11/2026
+- **Công cụ:** OpenAI Codex, Codex Desktop; không suy đoán giờ/model của các lượt cũ.
+- **Yêu cầu:** đồng bộ UI, chốt DB PostgreSQL 16, kiểm tra review/CI và merge khi được đồng ý, bổ sung nhật ký AI.
+- **AI hỗ trợ:** CSS/kích thước cửa sổ, ma trận/luồng màn hình, tài liệu DB, kiểm chứng và đối chiếu approval trước khi merge #71/#72.
+- **Anh trực tiếp xác nhận:** xem/test UI và yêu cầu sửa qua ảnh, duyệt DB và cho phép merge; không nhận các lệnh tự động của AI là thao tác thủ công của Anh.
+- **Kết quả:** dev 3bea9e0, CI Java 21/PostgreSQL 16 đạt. #73/#74 đang chờ review ở lần kiểm tra 16/11.
+- **Prompt, kiểm chứng và giới hạn:** [evidence chốt V1](../ai-evidence/member1_24127014/session-v1-closeout-prompts.md). Không xác nhận báo cáo/ZIP hoặc backend V2 hoàn tất, không dựng chứng cứ Gemini hoặc tự đánh giá cá nhân.
+
+### Kiến thức Anh đã xác nhận trong hội thoại
+Khi được đưa lựa chọn L1–L5, Anh xác nhận đã hiểu thêm: vai trò FXML/controller/CSS; nhóm trường và bố cục khi resize; phân biệt JDK, JavaFX SDK/JAR/native DLL và Maven; khóa/ràng buộc DB, xóa mềm và quan hệ bạn bè/chặn; quy trình branch/PR/review và kiểm chứng trước merge. Đây là ghi nhận lựa chọn trực tiếp của Anh, không phải kết quả vấn đáp hoặc khẳng định đã thành thạo toàn bộ mã nguồn.

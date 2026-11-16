@@ -86,37 +86,32 @@
 
 ### 4.1. Thành viên 1: Phạm Nhựt Anh - MSSV: 24127014 (Nhóm trưởng)
 
-> Cập nhật 14/11: người dùng xác nhận evidence văn bản được chấp nhận. [Chỉ mục evidence Anh](docs/ai-evidence/member1_24127014/README.md) lưu prompt trích chọn, yêu cầu và kết quả theo cách Minh. Gemini #001/#002 cũ chưa có lịch sử gốc để đối chiếu; không dùng prompt Codex mới để xác nhận thay. Tự đánh giá cần Anh kiểm chứng. Theo dõi V1 tại [checklist](docs/v1/v1-finalization-status.md).
+> Cập nhật 14/11: người dùng xác nhận evidence văn bản được chấp nhận. [Chỉ mục evidence Anh](docs/ai-evidence/member1_24127014/README.md) lưu prompt trích chọn, yêu cầu và kết quả theo cách Minh. Hai mục cũ đã được đính chính công cụ thành Codex/ChatGPT theo xác nhận ngày 16/11; chi tiết gốc chưa được xác minh. Tự đánh giá cần Anh kiểm chứng. Theo dõi V1 tại [checklist](docs/v1/v1-finalization-status.md).
 - **Tuyên bố:** **Tuyên bố B (Declaration B) - Sử dụng AI có trách nhiệm và minh bạch**
 - **File nhật ký chi tiết:** [docs/ai-logs/member1_24127014_anh-ai-log.md](docs/ai-logs/member1_24127014_anh-ai-log.md)
 
 #### Bảng tổng hợp các phiên làm việc với AI:
 | Mã phiên | Ngày giờ (ICT) | Công cụ AI | Mục đích sử dụng | Minh chứng |
 | :---: | :---: | :---: | :--- | :--- |
-| **#001** | 2026-10-26 14:00 | Google Gemini Assistant | Tư vấn kiến trúc TCP Socket bảo mật với TLS (SSLServerSocket) | Chưa có lịch sử gốc; [ghi chú đối chiếu](docs/ai-evidence/member1_24127014/README.md) |
-| **#002** | 2026-10-26 14:45 | Google Gemini Assistant | Chuyển đổi mô hình CSDL từ MySQL sang PostgreSQL 16 (SERIAL, Index FTS) | Chưa có lịch sử gốc; [ghi chú đối chiếu](docs/ai-evidence/member1_24127014/README.md) |
+| **#001 — đính chính** | Chưa xác minh ngày/giờ | Codex/ChatGPT (Anh xác nhận; chưa xác minh model) | Hỗ trợ nội dung TLS trong Java; mô tả cũ cần đối chiếu lịch sử gốc | Xem ghi chú đính chính tại chỉ mục evidence |
+| **#002 — đính chính** | Chưa xác minh ngày/giờ | Codex/ChatGPT (Anh xác nhận; chưa xác minh model) | Hỗ trợ nội dung PostgreSQL; mô tả cũ cần đối chiếu lịch sử gốc | Xem ghi chú đính chính tại chỉ mục evidence |
 | **V1 — Codex (trích chọn)** | Lượt cũ chưa có timestamp | Codex Desktop | Repo, JavaFX, DB A, UI và review V1 | [prompt](docs/ai-evidence/member1_24127014/conversation-prompts-undated.md), [task](docs/ai-evidence/member1_24127014/V1-task.md), [result](docs/ai-evidence/member1_24127014/V1-result.md) |
 | **14/11/2026** | Không có giờ/phút từng tin | OpenAI Codex, Codex Desktop | Review/merge được đồng ý, evidence văn bản | [prompt](docs/ai-evidence/member1_24127014/session-2026-11-14-prompts.md), [result](docs/ai-evidence/member1_24127014/V1-result.md) |
 
 
-#### Chi tiết các phiên làm việc tiêu biểu:
-- **Phiên #001 (Thiết lập Socket TCP TLS):** 
-  - *Prompt:* *"Tôi cần thiết lập Socket TCP có mã hóa TLS trong Java 21 bằng SSLServerSocket và SSLSocket sử dụng chứng chỉ tự ký PKCS12 (.p12)..."*
-  - *AI hỗ trợ:* Gợi ý lệnh `keytool` tạo keystore PKCS12 và luồng khởi tạo `KeyStore`, `KeyManagerFactory`, `SSLContext`.
-  - *Sinh viên tự làm & kiểm chứng:* Tự chạy lệnh tạo chứng chỉ vào `src/main/resources/certs/chat_keystore.p12` với mật khẩu riêng, viết `TLSUtil.java` dùng chung kèm cờ Dual-Mode trong `config.properties`, kiểm thử bắt tay TLS qua port `8814`.
-  - *Minh chứng:* `docs/ai-evidence/member1_24127014/screenshot-001-tls-setup.png`
-- **Phiên #002 (PostgreSQL Schema & FTS):**
-  - *Prompt:* *"So sánh cú pháp bảng tin nhắn và chỉ mục tìm kiếm full-text giữa MySQL và PostgreSQL..."*
-  - *AI hỗ trợ:* Hướng dẫn dùng `SERIAL`, `TIMESTAMP WITH TIME ZONE`, hàm `to_tsvector` và chỉ mục `GIN`.
-  - *Sinh viên tự làm & kiểm chứng:* Viết hoàn thiện `script/01_create_database_postgres.sql`, kiểm tra các ràng buộc khóa ngoại `ON DELETE CASCADE`, thiết lập `docker-compose.yml` chạy local.
-  - *Minh chứng:* `docs/ai-evidence/member1_24127014/screenshot-002-postgres-schema.png`
+Đính chính 16/11/2026: Anh xác nhận có dùng AI cho hai nội dung TLS/PostgreSQL cũ nhưng dùng Codex/ChatGPT, không phải Gemini. Tên Gemini trong bản ghi trước là sai; chưa xác định được nguồn ghi nhầm. Chưa có lịch sử gốc để xác minh ngày giờ, model, prompt nguyên văn và từng thao tác tự làm.
 
-#### Bản thân tôi đã nâng cấp được gì nhờ sử dụng AI?
-1. **Làm chủ kỹ thuật Bảo mật mạng trong Java:** Hiểu sâu bản chất bắt tay TLS (TLS Handshake), cách nạp và quản lý chứng chỉ số bằng Java Keystore (`.p12`) thay vì chỉ giao tiếp văn bản trần (Plaintext) như bài tập cơ bản.
-2. **Nâng cao năng lực Quản trị CSDL PostgreSQL:** Biết cách khai thác tính năng tìm kiếm văn bản toàn phần (Full-Text Search) với `tsvector` và chỉ mục `GIN`, hiểu cách viết câu truy vấn đệ quy cho mạng xã hội bạn bè.
-3. **Tư duy Kiến trúc Hệ thống:** Biết cách tách bạch các tầng cấu hình, tầng bảo mật và tầng truyền thông độc lập theo chuẩn công nghiệp.
+$11. Hiểu thêm vai trò FXML, controller và CSS trong JavaFX.
+2. Biết nhóm trường liên quan, căn khoảng cách và xem bố cục khi resize.
+3. Phân biệt JDK, JavaFX SDK/JAR/native DLL và Maven.
+4. Hiểu thêm khóa/ràng buộc DB, xóa mềm và quan hệ bạn bè/chặn.
+5. Hiểu quy trình branch, PR, review và kiểm chứng trước merge.
+
+Các nội dung này dựa trên lựa chọn L1–L5 Anh đã xác nhận trong hội thoại; không khẳng định đã thành thạo toàn bộ source.
 
 ---
+
+- **Bổ sung chốt V1 (16/11/2026):** đồng bộ UI, chốt DB, kiểm chứng và merge #71/#72; [prompt/kết quả và giới hạn](docs/ai-evidence/member1_24127014/session-v1-closeout-prompts.md).
 
 ### 4.2. Thành viên 2: Nguyễn Tiến Minh - MSSV: 24127079
 - **Tuyên bố:** **Tuyên bố B (Declaration B) - Sử dụng AI có trách nhiệm và minh bạch**
@@ -125,8 +120,6 @@
 #### Bảng tổng hợp các phiên làm việc với AI:
 | Mã phiên | Ngày giờ (ICT) | Công cụ AI | Mục đích sử dụng | Minh chứng |
 | :---: | :---: | :---: | :--- | :--- |
-| **#001** | 2026-11-04 21:17–22:07 | Claude Code (Opus 5.5) điều phối + Codex CLI (gpt-6.1-terra, effort high) qua Orca | Làm lại giao diện chat User (#25, #26), review chéo và sửa lỗi | [T1-task](docs/ai-evidence/member2_24127079/T1-task.md), [T1-result](docs/ai-evidence/member2_24127079/T1-result.md), [T2-task](docs/ai-evidence/member2_24127079/T2-task.md), [T2-result](docs/ai-evidence/member2_24127079/T2-result.md), [lịch sử prompt](docs/ai-evidence/member2_24127079/session-2026-11-04-prompts.md) |
-| **#002** | 2026-11-04 22:12 | Claude Code (Opus 5.5) | Hoàn tất CI build check (#31), lập lộ trình học | [lịch sử prompt](docs/ai-evidence/member2_24127079/session-2026-11-04-prompts.md), PR #35 |
 | **#003** | 2026-11-04 21:02–21:13 | Claude Code (Opus 5.5) | Đọc quy định AI của môn, thiết lập quy trình làm việc với AI, xem tiến độ issue | [lịch sử prompt](docs/ai-evidence/member2_24127079/session-2026-11-04-prompts.md) |
 | **#004** | 2026-11-04 23:52–23:57; 2026-11-05 20:42–21:09 | Claude Code (Opus 5.5) | Giải thích lộ trình học, soạn tài liệu học `LEARNING-GUIDE.md`, cập nhật AI log | [LEARNING-GUIDE](docs/ai-evidence/member2_24127079/LEARNING-GUIDE.md), [lịch sử prompt](docs/ai-evidence/member2_24127079/session-2026-11-04-05-prompts.md) |
 | **#005** | 2026-11-07 21:01–21:19 | Claude Code (Opus 5.5) | Đối chiếu tiến độ với đề và kế hoạch họp, xem UI nhánh của Khoa và kiểm tra xung đột | [lịch sử prompt](docs/ai-evidence/member2_24127079/session-2026-11-07-09-prompts.md) |
@@ -140,17 +133,13 @@
 - Prompt, phần AI tạo, phần tự làm và lệnh kiểm chứng của từng phiên ghi đầy đủ trong file nhật ký chi tiết; lịch sử prompt có mốc giờ và spec/kết quả của worker nằm trong `docs/ai-evidence/member2_24127079/`.
 - Quy trình: Claude Code điều phối và viết spec; Codex CLI thực thi qua Orca; mọi kết quả được review diff và chạy lại kiểm tra (biên dịch, SQL trên PostgreSQL 16) trước khi mở PR.
 
-#### Bản thân tôi đã nâng cấp được gì nhờ sử dụng AI?
-1. **Kiến thức kỹ thuật mới đã lĩnh hội được:**
-   - Cách FXML gắn với controller.
-   - Phân biệt `visible` và `managed`.
-   - `PreparedStatement`.
-2. **Kỹ năng đã cải thiện:**
-   - Nêu yêu cầu rõ ràng, cụ thể cho AI.
-   - Review code và kết quả AI tạo ra.
-   - Kiểm tra lại thông tin AI đưa ra trước khi dùng.
-   - Dùng Git/PR an toàn hơn.
-3. **Giá trị thời gian tiết kiệm được:** Phần giao diện chat (#25, #26) nếu tự làm ước mất khoảng 2-3 ngày; làm cùng AI xong trong một buổi tối.
+$11. Hiểu thêm vai trò FXML, controller và CSS trong JavaFX.
+2. Biết nhóm trường liên quan, căn khoảng cách và xem bố cục khi resize.
+3. Phân biệt JDK, JavaFX SDK/JAR/native DLL và Maven.
+4. Hiểu thêm khóa/ràng buộc DB, xóa mềm và quan hệ bạn bè/chặn.
+5. Hiểu quy trình branch, PR, review và kiểm chứng trước merge.
+
+Các nội dung này dựa trên lựa chọn L1–L5 Anh đã xác nhận trong hội thoại; không khẳng định đã thành thạo toàn bộ source.
 
 ---
 
