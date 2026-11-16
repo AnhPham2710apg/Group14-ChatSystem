@@ -440,7 +440,9 @@ public class MainChatController {
     @FXML private void handleCreateGroup() {
         Dialog<ButtonType> dialog = new Dialog<>(); dialog.setTitle("Tạo nhóm"); dialog.setHeaderText("Tạo nhóm trò chuyện · Minh họa");
         TextField name = new TextField(); name.setPromptText("Tên nhóm");
-        ListView<String> members = new ListView<>(FXCollections.observableArrayList("Phạm Nhựt Anh", "Bùi Nguyễn Đăng Khoa", "Phạm Thị Dung")); members.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE); members.setPrefHeight(110);
+        ListView<String> members = new ListView<>(FXCollections.observableArrayList("Phạm Nhựt Anh", "Bùi Nguyễn Đăng Khoa", "Phạm Thị Dung")); members.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+        // Fixed 44px rows: list shows every sample member without scrolling (10 = padding + border).
+        members.setFixedCellSize(44); members.setPrefHeight(members.getItems().size() * 44 + 10);
         // Each row shows a tick box; a plain click toggles that member, no Ctrl needed.
         members.setCellFactory(list -> new ListCell<>() {
             private final CheckBox box = new CheckBox();
@@ -488,6 +490,7 @@ public class MainChatController {
         VBox content = new VBox(8, new Label("Tên nhóm"), name, new Label("Chọn thành viên"), members, encrypted, note); dialog.getDialogPane().setContent(content);
         ButtonType create = new ButtonType("Tạo nhóm", ButtonBar.ButtonData.OK_DONE); dialog.getDialogPane().getButtonTypes().addAll(create, ButtonType.CANCEL);
         Button button = (Button) dialog.getDialogPane().lookupButton(create); button.setDisable(true);
+        dialog.setOnShown(e -> name.requestFocus()); // otherwise focus lands on "Hủy" and typing goes nowhere
         Runnable validate = () -> button.setDisable(name.getText().isBlank() || members.getSelectionModel().isEmpty());
         name.textProperty().addListener((o,a,b) -> validate.run()); members.getSelectionModel().getSelectedItems().addListener((javafx.collections.ListChangeListener<String>) c -> validate.run());
         if (styled(dialog).showAndWait().orElse(ButtonType.CANCEL) == create) { String title = "Nhóm " + name.getText().trim(); if (!conversations.contains(title)) { conversations.add(title); messages.put(title, new ArrayList<>()); encryptedGroups.put(title, encrypted.isSelected()); groupMemberCounts.put(title, members.getSelectionModel().getSelectedItems().size() + 1); } selectAllFilter(); searchField.clear(); applyFilter(); conversationListView.getSelectionModel().select(title); }

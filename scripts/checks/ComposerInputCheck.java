@@ -3,7 +3,7 @@ import javafx.scene.*;
 import javafx.scene.control.*;
 import javafx.scene.input.*;
 import javafx.stage.*;
-/** Regression for #63: only plain Tab takes the suggestion; member rows toggle on primary click and take focus; arrows keep ticks, Space toggles. */
+/** Regression for #63: only plain Tab takes the suggestion; member rows toggle on primary click and take focus; arrows keep ticks, Space toggles; group dialog opens on name and shows all members. */
 public class ComposerInputCheck extends Application {
  private int checks;
  private void check(boolean ok,String message){checks++;if(!ok)throw new AssertionError(message);}
@@ -32,8 +32,9 @@ public class ComposerInputCheck extends Application {
   Platform.runLater(()->{try{
    DialogPane pane=null;for(var w:Window.getWindows())if(w.isShowing()&&w.getScene().getRoot() instanceof DialogPane p){pane=p;break;}
    if(pane==null)throw new AssertionError("group dialog missing");pane.applyCss();pane.layout();
-   var name=(TextField)pane.lookup(".text-field");name.requestFocus();name.setText("Đồ án");pulse();
+   var name=(TextField)pane.lookup(".text-field");check(name.isFocused(),"group dialog did not open on name field: "+pane.getScene().getFocusOwner());name.setText("Đồ án");pulse();
    var members=(ListView<?>)pane.lookup(".list-view");
+   check(members.getHeight()>=members.getItems().size()*members.getFixedCellSize(),"member list needs scrolling: "+members.getHeight());
    var cells=members.lookupAll(".list-cell").stream().map(n->(ListCell<?>)n).filter(c->!c.isEmpty()).sorted(java.util.Comparator.comparingInt(ListCell::getIndex)).toList();
    cells.get(1).fireEvent(press(MouseButton.SECONDARY));pulse();
    check(members.getSelectionModel().isEmpty(),"right-click changed ticks");check(name.isFocused(),"right-click moved focus");
