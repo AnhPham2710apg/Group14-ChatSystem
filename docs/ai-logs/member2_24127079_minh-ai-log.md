@@ -22,6 +22,7 @@
 | **#008** | 2026-11-09 13:55–14:03; 2026-11-11 21:19–22:55 | Claude Code (Opus 5.5) | Cập nhật tiến độ issue/board, review PR #58–#60, phản hồi #53/#50/#45, sửa khung báo cáo #56, chạy thử UI PR #60, ảnh commit #28 | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-09-11-prompts.md), PR #56, #58, #59, #60, #53 |
 | **#009** | 2026-11-11 22:56; 2026-11-12 19:54–20:27; 2026-11-13 12:08–12:29; 2026-11-14 18:36–18:44; 2026-11-15 01:12–01:37 | Claude Code (Opus 5.5) điều phối + Codex CLI (gpt-6.1-terra, effort high) qua Orca | Chạy thử và approve #60, merge #58, sửa ZIP #56, điền phần Minh trong báo cáo Google Docs, review #62/#64, sửa composer #63 theo review | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-11-15-prompts.md), [T6-task](../ai-evidence/member2_24127079/T6-task.md), [T6-result](../ai-evidence/member2_24127079/T6-result.md), PR #56, #58, #60, #62, #63, #64, #65 |
 | **#010** | 2026-11-15 01:49; 2026-11-15 09:42–11:06 | Claude Code (Opus 5.5) | Sửa evidence #66 theo review, sửa viền dòng thành viên (#67), review/approve #64 và #69, review miền C của #68, cập nhật C05 và tỷ lệ đóng góp trên Google Docs | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-15-prompts.md), PR #62, #64, #66, #67, #68, #69 |
+| **#011** | 2026-11-15 11:17–11:43; 2026-11-15 17:02–18:37 | Claude Code (Opus 5.5) | Re-review #64 (request changes rồi approve), đóng #49, merge #69 cho Khoa; review/approve #71 và #72 (kiểm DPI bằng lệnh), đóng #44, sửa C05 (#73), comment #52 | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-15b-prompts.md), PR #64, #69, #71, #72, #73 |
 
 ---
 
@@ -207,6 +208,26 @@
   - Đã kiểm chứng tự động (Claude chạy): `ComposerInputCheck` PASS 19 (fail đúng khi bỏ rule CSS); trên bản ghép #64 + `dev` + #67: `ApplicationFlowCheck` PASS 42, `AdminStatsReviewCheck` PASS; #69: `AdminStatsReviewCheck` PASS, `ApplicationFlowCheck` PASS 42, `SharedUiCheck` PASS 32, ảnh chụp 6 màn ở 1120/900/760 px; #68 trên PostgreSQL 16.15: head `ce2a942` PASS 66, head `5780ac0` PASS 76, thêm participant thiếu `history_visible_from_message_id` bị NOT NULL chặn, truy vấn theo user dùng index.
   - Chưa kiểm chứng: `v1-schema-concurrency.ps1` nguyên bản (máy không có PostgreSQL bản Windows); viền focus #67 ở DPI 150% chỉ xem qua bản ghép.
 - **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-15-prompts.md), PR #62, #64, #66, #67, #68, #69.
+
+---
+
+### Phiên làm việc #011: Re-review #64, merge #69, review #71/#72, sửa C05 (#73)
+- **Thời gian truy cập:** 2026-11-15 11:17–11:43; 2026-11-15 17:02–18:37 (giờ Việt Nam; mốc giờ lấy từ transcript).
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5 (CLI trên Windows, có dùng `gh` CLI, Docker `postgres:16-alpine`, Maven 3.9.16). Không giao worker Codex trong phiên này. Phần 17:02–18:37 Minh điều khiển từ xa qua điện thoại.
+- **Mục đích sử dụng:** Re-review #64 (request changes rồi approve), đóng #49, merge #69 cho Khoa; review/approve #71 và #72 (kiểm DPI bằng lệnh), đóng #44, sửa C05 (#73), comment #52.
+- **Câu prompt đã dùng:** 17 prompt/trả lời trong [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-15b-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Review request changes #64 (`a523305`): listener chọn dòng của bảng cũ ghi đè `selectedUsername`, kèm đề xuất một điều kiện; sau khi Anh sửa (`5080cd8`) thì approve.
+  - Đóng #49; merge #69 vào `dev` (`53affb1`) kèm comment kết quả check; đóng #44 kèm comment.
+  - Review approve #71 (2 góp ý tài liệu) và #72 (2 góp ý C05).
+  - PR #73 (`fix/c05-dialog-focus`, commit `e4a7bc4`): `MainChatController.handleCreateGroup()` đưa focus vào ô tên nhóm (`setOnShown`), cố định dòng 44px và chiều cao danh sách theo số thành viên; thêm 2 kiểm tra vào `ComposerInputCheck`.
+  - Comment tiến độ phần Minh trên #52; mục #011 này và file lịch sử prompt.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh quyết định: request changes rồi approve #64, đóng #49 và #44, merge #69, approve #71 và #72, sửa C05 trong PR riêng, comment #52.
+  - Minh yêu cầu kiểm chứng bằng lệnh thay cho kiểm tra tay vì đang điều khiển từ điện thoại.
+  - Đã kiểm chứng tự động (Claude chạy): `AdminAccountReviewCheck` fail 3/3 trên `a523305`, PASS 16 ×3 trên `5080cd8`; bản ghép `dev` + #69 PASS cả 6 check (16, 42, AdminStats, 32, 19, 574). #71: `git archive` chạy trên PostgreSQL 16.15, DDL/seed/check exit 0, PASS 76. #72: `mvn -o clean verify` thành công, 7 check PASS (19, 32, 42, 16, AdminStats, 7, 574); giả lập DPI bằng `-Dglass.win.uiScale` 1.0–2.0, cửa sổ tài khoản và chat nằm trọn vùng làm việc. Ghép `dev` + #71 + #72 không xung đột. #73: check mới FAIL trên code cũ, PASS 21 trên bản sửa (cả `dev` và ghép #72), 6 check còn lại PASS.
+  - Chưa kiểm chứng: DPI thật của Windows (chỉ giả lập bằng `glass.win.uiScale`); bàn phím thật trên #73.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-15b-prompts.md), PR #64, #69, #71, #72, #73.
 
 ---
 
