@@ -23,6 +23,7 @@
 | **#009** | 2026-11-11 22:56; 2026-11-12 19:54–20:27; 2026-11-13 12:08–12:29; 2026-11-14 18:36–18:44; 2026-11-15 01:12–01:37 | Claude Code (Opus 5.5) điều phối + Codex CLI (gpt-6.1-terra, effort high) qua Orca | Chạy thử và approve #60, merge #58, sửa ZIP #56, điền phần Minh trong báo cáo Google Docs, review #62/#64, sửa composer #63 theo review | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-11-15-prompts.md), [T6-task](../ai-evidence/member2_24127079/T6-task.md), [T6-result](../ai-evidence/member2_24127079/T6-result.md), PR #56, #58, #60, #62, #63, #64, #65 |
 | **#010** | 2026-11-15 01:49; 2026-11-15 09:42–11:06 | Claude Code (Opus 5.5) | Sửa evidence #66 theo review, sửa viền dòng thành viên (#67), review/approve #64 và #69, review miền C của #68, cập nhật C05 và tỷ lệ đóng góp trên Google Docs | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-15-prompts.md), PR #62, #64, #66, #67, #68, #69 |
 | **#011** | 2026-11-15 11:17–11:43; 2026-11-15 17:02–18:37 | Claude Code (Opus 5.5) | Re-review #64 (request changes rồi approve), đóng #49, merge #69 cho Khoa; review/approve #71 và #72 (kiểm DPI bằng lệnh), đóng #44, sửa C05 (#73), comment #52 | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-15b-prompts.md), PR #64, #69, #71, #72, #73 |
+| **#012** | 2026-11-15 18:42–19:09; 2026-11-16 00:32–01:54; 2026-11-16 13:28–13:45 | Claude Code (Opus 5.5) | Script và lần chạy bằng chứng PostgreSQL 16 (#52), comment #52, nhắc Anh review #73/#74, tick checklist issue, định dạng báo cáo V1 trên Google Docs, chụp bổ sung ảnh màn hình miền C, review #75 | [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-15c-16-prompts.md), issue #52, PR #73, #74, #75 |
 
 ---
 
@@ -228,6 +229,26 @@
   - Đã kiểm chứng tự động (Claude chạy): `AdminAccountReviewCheck` fail 3/3 trên `a523305`, PASS 16 ×3 trên `5080cd8`; bản ghép `dev` + #69 PASS cả 6 check (16, 42, AdminStats, 32, 19, 574). #71: `git archive` chạy trên PostgreSQL 16.15, DDL/seed/check exit 0, PASS 76. #72: `mvn -o clean verify` thành công, 7 check PASS (19, 32, 42, 16, AdminStats, 7, 574); giả lập DPI bằng `-Dglass.win.uiScale` 1.0–2.0, cửa sổ tài khoản và chat nằm trọn vùng làm việc. Ghép `dev` + #71 + #72 không xung đột. #73: check mới FAIL trên code cũ, PASS 21 trên bản sửa (cả `dev` và ghép #72), 6 check còn lại PASS.
   - Chưa kiểm chứng: DPI thật của Windows (chỉ giả lập bằng `glass.win.uiScale`); bàn phím thật trên #73.
 - **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-15b-prompts.md), PR #64, #69, #71, #72, #73.
+
+### Phiên làm việc #012: Bằng chứng PostgreSQL 16 (#52), tick checklist, định dạng báo cáo V1, review #75
+- **Thời gian truy cập:** 2026-11-15 18:42–19:09; 2026-11-16 00:32–01:54; 2026-11-16 13:28–13:45 (giờ Việt Nam; mốc giờ lấy từ transcript).
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5 (CLI trên Windows, có dùng `gh` CLI, Docker `postgres:16-alpine`, connector Google Docs/Drive của claude.ai). Không giao worker Codex trong phiên này. Một phần phiên Minh điều khiển từ xa qua điện thoại.
+- **Mục đích sử dụng:** Chạy bằng chứng PostgreSQL 16 cho #52, cập nhật tiến độ trên issue, định dạng báo cáo V1 trên Google Docs, chụp bổ sung ảnh màn hình miền C cho báo cáo, review PR #75 của Anh.
+- **Câu prompt đã dùng:** 35 prompt trong [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-15c-16-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Script `scripts/pg16-evidence.sh` (Claude viết; chỉ giữ ở máy Minh, không commit theo quyết định của Minh): lấy `origin/dev` bằng `git archive`, chạy DDL, dữ liệu mẫu và `v1-schema-check.sql` trên container `postgres:16-alpine` tạm rồi in kết quả.
+  - Kiểm tra lại file evidence #010 khi Minh yêu cầu sửa "4 dòng lặp": không có dòng lặp (Claude báo nhầm ở lượt trước), nên không mở PR.
+  - Comment tiến độ trên #52; comment nhờ Anh review #73 và #74; tick các mục checklist đã có bằng chứng trên #52, #20, #19, #45, #47 và các issue con đã xong (#21–#24, #48, #50, #51).
+  - Báo cáo V1 trên Google Docs (Minh yêu cầu định dạng; nội dung do các thành viên tự điền): trang bìa kiểu HCMUS, độ rộng và font bảng, font Times New Roman 13 kết hợp Be Vietnam Pro cho tiêu đề, nền tiêu đề; sửa mục 4 cho khớp DDL cuối (trạng thái chốt #50/#68/#52, tên cột vào lại nhóm, link contract sang `dev`); tách ảnh ra Phụ lục B (42 chú thích, liên kết từ mục 5) và Phụ lục A; đổi tên file ảnh theo mã hình; chỉnh kích thước ảnh; gán mã tiêu đề cho mục lục, ngắt section để trang 1 bắt đầu từ "1. Thông tin nhóm", chân trang căn phải; sửa số commit của Minh từ 16 thành 32 (không tính merge, theo `git rev-list` trên `dev` ngày 16/11).
+  - Ảnh báo cáo C02b, C03b, C03c, C04c (chụp từ mã `dev` `3bea9e0`) và C05 (chụp lại từ `dev` `8228b13` sau khi #73 merge) do Claude chụp bằng harness JavaFX tạm, làm theo cách của `scripts/checks/ChatThemeCapture.java`; harness không commit.
+  - Bản nháp review #75 (request changes: mục 4.2 của Minh trong README bị thay bằng nội dung của Anh, ký tự `$1` sót lại từ regex, đề nghị giữ log Gemini cũ và thêm đính chính). Chưa đăng.
+  - Mục #012 này và file lịch sử prompt.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh tự chạy script #52 trên máy và tự chụp ảnh terminal (`[Image #5]` trong lịch sử prompt); Minh quyết định không commit script, đồng ý đăng comment #52 và nhắn Anh review.
+  - Minh tự điền nội dung báo cáo trước khi nhờ định dạng; Minh chọn bố cục phụ lục ảnh, font và kích thước ảnh.
+  - Đã kiểm chứng tự động (Claude chạy): PostgreSQL 16.15, DDL/dữ liệu mẫu/check exit 0, 12 bảng, PASS 76; xuất PDF báo cáo và xem lại trang để kiểm tra bố cục và độ nét ảnh (ảnh nhúng giữ 1120px gốc); đọc lại tài liệu sau mỗi lần sửa.
+  - Chưa kiểm chứng: số trang trong mục lục (API Google Docs không làm mới được, Minh bấm ↻ tay); số trang ở chân trang (API không chèn được, Minh chèn tay).
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-15c-16-prompts.md), issue #52, PR #73, #74, #75.
 
 ---
 
