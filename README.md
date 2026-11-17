@@ -86,11 +86,25 @@
 
 ### 4.1. Thành viên 1: Phạm Nhựt Anh — MSSV 24127014
 
-- **Tuyên bố B:** có dùng OpenAI Codex/ChatGPT. Đính chính tên Gemini trong hai ghi chép cũ theo xác nhận của Anh ngày 16/11; chưa xác minh model, giờ và transcript gốc của hai mục đó.
-- **Nhật ký:** [member1_24127014_anh-ai-log.md](docs/ai-logs/member1_24127014_anh-ai-log.md).
-- **Evidence:** [chỉ mục](docs/ai-evidence/member1_24127014/README.md), [prompt/kết quả chốt V1](docs/ai-evidence/member1_24127014/session-v1-closeout-prompts.md).
-- **Phạm vi hỗ trợ:** JavaFX/FXML/CSS phần A và đồng bộ UI, thiết kế DB miền A và tích hợp, kiểm chứng tự động, review PR, ma trận màn hình và tài liệu báo cáo. Prompt trích chọn khác với transcript đầy đủ; kết quả do AI chạy được phân biệt với thao tác Anh trực tiếp làm.
-- **Kiến thức Anh xác nhận:** FXML/controller/CSS; bố cục và resize; JDK/JavaFX/Maven; ràng buộc DB và xóa mềm; branch/PR/review. Không gán khả năng làm chủ TLS/FTS từ bản ghi cũ chưa xác minh.
+**Tuyên bố B:** Có dùng Codex/ChatGPT; Codex Desktop cho công việc V1. Model/giờ cũ chưa có nguồn được ghi là chưa xác minh. Hai chuyên đề TLS/PostgreSQL trước đây ghi nhầm Gemini đã đính chính, giữ bản gốc trong lịch sử.
+
+Nhật ký [member1](docs/ai-logs/member1_24127014_anh-ai-log.md) tổ chức #001–#011 theo nhóm công việc hồi cứu; [chỉ mục evidence](docs/ai-evidence/member1_24127014/README.md), [kết quả hiện hành](docs/ai-evidence/member1_24127014/v1-closeout-result.md), [tự ôn](docs/ai-evidence/member1_24127014/LEARNING-GUIDE.md).
+
+| Mã | Giai đoạn/chuyên đề | Thời gian | Evidence |
+|---|---|---|---|
+| #001 | Chuyên đề TLS cũ | Chưa xác minh ngày/giờ | [session-v1-closeout-prompts.md](docs/ai-evidence/member1_24127014/session-v1-closeout-prompts.md) |
+| #002 | Chuyên đề PostgreSQL cũ | Chưa xác minh ngày/giờ | [session-v1-closeout-prompts.md](docs/ai-evidence/member1_24127014/session-v1-closeout-prompts.md) |
+| #003 | Tài liệu, phân công và CI | 31/10/2026 theo bản ghi cũ; giờ/model chưa đối chiếu gốc | [conversation-prompts-undated.md](docs/ai-evidence/member1_24127014/conversation-prompts-undated.md) |
+| #004 | Checkpoint phần A và JavaFX | 05/11/2026 theo tài liệu thao tác; thiếu giờ từng tin | [2026-11-05-independent-v1.md](docs/ai-evidence/member1_24127014/2026-11-05-independent-v1.md) |
+| #005 | Rà bố cục và responsive | 07/11/2026 theo nhật ký; thiếu giờ từng tin | [conversation-prompts-undated.md](docs/ai-evidence/member1_24127014/conversation-prompts-undated.md) |
+| #006 | Đồng bộ UI ba miền | 11–12/11/2026 theo nhật ký; thiếu giờ từng tin | [conversation-prompts-undated.md](docs/ai-evidence/member1_24127014/conversation-prompts-undated.md) |
+| #007 | Review, evidence và luồng ứng dụng | 14/11/2026 theo file evidence; thiếu giờ từng tin | [session-2026-11-14-prompts.md](docs/ai-evidence/member1_24127014/session-2026-11-14-prompts.md) |
+| #008 | Chốt DB và hoàn thiện UI | 15/11/2026 theo biên bản/kiểm chứng; không có giờ chat đầy đủ | [db68-rereview-2026-11-15.md](docs/ai-evidence/member1_24127014/db68-rereview-2026-11-15.md) |
+| #009 | Kiểm repo, review Minh và đính chính AI | 16/11/2026 theo bản ghi closeout; thiếu giờ từng tin | [session-v1-closeout-prompts.md](docs/ai-evidence/member1_24127014/session-v1-closeout-prompts.md) |
+| #010 | Gallery, báo cáo và sửa package | 17/11/2026 theo phiên hiện tại; thiếu giờ từng tin | [session-2026-11-17-prompts.md](docs/ai-evidence/member1_24127014/session-2026-11-17-prompts.md) |
+| #011 | Rà toàn bộ hồ sơ theo mẫu Minh | 17/11/2026 theo phiên hiện tại; không có giờ/phút tin nhắn | [session-2026-11-17-prompts.md](docs/ai-evidence/member1_24127014/session-2026-11-17-prompts.md) |
+
+Anh đã xác nhận đọc/test UI và kiến thức FXML/controller/CSS, responsive, JDK/JavaFX/Maven, DB và quy trình PR; không nhận lệnh tự động hoặc native test của reviewer là Anh tự làm. Evidence có nhãn trích chọn/tổng hợp, chưa phải full transcript.
 
 <details>
 <summary>Ghi chép README trước đính chính — giữ nguyên để đối chiếu, không dùng làm khai báo hiện hành</summary>

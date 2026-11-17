@@ -18,3 +18,6 @@ Baseline ứng dụng dev 8228b13 (đã merge #71–#74). Gallery trong PR này 
 3. Review PR hợp nhất và thao tác native gallery mới chưa được thành viên xác nhận; kiểm tra tự động không thay chữ ký hoặc trải nghiệm thủ công. Chưa merge/main/tag hoặc đóng task phát hành thay nhóm.
 
 Các mục trên là đầu việc giao nộp còn thiếu, không phải quyết định nghiệp vụ DB/UI đang chờ chốt. Các nguồn Anh cần dán đã hoàn chỉnh; không cần đợi backend V2.
+
+## Rà hồ sơ theo Minh
+Nhật ký đã tổ chức theo nhóm phiên #001–#011 với evidence/nguồn, giữ lịch sử và đính chính; xem [đối chiếu toàn bộ phần Anh](anh-evidence-audit.md). Các nhóm phiên không phải full transcript hay mã phiên CLI.

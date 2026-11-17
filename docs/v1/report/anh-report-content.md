@@ -91,7 +91,7 @@ Tuyên bố: B — Có sử dụng AI.
 
 1. Công cụ, phiên bản, nền tảng: OpenAI Codex/ChatGPT trên môi trường desktop. Model và phiên bản của các lượt cũ chưa đủ dữ kiện để xác minh.
 
-2. Thời gian: Các lượt làm việc V1 được ghi trong nhật ký cá nhân và evidence; một số lượt không có giờ/phút trong lịch sử hiện có. Ghi rõ thời gian khi có nguồn, không suy từ thời gian commit.
+2. Thời gian: Nhật ký tổng hợp các nhóm công việc V1 được ghi nhận từ 31/10 đến 17/11/2026; hai chuyên đề TLS/PostgreSQL cũ chưa xác minh ngày truy cập. Mốc ngày của từng nhóm phiên được dẫn tại nhật ký; các lượt thiếu giờ/phút được ghi rõ.
 
 3. Prompt: Yêu cầu tiêu biểu gồm đọc repo và phân công V1, xây dựng và điều chỉnh JavaFX, đồng bộ UI, rà thiết kế DB, review PR và kiểm chứng trước merge. Prompt trích chọn được lưu trong docs/ai-evidence/member1_24127014/; không trình bày là toàn bộ transcript.
 
@@ -101,7 +101,7 @@ Tuyên bố: B — Có sử dụng AI.
 
 6. Nội dung tự thực hiện và kiểm chứng: Anh xem giao diện, phản hồi bố cục qua ảnh và yêu cầu điều chỉnh; trực tiếp mở/chuyển màn hình, thử nhập liệu, lưu/hủy, thay đổi kích thước và luồng chat–bạn bè/hồ sơ. Anh đọc controller, CSS và thiết kế/SQL miền A, tham gia chốt DB và quyết định review/merge. Các lệnh kiểm chứng tự động do trợ lý chạy được ghi riêng trong evidence; không nhận là lệnh Anh tự chạy.
 
-7. Lịch sử tương ứng: docs/ai-logs/member1_24127014_anh-ai-log.md và docs/ai-evidence/member1_24127014/. Prompt và kết quả được đánh dấu trích chọn/tổng hợp; chi tiết hai mục TLS/PostgreSQL cũ chưa có lịch sử gốc để đối chiếu.
+7. Lịch sử tương ứng: docs/ai-logs/member1_24127014_anh-ai-log.md và docs/ai-evidence/member1_24127014/. Nhật ký tổ chức theo các nhóm phiên #001–#011 và có chỉ mục evidence tương ứng; đây là trích chọn/tổng hợp hồi cứu, không phải export toàn bộ hội thoại. Chi tiết gốc hai mục TLS/PostgreSQL cũ chưa được đối chiếu.
 
 Kiến thức đã xác nhận: vai trò FXML/controller/CSS; bố cục và resize; JDK, JavaFX SDK/JAR/native DLL và Maven; ràng buộc DB, xóa mềm, quan hệ bạn bè/chặn; quy trình branch, PR và review.
 

@@ -1,29 +1,20 @@
-# Minh chứng sử dụng AI — Phạm Nhựt Anh, 24127014
+# Evidence AI của Phạm Nhựt Anh — 24127014
 
-Ngày 14/11/2026, người dùng xác nhận evidence văn bản được chấp nhận và yêu cầu lưu tương tự Minh. Markdown là văn bản đọc được trên GitHub; ảnh chat không phải điều kiện bắt buộc. Đây không phải trích dẫn thông báo riêng của giảng viên.
+Nhật ký hiện hành: [member1](../../ai-logs/member1_24127014_anh-ai-log.md). Công cụ cũ được đính chính Codex/ChatGPT theo xác nhận Anh; không phải Gemini. Các ghi chú cũ trong evidence lịch sử giữ nguyên để đối chiếu, không thay đính chính hiện hành.
 
-| File | Nội dung | Nguồn / giới hạn |
-|---|---|---|
-| [conversation-prompts-undated.md](conversation-prompts-undated.md) | 27 prompt nguyên văn được trích chọn | Hội thoại đang có; thiếu timestamp, không tự gán ngày giờ hoặc gọi là toàn bộ transcript |
-| [session-2026-11-14-prompts.md](session-2026-11-14-prompts.md) | Prompt 14/11 và phạm vi xác nhận | Có ngày theo ứng dụng, không có giờ/phút từng tin |
-| [V1-task.md](V1-task.md) | Tổng hợp yêu cầu công việc | Codex tổng hợp từ prompt, không phải nguyên văn spec gốc |
-| [V1-result.md](V1-result.md) | Kết quả, commit/PR, kiểm chứng | Tách Codex thực hiện, Minh báo kết quả, người dùng quyết định |
-| [pr63-review-result.md](pr63-review-result.md) | Review độc lập sửa chat của Minh | Build/runner đạt nhưng Shift+Tab và focus thành viên còn lỗi; request changes trên head 3ca4b86 |
-| [2026-11-05-independent-v1.md](2026-11-05-independent-v1.md) | Ghi chép thao tác trợ lý checkpoint cũ | Tài liệu lịch sử, giữ giới hạn tại thời điểm ghi |
+| File | Vai trò |
+|---|---|
+| [2026-11-05-independent-v1.md](2026-11-05-independent-v1.md) | Evidence lịch sử tại mốc trong file; không phải transcript đầy đủ |
+| [application-flow-2026-11-14.md](application-flow-2026-11-14.md) | Evidence lịch sử tại mốc trong file; không phải transcript đầy đủ |
+| [conversation-prompts-undated.md](conversation-prompts-undated.md) | Prompt cũ trích chọn, chưa xác định ngày/giờ |
+| [db68-rereview-2026-11-15.md](db68-rereview-2026-11-15.md) | Evidence lịch sử tại mốc trong file; không phải transcript đầy đủ |
+| [LEARNING-GUIDE.md](LEARNING-GUIDE.md) | Tài liệu tự ôn, chưa xác nhận đã học xong |
+| [pr63-review-result.md](pr63-review-result.md) | Evidence lịch sử tại mốc trong file; không phải transcript đầy đủ |
+| [session-2026-11-14-prompts.md](session-2026-11-14-prompts.md) | Evidence lịch sử tại mốc trong file; không phải transcript đầy đủ |
+| [session-2026-11-17-prompts.md](session-2026-11-17-prompts.md) | Prompt 17/11 trích chọn, không có giờ từng tin |
+| [session-v1-closeout-prompts.md](session-v1-closeout-prompts.md) | Prompt/kết quả chốt UI/DB và đính chính |
+| [v1-closeout-result.md](v1-closeout-result.md) | Kết quả hiện hành, phân biệt với kết quả lịch sử |
+| [V1-result.md](V1-result.md) | Kết quả tại mốc 14/11, không phải trạng thái cuối |
+| [V1-task.md](V1-task.md) | Yêu cầu tổng hợp lịch sử |
 
-Nhật ký tổng hợp: [member1_24127014_anh-ai-log.md](../../ai-logs/member1_24127014_anh-ai-log.md). README gốc liên kết các tài liệu này để đi kèm ZIP.
-
-## Quy ước đọc và bổ sung
-
-- Ghi nhãn nguyên văn/trích chọn/tóm tắt. File prompt không chứa toàn bộ phản hồi/tool output; không giả là export đầy đủ.
-- Không lấy giờ commit làm giờ chat; không khẳng định model chưa xác minh; không chép mã đăng nhập/thông tin xác thực.
-- Test có phạm vi/commit và người thực hiện; snapshot UI hoặc fixture TEST ONLY không phải ảnh hội thoại gốc hay gói nộp cuối.
-- Anh đọc và bổ sung phần tự học/tự chỉnh/kiểm chứng đúng thực tế; trợ lý không xác nhận thay trải nghiệm hoặc tỷ lệ đóng góp.
-
-## Các phiên cũ còn cần đối chiếu
-
-Đính chính 16/11/2026: Anh xác nhận có dùng AI cho hai nội dung TLS/PostgreSQL cũ nhưng dùng Codex/ChatGPT, không phải Gemini. Tên Gemini trong bản ghi trước là sai; chưa xác định được nguồn ghi nhầm. Chưa có lịch sử gốc để xác minh ngày giờ, model, prompt nguyên văn và từng thao tác tự làm.
-
-Ảnh lịch sử commit #28 vẫn lưu ở docs/v1/git-commits/anh; đó là loại minh chứng riêng.
-
-- [Evidence chốt V1 (ghi nhận 16/11/2026)](session-v1-closeout-prompts.md): prompt trích chọn, kết quả UI/DB/review và phần Anh xác nhận.
+Evidence văn bản được Anh xác nhận chấp nhận; ảnh chat không bắt buộc. Không dùng ảnh UI để thay ảnh hội thoại, không dựng timestamp/model. Ảnh lịch sử commit #28 là đầu việc riêng. Chỉ có trích chọn và kết quả tổng hợp, chưa đủ nguồn để khẳng định lưu mọi tương tác.
