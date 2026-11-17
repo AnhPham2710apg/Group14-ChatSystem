@@ -18,9 +18,9 @@ GitHub: https://github.com/AnhPham2710apg
 
 #27 — Anh: Đối chiếu ma trận màn hình và nguồn ảnh, tổng hợp dữ kiện phần A, phối hợp chốt nội dung cơ sở dữ liệu và chuẩn bị nội dung báo cáo. PR #59, #62, #71, #72.
 
-#28 — Anh: Chuẩn bị dữ liệu lịch sử commit cá nhân để đối chiếu đóng góp Git.
+#28 — Anh: Cung cấp hai ảnh chụp lịch sử Git, đối chiếu đủ 53 commit không merge trên dev 8228b13; lưu tại docs/v1/git-commits/anh/.
 
-#29 — Anh: Tổng hợp việc sử dụng Codex/ChatGPT, prompt trích chọn, kết quả và giới hạn kiểm chứng trong nhật ký cá nhân; bổ sung đính chính tên công cụ cũ tại PR #75. 
+#29 — Anh: Tổng hợp việc sử dụng Codex/ChatGPT, prompt trích chọn, kết quả và giới hạn kiểm chứng trong nhật ký cá nhân; bổ sung đính chính tên công cụ cũ tại PR #78 (thay thế #75). 
 
 #30 — Anh: Review và kiểm chứng cấu trúc gói nộp, đường dẫn trong ZIP và khả năng từ chối khi thiếu hồ sơ; phối hợp chuẩn bị bằng chứng V1. PR #58, #56. 
 

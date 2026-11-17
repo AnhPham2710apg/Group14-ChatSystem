@@ -13,3 +13,5 @@ Nguồn: tin nhắn Anh trong hội thoại Codex hiện tại, ngày theo môi 
 Kết quả: gallery/shared view, đổi package AdminUsersView, cập nhật nội dung/DOCX, review PDF và tổ chức lại hồ sơ theo từng nhóm phiên. Phần AI tạo, phần Anh xác nhận và kiểm chứng xem [kết quả hiện hành](v1-closeout-result.md) và nhật ký #010/#011. Không nhận đã có native acceptance của gallery mới.
 
 Bổ sung: Anh yêu cầu mở terminal để chụp lịch sử, sau đó gửi hai ảnh và nhắn “đây nhé”. Codex sao chép nguyên ảnh, kiểm SHA256 và đối chiếu đủ 53 commit. Nguồn: docs/v1/git-commits/anh/README.md. Không nhận là trợ lý đã chụp thay Anh.
+
+Đối chiếu trước giao review: Anh hỏi các thay đổi đã lên PR đầy đủ chưa và báo cáo có thể chốt nội dung sau merge #78 không. Codex kiểm HEAD local/remote khớp, CI Java21/PostgreSQL16 PASS; đối chiếu PDF61 trang và viết report/anh-report-final-check.md. Nội dung phần Anh đủ review, còn lỗi mục lục/email/ô Khoa/nguồn DB/chú thích cần sửa trên bản Google Docs/PDF thực tế.
