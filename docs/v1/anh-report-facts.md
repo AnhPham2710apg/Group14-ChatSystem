@@ -1,3 +1,9 @@
+# Dữ kiện báo cáo phần Anh — nguồn hiện hành
+
+Nội dung hoàn chỉnh để dán: [report/anh-report-content.md](report/anh-report-content.md). Quyết định và việc giao nộp còn thiếu: [anh-v1-handoff.md](anh-v1-handoff.md). Các trạng thái chờ bên dưới là lịch sử đã được thay thế bởi tài liệu bàn giao.
+
+<details><summary>Dữ kiện lịch sử trước bản bàn giao</summary>
+
 # Dữ kiện phần Anh để viết báo cáo V1 — #27
 
 14/11/2026. Đối chiếu dev `41fe4dd`, UI chung #60 `7e1f94b`; tài liệu #62 chưa merge. Đây là ghi chú dữ kiện để Anh tự viết và xác nhận phần đóng góp theo #27, không phải lời tự đánh giá hoặc tỷ lệ đóng góp đã được xác nhận. Các màn hình là prototype; chưa có xác thực/DB/socket/email thật. Chưa đọc hoặc sửa Google Docs riêng của nhóm; thông tin Minh đã điền chỉ được ghi nhận từ comment #27.
@@ -63,3 +69,5 @@ Nguồn code A hiện tại: `src/main/java/com/group14/preview/anh/AnhPreviewCo
 ## Cập nhật review ngày 15/11/2026
 
 Minh approve phần C của #62 và xác nhận luồng User/chat ở #64; còn thử tay và review Admin/B. #65 làm rõ mốc đọc/giao, đã được Anh review approve; CHECK đã tồn tại, không phải DDL mới. #66 đã request changes vì hai dòng prompt cuối lặp/ngắt nội dung cần đối chiếu transcript. Các trạng thái trên không thay nghiệm thu V1 hoặc quyền merge của chủ repo. Bản Word phần Anh lưu local đã có 17 ảnh luồng #64 tại b0b6a68; sau thay đổi UI/merge cuối cần cập nhật lại ảnh theo đúng commit, không tự gọi bản hiện tại là báo cáo nhóm đã chốt.
+
+</details>

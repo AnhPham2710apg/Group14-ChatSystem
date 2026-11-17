@@ -1,3 +1,7 @@
+# Mốc bàn giao hiện hành 17/11/2026
+
+DB đã chốt theo #71; UI ứng dụng đã merge #72/#73. Nội dung phần Anh và gallery dùng chung view được bàn giao tại [anh-v1-handoff.md](anh-v1-handoff.md). Việc thiếu thật sự là ảnh Git Anh/Khoa, ghép Google Docs, review PR và ZIP cuối; không mở lại quyết định nghiệp vụ đã chốt. Các trạng thái ngày 15/11 phía dưới là lịch sử theo mốc.
+
 # Cửa hoàn thành V1 — cập nhật 15/11/2026
 
 ## Hiện trạng hiện hành — 15/11/2026, dev `53affb1`

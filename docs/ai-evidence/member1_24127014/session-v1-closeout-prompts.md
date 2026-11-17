@@ -36,3 +36,7 @@ Hai mục TLS/PostgreSQL #001/#002 dùng Codex/ChatGPT theo xác nhận của An
 ## Yêu cầu hoàn thiện hồ sơ
 Prompt: “clean và tổng hợp lại để tạo PR bổ sung nhật ký AI đi, sau đó review PR của Minh luôn, và merge nếu approve”
 AI dọn các ghi chú trung gian thành đính chính cuối nhất quán, cập nhật README/nhật ký/chỉ mục. Việc review #73/#74 được thực hiện riêng; trạng thái trong mục kiểm tra repo phía trên là mốc trước review.
+
+## Bổ sung 17/11/2026 — báo cáo và PR hợp nhất
+Prompt người dùng yêu cầu đồng bộ cách đặt tên, viết lại nội dung chèn báo cáo, xử lý các mục chưa chốt khi đã đủ dữ kiện và tạo PR cuối.
+Codex soạn report/anh-report-content.md, ánh xạ ảnh DOCX theo SHA256, sửa request changes #75 và tổng hợp gallery vào bản bàn giao. Những phần thiếu thật sự (ảnh Git Anh/Khoa, ghép báo cáo cuối, ZIP) được nêu tách khỏi nội dung để dán, không ghi giả hoàn thành. git log của Anh được xuất thành txt để đối chiếu; không phải ảnh chụp Git.
