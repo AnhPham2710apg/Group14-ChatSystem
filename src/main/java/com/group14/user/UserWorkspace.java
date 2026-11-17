@@ -12,6 +12,8 @@ public final class UserWorkspace {
  private final Parent social;
  private final MainChatController controller;
  private final Runnable logout;
+ private PreviewPage currentAccountPage;
+ public PreviewPage currentAccountPage(){return currentAccountPage;}
  private AccountFormController.FormData account = new AccountFormController.FormData("minh.nguyen","Nguyễn Tiến Minh","minh@example.test","TP. Hồ Chí Minh",java.time.LocalDate.of(2005,6,15),"Khác / không cung cấp");
  public UserWorkspace() throws java.io.IOException { this(null); }
  public UserWorkspace(Runnable logout) throws java.io.IOException {
@@ -48,8 +50,11 @@ public final class UserWorkspace {
  private void setRailActive(String destination){
   root.lookupAll(".rail-button").forEach(node->{node.getStyleClass().remove("rail-active");if(destination.equals(node.getAccessibleText()))node.getStyleClass().add("rail-active");});
  }
- public void showChat(){setRailActive("Tin nhắn");sidebar.setVisible(true);sidebar.setManaged(true);root.setCenter(chat);root.setRight(details);controller.fitPreviewWidth(root.getScene()==null ? 0 : root.getScene().getWidth());}
- private void showAccount(PreviewPage page){
+ public void showChat(){currentAccountPage=null;setRailActive("Tin nhắn");sidebar.setVisible(true);sidebar.setManaged(true);root.setCenter(chat);root.setRight(details);controller.fitPreviewWidth(root.getScene()==null ? 0 : root.getScene().getWidth());}
+ /** Opens the shared account view from navigation or the design gallery. */
+ public void showAccount(PreviewPage page){
+  if(page!=PreviewPage.PROFILE && page!=PreviewPage.CHANGE_PASSWORD) throw new IllegalArgumentException("Not a user account page");
+  currentAccountPage=page;
   try{
    Label feedback=new Label("Dữ liệu tài khoản minh họa");feedback.setWrapText(true);
    Parent[] holder=new Parent[1];

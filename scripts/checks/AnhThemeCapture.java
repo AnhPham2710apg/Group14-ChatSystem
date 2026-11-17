@@ -36,9 +36,12 @@ public final class AnhThemeCapture extends Application {
             controller.showPage(PAGES[i], "Có dữ liệu"); save(root, out, NAMES[i]);
         }
         controller.showPage(PreviewPage.USER_LOCK, "Có dữ liệu");
-        root.lookupAll(".combo-box").stream().filter(ComboBox.class::isInstance).map(ComboBox.class::cast)
-            .filter(box -> "Trạng thái hiện tại".equals(box.getAccessibleText())).findFirst()
-            .ifPresent(box -> box.setValue("LOCKED"));
+        // Use the actual selected row to open the locked account.
+        controller.showPage(PreviewPage.USERS, "Có dữ liệu");
+        var users = (javafx.scene.control.TableView<?>) root.lookup("#adminUsersTable");
+        users.getSelectionModel().select(1);
+        root.lookupAll(".button").stream().filter(n -> n instanceof javafx.scene.control.Button b && "Khóa / mở".equals(b.getText()))
+            .map(javafx.scene.control.Button.class::cast).findFirst().orElseThrow().fire();
         save(root, out, "a06-unlock-user");
         controller.showPage(PreviewPage.LOGIN_HISTORY, "Có dữ liệu");
         root.lookupAll(".combo-box").stream().filter(ComboBox.class::isInstance).map(ComboBox.class::cast)
@@ -58,7 +61,7 @@ public final class AnhThemeCapture extends Application {
     }
 
     private static void save(BorderPane root, Path out, String name) throws Exception {
-        root.resize(1000, 660); root.applyCss(); root.layout();
+        root.resize(1200, 1000); root.applyCss(); root.layout();
         ImageIO.write(SwingFXUtils.fromFXImage(root.snapshot(null, null), null), "png", out.resolve(name + ".png").toFile());
     }
     public static void main(String[] args) { launch(args); }

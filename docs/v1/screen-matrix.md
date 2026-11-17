@@ -74,3 +74,6 @@ Cập nhật 15/11/2026 cho #19/#46. Baseline đối chiếu: `dev` tại `53aff
 - [ ] Chọn ảnh nộp, đồng bộ báo cáo và dashboard theo commit được chốt. Chưa tự tick Done từ việc merge PR.
 
 Trước merge mới cần ý kiến chủ repo. Chốt tag/ZIP V1 riêng trước khi tiếp tục V2.
+
+## Cập nhật gallery phần A
+Gallery được đổi sang dùng trực tiếp các view ứng dụng; xem [nguồn, trạng thái và giới hạn](anh-gallery-current.md). Nguồn A trong bảng trên vẫn áp dụng; AnhPreviewController chỉ điều phối menu tra cứu, không còn dựng bản sao bảng/form.

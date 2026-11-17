@@ -128,3 +128,8 @@ Gemini #001/#002 bên dưới được giữ như ghi chép lịch sử **chưa 
 ### Phản hồi trực tiếp về tỷ lệ đóng góp — 14/11/2026
 - Khi được hỏi về đề xuất của Minh, người dùng trả lời nguyên văn: “Tiến Minh 34 còn lại 33”.
 - Ghi nhận ý kiến Anh: Nguyễn Tiến Minh 34%, Phạm Nhựt Anh 33%, Bùi Nguyễn Đăng Khoa 33%, tổng 100%. Codex cập nhật dữ kiện và phản hồi #27 để Minh/Khoa xác nhận; chưa coi đây là cả ba đã đồng ý, chưa sửa Google Docs hoặc merge PR.
+
+### 17/11/2026 — Đồng bộ gallery phần A với ứng dụng V1
+- Yêu cầu Anh: “vậy xem lại để cập nhật gallary cho phù hợp với phiên bản hiện tại đi, không để sai vậy được”.
+- Codex thay bản dựng UI riêng của gallery bằng AdminUsersView/AuthWorkspace/UserWorkspace và form tài khoản dùng chung; giữ menu tra cứu, chỉ hỗ trợ tình huống có thao tác UI tương ứng. Cập nhật kiểm tra và 22 ảnh gallery; không dùng ảnh gallery để gọi là ảnh luồng ứng dụng.
+- Kiểm chứng và nguồn: docs/v1/anh-gallery-current.md; gallery 79, shared 32, composer 21, appflow 42, account 16, spam 7 và AdminStats đạt. Thay đổi cuối callback demo/kích thước được compile và chạy lại gallery 79, xuất 22 ảnh. Chưa nhận là Anh đã test tay bản mới.

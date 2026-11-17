@@ -11,10 +11,10 @@ public final class AnhPreviewApp extends Application {
     @Override public void start(Stage stage) throws Exception {
         var loader = new FXMLLoader(getClass().getResource("/com/group14/preview/anh/preview.fxml"));
         var bounds = Screen.getPrimary().getVisualBounds();
-        double width = Math.min(1000, bounds.getWidth() * 0.88);
-        double height = Math.min(660, bounds.getHeight() * 0.86);
+        double width = Math.min(1200, bounds.getWidth() * 0.94);
+        double height = bounds.getHeight() * 0.94;
         stage.setScene(new Scene(loader.load(), width, height));
-        stage.setTitle("Nhóm 14 · Prototype V1 của Anh");
+        stage.setTitle("Nhóm 14 · Gallery giao diện V1 của Anh");
         stage.setMinWidth(Math.min(860, width));
         stage.setMinHeight(Math.min(540, height));
         stage.show();
