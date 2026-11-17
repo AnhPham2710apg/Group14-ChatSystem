@@ -155,7 +155,7 @@ Anh đã xác nhận L1–L5 trong hội thoại: hiểu thêm vai trò FXML/con
 
 ## Độ đầy đủ và giới hạn
 
-Đã lập chỉ mục toàn bộ evidence hiện có và cập nhật kết quả hiện hành. Prompt là trích chọn/tổng hợp có nhãn, chưa có export toàn bộ hội thoại. Không khôi phục được giờ/model/transcript gốc của các lượt cũ từ commit. Ảnh Git #28 là yêu cầu riêng, file git log dạng txt chưa thay ảnh. Không ghi báo cáo/ZIP đã hoàn tất chỉ từ việc hồ sơ AI được tổ chức lại.
+Đã lập chỉ mục toàn bộ evidence hiện có và cập nhật kết quả hiện hành. Prompt là trích chọn/tổng hợp có nhãn, chưa có export toàn bộ hội thoại. Không khôi phục được giờ/model/transcript gốc của các lượt cũ từ commit. Ảnh Git #28 là yêu cầu riêng: Anh đã gửi hai ảnh thật đủ 53 commit trên dev 8228b13 ngày 17/11; file git log txt là dữ liệu đối chiếu. Không ghi báo cáo/ZIP đã hoàn tất chỉ từ việc hồ sơ AI được tổ chức lại.
 
 ## Lịch sử nguyên bản trước khi tổ chức lại
 
