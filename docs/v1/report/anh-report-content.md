@@ -20,9 +20,9 @@ GitHub: https://github.com/AnhPham2710apg
 
 #28 — Anh: Cung cấp hai ảnh chụp lịch sử Git, đối chiếu đủ 53 commit không merge trên dev 8228b13; lưu tại docs/v1/git-commits/anh/.
 
-#29 — Anh: Tổng hợp việc sử dụng Codex/ChatGPT, prompt trích chọn, kết quả và giới hạn kiểm chứng trong nhật ký cá nhân; bổ sung đính chính tên công cụ cũ tại PR #78 (thay thế #75). 
+#29 — Anh: Tổng hợp việc sử dụng Codex/ChatGPT, prompt trích chọn, kết quả và giới hạn kiểm chứng trong nhật ký cá nhân; bổ sung đính chính tên công cụ cũ tại PR #78 (thay thế #75).
 
-#30 — Anh: Review và kiểm chứng cấu trúc gói nộp, đường dẫn trong ZIP và khả năng từ chối khi thiếu hồ sơ; phối hợp chuẩn bị bằng chứng V1. PR #58, #56. 
+#30 — Anh: Review và kiểm chứng cấu trúc gói nộp, đường dẫn trong ZIP và khả năng từ chối khi thiếu hồ sơ; phối hợp chuẩn bị bằng chứng V1. PR #58, #56.
 
 ## 4. Các lựa chọn thiết kế đã chốt — thay dòng “Miền A (Phạm Nhựt Anh bổ sung)”
 
