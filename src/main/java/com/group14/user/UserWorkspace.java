@@ -24,7 +24,7 @@ public final class UserWorkspace {
   FXMLLoader friends=new FXMLLoader(getClass().getResource("/com/group14/user/views/social-view.fxml"));social=friends.load();
   SocialPreviewController sc=friends.getController();
   sc.setNavigation((id,name)->{showChat();controller.openPreviewPerson(id,name);},(id,name)->{showChat();controller.createPreviewGroup(id,name);});
-  controller.setNavigation(()->showContent(social,"Bạn bè"),()->showAccount(PreviewPage.PROFILE),this::showChat);
+  controller.setNavigation(()->{currentAccountPage=null;showContent(social,"Bạn bè");},()->showAccount(PreviewPage.PROFILE),this::showChat);
   javafx.beans.value.ChangeListener<Number> viewportResize=(o,old,width)->{
    if(root.getCenter()==chat)controller.fitPreviewWidth(width.doubleValue());
   };

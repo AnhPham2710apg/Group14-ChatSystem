@@ -21,12 +21,13 @@ public final class AnhPreviewController {
  public void attach(BorderPane host){
   root=host;
   root.getStylesheets().add(getClass().getResource("/com/group14/common/styles/application.css").toExternalForm());
-  navigation.getItems().setAll(PreviewPage.values());navigation.setPrefWidth(210);
+  navigation.setId("galleryNavigation");scenarioPicker.setId("galleryScenario");navigation.getItems().setAll(PreviewPage.values());navigation.setPrefWidth(210);
   VBox rail=new VBox(16,new Label("GALLERY PHẦN A"),navigation);rail.getStyleClass().add("rail");VBox.setVgrow(navigation,Priority.ALWAYS);root.setLeft(rail);
   Label note=new Label("View ứng dụng V1 · Dữ liệu phiên minh họa · Không kết nối DB/email");note.setWrapText(true);root.setTop(new VBox(8,note,scenarioPicker));
   scenarioPicker.setAccessibleText("Trạng thái gallery");
   scenarioPicker.setOnAction(e->{if(!selecting && scenarioPicker.getValue()!=null)showPage(page,scenarioPicker.getValue());});
   navigation.getSelectionModel().selectedItemProperty().addListener((o,a,b)->{if(!selecting&&b!=null)showPage(b,"Có dữ liệu");});
+  root.addEventHandler(javafx.event.ActionEvent.ACTION,e->{if(e.getTarget() instanceof Button && !selecting)syncDestination();});
   showPage(PreviewPage.USERS,"Có dữ liệu");
  }
  public PreviewPage currentPage(){return admin!=null?admin.currentPage():auth!=null?auth.currentPage():user!=null?user.currentAccountPage():page;}
@@ -36,7 +37,7 @@ public final class AnhPreviewController {
   if(!scenario.equals("Có dữ liệu") && !(scenario.equals("Rỗng")&&destination==PreviewPage.USERS) && !(scenario.equals("Lỗi")&&form) && !(scenario.equals("Thành công")&&destination==PreviewPage.RESET_PASSWORD))throw new IllegalArgumentException("Unsupported gallery state: "+destination+"/"+scenario);
     selecting=true;
   try{
-   page=destination;navigation.getSelectionModel().select(page);
+   scenarioPicker.setDisable(false);page=destination;navigation.getSelectionModel().select(page);
    scenarioPicker.getItems().setAll("Có dữ liệu");
    if(page==PreviewPage.USERS)scenarioPicker.getItems().add("Rỗng");
    if(form)scenarioPicker.getItems().add("Lỗi");
@@ -65,6 +66,21 @@ public final class AnhPreviewController {
     ((TextField)content.lookup("#username")).setText("minhhoa01");((TextField)content.lookup("#email")).setText("user01@example.test");((Button)content.lookup("#primaryAction")).fire();
    }
   }catch(java.io.IOException e){throw new IllegalStateException("Cannot load application gallery",e);}
+ }
+ private void syncDestination(){
+  PreviewPage live=currentPage();
+  if(live==page && !scenarioPicker.isDisabled())return;
+  selecting=true;
+  try{
+   page=live;navigation.getSelectionModel().select(live);
+   scenarioPicker.getItems().clear();
+   if(live==null){navigation.getSelectionModel().clearSelection();scenarioPicker.setDisable(true);return;}
+   scenarioPicker.setDisable(false);scenarioPicker.getItems().add("Có dữ liệu");
+   if(live==PreviewPage.USERS)scenarioPicker.getItems().add("Rỗng");
+   if(switch(live){case USER_CREATE,USER_EDIT,ADMIN_PASSWORD,LOGIN,REGISTER,PROFILE,CHANGE_PASSWORD,RESET_PASSWORD->true;default->false;})scenarioPicker.getItems().add("Lỗi");
+   if(live==PreviewPage.RESET_PASSWORD)scenarioPicker.getItems().add("Thành công");
+   scenarioPicker.setValue("Có dữ liệu");
+  }finally{selecting=false;}
  }
  private void showChat(){
   try{user=new UserWorkspace();auth=null;admin=null;content=user.root();root.setCenter(content);layout();}

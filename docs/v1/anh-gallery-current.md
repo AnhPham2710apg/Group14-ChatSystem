@@ -19,3 +19,7 @@ Kết quả chạy 17/11/2026: compile 29 source; gallery 79, SharedUiCheck 32, 
 AdminUsersView được đặt tại src/main/java/com/group14/preview/anh/AdminUsersView.java, cùng nhóm với AccountFormController và gallery, tương ứng cách phân nhóm preview/khoa. AdminWorkspace chỉ ghép và điều hướng A/B; AuthWorkspace/UserWorkspace là shell điều hướng User và nạp form chung ở preview/anh. Giữ tên AdminUsersView vì lớp này trực tiếp dựng view bằng JavaFX, không giả tên FXML/controller không tồn tại. Không tạo thêm bản sao FXML chỉ để đổi đường dẫn trong báo cáo.
 
 Đổi package theo yêu cầu chủ repo: giữ class AdminUsersView nhưng đặt trong preview/anh; AdminWorkspace dùng import tường minh để không nạp nhầm class cũ còn trong bin. Compile sang thư mục output mới hoàn toàn và javap xác nhận AdminWorkspace tham chiếu com/group14/preview/anh/AdminUsersView.
+
+
+## Kiểm tra bàn giao cuối
+Gallery đồng bộ menu chọn trang/tình huống khi người dùng bấm các thao tác trên view ứng dụng; chuyển sang chat/social thì tắt bộ chọn trạng thái form. AnhPreviewCheck mở rộng 101 kiểm tra, gồm bảy route thao tác Admin, đăng ký/hủy, hồ sơ/đổi mật khẩu/hủy và mở chat mẫu, cùng kiểm tra menu phản ánh đúng trang. Đây là bộ kiểm tra hiện hành; số79 phía trên là mốc trước khi bổ sung kiểm tra điều hướng.

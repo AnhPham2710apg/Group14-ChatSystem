@@ -28,8 +28,24 @@ public final class AnhPreviewCheck extends Application {
    c.showPage(PreviewPage.USERS,"Rỗng");check(((TableView<?>)root.lookup("#adminUsersTable")).getItems().isEmpty(),"Empty scenario not filtered");
    c.showPage(PreviewPage.RESET_PASSWORD,"Thành công");root.applyCss();root.layout();check(root.lookupAll(".label").stream().anyMatch(n->n instanceof Label l&&l.getText().contains("chưa gửi email")),"Reset invented email success");
    c.showPage(PreviewPage.USER_DELETE,"Có dữ liệu");root.applyCss();root.layout();root.lookupAll(".button").stream().filter(n->n instanceof Button b&&"Hủy".equals(b.getText())).map(Button.class::cast).findFirst().orElseThrow().fire();check(c.currentPage()==PreviewPage.USERS,"Cancel did not return to users");
+   PreviewPage[] targets={PreviewPage.USER_CREATE,PreviewPage.USER_EDIT,PreviewPage.USER_DELETE,PreviewPage.USER_LOCK,PreviewPage.ADMIN_PASSWORD,PreviewPage.LOGIN_HISTORY,PreviewPage.USER_FRIENDS};
+   String[] actions={"Thêm người dùng","Sửa","Xóa","Khóa / mở","Đặt mật khẩu","Lịch sử đăng nhập","Danh sách bạn"};
+   for(int i=0;i<targets.length;i++){
+    c.showPage(PreviewPage.USERS,"Có dữ liệu");fire(c.applicationContent(),actions[i]);root.applyCss();root.layout();
+    check(c.currentPage()==targets[i],"Application button route failed: "+actions[i]);
+    check(((ListView<?>)root.lookup("#galleryNavigation")).getSelectionModel().getSelectedItem()==targets[i],"Gallery selection stale after "+actions[i]);
+   }
+   c.showPage(PreviewPage.LOGIN,"Có dữ liệu");fire(c.applicationContent(),"Tạo tài khoản");root.applyCss();root.layout();check(c.currentPage()==PreviewPage.REGISTER,"Register route failed");
+   check(((ListView<?>)root.lookup("#galleryNavigation")).getSelectionModel().getSelectedItem()==PreviewPage.REGISTER,"Auth selection stale");
+   fire(c.applicationContent(),"Hủy");root.applyCss();root.layout();check(c.currentPage()==PreviewPage.LOGIN,"Register cancel failed");
+   c.showPage(PreviewPage.PROFILE,"Có dữ liệu");fire(c.applicationContent(),"Đổi mật khẩu");root.applyCss();root.layout();check(c.currentPage()==PreviewPage.CHANGE_PASSWORD,"Profile route failed");
+   check(((ListView<?>)root.lookup("#galleryNavigation")).getSelectionModel().getSelectedItem()==PreviewPage.CHANGE_PASSWORD,"Profile selection stale");
+   fire(c.applicationContent(),"Hủy");root.applyCss();root.layout();check(c.currentPage()==PreviewPage.PROFILE,"Password cancel failed");
+   c.showPage(PreviewPage.LOGIN,"Có dữ liệu");fire(c.applicationContent(),"Xem thử trò chuyện");root.applyCss();root.layout();
+   check(c.currentPage()==null,"Chat was mislabeled as account form");check(root.lookup("#galleryScenario").isDisabled(),"Account scenario remained active in chat");
    System.out.println("PASS AnhPreviewCheck: "+checks+" checks; shared views, 14 routes, 42 snapshots, real validation/empty/reset/cancel. No native keyboard/backend claim.");
   }catch(Throwable e){e.printStackTrace();System.exit(1);}finally{Platform.exit();}
  }
+ private static void fire(javafx.scene.Parent root,String text){root.lookupAll(".button").stream().filter(n->n instanceof Button b&&text.equals(b.getText())).map(Button.class::cast).findFirst().orElseThrow(()->new AssertionError("Missing action "+text)).fire();}
  public static void main(String[] args){launch(args);}
 }

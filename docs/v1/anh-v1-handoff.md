@@ -1,23 +1,23 @@
-# Bàn giao phần Anh cho báo cáo V1
+# Bàn giao phần Anh của phiên bản V1
 
-## Nội dung sử dụng
-Dán từng mục từ [anh-report-content.md](report/anh-report-content.md) vào Google Docs. Giữ nguyên cột B/C. Phần A01–A13 đã có mô tả 2–4 câu và nguồn thực tế; miền A đã viết theo schema tích hợp, không dùng checklist đề xuất cũ làm quyết định hiện hành. Tỷ lệ nhóm giữ Minh 34%, Anh 33%, Khoa 33% theo xác nhận trước đó.
+## Nội dung báo cáo
 
-## Mốc kỹ thuật
-Baseline ứng dụng dev 8228b13 (đã merge #71–#74). Gallery trong PR này dùng view ứng dụng trực tiếp; không thay schema/seed hoặc triển khai backend V2. Tên file dùng tiếng Anh, chữ thường và dấu gạch ngang theo các file anh-report-facts.md, application-flow.md; tài liệu để dán đặt cùng thư mục report. Ảnh A giữ tên a01…a22 đã được liên kết từ trước, không đổi tên gây đứt link. Gallery có menu tra cứu khác ứng dụng nhưng nguồn dựng màn hình được dùng chung.
+[report/anh-report-content.md](report/anh-report-content.md) là nội dung phần Anh để đưa vào báo cáo nhóm: thông tin cá nhân, công việc, thiết kế DB A, mô tả A01–A13, nguồn và khai báo AI. Ngôn ngữ mô tả bản V1; các hướng dẫn review/đóng gói nằm ở tài liệu này. Email Anh: 24127014@student.hcmus.edu.vn theo xác nhận của Anh.
 
-## Kiểm chứng đã hoàn tất
-- Compile 29 source; gallery 79, shared 32, composer 21, application flow 42, account 16, spam 7 và AdminStats PASS. Thay đổi cuối callback demo/kích thước chạy lại compile/gallery 79 và capture 22 ảnh. Xem anh-gallery-current.md.
-- Không sửa SQL: giữ kết quả PostgreSQL16 từ #71 và CI dev đã xanh. Không cần nghiệm thu lại thiết kế DB khi không có lỗi cụ thể.
-- DOCX người dùng gửi: 45 media, 37 khớp SHA256 ảnh tracked, 8 không khớp. CSV lưu ánh xạ tại report/anh-report-image-check.csv. Không có ảnh khớp screenshots/anh cũ; không suy từ đó rằng mọi ảnh còn lại đều sai hoặc mới. Ảnh trong báo cáo chỉ được xác nhận theo dữ liệu này, không tự chứng nhận toàn bộ định dạng PDF.
-- Sửa toàn bộ request changes #75 trong bản hợp nhất này: mục 4.2 Minh lấy nguyên dev, không còn ký tự regex sót; log lịch sử giữ nguyên và bổ sung đính chính; #73/#74 đã merge. PR này thay thế #75 để review một bản thống nhất.
+## Thiết kế và source
 
-## Việc còn thiếu thật sự trước nộp ZIP
-1. Ảnh Git Anh đã có hai ảnh thật, đủ 53 commit trên dev 8228b13; xem git-commits/anh/README.md. Chưa bao gồm PR78 chưa merge. Phần ảnh của Khoa vẫn cần bổ sung.
-2. PDF mới đã có phần Anh; cần sửa các điểm cụ thể trong report/anh-report-final-check.md và xuất báo cáo cuối. Sau đó mới chạy package-v1.ps1 với báo cáo cùng đủ ảnh ba thành viên; bản báo cáo còn ô trống không thể được gọi là gói nộp cuối. Chạy lại kiểm tra giải nén trên ZIP thực tế ở bước này.
-3. Review PR hợp nhất và thao tác native gallery mới chưa được thành viên xác nhận; kiểm tra tự động không thay chữ ký hoặc trải nghiệm thủ công. Chưa merge/main/tag hoặc đóng task phát hành thay nhóm.
+- Đặc tả miền A: [data-contract-a.md](data-contract-a.md), thống nhất DDL tích hợp. Bản phân tích 05/11 được lưu riêng tại data-contract-a-history-2026-11-05.md.
+- AdminUsersView, AccountFormController và gallery đặt trong preview/anh. AdminWorkspace ghép các view A/B; AuthWorkspace/UserWorkspace chứa ngữ cảnh điều hướng User.
+- Gallery dùng trực tiếp view ứng dụng, giữ menu tra cứu A01–A13. Mỗi trang/tình huống mở một phiên fixture; chọn Rỗng dùng bộ lọc và chọn Lỗi thực hiện validation form.
+- Schema/seed PostgreSQL16 bàn giao qua #68/#71; thiết kế 12 bảng giữ nguyên.
 
-Các mục trên là đầu việc giao nộp còn thiếu, không phải quyết định nghiệp vụ DB/UI đang chờ chốt. Các nguồn Anh cần dán đã hoàn chỉnh; không cần đợi backend V2.
+## Hồ sơ đi kèm
 
-## Rà hồ sơ theo Minh
-Nhật ký đã tổ chức theo nhóm phiên #001–#011 với evidence/nguồn, giữ lịch sử và đính chính; xem [đối chiếu toàn bộ phần Anh](anh-evidence-audit.md). Các nhóm phiên không phải full transcript hay mã phiên CLI.
+- Ma trận màn hình: screen-matrix.md; gallery và 22 ảnh: anh-gallery-current.md.
+- Nhật ký member1 và chỉ mục evidence tổ chức theo 11 nhóm công việc hồi cứu; giữ bản ghi gốc và đính chính công cụ.
+- Hai ảnh Git thật đối chiếu 53 commit của Anh tại dev8228b13; phạm vi ảnh được mô tả tại git-commits/anh/README.md.
+- Kết quả đối chiếu PDF nhóm và thao tác dàn trang: report/anh-report-final-check.md. Phần thông tin/ảnh Khoa do Khoa cung cấp theo phân công.
+
+## Quy trình tiếp nhận
+
+Minh/Khoa review code, nội dung A, bằng chứng và các kiểm tra trên head PR78. Chủ repo quyết định merge. Nhóm dùng source sau merge cùng báo cáo đã ghép để chạy package-v1.ps1 và kiểm tra bản giải nén. Các thao tác review/merge/đóng gói là quy trình phát hành; nội dung chuyên môn phần Anh trong file báo cáo là bản bàn giao hoàn chỉnh.

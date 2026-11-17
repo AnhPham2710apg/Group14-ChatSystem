@@ -6,7 +6,7 @@ Ngày 17/11/2026. Phạm vi: source/UI phần A, DB A, báo cáo, ảnh, nhật 
 |---|---|---|
 | Source phần A | AdminUsersView/form/gallery cùng preview/anh; ứng dụng và gallery dùng chung, shell chỉ ghép/điều hướng. Đường dẫn đã sửa trong ma trận/báo cáo; không tạo FXML không tồn tại | Hoàn thiện trong #78, chờ review |
 | UI/ảnh | 14 trang cho 13 ID, 22 ảnh gallery xuất lại; ảnh application/shared giữ nguồn riêng. Gallery79 và các check tích hợp đã đạt | Kiểm chứng tự động đạt; không giả native acceptance |
-| DB | Thiết kế cuối dùng #68/#71, không dùng #53 nháp như bản cuối; không thay SQL | Đã chốt nghiệp vụ và kiểm chứng DB16 |
+| DB | Thiết kế cuối dùng #68/#71, không dùng #53 nháp như bản cuối; không thay SQL | Đặc tả miền A hiện hành tại data-contract-a.md, kiểm chứng DB16 |
 | Báo cáo phần Anh | Nội dung từng mục/A01–A13 và AI 7 mục có sẵn; DOCX đã điền. PDF người dùng gửi vẫn có mục lục cũ, email đã được Anh xác nhận đúng, ô Khoa do Khoa tự điền, chú thích C08 tách trang | Nội dung A có; ghép/xuất nhóm còn thao tác cuối |
 | Nhật ký | Bảng và chi tiết #001–#011 theo một cấu trúc, ngày/công cụ/prompt/AI/phần Anh/test/evidence/bài học. Đánh dấu đây là nhóm phiên hồi cứu, không giả phiên CLI hay full transcript | Đã tổ chức lại |
 | Đính chính lịch sử | Ghi công cụ đúng ở đầu; giữ nguyên bản log cũ trong details, không xóa prompt hoặc bằng chứng. README giữ lịch sử riêng, mục 4.2+ không đổi | Đã sửa |

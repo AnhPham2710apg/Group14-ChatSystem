@@ -1,3 +1,11 @@
+# Bàn giao V1
+
+Nội dung và nguồn phần Anh: [anh-v1-handoff.md](anh-v1-handoff.md). Đặc tả miền A hiện hành: [data-contract-a.md](data-contract-a.md). Nội dung báo cáo: [report/anh-report-content.md](report/anh-report-content.md).
+
+V1 bàn giao giao diện Admin/User, ma trận31ID, schema/seed PostgreSQL16 và hồ sơ AI/Git. Quyết định nghiệp vụ đã xác lập ngày15/11; DB được tích hợp qua #68 và kiểm chứng tại #71. PR78 đồng bộ gallery/source/tài liệu miền A và evidence của Anh. Quy trình review và xuất bản báo cáo/ZIP thực hiện theo phân công nhóm.
+
+<details><summary>Lịch sử trạng thái theo mốc kiểm tra</summary>
+
 # Mốc bàn giao hiện hành 17/11/2026
 
 DB đã chốt theo #71; UI ứng dụng đã merge #72/#73. Nội dung phần Anh và gallery dùng chung view được bàn giao tại [anh-v1-handoff.md](anh-v1-handoff.md). Việc thiếu thật sự là ảnh Git Anh/Khoa, ghép Google Docs, review PR và ZIP cuối; không mở lại quyết định nghiệp vụ đã chốt. Các trạng thái ngày 15/11 phía dưới là lịch sử theo mốc.
@@ -73,5 +81,7 @@ Các kiểm tra ở đây chỉ chứng minh công cụ đóng gói và mã ngu�
 Chủ repo đồng ý merge #59/#60/#56/#61. Bốn PR đã merge, CI dev 41fe4dd thành công; bản local sạch verify-current-dev được cập nhật cùng commit, Maven JDK21 offline clean verify BUILD SUCCESS (27 source). #62 đã retarget về dev và rebase, giữ các mục log AI ngày 11/12/14, không loại lịch sử khi giải quyết conflict. Đây không phải lời đồng ý merge #62/#53 hay lên main.
 
 Bộ scripts/verify-shared-ui.ps1 sau tích hợp hoàn tất: AnhPreviewCheck 574 assertions, SharedUiCheck 38 checks, AdminStatsReviewCheck PASS, capture C01–C08 và 22 ảnh A thành công. Chưa thực hiện lại OS keyboard/Tab hoặc DPI thủ công trên bản tích hợp; kết quả native trước đó thuộc review của Minh ở #60.
+
+</details>
 
 </details>
