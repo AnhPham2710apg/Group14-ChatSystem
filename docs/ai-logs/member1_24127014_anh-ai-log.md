@@ -128,7 +128,12 @@ Gemini #001/#002 bên dưới được giữ như ghi chép lịch sử **chưa 
 ### Phản hồi trực tiếp về tỷ lệ đóng góp — 14/11/2026
 - Khi được hỏi về đề xuất của Minh, người dùng trả lời nguyên văn: “Tiến Minh 34 còn lại 33”.
 - Ghi nhận ý kiến Anh: Nguyễn Tiến Minh 34%, Phạm Nhựt Anh 33%, Bùi Nguyễn Đăng Khoa 33%, tổng 100%. Codex cập nhật dữ kiện và phản hồi #27 để Minh/Khoa xác nhận; chưa coi đây là cả ba đã đồng ý, chưa sửa Google Docs hoặc merge PR.
+## Đính chính hiện hành ngày 17/11/2026
+Anh xác nhận hai nội dung TLS/PostgreSQL cũ có dùng Codex/ChatGPT; tên Gemini trong bản ghi trước sai. Chưa có lịch sử gốc xác minh ngày/giờ/model/prompt nguyên văn và từng câu tự làm. Các mục #001/#002 cùng tự đánh giá TLS/FTS phía trên được giữ nguyên như lịch sử, đã đính chính và không dùng làm căn cứ kết luận hiện hành.
 
+Phần thực tế Anh đã xác nhận: đọc controller, CSS, thiết kế/SQL miền A; xem/chuyển trang, kiểm tra mật khẩu/xác nhận, resize, nhập liệu/lưu/hủy và luồng chat–bạn bè/hồ sơ. Kiến thức L1–L5: FXML/controller/CSS, bố cục, JDK/JavaFX/Maven, ràng buộc DB/xóa mềm và quy trình PR/review. Không quy kiểm tra tự động của trợ lý thành lệnh Anh tự chạy.
+
+Kết quả chốt UI/DB: #71/#72 đã merge, #73/#74 cũng đã merge. Evidence trích chọn và kết quả: [session-v1-closeout-prompts.md](../ai-evidence/member1_24127014/session-v1-closeout-prompts.md). Tài liệu giữ rõ các trạng thái theo thời điểm; đính chính này thay thế kết luận công cụ và tự đánh giá cũ, không dựng chứng cứ gốc.
 ### 17/11/2026 — Đồng bộ gallery phần A với ứng dụng V1
 - Yêu cầu Anh: “vậy xem lại để cập nhật gallary cho phù hợp với phiên bản hiện tại đi, không để sai vậy được”.
 - Codex thay bản dựng UI riêng của gallery bằng AdminUsersView/AuthWorkspace/UserWorkspace và form tài khoản dùng chung; giữ menu tra cứu, chỉ hỗ trợ tình huống có thao tác UI tương ứng. Cập nhật kiểm tra và 22 ảnh gallery; không dùng ảnh gallery để gọi là ảnh luồng ứng dụng.

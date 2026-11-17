@@ -84,6 +84,17 @@
 
 ---
 
+### 4.1. Thành viên 1: Phạm Nhựt Anh — MSSV 24127014
+
+- **Tuyên bố B:** có dùng OpenAI Codex/ChatGPT. Đính chính tên Gemini trong hai ghi chép cũ theo xác nhận của Anh ngày 16/11; chưa xác minh model, giờ và transcript gốc của hai mục đó.
+- **Nhật ký:** [member1_24127014_anh-ai-log.md](docs/ai-logs/member1_24127014_anh-ai-log.md).
+- **Evidence:** [chỉ mục](docs/ai-evidence/member1_24127014/README.md), [prompt/kết quả chốt V1](docs/ai-evidence/member1_24127014/session-v1-closeout-prompts.md).
+- **Phạm vi hỗ trợ:** JavaFX/FXML/CSS phần A và đồng bộ UI, thiết kế DB miền A và tích hợp, kiểm chứng tự động, review PR, ma trận màn hình và tài liệu báo cáo. Prompt trích chọn khác với transcript đầy đủ; kết quả do AI chạy được phân biệt với thao tác Anh trực tiếp làm.
+- **Kiến thức Anh xác nhận:** FXML/controller/CSS; bố cục và resize; JDK/JavaFX/Maven; ràng buộc DB và xóa mềm; branch/PR/review. Không gán khả năng làm chủ TLS/FTS từ bản ghi cũ chưa xác minh.
+
+<details>
+<summary>Ghi chép README trước đính chính — giữ nguyên để đối chiếu, không dùng làm khai báo hiện hành</summary>
+
 ### 4.1. Thành viên 1: Phạm Nhựt Anh - MSSV: 24127014 (Nhóm trưởng)
 
 > Cập nhật 14/11: người dùng xác nhận evidence văn bản được chấp nhận. [Chỉ mục evidence Anh](docs/ai-evidence/member1_24127014/README.md) lưu prompt trích chọn, yêu cầu và kết quả theo cách Minh. Gemini #001/#002 cũ chưa có lịch sử gốc để đối chiếu; không dùng prompt Codex mới để xác nhận thay. Tự đánh giá cần Anh kiểm chứng. Theo dõi V1 tại [checklist](docs/v1/v1-finalization-status.md).
@@ -117,6 +128,9 @@
 3. **Tư duy Kiến trúc Hệ thống:** Biết cách tách bạch các tầng cấu hình, tầng bảo mật và tầng truyền thông độc lập theo chuẩn công nghiệp.
 
 ---
+
+
+</details>
 
 ### 4.2. Thành viên 2: Nguyễn Tiến Minh - MSSV: 24127079
 - **Tuyên bố:** **Tuyên bố B (Declaration B) - Sử dụng AI có trách nhiệm và minh bạch**

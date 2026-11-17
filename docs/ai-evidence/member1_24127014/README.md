@@ -22,6 +22,8 @@ Nhật ký tổng hợp: [member1_24127014_anh-ai-log.md](../../ai-logs/member1_
 
 ## Các phiên cũ còn cần đối chiếu
 
-Gemini #001/#002 trong nhật ký là ghi chép cũ, chưa có lịch sử gốc để đối chiếu trong phiên này; hai ảnh dự kiến screenshot-001-tls-setup.png và screenshot-002-postgres-schema.png không có trong repo. Có thể bổ sung transcript văn bản thật nếu còn; không cần dựng ảnh. Prompt Codex V1 ở trên không thay lịch sử Gemini thiếu.
+Đính chính 16/11/2026: Anh xác nhận có dùng AI cho hai nội dung TLS/PostgreSQL cũ nhưng dùng Codex/ChatGPT, không phải Gemini. Tên Gemini trong bản ghi trước là sai; chưa xác định được nguồn ghi nhầm. Chưa có lịch sử gốc để xác minh ngày giờ, model, prompt nguyên văn và từng thao tác tự làm.
 
 Ảnh lịch sử commit #28 vẫn lưu ở docs/v1/git-commits/anh; đó là loại minh chứng riêng.
+
+- [Evidence chốt V1 (ghi nhận 16/11/2026)](session-v1-closeout-prompts.md): prompt trích chọn, kết quả UI/DB/review và phần Anh xác nhận.
