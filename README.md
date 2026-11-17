@@ -41,12 +41,11 @@
 | `src/main/java/com/group14/common/` | Thành phần dùng chung: cấu hình, model và TLS security. |
 | `src/main/resources/com/group14/` | FXML trong `admin/views/`, `user/views/`; CSS trong `admin/styles/`, `user/styles/`. Hiện có một dashboard Admin và một view chat User. |
 | `src/main/resources/certs/` | Keystore PKCS12 dùng cho TLS trong môi trường hiện tại. |
-| `script/01_create_database_postgres.sql` | DDL PostgreSQL; hiện tạo 7 bảng: `users`, `logins`, `friendships`, `spam_reports`, `chat_groups`, `group_members`, `messages`. |
+| `script/01_create_database_postgres.sql` | DDL PostgreSQL; tạo 12 bảng tích hợp miền A/B/C theo `docs/v1/database-v1.md`. |
 | `script/02_dummy_data_postgres.sql` | Dữ liệu mẫu PostgreSQL. |
 | `scripts/compile.bat` | Biên dịch bằng JDK/JavaFX cục bộ vào `bin/`. |
 | `scripts/run-server.bat` | Chạy socket server. |
 | `scripts/run-user.bat`, `scripts/run-admin.bat` | Chạy hai ứng dụng JavaFX. |
-| `scripts/setup_project_issues.py` | Hỗ trợ thao tác GitHub Project; xem nội dung script trước khi chạy. |
 | `config.properties` | Cấu hình chạy ở gốc: socket, DB và tích hợp ngoài. Không lưu secrets thật trong Git. |
 | `release/config.properties` | Cấu hình trong khu vực chuẩn bị phát hành; rà soát trước khi đóng gói. |
 | `docker-compose.yml` | Khai báo PostgreSQL 16, cổng 5432, volume và script khởi tạo. |
@@ -64,7 +63,7 @@
 
 1. **Khởi tạo Database PostgreSQL:**
    - Tạo database `chat_system_group14` trên PostgreSQL.
-   - Chạy script `script/01_create_database_postgres.sql` để tạo 7 bảng hiện có.
+   - Chạy script `script/01_create_database_postgres.sql` để tạo 12 bảng tích hợp.
    - Chạy script `script/02_dummy_data_postgres.sql` để nạp dữ liệu kiểm thử.
    *(Hoặc chạy `docker compose up -d` khi Docker daemon đang chạy. Compose đặt DB password là `postgrespassword`, còn `config.properties` hiện ghi `postgres`; cần đồng bộ hai giá trị để kết nối.)*
 2. **Biên dịch toàn bộ hệ thống:**
@@ -228,7 +227,6 @@ Group14-ChatSystem/
 │   ├── run-server.bat                      # Chạy socket server
 │   ├── run-user.bat                        # Chạy ứng dụng JavaFX phía người dùng
 │   ├── run-admin.bat                       # Chạy ứng dụng JavaFX phía quản trị
-│   └── setup_project_issues.py             # Script hỗ trợ tạo/cập nhật issue trên GitHub Project
 ├── src/
 │   └── main/
 │       ├── java/com/group14/

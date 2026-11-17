@@ -96,7 +96,7 @@ public class MainChatController {
                 setText(null); setGraphic(row);
             }
         });
-        conversationListView.getSelectionModel().selectedItemProperty().addListener((obs, old, selected) -> showConversation(selected));
+        conversationListView.getSelectionModel().selectedItemProperty().addListener((obs, old, selected) -> { if(!updatingConversationFilter)showConversation(selected); });
         searchField.textProperty().addListener((obs, old, value) -> applyFilter());
         rewriteButton.visibleProperty().bind(javafx.beans.binding.Bindings.createBooleanBinding(
                 () -> messageInput.getText() != null && !messageInput.getText().trim().isEmpty(), messageInput.textProperty()));
@@ -137,6 +137,7 @@ public class MainChatController {
         }
         return box;
     }
+    private boolean updatingConversationFilter;
     private String current() { return conversationListView.getSelectionModel().getSelectedItem(); }
     private void showConversation(String selected) {
         if (selected == null) return;
@@ -395,11 +396,16 @@ public class MainChatController {
     private void applyFilter() {
         String selected = current();
         String query = searchField.getText().toLowerCase(Locale.ROOT).trim();
+        updatingConversationFilter=true;
+        try {
         conversationListView.setItems(conversations.filtered(name -> name.toLowerCase(Locale.ROOT).contains(query)
                 && (filter.equals("all") || (filter.equals("group") == isGroup(name)))));
         if (selected != null && conversationListView.getItems().contains(selected)) conversationListView.getSelectionModel().select(selected);
         else if (!conversationListView.getItems().isEmpty()) conversationListView.getSelectionModel().selectFirst();
-        else { messagesContainer.getChildren().clear(); chatTargetName.setText("Không có hội thoại"); statusLabel.setText("Hãy thử tìm kiếm khác");
+        } finally { updatingConversationFilter=false; }
+        if(!Objects.equals(selected,current()) && current()!=null)showConversation(current());
+        if(conversationListView.getItems().isEmpty()) { messageInput.clear();clearSuggestion();
+        messagesContainer.getChildren().clear(); chatTargetName.setText("Không có hội thoại"); statusLabel.setText("Hãy thử tìm kiếm khác");
             chatAvatar.setText(""); chatStatusDot.setVisible(false);
             detailsPane.setVisible(false); detailsPane.setManaged(false);
             encryptionChip.setVisible(false); encryptionChip.setManaged(false);

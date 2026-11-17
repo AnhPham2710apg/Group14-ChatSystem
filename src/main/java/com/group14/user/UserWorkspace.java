@@ -25,12 +25,8 @@ public final class UserWorkspace {
   SocialPreviewController sc=friends.getController();
   sc.setNavigation((id,name)->{showChat();controller.openPreviewPerson(id,name);},(id,name)->{showChat();controller.createPreviewGroup(id,name);});
   controller.setNavigation(()->{currentAccountPage=null;showContent(social,"Bạn bè");},()->showAccount(PreviewPage.PROFILE),this::showChat);
-  javafx.beans.value.ChangeListener<Number> viewportResize=(o,old,width)->{
+  root.widthProperty().addListener((o,old,width)->{
    if(root.getCenter()==chat)controller.fitPreviewWidth(width.doubleValue());
-  };
-  root.sceneProperty().addListener((o,old,scene)->{
-   if(old!=null)old.widthProperty().removeListener(viewportResize);
-   if(scene!=null){scene.widthProperty().addListener(viewportResize);controller.fitPreviewWidth(scene.getWidth());}
   });
  }
  public Parent root(){return root;}
@@ -50,7 +46,7 @@ public final class UserWorkspace {
  private void setRailActive(String destination){
   root.lookupAll(".rail-button").forEach(node->{node.getStyleClass().remove("rail-active");if(destination.equals(node.getAccessibleText()))node.getStyleClass().add("rail-active");});
  }
- public void showChat(){currentAccountPage=null;setRailActive("Tin nhắn");sidebar.setVisible(true);sidebar.setManaged(true);root.setCenter(chat);root.setRight(details);controller.fitPreviewWidth(root.getScene()==null ? 0 : root.getScene().getWidth());}
+ public void showChat(){currentAccountPage=null;setRailActive("Tin nhắn");sidebar.setVisible(true);sidebar.setManaged(true);root.setCenter(chat);root.setRight(details);controller.fitPreviewWidth(root.getWidth());}
  /** Opens the shared account view from navigation or the design gallery. */
  public void showAccount(PreviewPage page){
   if(page!=PreviewPage.PROFILE && page!=PreviewPage.CHANGE_PASSWORD) throw new IllegalArgumentException("Not a user account page");
