@@ -3,7 +3,7 @@
 Bản soạn để dán vào báo cáo nhóm. Đối chiếu source dev 8228b13 và bản đồng bộ gallery trong PR bàn giao; giao diện sử dụng dữ liệu minh họa. Các phần B/C do thành viên phụ trách giữ nguyên.
 
 ## 1. Thông tin nhóm — dòng Phạm Nhựt Anh
-Email: pnanh2437@clc.fitus.edu.vn
+Email: 24127014@student.hcmus.edu.vn
 GitHub: https://github.com/AnhPham2710apg
 
 ## 2. Danh sách công việc — thêm vào cột mô tả/PR

@@ -16,7 +16,7 @@ Nội dung chuyên môn phần Anh (A01–A13, thiết kế DB A, quy trình V1,
 | Vị trí PDF | Cần sửa |
 |---|---|
 | Mục lục trang PDF2–3 | Cập nhật lại mục lục tự động: A01 đang ghi11 nhưng thực tế trang đánh số19 |
-| Bảng thông tin trang PDF4 | Email Anh hiện 24127014@student.hcmus.edu.vn khác email Anh đã cung cấp pnanh2437@clc.fitus.edu.vn; dùng email đã xác nhận trừ khi Anh chủ động đổi. Email/GitHub Khoa còn trống |
+| Bảng thông tin trang PDF4 | Anh đã xác nhận email 24127014@student.hcmus.edu.vn trong PDF đúng, giữ nguyên. Email/GitHub Khoa do Khoa tự điền |
 | Nguồn miền A trang PDF13 | Dẫn nguồn cuối database-v1.md, decisions-2026-11-15.md và script/01_create_database_postgres.sql; data-contract-a.md là bản nháp lịch sử |
 | Task #28 | Bổ sung Anh đã cung cấp hai ảnh, 53 commit trên dev8228b13; cập nhật từ report/anh-report-content.md |
 | Task #29, phụ lục AI mục7 | Ghi hồ sơ tại PR78 thay thế PR75; có thể thêm nhật ký tổ chức nhóm phiên #001–#011. Không gọi là 11 phiên CLI có timestamp đầy đủ |
