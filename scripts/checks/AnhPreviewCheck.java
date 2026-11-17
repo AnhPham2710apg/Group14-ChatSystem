@@ -1,5 +1,5 @@
 import com.group14.preview.anh.*;
-import com.group14.admin.AdminUsersView;
+import com.group14.preview.anh.AdminUsersView;
 import com.group14.user.AuthWorkspace;
 import javafx.application.Application;
 import javafx.application.Platform;

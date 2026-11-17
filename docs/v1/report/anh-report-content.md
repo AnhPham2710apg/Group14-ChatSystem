@@ -67,10 +67,9 @@ A13 — Form nhận tên đăng nhập và email cho yêu cầu đặt lại m�
 ## 5. Cột file nguồn A — thay theo nhóm màn hình
 
 A01, A03, A04, A06, A07, A08:
-src/main/java/com/group14/admin/AdminUsersView.java
-src/main/java/com/group14/admin/AdminWorkspace.java
+src/main/java/com/group14/preview/anh/AdminUsersView.java
 
-A02, A05: hai file Admin trên, thêm:
+A02, A05: file AdminUsersView ở trên, thêm:
 src/main/java/com/group14/preview/anh/AccountFormController.java
 src/main/resources/com/group14/preview/anh/account-form.fxml
 

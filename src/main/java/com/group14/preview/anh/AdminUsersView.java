@@ -1,4 +1,4 @@
-package com.group14.admin;
+package com.group14.preview.anh;
 
 import com.group14.preview.anh.AccountFormController;
 import com.group14.preview.anh.PreviewLayout;

@@ -14,3 +14,8 @@ Không có DB/socket/email/xác thực thật. Các ảnh screenshots/anh đư�
 Kiểm tra: AnhPreviewCheck kiểm view dùng chung, 14 route, 42 snapshot responsive, validation thật của form, trạng thái rỗng/reset và Hủy quay lại danh sách. Bộ kiểm tra cũ 574 assertion thuộc gallery bản cũ, không dùng như số đo bản cập nhật. Không thay kiểm tra bàn phím native hoặc nghiệm thu người dùng.
 
 Kết quả chạy 17/11/2026: compile 29 source; gallery 79, SharedUiCheck 32, ComposerInputCheck 21, ApplicationFlowCheck 42, AdminAccountReviewCheck 16, SpamReasonCheck 7 và AdminStatsReviewCheck đều PASS. Xuất 22 ảnh; đã xem ảnh tổng hợp và ảnh đầy đủ thêm người dùng/reset. Chưa kiểm native Tab/DPI bằng tay.
+
+## Tổ chức source phần A
+AdminUsersView được đặt tại src/main/java/com/group14/preview/anh/AdminUsersView.java, cùng nhóm với AccountFormController và gallery, tương ứng cách phân nhóm preview/khoa. AdminWorkspace chỉ ghép và điều hướng A/B; AuthWorkspace/UserWorkspace là shell điều hướng User và nạp form chung ở preview/anh. Giữ tên AdminUsersView vì lớp này trực tiếp dựng view bằng JavaFX, không giả tên FXML/controller không tồn tại. Không tạo thêm bản sao FXML chỉ để đổi đường dẫn trong báo cáo.
+
+Đổi package theo yêu cầu chủ repo: giữ class AdminUsersView nhưng đặt trong preview/anh; AdminWorkspace dùng import tường minh để không nạp nhầm class cũ còn trong bin. Compile sang thư mục output mới hoàn toàn và javap xác nhận AdminWorkspace tham chiếu com/group14/preview/anh/AdminUsersView.
