@@ -13,7 +13,7 @@ Baseline ứng dụng dev 8228b13 (đã merge #71–#74). Gallery trong PR này 
 - Sửa toàn bộ request changes #75 trong bản hợp nhất này: mục 4.2 Minh lấy nguyên dev, không còn ký tự regex sót; log lịch sử giữ nguyên và bổ sung đính chính; #73/#74 đã merge. PR này thay thế #75 để review một bản thống nhất.
 
 ## Việc còn thiếu thật sự trước nộp ZIP
-1. Ảnh lịch sử commit Anh và Khoa chưa có trên dev. Đã bổ sung anh-commits-dev.txt trích từ git log thật cho Anh; đây là văn bản đối chiếu, không giả là screenshot. Anh chụp terminal/GitHub chứa lịch sử tương ứng, lưu anh-commits-dev-1.png, -2.png… theo cách Minh. Không được đánh dấu #28 hoàn tất bằng file txt.
+1. Ảnh Git Anh đã có hai ảnh thật, đủ 53 commit trên dev 8228b13; xem git-commits/anh/README.md. Chưa bao gồm PR78 chưa merge. Phần ảnh của Khoa vẫn cần bổ sung.
 2. Google Docs vẫn cần người dùng dán phần Anh và xuất báo cáo cuối. Sau đó mới chạy package-v1.ps1 với báo cáo cùng đủ ảnh ba thành viên; bản báo cáo còn ô trống không thể được gọi là gói nộp cuối. Chạy lại kiểm tra giải nén trên ZIP thực tế ở bước này.
 3. Review PR hợp nhất và thao tác native gallery mới chưa được thành viên xác nhận; kiểm tra tự động không thay chữ ký hoặc trải nghiệm thủ công. Chưa merge/main/tag hoặc đóng task phát hành thay nhóm.
 

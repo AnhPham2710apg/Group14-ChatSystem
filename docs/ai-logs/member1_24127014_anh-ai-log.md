@@ -303,3 +303,6 @@ Kết quả chốt UI/DB: #71/#72 đã merge, #73/#74 cũng đã merge. Evidence
 - Codex thay bản dựng UI riêng của gallery bằng AdminUsersView/AuthWorkspace/UserWorkspace và form tài khoản dùng chung; giữ menu tra cứu, chỉ hỗ trợ tình huống có thao tác UI tương ứng. Cập nhật kiểm tra và 22 ảnh gallery; không dùng ảnh gallery để gọi là ảnh luồng ứng dụng.
 - Kiểm chứng và nguồn: docs/v1/anh-gallery-current.md; gallery 79, shared 32, composer 21, appflow 42, account 16, spam 7 và AdminStats đạt. Thay đổi cuối callback demo/kích thước được compile và chạy lại gallery 79, xuất 22 ảnh. Chưa nhận là Anh đã test tay bản mới.
 </details>
+
+## Cập nhật evidence Git ngày 17/11/2026
+Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chiếu SHA256 khớp và kiểm 53 commit với dev 8228b13. Ảnh tại docs/v1/git-commits/anh/anh-commits-dev-1.png và -2.png. Các mục lịch sử ghi thiếu ảnh trước đó đã được cập nhật bằng bằng chứng mới; PR78 chưa nằm trên dev khi chụp.
