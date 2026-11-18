@@ -264,7 +264,10 @@
   - Mục #013 này được Claude Code (Opus 5.5) gom lại ngày 18/11/2026 từ ghi chú Codex để lại ở máy và rollout Codex.
 - **Nội dung sinh viên tự thực hiện & kiểm chứng:**
   - Minh yêu cầu review, test PR #78 và gửi thông báo cho Anh. Minh chỉ ra việc nhấn nút có thể chạy bằng lệnh terminal, không cần computer-use, nên các lượt sau chuyển sang JavaFX Robot.
-  - [Minh tự điền]
+  - Minh tự đọc báo cáo review PR #78 và các file kết quả trước khi đồng ý gửi cho Anh; tự mở PR #78 trên GitHub đọc lại 5 comment đăng dưới tên Minh.
+  - Minh tự xem và thao tác cửa sổ app trong lúc Codex test.
+  - Minh quyết định chỉ comment kết quả, không approve hoặc merge PR #78 trong phiên này.
+  - Minh không tự chạy lại lệnh kiểm chứng; mọi lệnh dưới đây do Codex chạy.
   - Đã kiểm chứng tự động (Codex chạy, không tính là Minh tự chạy):
     - Maven JDK 21 trong Docker: `clean verify` BUILD SUCCESS, không có Maven test.
     - 7 runner UI PASS trên `a94e536`. Trên `dff35db` với JDK 21: 5 runner và `NativeRobotCheck` (16 check) PASS ở scale ép 1.25 và 1.50; `AdminAccountReviewCheck` 16, `SpamReasonCheck` 7, `AdminStatsReviewCheck` PASS.
