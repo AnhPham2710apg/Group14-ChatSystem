@@ -1,0 +1,8 @@
+==================================================
+   HE THONG CHAT SERVER - NHOM 14 (PORT 58138)
+   BAO MAT DUONG TRUYEN TLS: TAT [PLAIN]
+   CO SO DU LIEU: POSTGRESQL 16
+==================================================
+[TCP] Khoi dong ServerSocket TCP thuan thanh cong.
+[INFO] Server dang lang nghe ket noi tai cong 58138...
+[CONNECT] Client moi ket noi tu: /127.0.0.1:58139
