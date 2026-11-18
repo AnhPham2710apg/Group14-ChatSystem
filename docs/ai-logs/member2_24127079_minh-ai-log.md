@@ -276,6 +276,12 @@
     - `ServerMain` nhận kết nối TCP nhưng không trả lời; TLS handshake timeout 2 giây, đúng với skeleton chưa có handler.
     - Package DryRun exit 0 nhưng cảnh báo thiếu ảnh commit của Khoa và chưa truyền `-Report`.
   - Chưa kiểm chứng: Windows 150% thật và nhiều màn hình; backend/auth end-to-end (chưa có handler); ZIP nộp thật (chưa có PDF cuối).
+- **Kiến thức và kỹ năng Minh tự xác nhận** (Minh chọn từ danh sách AI gợi ý ngày 18/11/2026, xác nhận giải thích lại được khi vấn đáp):
+  - `-Dglass.win.uiScale` chỉ phóng giao diện JavaFX trong process, Windows vẫn ở 125%, nên phải thử riêng ở DPI thật.
+  - `ServerMain` nhận kết nối TCP nhưng chưa có handler đọc/trả gói tin, nên TLS handshake timeout; chưa có backend end-to-end.
+  - JavaFX Robot gửi phím/chuột từ code, chạy lại được bằng terminal, không cần computer-use điều khiển màn hình.
+  - Nhập 31/02 rồi rời ô DatePicker làm converter ném `DateTimeParseException` không được bắt.
+  - Kỹ năng: review PR bằng lệnh chạy thật và log, tách rõ phần đã kiểm với phần chưa kiểm; chỉ comment, không approve vội khi còn lỗi hoặc thiếu đầu vào.
 - **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-17-prompts.md), các báo cáo và thư mục log ở trên, PR #78.
 
 ---
