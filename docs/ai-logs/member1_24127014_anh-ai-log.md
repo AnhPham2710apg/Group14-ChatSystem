@@ -1,3 +1,167 @@
+# Nhật ký sử dụng AI của Phạm Nhựt Anh
+
+**MSSV:** 24127014. **Tuyên bố B:** Có sử dụng AI. **Cập nhật:** 17/11/2026.
+
+## Cách đọc và đính chính
+
+Bảng dưới là các phiên/chuyên đề **tổng hợp hồi cứu theo công việc**, không khẳng định tương ứng từng phiên CLI hoặc toàn bộ tin nhắn. Giữ mã #001–#004 cũ; mã #005–#011 bổ sung để tra cứu. Ngày ghi theo tài liệu có nguồn; prompt chưa có timestamp không được gán ngày/giờ từ commit. Thời gian thiếu được ghi rõ.
+
+Hai chuyên đề #001/#002 dùng Codex/ChatGPT theo xác nhận trực tiếp của Anh. Tên Gemini, model, giờ cụ thể và một số khẳng định tự làm ở log cũ không được xác minh. Bản gốc được giữ nguyên trong mục Lịch sử cuối file, không phải khai báo hiện hành. Đính chính này cũng thay phần tự đánh giá TLS/FTS cũ.
+
+## Bảng tổng hợp phiên
+
+| Mã | Thời gian và nguồn | Công cụ/nền tảng | Mục đích | Evidence |
+|---|---|---|---|---|
+| #001 | Chưa xác minh ngày/giờ | Codex/ChatGPT theo Anh xác nhận; tên Gemini trong log cũ sai | TLS Java | [session-v1-closeout-prompts.md](../ai-evidence/member1_24127014/session-v1-closeout-prompts.md) |
+| #002 | Chưa xác minh ngày/giờ | Codex/ChatGPT theo Anh xác nhận; tên Gemini trong log cũ sai | Cú pháp và thiết kế PostgreSQL | [session-v1-closeout-prompts.md](../ai-evidence/member1_24127014/session-v1-closeout-prompts.md) |
+| #003 | 31/10/2026 theo bản ghi cũ; giờ/model chưa đối chiếu gốc | OpenAI Codex, Codex Desktop; không khẳng định model cũ | Kế hoạch V1, token CSS và CI | [conversation-prompts-undated.md](../ai-evidence/member1_24127014/conversation-prompts-undated.md) |
+| #004 | 05/11/2026 theo tài liệu thao tác; thiếu giờ từng tin | OpenAI Codex, Codex Desktop; model chưa xác minh | A01–A13 và thiết kế DB A | [2026-11-05-independent-v1.md](../ai-evidence/member1_24127014/2026-11-05-independent-v1.md) |
+| #005 | 07/11/2026 theo nhật ký; thiếu giờ từng tin | OpenAI Codex, Codex Desktop; model chưa xác minh | Bố cục form phần A | [conversation-prompts-undated.md](../ai-evidence/member1_24127014/conversation-prompts-undated.md) |
+| #006 | 11–12/11/2026 theo nhật ký; thiếu giờ từng tin | OpenAI Codex, Codex Desktop; model chưa xác minh | Shared CSS, shell và điều hướng | [conversation-prompts-undated.md](../ai-evidence/member1_24127014/conversation-prompts-undated.md) |
+| #007 | 14/11/2026 theo file evidence; thiếu giờ từng tin | OpenAI Codex, Codex Desktop; model chưa xác minh | Review PR, phân biệt gallery với ứng dụng | [session-2026-11-14-prompts.md](../ai-evidence/member1_24127014/session-2026-11-14-prompts.md) |
+| #008 | 15/11/2026 theo biên bản/kiểm chứng; không có giờ chat đầy đủ | OpenAI Codex, Codex Desktop; model chưa xác minh | Quyết định miền A/B/C và UI cuối | [db68-rereview-2026-11-15.md](../ai-evidence/member1_24127014/db68-rereview-2026-11-15.md) |
+| #009 | 16/11/2026 theo bản ghi closeout; thiếu giờ từng tin | OpenAI Codex, Codex Desktop; model các lượt chưa đối chiếu toàn bộ | Review #73/#74 và đính chính công cụ | [session-v1-closeout-prompts.md](../ai-evidence/member1_24127014/session-v1-closeout-prompts.md) |
+| #010 | 17/11/2026 theo phiên hiện tại; thiếu giờ từng tin | OpenAI Codex trong Codex Desktop; không suy model cho toàn bộ các lượt | Đồng bộ gallery A và nội dung báo cáo | [session-2026-11-17-prompts.md](../ai-evidence/member1_24127014/session-2026-11-17-prompts.md) |
+| #011 | 17/11/2026 theo phiên hiện tại; không có giờ/phút tin nhắn | OpenAI Codex, Codex Desktop; model hiện tại gpt-6.1-sol theo ngữ cảnh runtime | Tổ chức phiên, evidence và bàn giao | [session-2026-11-17-prompts.md](../ai-evidence/member1_24127014/session-2026-11-17-prompts.md) |
+
+## Chi tiết từng phiên
+
+### Phiên #001 — Chuyên đề TLS cũ
+- **Công cụ, phiên bản và nền tảng:** Codex/ChatGPT theo Anh xác nhận; tên Gemini trong log cũ sai.
+- **Thời gian:** Chưa xác minh ngày/giờ.
+- **Mục đích:** TLS Java.
+- **Prompt/nguồn yêu cầu:** Chỉ có mô tả cũ, chưa có prompt gốc.
+- **Nội dung AI hỗ trợ:** Tư vấn TLS theo bản ghi lịch sử; không xác nhận lại code/tự chạy từ ghi chép cũ.
+- **Phần Anh trực tiếp làm/quyết định:** Anh xác nhận có dùng Codex/ChatGPT cho nội dung này; thao tác chi tiết chưa có chứng cứ.
+- **Kiểm chứng và giới hạn:** Không xác nhận kết quả TLS hoặc mức độ thành thạo từ log cũ.
+- **Evidence:** [session-v1-closeout-prompts.md](../ai-evidence/member1_24127014/session-v1-closeout-prompts.md).
+- **Bài học:** đối chiếu mục kiến thức Anh đã xác nhận phía dưới; không tự xác nhận mức độ học theo từng ngày khi chưa có nguồn.
+
+### Phiên #002 — Chuyên đề PostgreSQL cũ
+- **Công cụ, phiên bản và nền tảng:** Codex/ChatGPT theo Anh xác nhận; tên Gemini trong log cũ sai.
+- **Thời gian:** Chưa xác minh ngày/giờ.
+- **Mục đích:** Cú pháp và thiết kế PostgreSQL.
+- **Prompt/nguồn yêu cầu:** Chỉ có mô tả cũ, chưa có prompt gốc.
+- **Nội dung AI hỗ trợ:** Tư vấn PostgreSQL theo bản ghi lịch sử; không dùng để chứng minh DDL V1 cuối.
+- **Phần Anh trực tiếp làm/quyết định:** Anh xác nhận có dùng Codex/ChatGPT; không xác nhận lại các thao tác tự viết/tự chạy cũ.
+- **Kiểm chứng và giới hạn:** DDL V1 cuối được kiểm chứng riêng ở #008, không suy từ chuyên đề cũ.
+- **Evidence:** [session-v1-closeout-prompts.md](../ai-evidence/member1_24127014/session-v1-closeout-prompts.md).
+- **Bài học:** đối chiếu mục kiến thức Anh đã xác nhận phía dưới; không tự xác nhận mức độ học theo từng ngày khi chưa có nguồn.
+
+### Phiên #003 — Tài liệu, phân công và CI
+- **Công cụ, phiên bản và nền tảng:** OpenAI Codex, Codex Desktop; không khẳng định model cũ.
+- **Thời gian:** 31/10/2026 theo bản ghi cũ; giờ/model chưa đối chiếu gốc.
+- **Mục đích:** Kế hoạch V1, token CSS và CI.
+- **Prompt/nguồn yêu cầu:** Bản ghi lịch sử #003 tổng hợp yêu cầu đọc đề, chia việc, cấu trúc README và thêm CI.
+- **Nội dung AI hỗ trợ:** Bản nháp kế hoạch, tokens.css, hướng dẫn CSS và workflow Maven/JDK21.
+- **Phần Anh trực tiếp làm/quyết định:** Anh đưa yêu cầu tổ chức công việc; không có nguồn để gán từng thao tác code cho Anh.
+- **Kiểm chứng và giới hạn:** CI PR #32 đạt theo bản ghi lịch sử; không coi build là test nghiệp vụ.
+- **Evidence:** [conversation-prompts-undated.md](../ai-evidence/member1_24127014/conversation-prompts-undated.md).
+- **Bài học:** đối chiếu mục kiến thức Anh đã xác nhận phía dưới; không tự xác nhận mức độ học theo từng ngày khi chưa có nguồn.
+
+### Phiên #004 — Checkpoint phần A và JavaFX
+- **Công cụ, phiên bản và nền tảng:** OpenAI Codex, Codex Desktop; model chưa xác minh.
+- **Thời gian:** 05/11/2026 theo tài liệu thao tác; thiếu giờ từng tin.
+- **Mục đích:** A01–A13 và thiết kế DB A.
+- **Prompt/nguồn yêu cầu:** Làm những việc độc lập được giao; cấu hình JavaFX tương thích dev; review local theo đề.
+- **Nội dung AI hỗ trợ:** Gallery, form dùng chung, contract/ERD/SQL nháp, script chạy và kiểm tra.
+- **Phần Anh trực tiếp làm/quyết định:** Anh chọn JavaFX và yêu cầu tương thích; thao tác tự đọc/test chỉ ghi theo xác nhận chung bên dưới.
+- **Kiểm chứng và giới hạn:** Maven/SDK đạt theo log; SQL miền A thử PG17.7, không gọi là DB16 tích hợp.
+- **Evidence:** [2026-11-05-independent-v1.md](../ai-evidence/member1_24127014/2026-11-05-independent-v1.md).
+- **Bài học:** đối chiếu mục kiến thức Anh đã xác nhận phía dưới; không tự xác nhận mức độ học theo từng ngày khi chưa có nguồn.
+
+### Phiên #005 — Rà bố cục và responsive
+- **Công cụ, phiên bản và nền tảng:** OpenAI Codex, Codex Desktop; model chưa xác minh.
+- **Thời gian:** 07/11/2026 theo nhật ký; thiếu giờ từng tin.
+- **Mục đích:** Bố cục form phần A.
+- **Prompt/nguồn yêu cầu:** Prompt #14 trong bản trích không gán timestamp cho từng tin.
+- **Nội dung AI hỗ trợ:** Sắp nhóm mật khẩu/xác nhận, grid thích ứng và ảnh A.
+- **Phần Anh trực tiếp làm/quyết định:** Anh cung cấp ảnh, chỉ ra vị trí chưa hợp lý và yêu cầu chỉnh; từng bộ check là trợ lý chạy.
+- **Kiểm chứng và giới hạn:** 574 assertion/22 ảnh là kết quả gallery cũ tại mốc đó; không dùng cho bản mới.
+- **Evidence:** [conversation-prompts-undated.md](../ai-evidence/member1_24127014/conversation-prompts-undated.md).
+- **Bài học:** đối chiếu mục kiến thức Anh đã xác nhận phía dưới; không tự xác nhận mức độ học theo từng ngày khi chưa có nguồn.
+
+### Phiên #006 — Đồng bộ UI ba miền
+- **Công cụ, phiên bản và nền tảng:** OpenAI Codex, Codex Desktop; model chưa xác minh.
+- **Thời gian:** 11–12/11/2026 theo nhật ký; thiếu giờ từng tin.
+- **Mục đích:** Shared CSS, shell và điều hướng.
+- **Prompt/nguồn yêu cầu:** Prompt #22/#26 trong bản trích; đây là giai đoạn tổng hợp, không gán ngày giả cho từng prompt.
+- **Nội dung AI hỗ trợ:** Theme/dialog/shell, nối social/profile/chat; sửa review #60.
+- **Phần Anh trực tiếp làm/quyết định:** Anh yêu cầu thống nhất theo UI Minh/Khoa, xem phương án và phản hồi; native DPI của Minh không tính là Anh tự test.
+- **Kiểm chứng và giới hạn:** Maven 27 source và kiểm tra tại thời điểm ghi log; #60 sau đó đã merge.
+- **Evidence:** [conversation-prompts-undated.md](../ai-evidence/member1_24127014/conversation-prompts-undated.md).
+- **Bài học:** đối chiếu mục kiến thức Anh đã xác nhận phía dưới; không tự xác nhận mức độ học theo từng ngày khi chưa có nguồn.
+
+### Phiên #007 — Review, evidence và luồng ứng dụng
+- **Công cụ, phiên bản và nền tảng:** OpenAI Codex, Codex Desktop; model chưa xác minh.
+- **Thời gian:** 14/11/2026 theo file evidence; thiếu giờ từng tin.
+- **Mục đích:** Review PR, phân biệt gallery với ứng dụng.
+- **Prompt/nguồn yêu cầu:** Prompt trích chọn 14/11 và application-flow-2026-11-14.md.
+- **Nội dung AI hỗ trợ:** Review/kiểm chứng ZIP bằng fixture TEST ONLY, luồng Admin/User, evidence văn bản và review #63.
+- **Phần Anh trực tiếp làm/quyết định:** Anh đặt điều kiện hỏi trước merge, xác nhận văn bản AI được chấp nhận và quyết định merge; review tự động do trợ lý thực hiện.
+- **Kiểm chứng và giới hạn:** Các kết quả #63 trong pr63-review-result.md là trạng thái ban đầu; sửa sau được theo dõi qua PR. ZIP fixture không là ZIP nộp.
+- **Evidence:** [session-2026-11-14-prompts.md](../ai-evidence/member1_24127014/session-2026-11-14-prompts.md).
+- **Bài học:** đối chiếu mục kiến thức Anh đã xác nhận phía dưới; không tự xác nhận mức độ học theo từng ngày khi chưa có nguồn.
+
+### Phiên #008 — Chốt DB và hoàn thiện UI
+- **Công cụ, phiên bản và nền tảng:** OpenAI Codex, Codex Desktop; model chưa xác minh.
+- **Thời gian:** 15/11/2026 theo biên bản/kiểm chứng; không có giờ chat đầy đủ.
+- **Mục đích:** Quyết định miền A/B/C và UI cuối.
+- **Prompt/nguồn yêu cầu:** Yêu cầu tự verify #68 và xác nhận schema/seed; prompt chốt DB lưu trong closeout, không gán giờ từng lượt.
+- **Nội dung AI hỗ trợ:** DDL/seed tích hợp #68, tài liệu #71, kiểm chứng DB16; UI #72.
+- **Phần Anh trực tiếp làm/quyết định:** Anh đưa quyết định nghiệp vụ và chấp nhận bộ DB V1, gửi yêu cầu chỉnh UI và xác nhận đã test ổn; không nhận lệnh tự động là tự chạy.
+- **Kiểm chứng và giới hạn:** PG16 sạch 76 SQL + 3 đồng thời; #71/#72 đã merge sau review. Nguồn cuối database-v1.md và PR liên quan.
+- **Evidence:** [db68-rereview-2026-11-15.md](../ai-evidence/member1_24127014/db68-rereview-2026-11-15.md).
+- **Bài học:** đối chiếu mục kiến thức Anh đã xác nhận phía dưới; không tự xác nhận mức độ học theo từng ngày khi chưa có nguồn.
+
+### Phiên #009 — Kiểm repo, review Minh và đính chính AI
+- **Công cụ, phiên bản và nền tảng:** OpenAI Codex, Codex Desktop; model các lượt chưa đối chiếu toàn bộ.
+- **Thời gian:** 16/11/2026 theo bản ghi closeout; thiếu giờ từng tin.
+- **Mục đích:** Review #73/#74 và đính chính công cụ.
+- **Prompt/nguồn yêu cầu:** Prompt và kết quả trong session-v1-closeout-prompts.md.
+- **Nội dung AI hỗ trợ:** Review #73/#74, tạo #75 và đính chính tên Gemini thành Codex/ChatGPT.
+- **Phần Anh trực tiếp làm/quyết định:** Anh xác nhận công cụ đã dùng, yêu cầu review/merge nếu đạt. Không coi lịch sử Gemini sai là nguồn thật.
+- **Kiểm chứng và giới hạn:** #73 compile29/composer21/shared32/appflow42 đạt, #73/#74 merge; #75 đóng và được #78 thay thế.
+- **Evidence:** [session-v1-closeout-prompts.md](../ai-evidence/member1_24127014/session-v1-closeout-prompts.md).
+- **Bài học:** đối chiếu mục kiến thức Anh đã xác nhận phía dưới; không tự xác nhận mức độ học theo từng ngày khi chưa có nguồn.
+
+### Phiên #010 — Gallery, báo cáo và sửa package
+- **Công cụ, phiên bản và nền tảng:** OpenAI Codex trong Codex Desktop; không suy model cho toàn bộ các lượt.
+- **Thời gian:** 17/11/2026 theo phiên hiện tại; thiếu giờ từng tin.
+- **Mục đích:** Đồng bộ gallery A và nội dung báo cáo.
+- **Prompt/nguồn yêu cầu:** session-2026-11-17-prompts.md trích yêu cầu trong hội thoại.
+- **Nội dung AI hỗ trợ:** Gallery dùng view chung; AdminUsersView chuyển vào preview/anh; viết phần Anh và điền DOCX; rà PDF.
+- **Phần Anh trực tiếp làm/quyết định:** Anh chọn cách bàn giao, yêu cầu sửa nội dung khó hiểu, chỉ ra cách tổ chức chưa đồng bộ và yêu cầu sửa PR78. Chưa nhận Anh đã test tay gallery mới.
+- **Kiểm chứng và giới hạn:** Compile sạch29; bytecode đúng package; gallery79/shared32/appflow42/account16 PASS, runner composer21/spam7/AdminStats PASS. PDF mới vẫn cần cập nhật mục lục/email.
+- **Evidence:** [session-2026-11-17-prompts.md](../ai-evidence/member1_24127014/session-2026-11-17-prompts.md).
+- **Bài học:** đối chiếu mục kiến thức Anh đã xác nhận phía dưới; không tự xác nhận mức độ học theo từng ngày khi chưa có nguồn.
+
+### Phiên #011 — Rà toàn bộ hồ sơ theo mẫu Minh
+- **Công cụ, phiên bản và nền tảng:** OpenAI Codex, Codex Desktop; model hiện tại gpt-6.1-sol theo ngữ cảnh runtime.
+- **Thời gian:** 17/11/2026 theo phiên hiện tại; không có giờ/phút tin nhắn.
+- **Mục đích:** Tổ chức phiên, evidence và bàn giao.
+- **Prompt/nguồn yêu cầu:** Yêu cầu rà toàn bộ phần Anh, so sánh Minh và sửa PR78.
+- **Nội dung AI hỗ trợ:** Bảng phiên, mô tả thống nhất, chỉ mục đầy đủ, kết quả hiện hành và hướng dẫn tự ôn.
+- **Phần Anh trực tiếp làm/quyết định:** Anh yêu cầu rà và chỉnh hồ sơ; chưa tự gán xác nhận đọc xong tài liệu tự ôn mới.
+- **Kiểm chứng và giới hạn:** Kiểm tra cấu trúc/link/đối chiếu README, giữ nguyên hồ sơ Minh/Khoa; thiếu timestamp/ảnh Git được ghi rõ.
+- **Evidence:** [session-2026-11-17-prompts.md](../ai-evidence/member1_24127014/session-2026-11-17-prompts.md).
+- **Bài học:** đối chiếu mục kiến thức Anh đã xác nhận phía dưới; không tự xác nhận mức độ học theo từng ngày khi chưa có nguồn.
+
+## Kiến thức và trách nhiệm cá nhân
+
+Anh đã xác nhận L1–L5 trong hội thoại: hiểu thêm vai trò FXML/controller/CSS; cách nhóm trường và kiểm tra resize; phân biệt JDK/JavaFX SDK/JAR/native DLL/Maven; khóa/ràng buộc DB, xóa mềm, bạn bè/chặn; quy trình branch/PR/review. Anh xác nhận đọc controller/CSS/SQL A, tự chuyển trang, kiểm mật khẩu/xác nhận, resize, nhập liệu/lưu/hủy và luồng chat–bạn bè/hồ sơ. Các kiểm tra tự động của Codex và thử native của reviewer được ghi riêng.
+
+[Tài liệu tự ôn phần A](../ai-evidence/member1_24127014/LEARNING-GUIDE.md) là tài liệu hỗ trợ mới, không phải chứng nhận Anh đã học hết hoặc vượt qua vấn đáp.
+
+## Độ đầy đủ và giới hạn
+
+Đã lập chỉ mục toàn bộ evidence hiện có và cập nhật kết quả hiện hành. Prompt là trích chọn/tổng hợp có nhãn, chưa có export toàn bộ hội thoại. Không khôi phục được giờ/model/transcript gốc của các lượt cũ từ commit. Ảnh Git #28 là yêu cầu riêng: Anh đã gửi hai ảnh thật đủ 53 commit trên dev 8228b13 ngày 17/11; file git log txt là dữ liệu đối chiếu. Không ghi báo cáo/ZIP đã hoàn tất chỉ từ việc hồ sơ AI được tổ chức lại.
+
+## Lịch sử nguyên bản trước khi tổ chức lại
+
+<details>
+<summary>Giữ nguyên log cũ và đính chính theo thời điểm — chỉ để đối chiếu</summary>
+
 # NHẬT KÝ SỬ DỤNG AI - THÀNH VIÊN 1 (NHÓM TRƯỞNG)
 **Họ và tên:** Phạm Nhựt Anh  
 **MSSV:** 24127014  
@@ -128,3 +292,20 @@ Gemini #001/#002 bên dưới được giữ như ghi chép lịch sử **chưa 
 ### Phản hồi trực tiếp về tỷ lệ đóng góp — 14/11/2026
 - Khi được hỏi về đề xuất của Minh, người dùng trả lời nguyên văn: “Tiến Minh 34 còn lại 33”.
 - Ghi nhận ý kiến Anh: Nguyễn Tiến Minh 34%, Phạm Nhựt Anh 33%, Bùi Nguyễn Đăng Khoa 33%, tổng 100%. Codex cập nhật dữ kiện và phản hồi #27 để Minh/Khoa xác nhận; chưa coi đây là cả ba đã đồng ý, chưa sửa Google Docs hoặc merge PR.
+## Đính chính hiện hành ngày 17/11/2026
+Anh xác nhận hai nội dung TLS/PostgreSQL cũ có dùng Codex/ChatGPT; tên Gemini trong bản ghi trước sai. Chưa có lịch sử gốc xác minh ngày/giờ/model/prompt nguyên văn và từng câu tự làm. Các mục #001/#002 cùng tự đánh giá TLS/FTS phía trên được giữ nguyên như lịch sử, đã đính chính và không dùng làm căn cứ kết luận hiện hành.
+
+Phần thực tế Anh đã xác nhận: đọc controller, CSS, thiết kế/SQL miền A; xem/chuyển trang, kiểm tra mật khẩu/xác nhận, resize, nhập liệu/lưu/hủy và luồng chat–bạn bè/hồ sơ. Kiến thức L1–L5: FXML/controller/CSS, bố cục, JDK/JavaFX/Maven, ràng buộc DB/xóa mềm và quy trình PR/review. Không quy kiểm tra tự động của trợ lý thành lệnh Anh tự chạy.
+
+Kết quả chốt UI/DB: #71/#72 đã merge, #73/#74 cũng đã merge. Evidence trích chọn và kết quả: [session-v1-closeout-prompts.md](../ai-evidence/member1_24127014/session-v1-closeout-prompts.md). Tài liệu giữ rõ các trạng thái theo thời điểm; đính chính này thay thế kết luận công cụ và tự đánh giá cũ, không dựng chứng cứ gốc.
+### 17/11/2026 — Đồng bộ gallery phần A với ứng dụng V1
+- Yêu cầu Anh: “vậy xem lại để cập nhật gallary cho phù hợp với phiên bản hiện tại đi, không để sai vậy được”.
+- Codex thay bản dựng UI riêng của gallery bằng AdminUsersView/AuthWorkspace/UserWorkspace và form tài khoản dùng chung; giữ menu tra cứu, chỉ hỗ trợ tình huống có thao tác UI tương ứng. Cập nhật kiểm tra và 22 ảnh gallery; không dùng ảnh gallery để gọi là ảnh luồng ứng dụng.
+- Kiểm chứng và nguồn: docs/v1/anh-gallery-current.md; gallery 79, shared 32, composer 21, appflow 42, account 16, spam 7 và AdminStats đạt. Thay đổi cuối callback demo/kích thước được compile và chạy lại gallery 79, xuất 22 ảnh. Chưa nhận là Anh đã test tay bản mới.
+</details>
+
+## Cập nhật evidence Git ngày 17/11/2026
+Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chiếu SHA256 khớp và kiểm 53 commit với dev 8228b13. Ảnh tại docs/v1/git-commits/anh/anh-commits-dev-1.png và -2.png. Các mục lịch sử ghi thiếu ảnh trước đó đã được cập nhật bằng bằng chứng mới; PR78 chưa nằm trên dev khi chụp.
+
+## Bàn giao nội dung V1 và kiểm tra gallery cuối
+Đặc tả miền A được đồng bộ schema tích hợp; nguồn báo cáo dùng data-contract-a.md. Bộ kiểm tra gallery mở rộng101 phát hiện/sửa metadata menu sau điều hướng nội bộ. Compile29, gallery101/shared32/composer21/appflow42/account16/spam7/AdminStats PASS. Nội dung báo cáo dùng câu mô tả V1, hướng dẫn review/phát hành lưu riêng trong tài liệu bàn giao.

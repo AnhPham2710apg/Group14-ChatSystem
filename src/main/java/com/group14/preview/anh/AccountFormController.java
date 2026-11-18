@@ -12,6 +12,7 @@ import javafx.scene.layout.*;
 public final class AccountFormController {
     public record FormData(String username, String fullName, String email, String address,
                            java.time.LocalDate dateOfBirth, String gender) {}
+    private static final java.time.format.DateTimeFormatter BIRTH_DATE_FORMAT = java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(java.time.format.ResolverStyle.STRICT);
     @FXML private Label heading, helper, validation, result, passwordLabel, currentPasswordLabel, identityHeading, profileHeading;
     @FXML private VBox identityFields, usernameField, passwordFields, currentPasswordFields, contactFields, fullNameField, emailField, confirmPasswordRow, profileSection;
     @FXML private GridPane passwordPair, nameEmailRow, demographics;
@@ -69,9 +70,17 @@ public final class AccountFormController {
     @FXML private void initialize() {
         hide(secondaryAction);
         hide(tertiaryAction);
-        var dateFormat = java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu")
-            .withResolverStyle(java.time.format.ResolverStyle.STRICT);
-        dateOfBirth.setConverter(new javafx.util.converter.LocalDateStringConverter(dateFormat, dateFormat));
+        var strict = new javafx.util.converter.LocalDateStringConverter(BIRTH_DATE_FORMAT, BIRTH_DATE_FORMAT);
+        dateOfBirth.setConverter(new javafx.util.StringConverter<java.time.LocalDate>() {
+            public String toString(java.time.LocalDate value) { return strict.toString(value); }
+            public java.time.LocalDate fromString(String text) {
+                try { return text == null || text.isBlank() ? null : java.time.LocalDate.parse(text.trim(), BIRTH_DATE_FORMAT); }
+                catch (java.time.format.DateTimeParseException ex) {
+                    showValidation(dateOfBirth,"Ngày sinh cần có dạng ngày/tháng/năm hợp lệ.");
+                    return dateOfBirth.getValue(); // Preserve invalid editor text and the last valid model value on focus commit.
+                }
+            }
+        });
         gender.getItems().setAll("Khác / không cung cấp", "Nam", "Nữ");
         gender.getSelectionModel().selectFirst();
         switch (page) {
@@ -206,11 +215,15 @@ public final class AccountFormController {
         return true;
     }
 
-    private boolean invalid(Control field, String message) {
+    private void showValidation(Control field, String message) {
         if (validation.getParent() instanceof Pane previous) previous.getChildren().remove(validation);
         if (field.getParent() instanceof VBox container) container.getChildren().add(validation);
         validation.setLabelFor(field);
         validation.setText(message); validation.setManaged(true); validation.setVisible(true);
+    }
+
+    private boolean invalid(Control field, String message) {
+        showValidation(field,message);
         field.requestFocus(); return false;
     }
 
@@ -229,7 +242,7 @@ public final class AccountFormController {
         if (shown(dateOfBirth)) {
             try {
                 String typed = dateOfBirth.getEditor().getText().trim();
-                java.time.LocalDate date = typed.isEmpty() ? null : dateOfBirth.getConverter().fromString(typed);
+                java.time.LocalDate date = typed.isEmpty() ? null : java.time.LocalDate.parse(typed,BIRTH_DATE_FORMAT);
                 if (date != null && date.isAfter(java.time.LocalDate.now()))
                     return invalid(dateOfBirth,"Ngày sinh không được ở tương lai.");
                 dateOfBirth.setValue(date);

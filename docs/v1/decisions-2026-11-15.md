@@ -32,8 +32,9 @@ Nguồn xác nhận: Anh cho biết Minh và Khoa đã đồng ý trong hội th
 - Giờ báo cáo Asia/Ho_Chi_Minh, khoảng [from, until). Biểu đồ đủ 12 tháng; đăng ký đếm bản ghi tạo mới, hoạt động đếm DISTINCT user_id có mở app, không phải tổng lượt mở. Mốc tháng được chuyển sang timestamptz theo múi giờ Việt Nam trước khi cộng/trừ khoảng.
 - C giữ membership/state tách biệt, ACK theo tài khoản, cursor cùng conversation, đọc nâng đồng thời mốc giao. Tìm chuỗi dùng tham số bind/escape ký tự đặc biệt và pg_trgm cho nội dung thường. updated_at dùng trigger DB chung. Khóa users theo ID → nhóm → conversation → participant; lỗi deadlock/serialization phải retry cả transaction.
 
-## Báo cáo và những phần chưa chốt
+## Bàn giao V1
 
-- 6A: Minh 34%, Anh 33%, Khoa 33%, tổng 100%; xác nhận nhóm theo thông tin Anh cung cấp ngày 15/11.
-- UI/commit dùng cho báo cáo **chưa chốt**. Không coi quyết định DB là đồng ý merge #64 hoặc chọn ảnh nộp cuối.
-- Quyết định #50 đã được xác nhận; bản tích hợp phục vụ #51 đã merge qua #68 sau review Khoa/Minh. #52 cần tổng hợp bằng chứng review PostgreSQL 16 độc lập và lần chạy từ bản bàn giao sạch. Thành công kiểm tra của trợ lý không thay nghiệm thu của reviewer hoặc lần nộp thật.
+- Tỷ lệ đóng góp: Minh 34%, Anh 33%, Khoa 33%, tổng 100%, theo xác nhận nhóm được Anh chuyển lại ngày 15/11.
+- UI dùng luồng ứng dụng Admin/User sau #64/#69/#72/#73; gallery phần A dùng chung view ứng dụng theo #78. Mã màn hình giữ A01–A13, B01–B10, C01–C08.
+- DB tích hợp qua #68 và bàn giao theo #71: PostgreSQL16, 12 bảng, 76 kiểm tra SQL và 3 ca hai kết nối. Nguồn miền A: data-contract-a.md. Quyết định nhóm về định danh, xóa mềm, OWNER, spam và thống kê là cơ sở viết báo cáo V1.
+- Ảnh Git Anh ghi nhận 53 commit tại dev8228b13. Nội dung sử dụng AI có nhật ký, chỉ mục và evidence theo từng nhóm phiên. Quy trình review PR và đóng gói thuộc hồ sơ giao nộp riêng.

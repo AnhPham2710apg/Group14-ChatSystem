@@ -1,6 +1,6 @@
 # Thiết kế cơ sở dữ liệu tích hợp V1
 
-DDL nộp: script/01_create_database_postgres.sql. Dữ liệu mẫu: script/02_dummy_data_postgres.sql. Quyết định: [biên bản 15/11](decisions-2026-11-15.md). Những schema-a/b/c-draft và contract miền giữ lại để truy nguồn thiết kế; chúng không phải script nộp hoặc migration. Bản tích hợp #68 đã được merge vào dev tại d5a6bbb; #53 đóng không merge vì được thay bằng bản tích hợp. Baseline dev đối chiếu là 53affb1; các thay đổi UI local không sửa DDL/seed.
+DDL nộp: script/01_create_database_postgres.sql. Dữ liệu mẫu: script/02_dummy_data_postgres.sql. Quyết định: [biên bản 15/11](decisions-2026-11-15.md). Các file schema-a/b/c-draft lưu các bước thiết kế ban đầu. Đặc tả miền A hiện hành tại [data-contract-a.md](data-contract-a.md); script nộp dùng DDL và seed tích hợp. Bản tích hợp #68 đã được merge vào dev tại d5a6bbb; #53 đóng không merge vì được thay bằng bản tích hợp. Baseline dev đối chiếu là 53affb1; các thay đổi UI local không sửa DDL/seed.
 
 ## ERD
 

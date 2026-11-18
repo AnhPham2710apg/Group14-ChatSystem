@@ -7,7 +7,7 @@ Cập nhật 15/11/2026 cho #19/#46. Baseline đối chiếu: `dev` tại `53aff
 - #64 đã merge tại `74eab49`; #69 đã merge tại `53affb1`. Admin/User dùng luồng ứng dụng, không dùng danh sách mã gallery làm menu.
 - DB #68 đã merge tại `d5a6bbb`; #53 đã đóng không merge, phần tích hợp thay bằng #68. #62 đã merge tại `a186a99`.
 - Mã A01–A13, B01–B10, C01–C08 giữ trace Final Project.pdf tr.2 Admin 1–9 và tr.3 User 1–12. Một ID có thể gồm nhiều trạng thái hoặc dùng chung form.
-- `AV` = `src/main/java/com/group14/admin/AdminUsersView.java`; shell Admin = `AdminWorkspace.java` cùng thư mục. `AF` = AccountFormController + `src/main/resources/com/group14/preview/anh/account-form.fxml`.
+- `AV` = `src/main/java/com/group14/preview/anh/AdminUsersView.java`; shell Admin = `src/main/java/com/group14/admin/AdminWorkspace.java`. `AF` = AccountFormController + `src/main/resources/com/group14/preview/anh/account-form.fxml`.
 - `BC` = AdminPreviewController; `BP` = `src/main/resources/com/group14/preview/khoa/`; `US` = `src/main/resources/com/group14/user/views/`; `MC` = MainChatController; `SC` = SocialPreviewController. AuthWorkspace/UserWorkspace/UserApp nằm trong `src/main/java/com/group14/user/`.
 - Ảnh `screenshots/application/` do ApplicationFlowCheck chụp shell ứng dụng; ảnh `screenshots/shared/` phục vụ chat/social và các trạng thái shared. Ảnh gallery `screenshots/anh/` là bằng chứng phụ, không đại diện menu ứng dụng. Tên PNG không phải mã yêu cầu: ví dụ A09 dùng `a12-login.png`.
 - Bước đồng bộ tài liệu ban đầu giữ ảnh tracked. Sau yêu cầu làm rõ khung điều khiển, ảnh được chụp lại trên nhánh local `fix/v1-control-outlines` sau baseline; xem [thay đổi UI và kiểm chứng](control-outlines-2026-11-15.md). Nhóm vẫn cần chọn ảnh nộp sau nghiệm thu. UI dùng dữ liệu mẫu, chưa chứng minh backend, DB, email hay AI thật.
@@ -74,3 +74,6 @@ Cập nhật 15/11/2026 cho #19/#46. Baseline đối chiếu: `dev` tại `53aff
 - [ ] Chọn ảnh nộp, đồng bộ báo cáo và dashboard theo commit được chốt. Chưa tự tick Done từ việc merge PR.
 
 Trước merge mới cần ý kiến chủ repo. Chốt tag/ZIP V1 riêng trước khi tiếp tục V2.
+
+## Cập nhật gallery phần A
+Gallery được đổi sang dùng trực tiếp các view ứng dụng; xem [nguồn, trạng thái và giới hạn](anh-gallery-current.md). Nguồn A trong bảng trên vẫn áp dụng; AnhPreviewController chỉ điều phối menu tra cứu, không còn dựng bản sao bảng/form.

@@ -41,12 +41,11 @@
 | `src/main/java/com/group14/common/` | Thành phần dùng chung: cấu hình, model và TLS security. |
 | `src/main/resources/com/group14/` | FXML trong `admin/views/`, `user/views/`; CSS trong `admin/styles/`, `user/styles/`. Hiện có một dashboard Admin và một view chat User. |
 | `src/main/resources/certs/` | Keystore PKCS12 dùng cho TLS trong môi trường hiện tại. |
-| `script/01_create_database_postgres.sql` | DDL PostgreSQL; hiện tạo 7 bảng: `users`, `logins`, `friendships`, `spam_reports`, `chat_groups`, `group_members`, `messages`. |
+| `script/01_create_database_postgres.sql` | DDL PostgreSQL; tạo 12 bảng tích hợp miền A/B/C theo `docs/v1/database-v1.md`. |
 | `script/02_dummy_data_postgres.sql` | Dữ liệu mẫu PostgreSQL. |
 | `scripts/compile.bat` | Biên dịch bằng JDK/JavaFX cục bộ vào `bin/`. |
 | `scripts/run-server.bat` | Chạy socket server. |
 | `scripts/run-user.bat`, `scripts/run-admin.bat` | Chạy hai ứng dụng JavaFX. |
-| `scripts/setup_project_issues.py` | Hỗ trợ thao tác GitHub Project; xem nội dung script trước khi chạy. |
 | `config.properties` | Cấu hình chạy ở gốc: socket, DB và tích hợp ngoài. Không lưu secrets thật trong Git. |
 | `release/config.properties` | Cấu hình trong khu vực chuẩn bị phát hành; rà soát trước khi đóng gói. |
 | `docker-compose.yml` | Khai báo PostgreSQL 16, cổng 5432, volume và script khởi tạo. |
@@ -64,7 +63,7 @@
 
 1. **Khởi tạo Database PostgreSQL:**
    - Tạo database `chat_system_group14` trên PostgreSQL.
-   - Chạy script `script/01_create_database_postgres.sql` để tạo 7 bảng hiện có.
+   - Chạy script `script/01_create_database_postgres.sql` để tạo 12 bảng tích hợp.
    - Chạy script `script/02_dummy_data_postgres.sql` để nạp dữ liệu kiểm thử.
    *(Hoặc chạy `docker compose up -d` khi Docker daemon đang chạy. Compose đặt DB password là `postgrespassword`, còn `config.properties` hiện ghi `postgres`; cần đồng bộ hai giá trị để kết nối.)*
 2. **Biên dịch toàn bộ hệ thống:**
@@ -83,6 +82,31 @@
 > **Quy định nộp bài:** Báo cáo sử dụng AI được tích hợp trực tiếp vào file `README.md` tại thư mục gốc của đồ án khi nộp bài. Nhật ký chi tiết và minh chứng gốc dạng văn bản hoặc ảnh của từng thành viên được duy trì độc lập tại `docs/ai-logs/` và `docs/ai-evidence/`.
 
 ---
+
+### 4.1. Thành viên 1: Phạm Nhựt Anh — MSSV 24127014
+
+**Tuyên bố B:** Có dùng Codex/ChatGPT; Codex Desktop cho công việc V1. Model/giờ cũ chưa có nguồn được ghi là chưa xác minh. Hai chuyên đề TLS/PostgreSQL trước đây ghi nhầm Gemini đã đính chính, giữ bản gốc trong lịch sử.
+
+Nhật ký [member1](docs/ai-logs/member1_24127014_anh-ai-log.md) tổ chức #001–#011 theo nhóm công việc hồi cứu; [chỉ mục evidence](docs/ai-evidence/member1_24127014/README.md), [kết quả hiện hành](docs/ai-evidence/member1_24127014/v1-closeout-result.md), [tự ôn](docs/ai-evidence/member1_24127014/LEARNING-GUIDE.md).
+
+| Mã | Giai đoạn/chuyên đề | Thời gian | Evidence |
+|---|---|---|---|
+| #001 | Chuyên đề TLS cũ | Chưa xác minh ngày/giờ | [session-v1-closeout-prompts.md](docs/ai-evidence/member1_24127014/session-v1-closeout-prompts.md) |
+| #002 | Chuyên đề PostgreSQL cũ | Chưa xác minh ngày/giờ | [session-v1-closeout-prompts.md](docs/ai-evidence/member1_24127014/session-v1-closeout-prompts.md) |
+| #003 | Tài liệu, phân công và CI | 31/10/2026 theo bản ghi cũ; giờ/model chưa đối chiếu gốc | [conversation-prompts-undated.md](docs/ai-evidence/member1_24127014/conversation-prompts-undated.md) |
+| #004 | Checkpoint phần A và JavaFX | 05/11/2026 theo tài liệu thao tác; thiếu giờ từng tin | [2026-11-05-independent-v1.md](docs/ai-evidence/member1_24127014/2026-11-05-independent-v1.md) |
+| #005 | Rà bố cục và responsive | 07/11/2026 theo nhật ký; thiếu giờ từng tin | [conversation-prompts-undated.md](docs/ai-evidence/member1_24127014/conversation-prompts-undated.md) |
+| #006 | Đồng bộ UI ba miền | 11–12/11/2026 theo nhật ký; thiếu giờ từng tin | [conversation-prompts-undated.md](docs/ai-evidence/member1_24127014/conversation-prompts-undated.md) |
+| #007 | Review, evidence và luồng ứng dụng | 14/11/2026 theo file evidence; thiếu giờ từng tin | [session-2026-11-14-prompts.md](docs/ai-evidence/member1_24127014/session-2026-11-14-prompts.md) |
+| #008 | Chốt DB và hoàn thiện UI | 15/11/2026 theo biên bản/kiểm chứng; không có giờ chat đầy đủ | [db68-rereview-2026-11-15.md](docs/ai-evidence/member1_24127014/db68-rereview-2026-11-15.md) |
+| #009 | Kiểm repo, review Minh và đính chính AI | 16/11/2026 theo bản ghi closeout; thiếu giờ từng tin | [session-v1-closeout-prompts.md](docs/ai-evidence/member1_24127014/session-v1-closeout-prompts.md) |
+| #010 | Gallery, báo cáo và sửa package | 17/11/2026 theo phiên hiện tại; thiếu giờ từng tin | [session-2026-11-17-prompts.md](docs/ai-evidence/member1_24127014/session-2026-11-17-prompts.md) |
+| #011 | Rà toàn bộ hồ sơ theo mẫu Minh | 17/11/2026 theo phiên hiện tại; không có giờ/phút tin nhắn | [session-2026-11-17-prompts.md](docs/ai-evidence/member1_24127014/session-2026-11-17-prompts.md) |
+
+Anh đã xác nhận đọc/test UI và kiến thức FXML/controller/CSS, responsive, JDK/JavaFX/Maven, DB và quy trình PR; không nhận lệnh tự động hoặc native test của reviewer là Anh tự làm. Evidence có nhãn trích chọn/tổng hợp, chưa phải full transcript.
+
+<details>
+<summary>Ghi chép README trước đính chính — giữ nguyên để đối chiếu, không dùng làm khai báo hiện hành</summary>
 
 ### 4.1. Thành viên 1: Phạm Nhựt Anh - MSSV: 24127014 (Nhóm trưởng)
 
@@ -117,6 +141,9 @@
 3. **Tư duy Kiến trúc Hệ thống:** Biết cách tách bạch các tầng cấu hình, tầng bảo mật và tầng truyền thông độc lập theo chuẩn công nghiệp.
 
 ---
+
+
+</details>
 
 ### 4.2. Thành viên 2: Nguyễn Tiến Minh - MSSV: 24127079
 - **Tuyên bố:** **Tuyên bố B (Declaration B) - Sử dụng AI có trách nhiệm và minh bạch**
@@ -201,7 +228,6 @@ Group14-ChatSystem/
 │   ├── run-server.bat                      # Chạy socket server
 │   ├── run-user.bat                        # Chạy ứng dụng JavaFX phía người dùng
 │   ├── run-admin.bat                       # Chạy ứng dụng JavaFX phía quản trị
-│   └── setup_project_issues.py             # Script hỗ trợ tạo/cập nhật issue trên GitHub Project
 ├── src/
 │   └── main/
 │       ├── java/com/group14/

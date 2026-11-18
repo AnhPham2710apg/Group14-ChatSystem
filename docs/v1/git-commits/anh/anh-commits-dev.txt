@@ -1,0 +1,53 @@
+df9c3dd | 2026-11-15 | AnhPham | docs(ui): summarize final V1 design and review evidence
+47030b3 | 2026-11-15 | AnhPham | docs(db): finalize accepted V1 schema and clean-source evidence
+8459a08 | 2026-11-15 | AnhPham | fix(ui): fit user window near screen height
+06eb6bb | 2026-11-15 | AnhPham | fix(ui): further increase user window height
+63713d7 | 2026-11-15 | AnhPham | fix(ui): increase default user window height
+fd3b85f | 2026-11-15 | AnhPham | fix(ui): simplify calendar day styling
+b570071 | 2026-11-15 | AnhPham | fix(ui): inset dropdown items within rounded popup
+7c8df38 | 2026-11-15 | AnhPham | fix(ui): reduce calendar navigation button size
+5f7e236 | 2026-11-15 | AnhPham | fix(ui): use white buttons only in friends list
+0c5c271 | 2026-11-15 | AnhPham | fix(ui): square table corners
+1065ebf | 2026-11-15 | AnhPham | fix(ui): improve control spacing and avatar hover contrast
+d1fd417 | 2026-11-15 | AnhPham | fix(ui): use solid primary table headers and flat control fills
+898a076 | 2026-11-15 | AnhPham | fix(ui): use primary outlines for inputs and white buttons
+58b32ba | 2026-11-15 | AnhPham | feat(ui): share rounded search and segmented navigation patterns
+77998b6 | 2026-11-15 | AnhPham | fix(ui): unify Admin and User canvas and surface styling
+5bfd573 | 2026-11-15 | AnhPham | fix(ui): remove vertical table header separators
+981ea55 | 2026-11-15 | AnhPham | fix(ui): separate populated table rows consistently
+95fff4e | 2026-11-15 | AnhPham | fix(ui): align table headings and outline shared controls
+232a29c | 2026-11-15 | AnhPham | docs(v1): align screen routes and status with integrated dev
+5080cd8 | 2026-11-15 | AnhPham | fix(admin): ignore selection changes from inactive user tables
+95a9a91 | 2026-11-15 | AnhPham | fix(admin): reserve identities after preview account deletion
+923d3c1 | 2026-11-15 | AnhPham | docs(v1): refresh integrated DB and UI acceptance status
+a523305 | 2026-11-15 | AnhPham | fix(admin): preserve login events and selected account across actions
+5780ac0 | 2026-11-15 | AnhPham | fix(db): guard closed groups and require explicit history boundary
+ce2a942 | 2026-11-15 | AnhPham | feat(db): integrate V1 schema and confirmed group policies
+191438f | 2026-11-15 | AnhPham | test(ui): keep application check additive to composer runner
+5950a30 | 2026-11-15 | AnhPham | fix(ui): return to authentication and reset demo workspace on logout
+38454a0 | 2026-11-15 | AnhPham | docs(v1): address C review and refresh merge readiness
+b0b6a68 | 2026-11-14 | AnhPham | feat(ui): replace gallery navigation with contextual V1 application flows
+7e4d46c | 2026-11-14 | AnhPham | docs(report): record Anh contribution proposal with Minh at 34 percent
+2e6c5f7 | 2026-11-14 | AnhPham | docs(v1): record PR63 review findings and refresh Anh report facts
+625c053 | 2026-11-14 | AnhPham | docs(ai): add Anh text evidence and align accepted evidence formats
+04c3256 | 2026-11-14 | AnhPham | docs(v1): record approved merges and integrated build verification
+5545385 | 2026-11-14 | AnhPham | docs(v1): clarify pending Anh evidence after broken link audit
+9ebc22a | 2026-11-14 | AnhPham | docs(v1): refresh screen inventory and define database release gates
+7e1f94b | 2026-11-12 | AnhPham | fix(ui): resolve social navigation and compact details review findings
+31f6796 | 2026-11-12 | AnhPham | fix(packaging): include tracked SDK and deduplicate commit evidence
+33698b2 | 2026-11-11 | AnhPham | feat(ui): unify JavaFX theme and V1 user/admin navigation
+b662e1b | 2026-11-11 | AnhPham | docs(report): collect verified Anh UI facts and screenshot references
+0c5a782 | 2026-11-11 | AnhPham | docs: trim trailing blank lines in coordination update
+6f41014 | 2026-11-11 | AnhPham | docs(v1): sync C04 and coordination after Minh PR merges
+36882e0 | 2026-11-11 | AnhPham | fix(release): include build and referenced docs in V1 package
+f5f420b | 2026-11-07 | AnhPham | docs(v1): track issue 19 subtasks and Anh handoff
+4194f07 | 2026-11-07 | AnhPham | style(anh): align V1 forms and responsive layouts
+9143b16 | 2026-11-05 | AnhPham | fix(anh): resolve V1 preview review findings
+2de1291 | 2026-11-05 | AnhPham | feat(anh): prepare V1 account and admin UI checkpoint
+936a0a7 | 2026-10-31 | AnhPham | docs: document project tree and CI assistance
+2d76c6a | 2026-10-31 | AnhPham | docs(ui): add shared JavaFX design tokens and project guide
+d6abb04 | 2026-10-31 | AnhPham | ci: add Java 21 Maven build check
+b4e5d2c | 2026-10-27 | AnhPham | chore: update group member names and student IDs according to official list
+36a4039 | 2026-10-26 | AnhPham | docs: generalize workflow rules and remove hardcoded task assignments
+963107c | 2026-10-26 | AnhPham | refactor: simplify codebase to clean starter skeleton and upgrade team collaboration rules
+59dcc36 | 2026-10-26 | AnhPham | feat: init ChatSystem project with JavaFX, PostgreSQL, TLS socket, and AI guidelines
