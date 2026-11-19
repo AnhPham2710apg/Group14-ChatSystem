@@ -284,6 +284,26 @@
   - Kỹ năng: review PR bằng lệnh chạy thật và log, tách rõ phần đã kiểm với phần chưa kiểm; chỉ comment, không approve vội khi còn lỗi hoặc thiếu đầu vào.
 - **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-17-prompts.md), các báo cáo và thư mục log ở trên, PR #78.
 
+### Phiên làm việc #014: Kiểm tra báo cáo V1, log #013, cập nhật Docs, merge #79 (NHÁP)
+- **Thời gian truy cập:** 2026-11-18 12:30; 2026-11-18 23:09–23:25; 2026-11-20 00:57–01:04 (giờ Việt Nam; mốc giờ lấy từ transcript). [Cập nhật giờ kết thúc khi chốt phiên]
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5 (CLI trên Windows, có dùng `gh` CLI và connector Google Docs của claude.ai). Không giao worker Codex trong phiên này.
+- **Mục đích sử dụng:** Cập nhật tiến độ, kiểm tra báo cáo V1 sau khi Anh và Khoa điền, ghi log AI phiên #013, cập nhật Phụ lục A và dòng #29 trong báo cáo, merge PR #79, nhắc Khoa phần còn thiếu.
+- **Câu prompt đã dùng:** 12 prompt trong [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-18-20-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Đối chiếu live GitHub (PR, issue, `dev`) và ghi tiến độ vào `progress.md`, `task_plan.md` (file cục bộ, không commit).
+  - Đọc toàn bộ báo cáo V1 trên Google Docs (chỉ đọc), liệt kê phần còn thiếu: email/GitHub của Khoa ở mục 1, phần Khoa ở dòng #28, các câu "chưa được xác minh" ở Phụ lục A cột Khoa, ảnh commit của Khoa chưa có trên `dev`.
+  - Phiên #013: tìm model và giờ từ metadata rollout Codex trong Orca (`gpt-6.1-sol`, effort `medium`, 15:25–23:31 ngày 17/11); gom ghi chú Codex thành mục #013; tạo file 16 prompt; chép báo cáo và log kiểm chứng PR #78 vào `docs/ai-evidence/member2_24127079/`; thêm dòng #013 vào README. Mở PR #79, request review Anh và Khoa.
+  - Soạn danh sách lựa chọn cho phần kiến thức của #013; Minh tự chọn các ý mình hiểu (xem lịch sử prompt).
+  - Google Docs: sửa Phụ lục A cột Minh thành "#001–#013 đến 17/11", thêm "gpt-6.1-sol effort medium ở #013"; mục 2 dòng #29 thành "#001–#013" và thêm link PR #79.
+  - Merge PR #79 vào `dev` (`cf0dc76`) theo yêu cầu của Minh, sau khi Anh approve và 2 check CI pass. Comment tag Khoa trên #27 và #28.
+  - Mục #014 này và file lịch sử prompt (bản nháp).
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh chọn câu trả lời cho phần tự thực hiện và kiến thức của #013 trong hộp câu hỏi; quyết định push, mở PR, sửa Docs trước khi merge, merge #79 và nhắc Khoa.
+  - [Minh tự điền]
+  - Đã kiểm chứng tự động (Claude chạy): mọi link tương đối trong mục #013 và báo cáo PR78 trỏ đúng file; đọc lại Google Docs sau khi sửa, link #79 cùng kiểu chữ với các link PR khác; `gh pr view 79` trước khi merge: MERGEABLE, CLEAN, CI 2/2 pass; sau merge `dev` = `cf0dc76`.
+  - Chưa kiểm chứng: [cập nhật khi chốt phiên]
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-18-20-prompts.md), PR #79, comment [#27](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/27#issuecomment-7017525327), [#28](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/28#issuecomment-7017525816).
+
 ---
 
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
