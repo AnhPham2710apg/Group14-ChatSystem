@@ -250,6 +250,40 @@
   - Chưa kiểm chứng: số trang trong mục lục (API Google Docs không làm mới được, Minh bấm ↻ tay); số trang ở chân trang (API không chèn được, Minh chèn tay).
 - **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-15c-16-prompts.md), issue #52, PR #73, #74, #75.
 
+### Phiên làm việc #013: Review toàn dự án và kiểm thử PR #78 (Codex)
+- **Thời gian truy cập:** 2026-11-17 15:25–23:31 (giờ Việt Nam; từ prompt đầu đến bản ghi cuối của rollout Codex; không có prompt nào từ 16:52 đến 22:50).
+- **Công cụ, phiên bản & nền tảng:** Codex (model `gpt-6.1-sol`, effort `medium`, theo metadata phiên) chạy trực tiếp trong terminal Orca trên Windows, không qua Claude điều phối. Codex dùng PowerShell, `gh` CLI, Docker (Maven JDK 21, `postgres:16`), JDK 21.0.13 portable (Adoptium, SHA256 đã đối chiếu), JavaFX 21.0.2, JavaFX Robot và computer-use (chỉ ở lượt test tương tác đầu).
+- **Mục đích sử dụng:** Cập nhật tiến độ issue trên Project #2, review toàn dự án và PR #78 của Anh (head `a94e536`, sau đó `dff35db`), kiểm thử tương tác và kiểm bổ sung JDK 21, scale 125%/150%, backend, rồi gửi kết quả cho Anh trên PR #78.
+- **Câu prompt đã dùng:** 16 prompt trong [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-17-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Báo cáo review toàn dự án và PR #78: [PR78-REVIEW-PROJECT](../ai-evidence/member2_24127079/PR78-REVIEW-PROJECT-2026-11-17.md), tóm tắt ở [review-project](../ai-evidence/member2_24127079/review-project-2026-11-17.md).
+  - Báo cáo test tương tác: [PR78-NATIVE-TEST](../ai-evidence/member2_24127079/PR78-NATIVE-TEST-2026-11-17.md). Tìm ra `DateTimeParseException` khi DatePicker mất focus với ngày 31/02/2005.
+  - Harness tạm `NativeRobotCheck.java`, `server-smoke.py`, `review-concurrency-latest.sh` cùng log và ảnh chạy thật: [pr78-jdk21-scale](../ai-evidence/member2_24127079/pr78-jdk21-scale-2026-11-17/), [pr78-backend](../ai-evidence/member2_24127079/pr78-backend-2026-11-17/), [pr78-final-review](../ai-evidence/member2_24127079/pr78-final-review-2026-11-17/). Không sửa source ứng dụng.
+  - Báo cáo [PR78-JDK21-SCALE](../ai-evidence/member2_24127079/PR78-JDK21-SCALE-2026-11-17.md), [PR78-BACKEND-CHECK](../ai-evidence/member2_24127079/PR78-BACKEND-CHECK-2026-11-17.md), [PR78-FINAL-REVIEW](../ai-evidence/member2_24127079/PR78-FINAL-REVIEW-2026-11-17.md).
+  - Comment tiến độ trên #27, #28, #29, #30, #52; 5 comment kết quả trên PR #78 (6943562932, 6944582473, 6953794562, 6953986087, 6954157050). Không approve, merge hoặc push.
+  - Mục #013 này được Claude Code (Opus 5.5) gom lại ngày 18/11/2026 từ ghi chú Codex để lại ở máy và rollout Codex.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh yêu cầu review, test PR #78 và gửi thông báo cho Anh. Minh chỉ ra việc nhấn nút có thể chạy bằng lệnh terminal, không cần computer-use, nên các lượt sau chuyển sang JavaFX Robot.
+  - Minh tự đọc báo cáo review PR #78 và các file kết quả trước khi đồng ý gửi cho Anh; tự mở PR #78 trên GitHub đọc lại 5 comment đăng dưới tên Minh.
+  - Minh tự xem và thao tác cửa sổ app trong lúc Codex test.
+  - Minh quyết định chỉ comment kết quả, không approve hoặc merge PR #78 trong phiên này.
+  - Minh không tự chạy lại lệnh kiểm chứng; mọi lệnh dưới đây do Codex chạy.
+  - Đã kiểm chứng tự động (Codex chạy, không tính là Minh tự chạy):
+    - Maven JDK 21 trong Docker: `clean verify` BUILD SUCCESS, không có Maven test.
+    - 7 runner UI PASS trên `a94e536`. Trên `dff35db` với JDK 21: 5 runner và `NativeRobotCheck` (16 check) PASS ở scale ép 1.25 và 1.50; `AdminAccountReviewCheck` 16, `SpamReasonCheck` 7, `AdminStatsReviewCheck` PASS.
+    - PostgreSQL 16.15: DDL, dữ liệu mẫu, 76 assertion và 3 ca concurrency PASS.
+    - Windows thật ở 125% (120 dpi): Robot không ép scale, 16 PASS.
+    - `ServerMain` nhận kết nối TCP nhưng không trả lời; TLS handshake timeout 2 giây, đúng với skeleton chưa có handler.
+    - Package DryRun exit 0 nhưng cảnh báo thiếu ảnh commit của Khoa và chưa truyền `-Report`.
+  - Chưa kiểm chứng: Windows 150% thật và nhiều màn hình; backend/auth end-to-end (chưa có handler); ZIP nộp thật (chưa có PDF cuối).
+- **Kiến thức và kỹ năng Minh tự xác nhận** (Minh chọn từ danh sách AI gợi ý ngày 18/11/2026, xác nhận giải thích lại được khi vấn đáp):
+  - `-Dglass.win.uiScale` chỉ phóng giao diện JavaFX trong process, Windows vẫn ở 125%, nên phải thử riêng ở DPI thật.
+  - `ServerMain` nhận kết nối TCP nhưng chưa có handler đọc/trả gói tin, nên TLS handshake timeout; chưa có backend end-to-end.
+  - JavaFX Robot gửi phím/chuột từ code, chạy lại được bằng terminal, không cần computer-use điều khiển màn hình.
+  - Nhập 31/02 rồi rời ô DatePicker làm converter ném `DateTimeParseException` không được bắt.
+  - Kỹ năng: review PR bằng lệnh chạy thật và log, tách rõ phần đã kiểm với phần chưa kiểm; chỉ comment, không approve vội khi còn lỗi hoặc thiếu đầu vào.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-17-prompts.md), các báo cáo và thư mục log ở trên, PR #78.
+
 ---
 
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
