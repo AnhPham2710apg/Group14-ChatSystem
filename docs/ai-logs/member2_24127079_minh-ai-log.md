@@ -299,7 +299,10 @@
   - Mục #014 này và file lịch sử prompt (bản nháp).
 - **Nội dung sinh viên tự thực hiện & kiểm chứng:**
   - Minh chọn câu trả lời cho phần tự thực hiện và kiến thức của #013 trong hộp câu hỏi; quyết định push, mở PR, sửa Docs trước khi merge, merge #79 và nhắc Khoa.
-  - [Minh tự điền]
+  - Minh tự đọc lại mục #013 trước khi cho push và merge; tự đọc nhận xét approve của Anh trên PR #79 trước khi cho merge.
+  - Minh tự mở Google Docs xem lại Phụ lục A và dòng #29 sau khi Claude sửa.
+  - Minh tự nhắn Khoa ngoài GitHub về phần báo cáo và ảnh commit còn thiếu.
+  - Minh không tự chạy lệnh kiểm chứng; mọi lệnh dưới đây do Claude chạy.
   - Đã kiểm chứng tự động (Claude chạy): mọi link tương đối trong mục #013 và báo cáo PR78 trỏ đúng file; đọc lại Google Docs sau khi sửa, link #79 cùng kiểu chữ với các link PR khác; `gh pr view 79` trước khi merge: MERGEABLE, CLEAN, CI 2/2 pass; sau merge `dev` = `cf0dc76`.
   - Chưa kiểm chứng: [cập nhật khi chốt phiên]
 - **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-18-20-prompts.md), PR #79, comment [#27](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/27#issuecomment-7017525327), [#28](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/28#issuecomment-7017525816).
