@@ -97,7 +97,7 @@ Không sửa mã ứng dụng, SQL hoặc script dự án; không đăng review,
 
 Source, probe và ảnh kiểm tra nằm trong `%TEMP%/chatserver-review-78-a94e536`. Một số runner tự ghi 35 ảnh vào cwd repo gốc; đã xác định đây là file mới do lượt check tạo, chuyển riêng sang thư mục `runner-captures` trong khu vực tạm, không ghi đè/xóa ảnh của người dùng. Container PostgreSQL tạm đã dừng và tự xóa; database đang dùng của người dùng không bị đụng.
 
-Báo cáo này là tổng hợp từ lệnh và đọc source thực tế, không phải transcript đầy đủ. Phần sinh viên tự thực hiện và kiến thức tự xác nhận: [Minh tự điền].
+Báo cáo này là tổng hợp từ lệnh và đọc source thực tế, không phải transcript đầy đủ. Phần sinh viên tự thực hiện và kiến thức tự xác nhận (Minh điền ngày 20/11/2026 qua hộp câu hỏi; ý kiến thức chọn từ danh sách AI gợi ý, Minh xác nhận giải thích lại được khi vấn đáp.) Tự thực hiện: đọc báo cáo, đối chiếu phát hiện với source/app, quyết định báo cho Anh và chưa merge #78. Kiến thức: lọc hội thoại làm mất tin đang soạn dù vẫn cùng hội thoại (P2 UI); TLS client chấp nhận mọi chứng chỉ nên dễ bị man-in-the-middle, phải sửa trước khi nối backend V2 (P1); server skeleton nhận socket nhưng không có handler xử lý hay đóng (P2 V2); README còn mô tả schema cũ và trỏ tới file không tồn tại (P2 tài liệu V1).
 
 ### Bổ sung 17/11/2026 — head mới đã kiểm tra
 Các lỗi draft/DOB/README ở snapshot a94e536 đã được kiểm tra lại trên dff35db. JDK21 và Robot ở scale1.25/1.50 PASS; Escape dialog đã xác nhận. Xem [báo cáo bổ sung](PR78-JDK21-SCALE-2026-11-17.md); giữ nội dung cũ làm lịch sử đúng snapshot.

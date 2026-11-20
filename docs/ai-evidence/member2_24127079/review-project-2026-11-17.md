@@ -12,7 +12,7 @@ Source đã kiểm tra: a94e536363cbdda4b736108804be02a2383dc5ae; baseline dev 8
 
 Lệnh Maven exit0/BUILD SUCCESS; 7 UI runner PASS; SQL 76 assertions PASS; 3 tình huống concurrency PASS; probe giữ cùng hội thoại nhưng draft bị xóa. Package DryRun exit0 có cảnh báo thiếu ảnh Khoa/báo cáo, không xác nhận ZIP cuối.
 
-Không ghi nhận lệnh kiểm tra tự động là Minh tự chạy. Phần sinh viên tự thực hiện: [Minh tự điền].
+Không ghi nhận lệnh kiểm tra tự động là Minh tự chạy. Phần sinh viên tự thực hiện (Minh điền ngày 20/11/2026 qua hộp câu hỏi; ý kiến thức chọn từ danh sách AI gợi ý, Minh xác nhận giải thích lại được khi vấn đáp.) Minh tự đọc báo cáo review; tự đối chiếu ít nhất một phát hiện với source/app; tự quyết định gửi kết quả review cho Anh; tự quyết định chưa merge/approve #78 khi còn lỗi.
 
 ## Bổ sung kiểm thử tương tác native
 Theo prompt “test giúp tôi PR#78 luôn đi”, đã mở app thật và thao tác qua computer-use trên head a94e536. Kết quả chi tiết và trích log thực tế: [PR78-NATIVE-TEST-2026-11-17.md](PR78-NATIVE-TEST-2026-11-17.md). Có lỗi DateTimeParseException khi DatePicker mất focus với 31/02/2005; các luồng form/gallery được liệt kê riêng, không nhận tất cả đều pass. Ảnh/AX gốc nằm trong tool trace; không giả ảnh hoặc timestamp từng hành động. Runtime native JDK25, chưa đổi DPI; Escape dropdown đã kiểm tra, Escape dialog chưa kết luận do binding công cụ.
