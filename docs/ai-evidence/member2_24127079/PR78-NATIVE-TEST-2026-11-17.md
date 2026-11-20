@@ -67,7 +67,10 @@ Nguyên nhân: converter STRICT ném lỗi trong đường DatePicker tự commi
 - Không sửa code, không chạy DB, không gửi email, không approve/merge/push. App thử đã đóng; dữ liệu mẫu chỉ tồn tại trong phiên đã kết thúc.
 - Không có JDK21-native/DPI mới hoặc chứng cứ cho mọi phím trên mọi trang. Không dùng kết quả này để xác nhận backend/auth thật hoạt động.
 
-Phần sinh viên tự thực hiện/kiến thức tự xác nhận: [Minh tự điền].
+Phần sinh viên tự thực hiện/kiến thức tự xác nhận (Minh điền ngày 20/11/2026 qua hộp câu hỏi; ý kiến thức chọn từ danh sách AI gợi ý, Minh xác nhận giải thích lại được khi vấn đáp.)
+
+- Tự thực hiện: đọc bảng kết quả từng luồng và phần giới hạn; tự mở app xem và thao tác một số luồng; tự nhập lại 31/02/2005 ở DatePicker để thấy lỗi ngày sinh; đề nghị Codex kiểm tra bằng lệnh/terminal thay vì computer-use (prompt 23:04–23:05).
+- Kiến thức: DatePicker tự commit khi mất focus, converter STRICT ném `DateTimeParseException` ngoài try/catch của bước submit; thu nhỏ cửa sổ không thay được kiểm tra DPI 125%/150%; lượt native chạy JDK25 (`--release 21`) không thay cho JDK21 thật; prototype chưa nối DB/email/server nên login/đặt lại mật khẩu không chứng minh backend.
 
 ### Bổ sung 17/11/2026 — head mới đã kiểm tra
 Các lỗi draft/DOB/README ở snapshot a94e536 đã được kiểm tra lại trên dff35db. JDK21 và Robot ở scale1.25/1.50 PASS; Escape dialog đã xác nhận. Xem [báo cáo bổ sung](PR78-JDK21-SCALE-2026-11-17.md); giữ nội dung cũ làm lịch sử đúng snapshot.

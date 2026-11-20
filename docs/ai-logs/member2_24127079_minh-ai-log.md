@@ -285,10 +285,10 @@
 - **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-17-prompts.md), các báo cáo và thư mục log ở trên, PR #78.
 
 ### Phiên làm việc #014: Kiểm tra báo cáo V1, log #013, merge #79, ngắt trang #80, dọn nhánh, merge #83
-- **Thời gian truy cập:** 2026-11-18 12:30; 2026-11-18 23:09–23:25; 2026-11-20 00:57–01:05; 2026-11-20 14:33–15:56 (giờ Việt Nam; mốc giờ lấy từ transcript, giờ kết thúc lấy từ `Get-Date` lúc chốt log).
+- **Thời gian truy cập:** 2026-11-18 12:30; 2026-11-18 23:09–23:25; 2026-11-20 00:57–01:05; 2026-11-20 14:33–15:59 (giờ Việt Nam; mốc giờ lấy từ transcript, giờ kết thúc lấy từ `Get-Date` lúc chốt log).
 - **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5 (CLI trên Windows, có dùng `gh` CLI và connector Google Docs/Drive của claude.ai). Từ 14:33 ngày 20/11 Minh làm việc qua bot `chatServer` trong Orca (Claude Code, Opus 5.5); bot giao việc #80 và việc chốt log này cho agent `vaquita` (chính phiên Claude Code ở trên) qua tin nhắn Orca. Không giao worker Codex trong phiên này.
 - **Mục đích sử dụng:** Cập nhật tiến độ, kiểm tra báo cáo V1 sau khi Anh và Khoa điền, ghi log AI phiên #013, cập nhật Phụ lục A và dòng #29 trong báo cáo, merge PR #79, nhắc Khoa phần còn thiếu; ngày 20/11 sửa ngắt trang cuối báo cáo (#80), dọn nhánh remote, tách V1/V2 trên GitHub Project, review và merge PR #83 của Khoa, đóng #81.
-- **Câu prompt đã dùng:** 31 prompt (14 trong phiên Claude Code, 17 gửi bot `chatServer`) và các câu trả lời Minh chọn, trong [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-18-20-prompts.md).
+- **Câu prompt đã dùng:** 32 prompt (15 trong phiên Claude Code, 17 gửi bot `chatServer`) và các câu trả lời Minh chọn, trong [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-18-20-prompts.md).
 - **Nội dung do AI tạo ra:**
   - Đối chiếu live GitHub (PR, issue, `dev`) và ghi tiến độ vào `progress.md`, `task_plan.md` (file cục bộ, không commit).
   - Đọc toàn bộ báo cáo V1 trên Google Docs (chỉ đọc), liệt kê phần còn thiếu: email/GitHub của Khoa ở mục 1, phần Khoa ở dòng #28, các câu "chưa được xác minh" ở Phụ lục A cột Khoa, ảnh commit của Khoa chưa có trên `dev`.
@@ -300,6 +300,7 @@
   - Xóa 35 nhánh remote đã merge hoặc bỏ (32 nhánh đã merge, thêm `docs/anh-ai-v1-closeout`, `ci/maven-java21`, `docs/shared-javafx-css-tokens` sau khi Minh đồng ý); danh sách nhánh kèm SHA cuối được lưu trước khi xóa.
   - GitHub Project: thêm field `Version` (V1, V2, Chung), gán giá trị cho các item và thêm view "V1 – Board", "V1 – Việc mở", "V2 – Board".
   - Review PR #83 của Khoa, approve kèm ghi chú, kiểm tra phần Khoa cập nhật thêm rồi merge vào `dev` (`d184f9c`); đóng issue #81 kèm comment.
+  - Soạn câu hỏi để Minh điền phần tự thực hiện và kiến thức còn trống trong 3 file bằng chứng PR #78 (`review-project-2026-11-17.md`, `PR78-NATIVE-TEST-2026-11-17.md`, `PR78-REVIEW-PROJECT-2026-11-17.md`); chỉ ghi các ý Minh chọn, không sửa phần do Codex viết.
   - Mục #014 này và file lịch sử prompt.
 - **Nội dung sinh viên tự thực hiện & kiểm chứng:**
   - Minh chọn câu trả lời cho phần tự thực hiện và kiến thức của #013 trong hộp câu hỏi; quyết định push, mở PR, sửa Docs trước khi merge, merge #79 và nhắc Khoa.

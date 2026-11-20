@@ -40,6 +40,7 @@ Gửi bot `chatServer` trong Orca:
 | 2026-11-20 15:49 | kệ đi |
 | 2026-11-20 15:50 | làm chưa |
 | 2026-11-20 15:54 | giúp tôi điền phần tự học qua submit question |
+| 2026-11-20 15:57 | PR78-NATIVE-TEST-2026-11-17.md / PR78-REVIEW-PROJECT-2026-11-17.md / review-project-2026-11-17.md / Giúp tôi phần tự điền bằng submit question |
 
 ## Câu trả lời Minh chọn trong hộp câu hỏi
 
@@ -64,3 +65,9 @@ Lần 4 (2026-11-20 15:54, phần tự học và tự làm ngày 20/11 của phi
 - Kiến thức: keepWithNext giữ ảnh+chú thích; Mục lục Docs phải làm mới tay; Field + view tách V1/V2; Xóa nhánh đã merge an toàn.
 - Kỹ năng: So PDF trước/sau khi sửa; Review PR bạn cùng nhóm; Dọn repo có kiểm soát; Ghi log AI có nguồn.
 - Việc tự làm ngày 20/11: Tự xem và chụp trang cuối PDF; Tự quyết nhánh nào xóa; Tự đọc PR #83 trước khi approve; Tự làm mới mục lục Docs.
+
+Lần 5 (2026-11-20 15:57, phần tự điền trong 3 file bằng chứng PR #78 của phiên #013, ý kiến thức chọn từ danh sách Claude gợi ý):
+- review-project-2026-11-17.md, việc tự làm: Đọc báo cáo review; Đối chiếu phát hiện với code; Quyết định báo cho Anh; Quyết định không merge #78.
+- PR78-NATIVE-TEST-2026-11-17.md, việc tự làm: Đọc bảng kết quả từng luồng; Tự mở app xem/thao tác; Tự thử lại lỗi ngày 31/02; Yêu cầu bỏ computer-use.
+- PR78-REVIEW-PROJECT-2026-11-17.md, kiến thức: Lọc hội thoại mất draft; TLS client tin mọi chứng chỉ; Socket không ai xử lý/đóng; README mô tả schema cũ.
+- PR78-NATIVE-TEST-2026-11-17.md, kiến thức: DatePicker ném lỗi khi mất focus; Resize không thay được DPI; JDK25 native ≠ JDK21; Prototype chưa có auth thật.
