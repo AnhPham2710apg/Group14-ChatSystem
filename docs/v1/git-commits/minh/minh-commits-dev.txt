@@ -1,0 +1,42 @@
+86e2c96 | 2026-11-20 | NguyenTienMinh2510 | docs(ai): Minh điền phần tự thực hiện và kiến thức trong bằng chứng PR #78
+8ad2f83 | 2026-11-20 | NguyenTienMinh2510 | docs(ai): thêm phần Minh tự học và tự làm ngày 20/11 ở phiên #014
+b8eca8e | 2026-11-20 | NguyenTienMinh2510 | docs(ai): chốt log AI phiên #014 của Minh (#80, dọn nhánh, PR #83)
+21dc6b3 | 2026-11-20 | NguyenTienMinh2510 | docs(ai): điền phần Minh tự thực hiện ở nháp phiên #014
+59e6003 | 2026-11-20 | NguyenTienMinh2510 | docs(ai): nháp log AI phiên #014 của Minh
+04fa8c3 | 2026-11-18 | NguyenTienMinh2510 | docs(ai): thêm kiến thức Minh tự xác nhận ở phiên #013
+624a5f3 | 2026-11-18 | NguyenTienMinh2510 | docs(ai): điền phần Minh tự thực hiện ở phiên #013
+e4a8303 | 2026-11-18 | NguyenTienMinh2510 | docs(ai): log AI phiên #013 của Minh (review và kiểm thử PR #78)
+93b0691 | 2026-11-16 | NguyenTienMinh2510 | docs(git): update Minh's commit history screenshot to 32 commits on dev (#28)
+fea78cf | 2026-11-16 | NguyenTienMinh2510 | docs(ai): log AI phiên #012 của Minh
+24dcf21 | 2026-11-15 | NguyenTienMinh2510 | docs(ai): log Minh session #011 (re-review #64, #71/#72 review, C05 fix)
+e4a7bc4 | 2026-11-15 | NguyenTienMinh2510 | fix(chat): open create-group dialog on name field and show all members
+e302b69 | 2026-11-15 | NguyenTienMinh2510 | docs(ai): log AI session #010 (evidence fix, #67 focus ring, reviews #64/#68/#69)
+bcdf918 | 2026-11-15 | NguyenTienMinh2510 | fix(user-ui): show focus ring on keyboard-focused member row
+9040cb9 | 2026-11-15 | NguyenTienMinh2510 | docs(ai): drop two rows wrongly extracted as prompts in session #009 evidence
+3155a64 | 2026-11-15 | NguyenTienMinh2510 | docs(ai): log Minh AI session #009 (12-15/11)
+23c0d3c | 2026-11-15 | NguyenTienMinh2510 | docs(db-c): marking read also raises delivered cursor in same transaction
+bd4f223 | 2026-11-15 | NguyenTienMinh2510 | fix(user-ui): arrow keys keep member ticks, Space toggles focused row
+84192e2 | 2026-11-15 | NguyenTienMinh2510 | fix(user-ui): plain Tab only, primary-click member toggle with focus (#63 review)
+3ca4b86 | 2026-11-14 | NguyenTienMinh2510 | fix(user-ui): Tab accepts inline suggestion, tick-box group members, Khoa unread count
+f100206 | 2026-11-12 | NguyenTienMinh2510 | fix(packaging): write ZIP entry names with forward slashes (#30)
+f22fa0a | 2026-11-11 | NguyenTienMinh2510 | docs(ai): extend session #008 with report scaffold and Google Docs work
+dff410e | 2026-11-11 | NguyenTienMinh2510 | docs(report): add cover, TOC, design-choice slot and AI usage appendix to V1 scaffold
+a2d1687 | 2026-11-11 | NguyenTienMinh2510 | docs(ai): log AI session #008 for review and UI testing
+9b0131d | 2026-11-11 | NguyenTienMinh2510 | docs(git): add Minh's commit history screenshots on dev (#28)
+1d05222 | 2026-11-11 | NguyenTienMinh2510 | docs(report): use c17/c18 for C04 and link merged domain C contract
+9a251d5 | 2026-11-09 | NguyenTienMinh2510 | docs(ai): log AI session #007 and add T4/T5 evidence
+a5fe16d | 2026-11-09 | NguyenTienMinh2510 | feat(user-ui): add illustrative AI draft rewrite dialog
+3d635b3 | 2026-11-09 | NguyenTienMinh2510 | chore(release): add V1 ZIP packaging and report scaffold
+f2aff9a | 2026-11-09 | NguyenTienMinh2510 | docs(readme): fill Minh's AI usage section 4.2 from personal log
+2a19ca0 | 2026-11-09 | NguyenTienMinh2510 | docs(db): point domain C contract to T3 evidence file
+d53eec7 | 2026-11-09 | NguyenTienMinh2510 | docs(db): record Minh's choice that rejoined members only see new messages
+735d896 | 2026-11-09 | NguyenTienMinh2510 | docs(ai): log AI sessions #005-#006 and add T3 evidence
+674e208 | 2026-11-09 | NguyenTienMinh2510 | docs(db): draft domain C schema and confirm chat inventory
+f04b3f8 | 2026-11-05 | NguyenTienMinh2510 | docs(ai): drop quiz mention from session #004
+34fbf94 | 2026-11-05 | NguyenTienMinh2510 | docs(ai): fill remaining self-assessment and session fields from Minh's answers
+d068852 | 2026-11-05 | NguyenTienMinh2510 | docs(ai): replace AI-drafted self-assessment with Minh's own points
+71da216 | 2026-11-05 | NguyenTienMinh2510 | docs(ai): log AI session #004 for learning guide
+43fd05c | 2026-11-04 | NguyenTienMinh2510 | docs(ai): fill session times, member actions and add sessions #002-#003
+baab791 | 2026-11-04 | NguyenTienMinh2510 | ci: label workflow as build check without business tests (#31)
+111a1bc | 2026-11-04 | NguyenTienMinh2510 | docs(ai): log AI session #001 for chat UI and add task evidence
+cbc9d6f | 2026-11-04 | NguyenTienMinh2510 | feat(user-ui): redesign personal and group chat screens (#25, #26)
