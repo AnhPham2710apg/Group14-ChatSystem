@@ -284,6 +284,42 @@
   - Kỹ năng: review PR bằng lệnh chạy thật và log, tách rõ phần đã kiểm với phần chưa kiểm; chỉ comment, không approve vội khi còn lỗi hoặc thiếu đầu vào.
 - **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-17-prompts.md), các báo cáo và thư mục log ở trên, PR #78.
 
+### Phiên làm việc #014: Kiểm tra báo cáo V1, log #013, merge #79, ngắt trang #80, dọn nhánh, merge #83
+- **Thời gian truy cập:** 2026-11-18 12:30; 2026-11-18 23:09–23:25; 2026-11-20 00:57–01:05; 2026-11-20 14:33–15:56 (giờ Việt Nam; mốc giờ lấy từ transcript, giờ kết thúc lấy từ `Get-Date` lúc chốt log).
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5 (CLI trên Windows, có dùng `gh` CLI và connector Google Docs/Drive của claude.ai). Từ 14:33 ngày 20/11 Minh làm việc qua bot `chatServer` trong Orca (Claude Code, Opus 5.5); bot giao việc #80 và việc chốt log này cho agent `vaquita` (chính phiên Claude Code ở trên) qua tin nhắn Orca. Không giao worker Codex trong phiên này.
+- **Mục đích sử dụng:** Cập nhật tiến độ, kiểm tra báo cáo V1 sau khi Anh và Khoa điền, ghi log AI phiên #013, cập nhật Phụ lục A và dòng #29 trong báo cáo, merge PR #79, nhắc Khoa phần còn thiếu; ngày 20/11 sửa ngắt trang cuối báo cáo (#80), dọn nhánh remote, tách V1/V2 trên GitHub Project, review và merge PR #83 của Khoa, đóng #81.
+- **Câu prompt đã dùng:** 31 prompt (14 trong phiên Claude Code, 17 gửi bot `chatServer`) và các câu trả lời Minh chọn, trong [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-18-20-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Đối chiếu live GitHub (PR, issue, `dev`) và ghi tiến độ vào `progress.md`, `task_plan.md` (file cục bộ, không commit).
+  - Đọc toàn bộ báo cáo V1 trên Google Docs (chỉ đọc), liệt kê phần còn thiếu: email/GitHub của Khoa ở mục 1, phần Khoa ở dòng #28, các câu "chưa được xác minh" ở Phụ lục A cột Khoa, ảnh commit của Khoa chưa có trên `dev`.
+  - Phiên #013: tìm model và giờ từ metadata rollout Codex trong Orca (`gpt-6.1-sol`, effort `medium`, 15:25–23:31 ngày 17/11); gom ghi chú Codex thành mục #013; tạo file 16 prompt; chép báo cáo và log kiểm chứng PR #78 vào `docs/ai-evidence/member2_24127079/`; thêm dòng #013 vào README. Mở PR #79, request review Anh và Khoa.
+  - Soạn danh sách lựa chọn cho phần kiến thức của #013; Minh tự chọn các ý mình hiểu (xem lịch sử prompt).
+  - Google Docs: sửa Phụ lục A cột Minh thành "#001–#013 đến 17/11", thêm "gpt-6.1-sol effort medium ở #013"; mục 2 dòng #29 thành "#001–#013" và thêm link PR #79.
+  - Merge PR #79 vào `dev` (`cf0dc76`) theo yêu cầu của Minh, sau khi Anh approve và 2 check CI pass. Comment tag Khoa trên #27 và #28.
+  - Google Docs (#80): bật "giữ với đoạn tiếp theo" (`keepWithNext`) cho 42 đoạn ảnh A01–C08 ở Phụ lục để ảnh luôn đi cùng chú thích; không đổi chữ, ảnh hay thứ tự. Trước khi sửa, trang PDF 61 chỉ có chú thích "Hình C08"; sau khi sửa trang 61 có trọn tiêu đề, ảnh và chú thích C08, vẫn 61 trang.
+  - Xóa 35 nhánh remote đã merge hoặc bỏ (32 nhánh đã merge, thêm `docs/anh-ai-v1-closeout`, `ci/maven-java21`, `docs/shared-javafx-css-tokens` sau khi Minh đồng ý); danh sách nhánh kèm SHA cuối được lưu trước khi xóa.
+  - GitHub Project: thêm field `Version` (V1, V2, Chung), gán giá trị cho các item và thêm view "V1 – Board", "V1 – Việc mở", "V2 – Board".
+  - Review PR #83 của Khoa, approve kèm ghi chú, kiểm tra phần Khoa cập nhật thêm rồi merge vào `dev` (`d184f9c`); đóng issue #81 kèm comment.
+  - Mục #014 này và file lịch sử prompt.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh chọn câu trả lời cho phần tự thực hiện và kiến thức của #013 trong hộp câu hỏi; quyết định push, mở PR, sửa Docs trước khi merge, merge #79 và nhắc Khoa.
+  - Minh tự đọc lại mục #013 trước khi cho push và merge; tự đọc nhận xét approve của Anh trên PR #79 trước khi cho merge.
+  - Minh tự mở Google Docs xem lại Phụ lục A và dòng #29 sau khi Claude sửa.
+  - Minh tự nhắn Khoa ngoài GitHub về phần báo cáo và ảnh commit còn thiếu.
+  - Ngày 20/11 (Minh chọn trong hộp câu hỏi): Minh tự mở PDF xem trang cuối và chụp ảnh gửi bot; tự quyết định nhánh nào được xóa (32 nhánh đã merge, rồi thêm 3 nhánh); tự đọc PR #83 của Khoa trước khi cho approve và merge; tự bấm làm mới mục lục Google Docs sau khi sửa #80.
+  - Minh không tự chạy lệnh kiểm chứng; mọi lệnh dưới đây do Claude chạy.
+  - Đã kiểm chứng tự động (Claude chạy): mọi link tương đối trong mục #013 và báo cáo PR78 trỏ đúng file; đọc lại Google Docs sau khi sửa, link #79 cùng kiểu chữ với các link PR khác; `gh pr view 79` trước khi merge: MERGEABLE, CLEAN, CI 2/2 pass; sau merge `dev` = `cf0dc76`.
+  - Đã kiểm chứng tự động ngày 20/11 (Claude chạy): xuất PDF từ Google Docs trước và sau khi sửa, so chú thích từng trang (trang 1–59 không đổi, C08 nằm trọn trang 61); 73 link nội bộ tới tiêu đề vẫn trỏ đúng; `git ls-remote` xác nhận 35 nhánh trong danh sách đã không còn; GraphQL đọc lại field `Version` và 3 view mới; `gh pr view 83`: MERGED, `d184f9c`; `gh issue view 81`: CLOSED.
+  - Sau khi Minh làm mới mục lục (Claude xuất lại PDF lúc 20/11 15:55 để kiểm): mục lục ghi C08 ở trang 58. Báo cáo lúc này có 62 trang vì nội dung phía trước dài thêm; C08 nằm trọn ở trang PDF 62, số in ở chân trang là 59.
+  - Chưa kiểm chứng: số trang trong mục lục khớp với bản PDF cuối. Báo cáo còn đổi nên phải làm mới mục lục lần cuối ngay trước khi xuất PDF nộp.
+- **Kiến thức và kỹ năng Minh tự xác nhận** (Minh chọn từ danh sách AI gợi ý ngày 20/11/2026, xác nhận giải thích lại được khi vấn đáp):
+  - Bật "giữ với đoạn tiếp theo" (`keepWithNext`) cho đoạn ảnh để khi ngắt trang, ảnh không bị tách khỏi chú thích ngay dưới nó.
+  - Mục lục Google Docs không tự cập nhật số trang khi bố cục đổi; phải bấm làm mới, API không làm được.
+  - GitHub Project dùng field single-select `Version` và view lọc `version:V1` / `version:V2` để tách việc của từng lần nộp.
+  - Nhánh đã merge thì code vẫn nằm trong `dev`, nên xóa nhánh remote an toàn; lưu SHA cuối trước khi xóa để khôi phục được nếu cần.
+  - Kỹ năng: kiểm tra sửa định dạng bằng cách so PDF trước và sau theo từng trang; review PR của bạn cùng nhóm, approve kèm ghi chú và kiểm lại phần cập nhật thêm trước khi merge; dọn repo có kiểm soát (liệt kê, xác nhận từng nhóm rồi mới xóa); ghi log AI có nguồn (prompt và giờ lấy từ transcript, tách phần AI làm với phần tự làm).
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-18-20-prompts.md), PR #79, [review PR #83](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/83#pullrequestreview-5989701457), [comment đóng #81](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/81#issuecomment-7034772710), comment [#27](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/27#issuecomment-7017525327), [#28](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/28#issuecomment-7017525816).
+
 ---
 
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
