@@ -191,7 +191,8 @@ Anh đã xác nhận đọc/test UI và kiến thức FXML/controller/CSS, respo
 - **Công cụ:** OpenAI Codex trên ứng dụng desktop Windows. Bản ghi đã đối chiếu chưa xác nhận tên và phiên bản model theo từng lượt.
 - **Phạm vi hỗ trợ:** Phân tích yêu cầu, dựng và chỉnh JavaFX/FXML/CSS cho Admin #22 và Bạn bè #24, thiết kế và thử SQL nháp miền B #20. Codex cũng hỗ trợ review và bổ sung ERD, từ điển dữ liệu, mô tả màn hình vào báo cáo V1.
 - **Phần Khoa trực tiếp thực hiện:** Đối chiếu lại phân công, chọn kiểu dữ liệu sắp xếp và bộ lọc trạng thái, đề xuất quy tắc OWNER, spam và thống kê. Khoa báo đã tự chạy hai script miền B. Các lần kiểm tra JavaFX/PostgreSQL nêu trong review do Codex hỗ trợ chạy.
-- **Minh chứng văn bản:** [Prompt và kết quả đến 09/11](docs/ai-evidence/member3_24127421/khoa-ai-evidence-v1-conversation.md), [mốc giờ, prompt và review từ 15–20/11](docs/ai-evidence/member3_24127421/session-2026-11-15-20-prompts.md). Nhật ký cá nhân ghi các mục tự đánh giá để Khoa bổ sung sau khi đối chiếu trải nghiệm của mình.
+- **Minh chứng văn bản:** [Prompt và kết quả đến 09/11](docs/ai-evidence/member3_24127421/khoa-ai-evidence-v1-conversation.md), [mốc giờ, prompt và review từ 15–20/11](docs/ai-evidence/member3_24127421/session-2026-11-15-20-prompts.md).
+- **Kiến thức và kỹ năng đã tiếp thu:** Khoa hiểu thêm cấu trúc FXML/controller/CSS, sắp xếp theo kiểu dữ liệu, thiết kế khóa và ràng buộc SQL, OWNER, xóa mềm và ý nghĩa thống kê. Kỹ năng cải thiện gồm đối chiếu yêu cầu, kiểm soát phạm vi V1, đánh giá UI, cân nhắc phương án dữ liệu, làm việc theo nhánh/PR và kiểm chứng kết quả AI. Khoa xác nhận bổ sung phần tự đánh giá ngày 20/11/2026. Chi tiết trong nhật ký cá nhân, gồm mức thực hành bước đầu về lập trình và kiểm thử độc lập.
 
 
 ---

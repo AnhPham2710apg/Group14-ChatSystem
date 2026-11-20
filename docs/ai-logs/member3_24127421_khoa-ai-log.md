@@ -81,13 +81,29 @@ Các mục #001–#004 dưới đây giữ kết quả và giới hạn của b�
 
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
 
-**Khoa tự viết hoặc chỉnh sửa sau khi đối chiếu quá trình học và thực hành.** Các mục dưới đây chỉ là khung theo template, chưa phải lời tự đánh giá đã được xác nhận:
+Nội dung được Codex hỗ trợ diễn đạt từ quá trình làm việc và được Khoa đồng ý bổ sung ngày 20/11/2026. Minh chứng tương ứng nằm trong E01–E12.
 
-1. **Kiến thức kỹ thuật mới đã lĩnh hội được:** chờ Khoa bổ sung.
-2. **Kỹ năng đã cải thiện:** chờ Khoa bổ sung.
-3. **Thời gian tiết kiệm được và cách sử dụng:** chờ Khoa bổ sung; không tự ước tính khi chưa có số liệu/trải nghiệm xác nhận.
+### 1. Kiến thức kỹ thuật đã tiếp thu
+
+- **JavaFX và tổ chức giao diện.** Tôi hiểu thêm vai trò của FXML, controller và CSS, cách tách bố cục khỏi xử lý sự kiện và cách tổ chức các màn hình để thuận tiện tích hợp. Qua lỗi sắp xếp, tôi nhận ra cần dùng đúng kiểu ngày và số để thứ tự hiển thị phản ánh ý nghĩa dữ liệu.
+- **Thiết kế cơ sở dữ liệu.** Tôi học cách đi từ yêu cầu nghiệp vụ đến bảng, khóa chính, khóa ngoại và ràng buộc. Việc thảo luận miền B giúp tôi hiểu thêm vai trò OWNER, quy tắc chuyển quyền, xóa mềm, trạng thái báo cáo spam và cách giữ dữ liệu lịch sử.
+- **Ý nghĩa của thống kê.** Tôi phân biệt được số lượt mở ứng dụng với số người mở ứng dụng, số người và số nhóm đã chat. Tôi biết cần xác định sự kiện được đếm và khoảng thời gian trước khi thiết kế dữ liệu thống kê.
+- **Git và quy trình cộng tác.** Tôi hiểu hơn cách sử dụng nhánh tính năng, tạo PR vào dev, phản hồi review và kiểm tra đúng commit khi tác giả cập nhật. Tôi cũng thực hành lấy lịch sử commit và tự chụp ảnh để đối chiếu đóng góp.
+
+### 2. Kỹ năng đã cải thiện
+
+- **Làm rõ yêu cầu và kiểm soát phạm vi.** Tôi chủ động đối chiếu task với GitHub khi thấy thông tin sai khác, yêu cầu giải thích điểm chưa rõ và giữ các đề xuất trong phạm vi V1. Tôi phân biệt phần cá nhân đã hoàn thành với bước tích hợp và nghiệm thu của nhóm.
+- **Đánh giá giao diện và phản hồi cụ thể.** Tôi chọn bố cục khu vực Bạn bè, đề xuất bộ lọc trạng thái, phát hiện lỗi hiển thị tùy chọn và yêu cầu sửa sắp xếp theo kiểu dữ liệu. Tôi biết mô tả vấn đề quan sát được để người thực hiện có thể chỉnh và kiểm tra lại.
+- **Cân nhắc phương án thiết kế.** Tôi thảo luận các lựa chọn về OWNER, xử lý spam và giữ thống kê lịch sử, đồng thời phân biệt đề xuất cá nhân với quyết định chung cần các thành viên xác nhận.
+- **Sử dụng AI có kiểm chứng.** Tôi yêu cầu giải thích file và công nghệ, xem bản mẫu trước khi đẩy và đối chiếu kết quả với yêu cầu, GitHub hoặc phản hồi của nhóm. Tôi học cách ghi rõ phần AI hỗ trợ, phần mình quyết định và nguồn minh chứng.
+
+Khả năng tự viết JavaFX và tự thiết kế, kiểm thử SQL độc lập của tôi đang ở mức thực hành bước đầu. Tôi đã báo kết quả tự chạy hai script miền B. Các ca kiểm tra kỹ thuật và tái hiện lỗi sâu trong review có Codex hỗ trợ thực hiện. Tôi cần tiếp tục tự đọc mã, sửa một tình huống cụ thể và chạy lại để củng cố khả năng giải thích khi vấn đáp.
+
+### 3. Thời gian tiết kiệm được và cách sử dụng
+
+Quá trình trao đổi ghi nhận tôi dành thêm lượt để yêu cầu giải thích cấu trúc mã, công nghệ và phương án dữ liệu sau khi có bản mẫu. Tôi chưa theo dõi thời gian làm cùng một công việc để định lượng số giờ tiết kiệm.
 
 ## Việc còn cần hoàn thiện
 
 - [ ] Đối chiếu giờ của các lượt đầu tháng và tên/phiên bản model nếu còn bản ghi gốc.
-- [ ] Khoa tự kiểm tra và xác nhận những việc mình đã làm; bổ sung phần tự đánh giá bằng lời của mình.
+- [x] Bổ sung tự đánh giá theo quá trình làm việc và sự xác nhận của Khoa ngày 20/11/2026.
