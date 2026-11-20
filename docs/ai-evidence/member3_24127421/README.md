@@ -1,2 +1,7 @@
-# Thư mục lưu ảnh bằng chứng sử dụng AI của Thành viên 3 (Bùi Nguyễn Đăng Khoa - 24127421)
-Quy ước lưu ảnh: `screenshot-[STT3So]-[TenCongViec].png`
+# Minh chứng sử dụng AI của Bùi Nguyễn Đăng Khoa (24127421)
+
+- [E01–E08: tiếp cận repo đến 09/11/2026](khoa-ai-evidence-v1-conversation.md) trích chọn prompt và tóm tắt kết quả thiết kế JavaFX, DB miền B, phối hợp nhóm và review PR.
+- [E09–E12: 15–20/11/2026](session-2026-11-15-20-prompts.md) ghi mốc giờ đã đối chiếu, prompt và kết quả đồng bộ Admin, review, cập nhật báo cáo.
+- [Ghi chú công việc #24](task24-work-notes.md) ghi các quyết định và kiểm tra cho phần UI bạn bè.
+
+Xem [nhật ký cá nhân](../../ai-logs/member3_24127421_khoa-ai-log.md) để đối chiếu phạm vi dùng AI. Nếu bổ sung ảnh hội thoại gốc, dùng tên `screenshot-[STT3So]-[TenCongViec].png`.
