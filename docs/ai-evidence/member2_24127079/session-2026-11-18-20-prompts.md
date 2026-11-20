@@ -1,6 +1,6 @@
 # Lịch sử prompt phiên Claude Code ngày 2026-11-18 đến 2026-11-20 (phiên #014)
 
-> Trích từ transcript của Claude Code (session `07759eed`), chỉ gồm tin nhắn Minh gõ, giờ Việt Nam. Thông báo tự động của hệ thống, kết quả lệnh và lệnh `/clear` đầu phiên bị lược bỏ. Câu trả lời Minh chọn trong hộp câu hỏi (AskUserQuestion) ghi riêng ở cuối file.
+> Trích từ transcript của Claude Code (session `07759eed`) và transcript bot Orca `chatServer` (session `0dd26fbc`, từ 14:33 ngày 20/11), chỉ gồm tin nhắn Minh gõ, giờ Việt Nam. Thông báo tự động của hệ thống và Orca (lời nhắc bot, thư giữa các agent, cập nhật item), kết quả lệnh và lệnh `/clear` đầu phiên bị lược bỏ. Câu trả lời Minh chọn trong hộp câu hỏi (AskUserQuestion) và trên thẻ item của Orca ghi riêng ở cuối file.
 
 | Ngày giờ | Prompt |
 |---|---|
@@ -16,6 +16,29 @@
 | 2026-11-20 00:58 | có, comment tag Khoa đi, merge đi |
 | 2026-11-20 01:03 | tôi còn gì nữa không |
 | 2026-11-20 01:04 | có, viết nháp log #014 đi |
+| 2026-11-20 01:05 | cho tôi điền phần tự thực hiện qua submit question |
+
+Gửi bot `chatServer` trong Orca:
+
+| Ngày giờ | Prompt |
+|---|---|
+| 2026-11-20 14:36 | làm #80 đi |
+| 2026-11-20 14:45 | (kèm ảnh chụp trang cuối báo cáo) Trang cuối ntn à |
+| 2026-11-20 14:46 | Khoa điền đủ thông tin chưa |
+| 2026-11-20 15:02 | phần của tôi có chụp commit của Khoa ko |
+| 2026-11-20 15:08 | các evidence của tôi chưa được đưa lên repo à |
+| 2026-11-20 15:08 | các evidence của tôi không phải là log của các phiên dạng txt à |
+| 2026-11-20 15:10 | à nãy coi trên main nên không thấy, hiện tại toàn trên nhánh thôi. Lọc bớt nhánh cũ và giữ vài nhánh cần gộp vô main thôi đi |
+| 2026-11-20 15:13 | xóa 32 nhánh merge rồi đi |
+| 2026-11-20 15:17 | docs/anh-ai-v1-closeout: PR #75 đóng mà không merge. / ci/maven-java21 và docs/shared-javafx-css-tokens: hai nhánh cũ của Anh, không có PR. / 2 cái này xóa được không |
+| 2026-11-20 15:18 | xóa đi |
+| 2026-11-20 15:22 | Thêm/ Chỉnh sửa các cửa sổ view cho project của Anh lại, V1 V2 lẫn lộn quá khó phân biệt. Đồng thời khi chụp ảnh commit thì up đâu |
+| 2026-11-20 15:35 | review PR của Khoa đi |
+| 2026-11-20 15:37 | approve kèm ghi chú đi |
+| 2026-11-20 15:46 | kiểm tra phần Khoa mới cập nhật rồi merge rồi chốt |
+| 2026-11-20 15:48 | kiểm tra docs lần nữa đi, Khoa đã điền rồi |
+| 2026-11-20 15:49 | kệ đi |
+| 2026-11-20 15:50 | làm chưa |
 
 ## Câu trả lời Minh chọn trong hộp câu hỏi
 
@@ -27,3 +50,11 @@ Lần 1 (2026-11-18 23:19, phần tự thực hiện của phiên #013):
 Lần 2 (2026-11-18 23:21, chọn từ danh sách Claude gợi ý):
 - Kiến thức: Forced scale ≠ DPI thật; Server chưa có handler; Test bằng Robot thay CUA; Lỗi DatePicker ngày sai.
 - Kỹ năng: Review có bằng chứng; Biết khi nào không merge.
+
+Lần 3 (2026-11-20 01:05, phần tự thực hiện của phiên #014):
+- Việc Minh tự làm: Đọc lại mục #013; Xem lại Docs sau khi sửa; Đọc review của Anh #79; Nhắn Khoa ngoài GitHub.
+- Tự chạy lệnh kiểm chứng: Không, Claude chạy hết.
+
+Trả lời trên thẻ item của Orca (2026-11-20):
+- 14:45, item "#80: Minh chỉnh ngắt trang cuối báo cáo V1": chưa xong toàn bộ thông tin mà
+- 15:49, item "Log AI #014 của Minh lên repo", câu hỏi "Giao agent vaquita hoàn thiện log #014 rồi push và mở PR vào dev?": Làm đi

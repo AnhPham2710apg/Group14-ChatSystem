@@ -284,11 +284,11 @@
   - Kỹ năng: review PR bằng lệnh chạy thật và log, tách rõ phần đã kiểm với phần chưa kiểm; chỉ comment, không approve vội khi còn lỗi hoặc thiếu đầu vào.
 - **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-17-prompts.md), các báo cáo và thư mục log ở trên, PR #78.
 
-### Phiên làm việc #014: Kiểm tra báo cáo V1, log #013, cập nhật Docs, merge #79 (NHÁP)
-- **Thời gian truy cập:** 2026-11-18 12:30; 2026-11-18 23:09–23:25; 2026-11-20 00:57–01:04 (giờ Việt Nam; mốc giờ lấy từ transcript). [Cập nhật giờ kết thúc khi chốt phiên]
-- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5 (CLI trên Windows, có dùng `gh` CLI và connector Google Docs của claude.ai). Không giao worker Codex trong phiên này.
-- **Mục đích sử dụng:** Cập nhật tiến độ, kiểm tra báo cáo V1 sau khi Anh và Khoa điền, ghi log AI phiên #013, cập nhật Phụ lục A và dòng #29 trong báo cáo, merge PR #79, nhắc Khoa phần còn thiếu.
-- **Câu prompt đã dùng:** 12 prompt trong [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-18-20-prompts.md).
+### Phiên làm việc #014: Kiểm tra báo cáo V1, log #013, merge #79, ngắt trang #80, dọn nhánh, merge #83
+- **Thời gian truy cập:** 2026-11-18 12:30; 2026-11-18 23:09–23:25; 2026-11-20 00:57–01:05; 2026-11-20 14:33–15:51 (giờ Việt Nam; mốc giờ lấy từ transcript, giờ kết thúc lấy từ `Get-Date` lúc chốt log).
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5 (CLI trên Windows, có dùng `gh` CLI và connector Google Docs/Drive của claude.ai). Từ 14:33 ngày 20/11 Minh làm việc qua bot `chatServer` trong Orca (Claude Code, Opus 5.5); bot giao việc #80 và việc chốt log này cho agent `vaquita` (chính phiên Claude Code ở trên) qua tin nhắn Orca. Không giao worker Codex trong phiên này.
+- **Mục đích sử dụng:** Cập nhật tiến độ, kiểm tra báo cáo V1 sau khi Anh và Khoa điền, ghi log AI phiên #013, cập nhật Phụ lục A và dòng #29 trong báo cáo, merge PR #79, nhắc Khoa phần còn thiếu; ngày 20/11 sửa ngắt trang cuối báo cáo (#80), dọn nhánh remote, tách V1/V2 trên GitHub Project, review và merge PR #83 của Khoa, đóng #81.
+- **Câu prompt đã dùng:** 30 prompt (13 trong phiên Claude Code, 17 gửi bot `chatServer`) và các câu trả lời Minh chọn, trong [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-18-20-prompts.md).
 - **Nội dung do AI tạo ra:**
   - Đối chiếu live GitHub (PR, issue, `dev`) và ghi tiến độ vào `progress.md`, `task_plan.md` (file cục bộ, không commit).
   - Đọc toàn bộ báo cáo V1 trên Google Docs (chỉ đọc), liệt kê phần còn thiếu: email/GitHub của Khoa ở mục 1, phần Khoa ở dòng #28, các câu "chưa được xác minh" ở Phụ lục A cột Khoa, ảnh commit của Khoa chưa có trên `dev`.
@@ -296,7 +296,11 @@
   - Soạn danh sách lựa chọn cho phần kiến thức của #013; Minh tự chọn các ý mình hiểu (xem lịch sử prompt).
   - Google Docs: sửa Phụ lục A cột Minh thành "#001–#013 đến 17/11", thêm "gpt-6.1-sol effort medium ở #013"; mục 2 dòng #29 thành "#001–#013" và thêm link PR #79.
   - Merge PR #79 vào `dev` (`cf0dc76`) theo yêu cầu của Minh, sau khi Anh approve và 2 check CI pass. Comment tag Khoa trên #27 và #28.
-  - Mục #014 này và file lịch sử prompt (bản nháp).
+  - Google Docs (#80): bật "giữ với đoạn tiếp theo" (`keepWithNext`) cho 42 đoạn ảnh A01–C08 ở Phụ lục để ảnh luôn đi cùng chú thích; không đổi chữ, ảnh hay thứ tự. Trước khi sửa, trang PDF 61 chỉ có chú thích "Hình C08"; sau khi sửa trang 61 có trọn tiêu đề, ảnh và chú thích C08, vẫn 61 trang.
+  - Xóa 35 nhánh remote đã merge hoặc bỏ (32 nhánh đã merge, thêm `docs/anh-ai-v1-closeout`, `ci/maven-java21`, `docs/shared-javafx-css-tokens` sau khi Minh đồng ý); danh sách nhánh kèm SHA cuối được lưu trước khi xóa.
+  - GitHub Project: thêm field `Version` (V1, V2, Chung), gán giá trị cho các item và thêm view "V1 – Board", "V1 – Việc mở", "V2 – Board".
+  - Review PR #83 của Khoa, approve kèm ghi chú, kiểm tra phần Khoa cập nhật thêm rồi merge vào `dev` (`d184f9c`); đóng issue #81 kèm comment.
+  - Mục #014 này và file lịch sử prompt.
 - **Nội dung sinh viên tự thực hiện & kiểm chứng:**
   - Minh chọn câu trả lời cho phần tự thực hiện và kiến thức của #013 trong hộp câu hỏi; quyết định push, mở PR, sửa Docs trước khi merge, merge #79 và nhắc Khoa.
   - Minh tự đọc lại mục #013 trước khi cho push và merge; tự đọc nhận xét approve của Anh trên PR #79 trước khi cho merge.
@@ -304,8 +308,9 @@
   - Minh tự nhắn Khoa ngoài GitHub về phần báo cáo và ảnh commit còn thiếu.
   - Minh không tự chạy lệnh kiểm chứng; mọi lệnh dưới đây do Claude chạy.
   - Đã kiểm chứng tự động (Claude chạy): mọi link tương đối trong mục #013 và báo cáo PR78 trỏ đúng file; đọc lại Google Docs sau khi sửa, link #79 cùng kiểu chữ với các link PR khác; `gh pr view 79` trước khi merge: MERGEABLE, CLEAN, CI 2/2 pass; sau merge `dev` = `cf0dc76`.
-  - Chưa kiểm chứng: [cập nhật khi chốt phiên]
-- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-18-20-prompts.md), PR #79, comment [#27](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/27#issuecomment-7017525327), [#28](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/28#issuecomment-7017525816).
+  - Đã kiểm chứng tự động ngày 20/11 (Claude chạy): xuất PDF từ Google Docs trước và sau khi sửa, so chú thích từng trang (trang 1–59 không đổi, C08 nằm trọn trang 61); 73 link nội bộ tới tiêu đề vẫn trỏ đúng; `git ls-remote` xác nhận 35 nhánh trong danh sách đã không còn; GraphQL đọc lại field `Version` và 3 view mới; `gh pr view 83`: MERGED, `d184f9c`; `gh issue view 81`: CLOSED.
+  - Chưa kiểm chứng: mục lục Google Docs chưa được làm mới sau khi sửa #80 (API không làm mới được; lúc sửa mục lục ghi C08 ở trang 57, thực tế là 58), Minh cần bấm làm mới tay. Phần Minh tự làm trong ngày 20/11 ngoài các prompt và lựa chọn ghi trong lịch sử prompt chưa được ghi: [Minh tự điền].
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-18-20-prompts.md), PR #79, [review PR #83](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/83#pullrequestreview-5989701457), [comment đóng #81](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/81#issuecomment-7034772710), comment [#27](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/27#issuecomment-7017525327), [#28](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/28#issuecomment-7017525816).
 
 ---
 
