@@ -39,6 +39,7 @@ Gửi bot `chatServer` trong Orca:
 | 2026-11-20 15:48 | kiểm tra docs lần nữa đi, Khoa đã điền rồi |
 | 2026-11-20 15:49 | kệ đi |
 | 2026-11-20 15:50 | làm chưa |
+| 2026-11-20 15:54 | giúp tôi điền phần tự học qua submit question |
 
 ## Câu trả lời Minh chọn trong hộp câu hỏi
 
@@ -58,3 +59,8 @@ Lần 3 (2026-11-20 01:05, phần tự thực hiện của phiên #014):
 Trả lời trên thẻ item của Orca (2026-11-20):
 - 14:45, item "#80: Minh chỉnh ngắt trang cuối báo cáo V1": chưa xong toàn bộ thông tin mà
 - 15:49, item "Log AI #014 của Minh lên repo", câu hỏi "Giao agent vaquita hoàn thiện log #014 rồi push và mở PR vào dev?": Làm đi
+
+Lần 4 (2026-11-20 15:54, phần tự học và tự làm ngày 20/11 của phiên #014, chọn từ danh sách Claude gợi ý):
+- Kiến thức: keepWithNext giữ ảnh+chú thích; Mục lục Docs phải làm mới tay; Field + view tách V1/V2; Xóa nhánh đã merge an toàn.
+- Kỹ năng: So PDF trước/sau khi sửa; Review PR bạn cùng nhóm; Dọn repo có kiểm soát; Ghi log AI có nguồn.
+- Việc tự làm ngày 20/11: Tự xem và chụp trang cuối PDF; Tự quyết nhánh nào xóa; Tự đọc PR #83 trước khi approve; Tự làm mới mục lục Docs.
