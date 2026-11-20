@@ -188,7 +188,10 @@ Anh đã xác nhận đọc/test UI và kiến thức FXML/controller/CSS, respo
 - **Tuyên bố:** **Tuyên bố B (Declaration B) - Sử dụng AI có trách nhiệm và minh bạch**
 - **File nhật ký chi tiết:** [docs/ai-logs/member3_24127421_khoa-ai-log.md](docs/ai-logs/member3_24127421_khoa-ai-log.md)
 
-*(Thành viên điền tiếp các phiên làm việc và bài học nâng cấp bản thân từ file log cá nhân vào đây trước khi nộp bài)*
+- **Công cụ:** OpenAI Codex trên ứng dụng desktop Windows. Bản ghi đã đối chiếu chưa xác nhận tên và phiên bản model theo từng lượt.
+- **Phạm vi hỗ trợ:** Phân tích yêu cầu, dựng và chỉnh JavaFX/FXML/CSS cho Admin #22 và Bạn bè #24, thiết kế và thử SQL nháp miền B #20. Codex cũng hỗ trợ review và bổ sung ERD, từ điển dữ liệu, mô tả màn hình vào báo cáo V1.
+- **Phần Khoa trực tiếp thực hiện:** Đối chiếu lại phân công, chọn kiểu dữ liệu sắp xếp và bộ lọc trạng thái, đề xuất quy tắc OWNER, spam và thống kê. Khoa báo đã tự chạy hai script miền B. Các lần kiểm tra JavaFX/PostgreSQL nêu trong review do Codex hỗ trợ chạy.
+- **Minh chứng văn bản:** [Prompt và kết quả đến 09/11](docs/ai-evidence/member3_24127421/khoa-ai-evidence-v1-conversation.md), [mốc giờ, prompt và review từ 15–20/11](docs/ai-evidence/member3_24127421/session-2026-11-15-20-prompts.md). Nhật ký cá nhân ghi các mục tự đánh giá để Khoa bổ sung sau khi đối chiếu trải nghiệm của mình.
 
 
 ---
