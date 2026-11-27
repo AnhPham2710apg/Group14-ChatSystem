@@ -18,3 +18,5 @@ Nhật ký hiện hành: [member1](../../ai-logs/member1_24127014_anh-ai-log.md)
 | [V1-task.md](V1-task.md) | Yêu cầu tổng hợp lịch sử |
 
 Evidence văn bản được Anh xác nhận chấp nhận; ảnh chat không bắt buộc. Không dùng ảnh UI để thay ảnh hội thoại, không dựng timestamp/model. Ảnh lịch sử commit #28 là đầu việc riêng. Chỉ có trích chọn và kết quả tổng hợp, chưa đủ nguồn để khẳng định lưu mọi tương tác.
+
+V2 ngày 27/11/2026 xem [session-2026-11-27-v2.md](session-2026-11-27-v2.md), gồm prompt trích chọn, phần trợ lý thực hiện và kết quả kiểm chứng.

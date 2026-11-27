@@ -1,6 +1,6 @@
 # Nhật ký sử dụng AI của Phạm Nhựt Anh
 
-**MSSV:** 24127014. **Tuyên bố B:** Có sử dụng AI. **Cập nhật:** 17/11/2026.
+**MSSV:** 24127014. **Tuyên bố B:** Có sử dụng AI. **Cập nhật:** 27/11/2026.
 
 ## Cách đọc và đính chính
 
@@ -23,6 +23,7 @@ Hai chuyên đề #001/#002 dùng Codex/ChatGPT theo xác nhận trực tiếp c
 | #009 | 16/11/2026 theo bản ghi closeout; thiếu giờ từng tin | OpenAI Codex, Codex Desktop; model các lượt chưa đối chiếu toàn bộ | Review #73/#74 và đính chính công cụ | [session-v1-closeout-prompts.md](../ai-evidence/member1_24127014/session-v1-closeout-prompts.md) |
 | #010 | 17/11/2026 theo phiên hiện tại; thiếu giờ từng tin | OpenAI Codex trong Codex Desktop; không suy model cho toàn bộ các lượt | Đồng bộ gallery A và nội dung báo cáo | [session-2026-11-17-prompts.md](../ai-evidence/member1_24127014/session-2026-11-17-prompts.md) |
 | #011 | 17/11/2026 theo phiên hiện tại; không có giờ/phút tin nhắn | OpenAI Codex, Codex Desktop; model hiện tại gpt-6.1-sol theo ngữ cảnh runtime | Tổ chức phiên, evidence và bàn giao | [session-2026-11-17-prompts.md](../ai-evidence/member1_24127014/session-2026-11-17-prompts.md) |
+| #012 | 27/11/2026 theo hội thoại hiện tại; không gán giờ từng prompt | OpenAI Codex, Codex Desktop, gpt-6.1-sol theo runtime | Rà repo, lập kế hoạch V2, tạo 52 task/Project và triển khai contract #87 | [session-2026-11-27-v2.md](../ai-evidence/member1_24127014/session-2026-11-27-v2.md) |
 
 ## Chi tiết từng phiên
 
