@@ -50,8 +50,10 @@ public class AppConfig {
     public static int getServerPort() { return getInt("server.port", 8814); }
 
     public static boolean isTlsEnabled() { return getBoolean("server.tls.enabled", true); }
-    public static String getTlsKeystorePath() { return get("server.tls.keystore.file", "certs/chat_keystore.p12"); }
+    public static String getTlsKeystorePath() { return get("server.tls.keystore.file", "certs/server-keystore.p12"); }
     public static String getTlsKeystorePassword() { return get("server.tls.keystore.password", "group14secret"); }
+    public static String getTlsTruststorePath() { return get("client.tls.truststore.file", "certs/client-truststore.p12"); }
+    public static String getTlsTruststorePassword() { return get("client.tls.truststore.password", "group14trust"); }
 
     public static String getDbUrl() {
         return get("db.url", "jdbc:postgresql://localhost:5432/chat_system_group14?characterEncoding=UTF-8");
