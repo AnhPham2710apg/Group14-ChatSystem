@@ -16,10 +16,6 @@ public final class UserDao {
     }
 
     public int insert(Connection connection, NewUser user) throws SQLException {
-        // Match the service's calendar date when the JDBC client's default time zone differs.
-        try (var settings = connection.createStatement()) {
-            settings.execute("SET LOCAL TIME ZONE 'Asia/Ho_Chi_Minh'");
-        }
         String sql = "INSERT INTO public.users "
                 + "(username, password_hash, full_name, email, address, dob, gender, status, role) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, 'ACTIVE', 'USER') RETURNING user_id";
