@@ -104,6 +104,7 @@ Nhật ký [member1](docs/ai-logs/member1_24127014_anh-ai-log.md) tổ chức #0
 | #011 | Rà toàn bộ hồ sơ theo mẫu Minh | 17/11/2026 theo phiên hiện tại; không có giờ/phút tin nhắn | [session-2026-11-17-prompts.md](docs/ai-evidence/member1_24127014/session-2026-11-17-prompts.md) |
 | #012 | Lập kế hoạch V2, tạo task/Project và kiến trúc #87 và JDBC #88 | 27/11/2026 theo hội thoại, không có giờ từng prompt | [evidence](docs/ai-evidence/member1_24127014/session-2026-11-27-v2.md) |
 | #013 | Đăng ký thật, BCrypt và kiểm PostgreSQL16 cho #93 | 29/11/2026 theo hội thoại, không có giờ từng prompt | [evidence](docs/ai-evidence/member1_24127014/session-2026-11-29-registration.md) |
+| #014 | Xác thực và log đăng nhập PostgreSQL16 cho #94 | 29/11/2026 theo hội thoại, không có giờ từng prompt | [evidence](docs/ai-evidence/member1_24127014/session-2026-11-29-authentication.md) |
 
 Anh đã xác nhận đọc/test UI và kiến thức FXML/controller/CSS, responsive, JDK/JavaFX/Maven, DB và quy trình PR; không nhận lệnh tự động hoặc native test của reviewer là Anh tự làm. Evidence có nhãn trích chọn/tổng hợp, chưa phải full transcript.
 

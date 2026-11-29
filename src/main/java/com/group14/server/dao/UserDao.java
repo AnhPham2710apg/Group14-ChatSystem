@@ -1,12 +1,27 @@
 package com.group14.server.dao;
 
+import com.group14.server.models.AccountIdentity;
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.Optional;
 
 /** Account persistence. The service owns the supplied connection and its transaction. */
 public final class UserDao {
+    private static final String AUTH_COLUMNS = "user_id, username, password_hash, full_name, email, "
+            + "address, dob, gender, status, role, created_at, deleted_at";
+
+    /** Internal authentication material, kept on the server and excluded from profile responses. */
+    public record Credentials(AccountIdentity identity, String passwordHash, boolean deleted) {
+        @Override
+        public String toString() {
+            return "Credentials[redacted]";
+        }
+    }
+
     public record NewUser(String username, String passwordHash, String fullName, String email,
                           String address, LocalDate dateOfBirth, String gender) {
         @Override
@@ -34,5 +49,34 @@ public final class UserDao {
                 return rows.getInt("user_id");
             }
         }
+    }
+
+    public Optional<Credentials> findByUsername(Connection connection, String username) throws SQLException {
+        String sql = "SELECT " + AUTH_COLUMNS + " FROM public.users WHERE lower(username)=lower(?)";
+        try (var statement = connection.prepareStatement(sql)) {
+            statement.setString(1, username);
+            try (var rows = statement.executeQuery()) {
+                return rows.next() ? Optional.of(readCredentials(rows)) : Optional.empty();
+            }
+        }
+    }
+
+    /** Rechecks account state and password under a lock shared with other authentication reads. */
+    public Optional<Credentials> findForAuthentication(Connection connection, int userId) throws SQLException {
+        String sql = "SELECT " + AUTH_COLUMNS + " FROM public.users WHERE user_id=? FOR SHARE";
+        try (var statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, userId);
+            try (var rows = statement.executeQuery()) {
+                return rows.next() ? Optional.of(readCredentials(rows)) : Optional.empty();
+            }
+        }
+    }
+
+    private static Credentials readCredentials(ResultSet rows) throws SQLException {
+        var identity = new AccountIdentity(rows.getInt("user_id"), rows.getString("username"),
+                rows.getString("full_name"), rows.getString("email"), rows.getString("address"),
+                rows.getObject("dob", LocalDate.class), rows.getString("gender"), rows.getString("status"),
+                rows.getString("role"), rows.getObject("created_at", OffsetDateTime.class));
+        return new Credentials(identity, rows.getString("password_hash"), rows.getObject("deleted_at") != null);
     }
 }
