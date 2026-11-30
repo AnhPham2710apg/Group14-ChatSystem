@@ -34,7 +34,8 @@ Các lệnh do Codex chạy trên JDK 21, JavaFX 21.0.2 và PostgreSQL 16 Window
 - Check mới ban đầu dùng sai phép so sánh ip_address VARCHAR với inet trong SQL fixture. Đã sửa fixture so sánh chuỗi đúng schema, chạy lại đạt.
 - Bản guard đầu tiên tuần tự hóa mọi request; ClientTransportCheck timeout ở thử đồng thời. Đổi sang read/write lock, giữ guard+handler dưới read lock và AUTH dưới write lock. Sau sửa, client transport 418 và server 45 đạt lại.
 - UI wrapper mới ban đầu làm token CSS không áp dụng ở scene root, có cảnh báo lookup màu. Đã nạp application stylesheet ở root ngoài; lượt UI sau sửa đạt không còn các cảnh báo đó.
-- Một lệnh kiểm tra GitHub sau đó bị automatic approval review từ chối chạy do giới hạn sử dụng của hệ thống xét duyệt, không phải kết luận lệnh nguy hiểm. Không dùng đường khác để vượt kiểm duyệt. Phần PR/Project còn lại cần thực hiện khi hệ thống xét duyệt hoạt động trở lại.
+- Một lệnh kiểm tra GitHub bị automatic approval review từ chối chạy do giới hạn sử dụng của hệ thống xét duyệt, không phải kết luận lệnh nguy hiểm. Không dùng đường khác để vượt kiểm duyệt. Sau yêu cầu tiếp tục, lần gọi lại cùng cơ chế xét duyệt đã được chấp nhận, nhánh được push và [PR draft #147](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/147) đã tạo, request review Minh/Khoa. Task #95 chuyển In progress, #94 giữ In progress và cả hai có comment liên kết kiểm chứng. Không merge.
+- Kết quả cuối local gồm AccountNetworkCheck 166, AccountUiCheck 21 không có CSS warning/error, ApplicationFlowCheck 40 và SharedUiCheck 32. SDK compile 51 Java source và Maven verify đạt. Hai check CI của PR #147 được theo dõi riêng sau publish.
 
 ## Phần Anh tự thực hiện và trách nhiệm
 
