@@ -24,3 +24,5 @@ V2 ngày 27/11/2026 xem [session-2026-11-27-v2.md](session-2026-11-27-v2.md), g�
 V2 ngày 29/11/2026 xem [session-2026-11-29-registration.md](session-2026-11-29-registration.md), phần triển khai và kiểm chứng đăng ký tài khoản #93.
 
 Xác thực V2 ngày 29/11/2026 xem [session-2026-11-29-authentication.md](session-2026-11-29-authentication.md), phần service/DAO và kiểm đồng thời cho #94.
+
+Tích hợp ngày 30/11/2026 xem [session-2026-11-30-auth-integration.md](session-2026-11-30-auth-integration.md), review nền mạng, session có version và UI xác thực thật #94/#95.

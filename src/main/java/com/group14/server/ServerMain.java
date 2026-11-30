@@ -4,6 +4,8 @@ import com.google.gson.JsonObject;
 import com.group14.common.config.AppConfig;
 import com.group14.common.security.TLSUtil;
 import com.group14.server.network.ChatServer;
+import com.group14.server.network.AccountHandlers;
+import com.group14.server.persistence.JdbcDatabase;
 import com.group14.server.network.Dispatcher;
 import com.group14.server.network.ProtocolException;
 import com.group14.server.session.SessionRegistry;
@@ -25,10 +27,11 @@ public class ServerMain {
 
         ServerSocket listener = tls ? TLSUtil.createSSLServerSocket(port) : new ServerSocket(port);
         SessionRegistry registry = new SessionRegistry();
-        // Chua co action can dang nhap; kiem trang thai tu DB duoc noi o #94. Mac dinh tu choi (fail closed).
+        // AccountHandlers installs the authoritative DB/version guard for authenticated actions.
         Dispatcher dispatcher = new Dispatcher(registry, userId -> {
             throw new ProtocolException("DEPENDENCY_UNAVAILABLE", "Máy chủ chưa sẵn sàng kiểm tra tài khoản.");
         });
+        AccountHandlers.install(dispatcher, JdbcDatabase.fromConfig());
         dispatcher.on("SYSTEM.PING", (connection, payload) -> {
             JsonObject result = new JsonObject();
             result.addProperty("serverTime", Instant.now().toString());

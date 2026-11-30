@@ -22,7 +22,7 @@ public class ApplicationFlowCheck extends Application {
  private void pulse(){Object key=new Object();var delay=new javafx.animation.PauseTransition(javafx.util.Duration.millis(120));delay.setOnFinished(e->Platform.exitNestedEventLoop(key,null));delay.play();Platform.enterNestedEventLoop(key);}
  private Button button(Parent root,String text){return root.lookupAll(".button").stream().filter(n->n instanceof Button b&&text.equals(b.getText())).map(n->(Button)n).findFirst().orElseThrow(()->new AssertionError("Missing button: "+text));}
  private void input(Parent root,String id,String text){((TextField)root.lookup("#"+id)).setText(text);}
- private void save(Parent root,String name)throws Exception{layout(root);Path folder=Path.of("docs/v1/screenshots/application");Files.createDirectories(folder);ImageIO.write(SwingFXUtils.fromFXImage(root.snapshot(null,null),null),"png",folder.resolve(name+".png").toFile());}
+ private void save(Parent root,String name)throws Exception{layout(root);Path folder=Path.of(System.getProperty("ui.check.screenshots","target/ui-check-screenshots"));Files.createDirectories(folder);ImageIO.write(SwingFXUtils.fromFXImage(root.snapshot(null,null),null),"png",folder.resolve(name+".png").toFile());}
  private void display(Parent root,double width,double height){stage.setScene(new Scene(root,width,height));stage.show();pulse();layout(root);}
  private TableView<?> users(Parent root){return (TableView<?>)root.lookup("#adminUsersTable");}
  @Override public void start(Stage stage){this.stage=stage;Platform.runLater(()->{try{
@@ -61,15 +61,11 @@ public class ApplicationFlowCheck extends Application {
   button(userRoot,"Đổi mật khẩu").fire();layout(userRoot);save(userRoot,"a16-change-password");button(userRoot,"Hủy").fire();layout(userRoot);check(userRoot.lookup("#fullName")!=null,"password cancel did not return to profile");check(((TextField)userRoot.lookup("#fullName")).getText().equals("Tên lưu trong phiên"),"saved profile lost on navigation");
   check(((TextField)userRoot.lookup("#address")).getText().equals("Địa chỉ cần trim"),"profile address not trimmed");
   button(userRoot,"← Quay lại trò chuyện").fire();layout(userRoot);check(composer.getText().equals("Bản nháp cần giữ"),"account navigation lost draft");
-  new UserApp().start(stage);pulse();Parent authRoot=stage.getScene().getRoot();
+  UserApp application=new UserApp();application.start(stage);pulse();Parent authRoot=stage.getScene().getRoot();
   check(authRoot instanceof AuthWorkspace,"UserApp did not start at auth");
-  button(authRoot,"Xem thử trò chuyện").fire();pulse();Parent firstChat=stage.getScene().getRoot();
-  ((TextField)firstChat.lookup("#messageInput")).setText("Phiên cần kết thúc");
-  ((Button)firstChat.lookup(".rail-avatar")).fire();pulse();save(firstChat,"user-logout");button(firstChat,"Đăng xuất").fire();pulse();
-  Parent returned=stage.getScene().getRoot();check(returned instanceof AuthWorkspace,"logout did not return to authentication");
-  check(((AuthWorkspace)returned).currentPage()==PreviewPage.LOGIN,"logout did not reset login page");
-  button(returned,"Xem thử trò chuyện").fire();pulse();Parent nextChat=stage.getScene().getRoot();
-  check(nextChat!=firstChat,"logout reused old workspace");check(((TextField)nextChat.lookup("#messageInput")).getText().isEmpty(),"logout retained old draft");
+  check(authRoot.lookupAll(".button").stream().noneMatch(n->n instanceof Button b&&b.getText().equals("Xem thử trò chuyện")),"V2 login has a demo authentication bypass");
+  button(authRoot,"Đăng nhập").fire();check(authRoot.lookup("#validation").isVisible(),"V2 empty login not validated");
+  application.stop();
   System.out.println("PASS ApplicationFlowCheck: "+checks+" checks; contextual Admin, auth links, cancel, session rows and user account return");
  }catch(Throwable failure){failure.printStackTrace();System.exit(1);}finally{Platform.exit();}});}
  public static void main(String[] args){launch(args);}

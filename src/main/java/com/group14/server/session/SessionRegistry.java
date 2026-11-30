@@ -18,8 +18,12 @@ public final class SessionRegistry {
     private final Map<Integer, Set<ClientConnection>> byUser = new ConcurrentHashMap<>();
 
     /** Gan actor cho ket noi. false neu ket noi da co actor (handler LOGIN tra CONFLICT). */
-    public boolean bind(int userId, String role, ClientConnection connection) {
-        if (!connection.attach(userId, role)) {
+    public synchronized boolean bind(int userId, String role, ClientConnection connection) {
+        return bind(userId, role, 0, connection);
+    }
+
+    public synchronized boolean bind(int userId, String role, long authVersion, ClientConnection connection) {
+        if (!connection.attach(userId, role, authVersion)) {
             return false;
         }
         byUser.computeIfAbsent(userId, id -> ConcurrentHashMap.newKeySet()).add(connection);
@@ -28,11 +32,11 @@ public final class SessionRegistry {
             connection.detach();
             remove(userId, connection);
         }
-        return true;
+        return !connection.isClosed();
     }
 
     /** Go ket noi khoi registry (logout hoac dong socket). */
-    public void unbind(ClientConnection connection) {
+    public synchronized void unbind(ClientConnection connection) {
         Integer userId = connection.detach();
         if (userId != null) {
             remove(userId, connection);
@@ -47,7 +51,7 @@ public final class SessionRegistry {
     }
 
     /** Thu hoi moi phien cua user, gui SESSION.REVOKED. Goi sau khi thay doi tai khoan da commit. */
-    public int revokeAll(int userId, String reason) {
+    public synchronized int revokeAll(int userId, String reason) {
         Set<ClientConnection> set = byUser.remove(userId);
         if (set == null) {
             return 0;
@@ -58,7 +62,7 @@ public final class SessionRegistry {
         return set.size();
     }
 
-    public void revoke(ClientConnection connection, String reason) {
+    public synchronized void revoke(ClientConnection connection, String reason) {
         unbind(connection);
         JsonObject payload = new JsonObject();
         payload.addProperty("reason", reason);

@@ -32,7 +32,8 @@ public final class ClientConnection {
     private final BlockingQueue<JsonObject> outbox;
     private final Semaphore inFlight;
     private final AtomicBoolean closed = new AtomicBoolean();
-    private final Object authLock = new Object();
+    private final java.util.concurrent.locks.ReentrantReadWriteLock sessionLock =
+            new java.util.concurrent.locks.ReentrantReadWriteLock(true);
     private volatile Thread writer;
     private Integer userId;
     private String role;
@@ -171,11 +172,18 @@ public final class ClientConnection {
 
     /** Gan actor; false neu ket noi da dang nhap. Chi SessionRegistry goi. */
     public synchronized boolean attach(int userId, String role) {
-        if (this.userId != null) {
+        return attach(userId, role, 0);
+    }
+
+    private long authVersion;
+
+    public synchronized boolean attach(int userId, String role, long authVersion) {
+        if (this.userId != null || closed.get()) {
             return false;
         }
         this.userId = userId;
         this.role = role;
+        this.authVersion = authVersion;
         return true;
     }
 
@@ -184,6 +192,7 @@ public final class ClientConnection {
         Integer previous = userId;
         userId = null;
         role = null;
+        authVersion = 0;
         return previous;
     }
 
@@ -194,6 +203,8 @@ public final class ClientConnection {
     public synchronized String role() {
         return role;
     }
+
+    public synchronized long authVersion() { return authVersion; }
 
     public String sessionId() {
         return sessionId;
@@ -207,8 +218,8 @@ public final class ClientConnection {
         return socket;
     }
 
-    Object authLock() {
-        return authLock;
+    java.util.concurrent.locks.Lock dispatchLock(boolean auth) {
+        return auth ? sessionLock.writeLock() : sessionLock.readLock();
     }
 
     private void log(String message) {

@@ -1,5 +1,7 @@
 # Xác thực và lịch sử đăng nhập V2
 
+Tích hợp TLS/session/UI và migration `auth_version` được mô tả tại [account-session-integration.md](account-session-integration.md). Tài liệu dưới đây mô tả ranh giới service/DAO ban đầu; bộ kiểm tích hợp hiện hành gồm network và UI thật trong tài liệu liên kết.
+
 Phần service/DAO của [#94](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/94), kế thừa [đăng ký](account-registration.md) và [contract V2](architecture-and-protocol.md).
 
 ## Điểm gọi cho handler

@@ -12,6 +12,43 @@ import javafx.scene.layout.*;
 public final class AccountFormController {
     public record FormData(String username, String fullName, String email, String address,
                            java.time.LocalDate dateOfBirth, String gender) {}
+    public record Submission(FormData profile, String password) {
+        @Override public String toString() { return "Submission[redacted]"; }
+    }
+    public record LoadedForm(Parent root, AccountFormController controller) {}
+
+    /** Application adapter receives validated form values without looking up FXML nodes. */
+    public static LoadedForm loadConnected(PreviewPage page, Consumer<String> feedback,
+            Consumer<PreviewPage> navigate, Consumer<Submission> submit, Runnable cancel) throws IOException {
+        AccountFormController[] holder = new AccountFormController[1];
+        var controller = new AccountFormController(page, "Có dữ liệu", feedback, navigate,
+                () -> submit.accept(holder[0].submission()));
+        holder[0] = controller;
+        controller.applicationMode = true;
+        controller.cancelAction = cancel;
+        FXMLLoader loader = new FXMLLoader(AccountFormController.class.getResource("/com/group14/preview/anh/account-form.fxml"));
+        loader.setControllerFactory(type -> controller);
+        return new LoadedForm(loader.load(), controller);
+    }
+
+    private Submission submission() {
+        String selected = gender.getValue();
+        return new Submission(new FormData(username.getText(), fullName.getText(), email.getText(), address.getText(),
+                dateOfBirth.getValue(), "Nam".equals(selected) ? "MALE" : "Nữ".equals(selected) ? "FEMALE" : "OTHER"), password.getText());
+    }
+
+    public void clearPasswords() { password.clear(); confirmPassword.clear(); }
+
+    public void showFieldErrors(java.util.Map<String, String> errors) {
+        for (var e : errors.entrySet()) {
+            Control field = switch (e.getKey()) {
+                case "username" -> username; case "password" -> password; case "fullName" -> fullName;
+                case "email" -> email; case "address" -> address; case "dob" -> dateOfBirth;
+                case "gender" -> gender; default -> null;
+            };
+            if (field != null) { showValidation(field, e.getValue()); field.requestFocus(); break; }
+        }
+    }
     private static final java.time.format.DateTimeFormatter BIRTH_DATE_FORMAT = java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(java.time.format.ResolverStyle.STRICT);
     @FXML private Label heading, helper, validation, result, passwordLabel, currentPasswordLabel, identityHeading, profileHeading;
     @FXML private VBox identityFields, usernameField, passwordFields, currentPasswordFields, contactFields, fullNameField, emailField, confirmPasswordRow, profileSection;

@@ -28,6 +28,21 @@ public final class Dispatcher {
     private final Map<String, Handler> handlers = new ConcurrentHashMap<>();
     private final SessionRegistry registry;
     private final AccountCheck accountCheck;
+    private SessionCheck sessionCheck;
+
+    @FunctionalInterface
+    public interface SessionCheck { boolean isValid(ClientConnection connection) throws Exception; }
+
+    /** Install the DB/version guard when wiring a production dispatcher. */
+    public Dispatcher withSessionCheck(SessionCheck check) {
+        this.sessionCheck = java.util.Objects.requireNonNull(check);
+        return this;
+    }
+
+    public boolean validSession(ClientConnection connection) throws Exception {
+        return connection.userId() != null && (sessionCheck == null
+                ? accountCheck.isActive(connection.userId()) : sessionCheck.isValid(connection));
+    }
 
     public Dispatcher(SessionRegistry registry, AccountCheck accountCheck) {
         this.registry = registry;
@@ -50,33 +65,37 @@ public final class Dispatcher {
         if (handler == null) {
             return Protocol.error(requestId, action, "UNKNOWN_ACTION", "Thao tác không được hỗ trợ.");
         }
+        // Multiple ordinary requests may run concurrently; AUTH excludes them for actor changes.
+        var lock = connection.dispatchLock(action.startsWith("AUTH."));
+        lock.lock();
         try {
             if (!PUBLIC_ACTIONS.contains(action)) {
                 Integer userId = connection.userId();
                 if (userId == null) {
                     return Protocol.error(requestId, action, "UNAUTHENTICATED", "Vui lòng đăng nhập.");
                 }
-                if (!accountCheck.isActive(userId)) {
+                if (!validSession(connection)) {
                     registry.revoke(connection, "ACCOUNT_UNAVAILABLE");
                     return Protocol.error(requestId, action, "SESSION_REVOKED", "Phiên đăng nhập đã kết thúc.");
                 }
             }
-            JsonObject result;
-            if (action.startsWith("AUTH.")) {
-                // AUTH va thay doi phien duoc tuan tu hoa theo ket noi (contract muc 2).
-                synchronized (connection.authLock()) {
-                    result = handler.handle(connection, payload);
-                }
-            } else {
-                result = handler.handle(connection, payload);
-            }
+            JsonObject result = handler.handle(connection, payload);
             return Protocol.ok(requestId, action, result);
         } catch (ProtocolException e) {
-            return Protocol.error(requestId, action, e.code(), e.getMessage());
+            JsonObject result = Protocol.error(requestId, action, e.code(), e.getMessage());
+            if (!e.fieldErrors().isEmpty()) {
+                result.getAsJsonObject("error").add("fieldErrors", Protocol.GSON.toJsonTree(e.fieldErrors()));
+            }
+            return result;
+        } catch (java.sql.SQLException e) {
+            System.err.println("[ERROR] requestId=" + requestId + " database access failed, SQLState=" + e.getSQLState());
+            return Protocol.error(requestId, action, "DEPENDENCY_UNAVAILABLE", "Không thể kiểm tra tài khoản. Vui lòng thử lại.");
         } catch (Exception e) {
             System.err.println("[ERROR] requestId=" + requestId + " action=" + action + ": " + e);
             e.printStackTrace();
             return Protocol.error(requestId, action, "INTERNAL_ERROR", "Máy chủ gặp lỗi. Mã yêu cầu: " + requestId);
+        } finally {
+            lock.unlock();
         }
     }
 }

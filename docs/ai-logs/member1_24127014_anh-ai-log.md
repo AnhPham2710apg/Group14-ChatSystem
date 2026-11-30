@@ -1,6 +1,6 @@
 # Nhật ký sử dụng AI của Phạm Nhựt Anh
 
-**MSSV:** 24127014. **Tuyên bố B:** Có sử dụng AI. **Cập nhật:** 29/11/2026.
+**MSSV:** 24127014. **Tuyên bố B:** Có sử dụng AI. **Cập nhật:** 30/11/2026.
 
 ## Cách đọc và đính chính
 
@@ -26,6 +26,7 @@ Hai chuyên đề #001/#002 dùng Codex/ChatGPT theo xác nhận trực tiếp c
 | #012 | 27/11/2026 theo hội thoại hiện tại; không gán giờ từng prompt | OpenAI Codex, Codex Desktop, gpt-6.1-sol theo runtime | Rà repo, lập kế hoạch V2, tạo 52 task/Project và triển khai contract #87 và JDBC #88 | [session-2026-11-27-v2.md](../ai-evidence/member1_24127014/session-2026-11-27-v2.md) |
 | #013 | 29/11/2026 theo hội thoại, không có giờ từng prompt | OpenAI Codex, Codex Desktop, gpt-6.1-sol theo runtime | RegistrationService/UserDao, BCrypt, validation và kiểm đồng thời #93 | [session-2026-11-29-registration.md](../ai-evidence/member1_24127014/session-2026-11-29-registration.md) |
 | #014 | 29/11/2026 theo hội thoại, không có giờ từng prompt | OpenAI Codex, Codex Desktop, gpt-6.1-sol theo runtime | AuthenticationService/LoginDao, audit và kiểm đồng thời cho #94 | [session-2026-11-29-authentication.md](../ai-evidence/member1_24127014/session-2026-11-29-authentication.md) |
+| #015 | 30/11/2026 theo hội thoại, không gán giờ từng prompt | OpenAI Codex/ChatGPT trong Codex Desktop | Review #139/#142–#146, migration auth_version, TLS handlers và UI thật #94/#95 | [session-2026-11-30-auth-integration.md](../ai-evidence/member1_24127014/session-2026-11-30-auth-integration.md) |
 
 ## Chi tiết từng phiên
 
@@ -149,6 +150,14 @@ Hai chuyên đề #001/#002 dùng Codex/ChatGPT theo xác nhận trực tiếp c
 - **Kiểm chứng và giới hạn:** Kiểm tra cấu trúc/link/đối chiếu README, giữ nguyên hồ sơ Minh/Khoa; thiếu timestamp/ảnh Git được ghi rõ.
 - **Evidence:** [session-2026-11-17-prompts.md](../ai-evidence/member1_24127014/session-2026-11-17-prompts.md).
 - **Bài học:** đối chiếu mục kiến thức Anh đã xác nhận phía dưới; không tự xác nhận mức độ học theo từng ngày khi chưa có nguồn.
+
+### Phiên #015 — Tích hợp session và đăng nhập thật
+- **Thời gian/công cụ:** 30/11/2026 theo ngữ cảnh hội thoại, OpenAI Codex/ChatGPT trong Codex Desktop. Không gán giờ/phút tin nhắn hoặc model cụ thể khi không có metadata tương ứng.
+- **Prompt trích chọn:** “Xem task hiện tại của tôi và lập kế hoạch thực hiện chính xác và phù hợp”, “ok làm đi”, “tiếp tục”.
+- **AI thực hiện:** phản hồi review contract/auth, review TLS/server/client và evidence của Minh, triển khai migration auth_version, account access guard, handler REGISTER/LOGIN/LOGOUT, client service và JavaFX async. Sửa registry race, giữ xử lý đồng thời bằng read/write lock khi đổi actor. Bổ sung rate-limit theo IP và kiểm thực tế TLS/PG16/UI.
+- **Nguồn và kết quả:** [evidence #015](../ai-evidence/member1_24127014/session-2026-11-30-auth-integration.md), [tài liệu chạy/tích hợp](../v2/account-session-integration.md). Các lệnh kiểm trong evidence do trợ lý chạy, không nhận là Anh tự chạy.
+- **Anh tự thực hiện:** duyệt triển khai kế hoạch và yêu cầu tiếp tục trong hội thoại. Không ghi nhận Anh đã tự test UI mới, tự viết source hoặc xác nhận kiến thức mới ở lượt này.
+- **Phần cần review:** Khoa kiểm migration/account, Minh kiểm session/transport. Giữ nguyên yêu cầu hỏi Anh trước merge.
 
 ## Kiến thức và trách nhiệm cá nhân
 
