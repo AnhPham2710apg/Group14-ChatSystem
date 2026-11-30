@@ -1,4 +1,6 @@
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.group14.common.protocol.Frames;
 import com.group14.common.protocol.Protocol;
 import com.group14.common.security.TLSUtil;
 import com.group14.server.network.ChatServer;
@@ -6,6 +8,10 @@ import com.group14.server.network.Dispatcher;
 import com.group14.server.network.ProtocolException;
 import com.group14.server.session.SessionRegistry;
 import com.group14.user.transport.ClientTransport;
+import java.io.BufferedInputStream;
+import java.io.DataInputStream;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -19,6 +25,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLServerSocket;
+import javax.net.ssl.SSLSocket;
 
 /**
  * F05 (#91): client transport bat dong bo tren server F04 that qua TLS.
@@ -80,7 +88,7 @@ public class ClientTransportCheck {
         // Callback executor gia lap JavaFX Application Thread: mot luong co ten rieng.
         ExecutorService fxThread = Executors.newSingleThreadExecutor(r -> new Thread(r, "fake-fx"));
         ClientTransport t = new ClientTransport(TLSUtil.connect(clientTls, "localhost", server.port(), 3000),
-                fxThread, 400, 200);
+                fxThread, 400, 200, 512, 512);
         t.request("AUTH.LOGIN", null).get(2, TimeUnit.SECONDS);
 
         // 1. request() khong chan luong goi du server cham (UI khong do).
@@ -166,12 +174,81 @@ public class ClientTransportCheck {
         ChatServer server2 = new ChatServer(TLSUtil.createSSLServerSocket(serverTls, 0), dispatcher, settings);
         server2.start();
         ClientTransport t2 = new ClientTransport(TLSUtil.connect(clientTls, "localhost", server2.port(), 3000),
-                fxThread, 400, 200);
+                fxThread, 400, 200, 512, 512);
         CountDownLatch notified = new CountDownLatch(1);
         t2.onDisconnect(e -> notified.countDown());
         t2.close();
         check(!notified.await(500, TimeUnit.MILLISECONDS), "close() chu dong van bao mat ket noi");
         server2.close();
+
+        // 10. Gioi han request dang cho: vuot maxPending thi that bai RATE_LIMITED ngay, khong xep hang.
+        List<String> ignored = new CopyOnWriteArrayList<>();
+        Peer silent = new Peer(serverTls, Long.MAX_VALUE, ignored);
+        ClientTransport tp = new ClientTransport(silent.connect(clientTls), fxThread, 2000, 60_000, 3, 16);
+        for (int i = 0; i < 3; i++) tp.request("TEST.WAIT", null);
+        CompletableFuture<JsonObject> over = tp.request("TEST.WAIT", null);
+        check(over.isDone(), "request vuot maxPending khong that bai ngay");
+        check(failure(over) instanceof ClientTransport.RemoteError e && e.code().equals("RATE_LIMITED"),
+                "vuot maxPending khong tra RATE_LIMITED");
+        tp.close();
+        silent.close();
+
+        // 11. Peer khong doc: hang doi ghi co gioi han, day thi dong ket noi; request() khong chan luong goi.
+        Peer stuck = new Peer(serverTls, Long.MAX_VALUE, ignored);
+        ClientTransport tq = new ClientTransport(stuck.connect(clientTls), fxThread, 10_000, 60_000, 64, 4);
+        CountDownLatch overflowLost = new CountDownLatch(1);
+        tq.onDisconnect(e -> overflowLost.countDown());
+        List<CompletableFuture<JsonObject>> big = new ArrayList<>();
+        long slowestCall = 0;
+        for (int i = 0; i < 12; i++) {
+            long t0 = System.nanoTime();
+            big.add(tq.request("TEST.BIG", blob()));
+            slowestCall = Math.max(slowestCall, System.nanoTime() - t0);
+        }
+        check(TimeUnit.NANOSECONDS.toMillis(slowestCall) < 500, "request() bi chan khi peer khong doc: "
+                + TimeUnit.NANOSECONDS.toMillis(slowestCall) + " ms");
+        check(overflowLost.await(3, TimeUnit.SECONDS), "hang doi ghi day khong dong ket noi");
+        check(!tq.isConnected(), "transport van bao ket noi sau khi hang doi day");
+        for (CompletableFuture<JsonObject> f : big) {
+            check(failure(f) instanceof ClientTransport.ConnectionLostException, "request khong that bai khi hang doi day");
+        }
+        check(failure(tq.request("TEST.WAIT", null)) instanceof ClientTransport.ConnectionLostException,
+                "request sau khi hang doi day khong that bai ngay");
+        stuck.close();
+
+        // 12. Peer doc cham 1500 ms: writer ket o frame lon dau tien (da bat dau gui nen van di).
+        //     Frame chua gui cua request da timeout bi bo; request sau do van gui.
+        List<String> seenTimeout = new CopyOnWriteArrayList<>();
+        Peer slowA = new Peer(serverTls, 1500, seenTimeout);
+        ClientTransport ta = new ClientTransport(slowA.connect(clientTls), fxThread, 1000, 60_000, 64, 16);
+        ta.request("TEST.BIG", blob());
+        CompletableFuture<JsonObject> timedOut = ta.request("TEST.TIMEDOUT", null);
+        Thread.sleep(1100);
+        check(failure(timedOut) instanceof TimeoutException, "request trong hang doi khong timeout");
+        ta.request("TEST.AFTER", null);
+        awaitSeen(seenTimeout, "TEST.AFTER");
+        check(seenTimeout.equals(List.of("TEST.BIG", "TEST.AFTER")), "frame da timeout van duoc gui: " + seenTimeout);
+        ta.close();
+        slowA.close();
+
+        // 13. Doi phien khi writer dang ket: frame chua gui cua phien cu bi bo, frame phien moi van gui.
+        List<String> seenSession = new CopyOnWriteArrayList<>();
+        Peer slowB = new Peer(serverTls, 1500, seenSession);
+        ClientTransport tb = new ClientTransport(slowB.connect(clientTls), fxThread, 5000, 60_000, 64, 16);
+        tb.request("TEST.BIG", blob());
+        Thread.sleep(200); // writer da lay frame lon va dang ket
+        CompletableFuture<JsonObject> oldSession = tb.request("TEST.OLD", null);
+        tb.newSession();
+        tb.request("TEST.NEW", null);
+        check(failure(oldSession) instanceof ClientTransport.StaleSessionException, "request phien cu trong hang doi khong bi huy");
+        awaitSeen(seenSession, "TEST.NEW");
+        check(seenSession.equals(List.of("TEST.BIG", "TEST.NEW")), "frame phien cu van duoc gui: " + seenSession);
+        JsonObject huge = new JsonObject();
+        huge.addProperty("blob", "x".repeat(Frames.MAX_BYTES));
+        check(failure(tb.request("TEST.HUGE", huge)) instanceof IllegalArgumentException, "frame qua 1 MiB khong bi tu choi");
+        check(tb.isConnected(), "frame qua 1 MiB lam dong ket noi");
+        tb.close();
+        slowB.close();
         fxThread.shutdown();
 
         System.out.println("PASS ClientTransportCheck: " + checks + " checks");
@@ -186,6 +263,57 @@ public class ClientTransportCheck {
         } catch (TimeoutException e) {
             throw new AssertionError("future khong hoan tat trong 5 s");
         }
+    }
+
+    /** Server TLS tho: bat tay, cho readDelayMillis roi doc frame va ghi lai action; khong tra loi. */
+    private static final class Peer implements AutoCloseable {
+        private final SSLServerSocket listener;
+        private final List<Socket> accepted = new CopyOnWriteArrayList<>();
+
+        Peer(SSLContext tls, long readDelayMillis, List<String> actions) throws Exception {
+            listener = (SSLServerSocket) tls.getServerSocketFactory().createServerSocket();
+            listener.setReceiveBufferSize(4096); // dat truoc bind de socket nhan ke thua: peer cham lam day nhanh
+            listener.bind(new InetSocketAddress(0));
+            Thread.ofVirtual().start(() -> {
+                try {
+                    SSLSocket s = (SSLSocket) listener.accept();
+                    accepted.add(s);
+                    s.startHandshake();
+                    Thread.sleep(readDelayMillis);
+                    DataInputStream in = new DataInputStream(new BufferedInputStream(s.getInputStream()));
+                    String frame;
+                    while ((frame = Frames.read(in)) != null) {
+                        actions.add(JsonParser.parseString(frame).getAsJsonObject().get("action").getAsString());
+                    }
+                } catch (Exception e) {
+                    // Peer dong hoac client dong ket noi.
+                }
+            });
+        }
+
+        Socket connect(SSLContext clientTls) throws Exception {
+            Socket s = TLSUtil.connect(clientTls, "localhost", listener.getLocalPort(), 3000);
+            s.setSendBufferSize(4096);
+            return s;
+        }
+
+        @Override
+        public void close() throws Exception {
+            for (Socket s : accepted) s.close();
+            listener.close();
+        }
+    }
+
+    private static void awaitSeen(List<String> seen, String action) throws InterruptedException {
+        long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(4);
+        while (!seen.contains(action) && System.nanoTime() < until) Thread.sleep(20);
+        Thread.sleep(200); // frame thua (neu co) cung kip den
+    }
+
+    private static JsonObject blob() {
+        JsonObject o = new JsonObject();
+        o.addProperty("blob", "x".repeat(900_000));
+        return o;
     }
 
     private static JsonObject value(int v) {
