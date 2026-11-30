@@ -19,6 +19,8 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 import javax.net.ssl.SSLSocket;
 
 /**
@@ -32,7 +34,8 @@ public final class ClientConnection {
     private final BlockingQueue<JsonObject> outbox;
     private final Semaphore inFlight;
     private final AtomicBoolean closed = new AtomicBoolean();
-    private final Object authLock = new Object();
+    // Doc: request thuong (kiem phien + handler). Ghi: AUTH.* doi actor. Fair de AUTH khong bi bo doi.
+    private final ReentrantReadWriteLock sessionLock = new ReentrantReadWriteLock(true);
     private volatile Thread writer;
     private Integer userId;
     private String role;
@@ -110,11 +113,14 @@ public final class ClientConnection {
         }
         try {
             server.executor().execute(() -> {
+                JsonObject response;
                 try {
-                    send(server.dispatcher().dispatch(this, requestId, action, body));
+                    response = server.dispatcher().dispatch(this, requestId, action, body);
                 } finally {
+                    // Nha truoc khi gui: client nhan phan hoi roi gui tiep ngay khong bi RATE_LIMITED gia.
                     inFlight.release();
                 }
+                send(response);
             });
         } catch (RejectedExecutionException e) {
             inFlight.release();
@@ -169,9 +175,9 @@ public final class ClientConnection {
         server.removed(this);
     }
 
-    /** Gan actor; false neu ket noi da dang nhap. Chi SessionRegistry goi. */
+    /** Gan actor; false neu ket noi da dang nhap hoac da dong. Chi SessionRegistry goi. */
     public synchronized boolean attach(int userId, String role) {
-        if (this.userId != null) {
+        if (this.userId != null || closed.get()) {
             return false;
         }
         this.userId = userId;
@@ -207,8 +213,9 @@ public final class ClientConnection {
         return socket;
     }
 
-    Object authLock() {
-        return authLock;
+    /** Khoa ghi cho AUTH.* (doi actor), khoa doc cho request thuong. */
+    Lock dispatchLock(boolean auth) {
+        return auth ? sessionLock.writeLock() : sessionLock.readLock();
     }
 
     private void log(String message) {
