@@ -6,6 +6,7 @@ import com.group14.server.session.SessionRegistry;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.Lock;
 
 /** Dinh tuyen action toi handler, kiem phien/trang thai tai khoan truoc moi lenh can xac thuc. */
 public final class Dispatcher {
@@ -50,6 +51,10 @@ public final class Dispatcher {
         if (handler == null) {
             return Protocol.error(requestId, action, "UNKNOWN_ACTION", "Thao tác không được hỗ trợ.");
         }
+        // Kiem phien va handler cung mot vung khoa: AUTH.* (khoa ghi) khong doi actor giua chung;
+        // request thuong (khoa doc) van chay dong thoi voi nhau.
+        Lock lock = connection.dispatchLock(action.startsWith("AUTH."));
+        lock.lock();
         try {
             if (!PUBLIC_ACTIONS.contains(action)) {
                 Integer userId = connection.userId();
@@ -61,22 +66,15 @@ public final class Dispatcher {
                     return Protocol.error(requestId, action, "SESSION_REVOKED", "Phiên đăng nhập đã kết thúc.");
                 }
             }
-            JsonObject result;
-            if (action.startsWith("AUTH.")) {
-                // AUTH va thay doi phien duoc tuan tu hoa theo ket noi (contract muc 2).
-                synchronized (connection.authLock()) {
-                    result = handler.handle(connection, payload);
-                }
-            } else {
-                result = handler.handle(connection, payload);
-            }
-            return Protocol.ok(requestId, action, result);
+            return Protocol.ok(requestId, action, handler.handle(connection, payload));
         } catch (ProtocolException e) {
             return Protocol.error(requestId, action, e.code(), e.getMessage());
         } catch (Exception e) {
             System.err.println("[ERROR] requestId=" + requestId + " action=" + action + ": " + e);
             e.printStackTrace();
             return Protocol.error(requestId, action, "INTERNAL_ERROR", "Máy chủ gặp lỗi. Mã yêu cầu: " + requestId);
+        } finally {
+            lock.unlock();
         }
     }
 }

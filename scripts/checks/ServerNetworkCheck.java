@@ -4,6 +4,7 @@ import com.group14.common.protocol.Frames;
 import com.group14.common.protocol.Protocol;
 import com.group14.common.security.TLSUtil;
 import com.group14.server.network.ChatServer;
+import com.group14.server.network.ClientConnection;
 import com.group14.server.network.Dispatcher;
 import com.group14.server.network.ProtocolException;
 import com.group14.server.session.SessionRegistry;
@@ -20,6 +21,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadLocalRandom;
@@ -56,6 +58,9 @@ public class ServerNetworkCheck {
         SessionRegistry registry = new SessionRegistry();
         Dispatcher dispatcher = new Dispatcher(registry, userId -> !inactive.contains(userId));
         CountDownLatch slowGate = new CountDownLatch(1);
+        CountDownLatch holdStarted = new CountDownLatch(1);
+        CountDownLatch holdGate = new CountDownLatch(1);
+        List<ClientConnection> grabbed = new CopyOnWriteArrayList<>();
         dispatcher
                 .on("SYSTEM.PING", (c, p) -> new JsonObject())
                 .on("AUTH.LOGIN", (c, p) -> {
@@ -83,6 +88,19 @@ public class ServerNetworkCheck {
                 })
                 .on("TEST.SLOW", (c, p) -> {
                     slowGate.await(10, TimeUnit.SECONDS);
+                    return new JsonObject();
+                })
+                .on("TEST.HOLD", (c, p) -> {
+                    Integer before = c.userId();
+                    holdStarted.countDown();
+                    holdGate.await(5, TimeUnit.SECONDS);
+                    JsonObject r = new JsonObject();
+                    r.addProperty("before", before);
+                    r.addProperty("after", c.userId());
+                    return r;
+                })
+                .on("TEST.GRAB", (c, p) -> {
+                    grabbed.add(c);
                     return new JsonObject();
                 });
 
@@ -225,6 +243,55 @@ public class ServerNetworkCheck {
         }
         waitUntil(() -> server.connectionCount() == 0, "con ket noi treo sau khi moi client da dong: " + server.connectionCount());
 
+        // 6b. Kiem phien va handler cung mot vung khoa: AUTH.LOGOUT khong doi actor giua chung,
+        //     va chi chay sau khi request thuong dang chay xong.
+        try (Client c = new Client(clientTls, port)) {
+            c.call("AUTH.LOGIN", user(700));
+            String hold = c.send("TEST.HOLD", new JsonObject());
+            check(holdStarted.await(2, TimeUnit.SECONDS), "TEST.HOLD khong chay");
+            String logout = c.send("AUTH.LOGOUT", new JsonObject());
+            Thread.sleep(200); // LOGOUT co du thoi gian chay xen neu khong bi chan
+            holdGate.countDown();
+            JsonObject first = c.next();
+            JsonObject second = c.next();
+            check(first.get("requestId").getAsString().equals(hold), "AUTH.LOGOUT chay xen request dang xu ly: " + first);
+            JsonObject held = first.getAsJsonObject("payload");
+            check(held.get("before").getAsInt() == 700 && !held.get("after").isJsonNull() && held.get("after").getAsInt() == 700,
+                    "actor doi giua luc kiem phien va handler: " + held);
+            check(second.get("requestId").getAsString().equals(logout) && second.get("success").getAsBoolean(),
+                    "logout sau request thuong that bai: " + second);
+        }
+
+        // 6c. Registry: bind xen voi unbind phien cuoi cua user khong de ket noi da gan nam ngoai registry.
+        try (Client x = new Client(clientTls, port); Client y = new Client(clientTls, port)) {
+            x.call("AUTH.LOGIN", user(800));
+            x.call("TEST.GRAB", new JsonObject());
+            y.call("AUTH.LOGIN", user(801));
+            y.call("TEST.GRAB", new JsonObject());
+            ClientConnection cx = grabbed.get(0);
+            ClientConnection cy = grabbed.get(1);
+            registry.unbind(cx);
+            registry.unbind(cy);
+            int lost = -1;
+            for (int i = 0; i < 3000 && lost < 0; i++) {
+                registry.bind(900, "USER", cy);
+                CountDownLatch go = new CountDownLatch(1);
+                Thread bind = Thread.ofPlatform().start(() -> awaitQuietly(go, () -> registry.bind(900, "USER", cx)));
+                Thread unbind = Thread.ofPlatform().start(() -> awaitQuietly(go, () -> registry.unbind(cy)));
+                go.countDown();
+                bind.join();
+                unbind.join();
+                if (cx.userId() != null && !registry.connectionsOf(900).contains(cx)) lost = i;
+                registry.unbind(cx);
+                registry.unbind(cy);
+            }
+            check(lost < 0, "ket noi da gan nhung mat khoi registry o vong " + lost);
+            check(!registry.isOnline(900), "registry con user 900 sau khi unbind het");
+        }
+        ClientConnection closedConn = grabbed.get(0);
+        waitUntil(closedConn::isClosed, "ket noi chua dong sau khi client dong");
+        check(!registry.bind(901, "USER", closedConn) && !registry.isOnline(901), "bind ket noi da dong van vao registry");
+
         // 7. Tat server: listener, ket noi dang mo va executor deu dong.
         Client open = new Client(clientTls, port);
         open.call("AUTH.LOGIN", user(600));
@@ -240,6 +307,16 @@ public class ServerNetworkCheck {
         }
 
         System.out.println("PASS ServerNetworkCheck: " + checks + " checks");
+    }
+
+    private static void awaitQuietly(CountDownLatch go, Runnable action) {
+        try {
+            go.await();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return;
+        }
+        action.run();
     }
 
     private static void waitUntil(java.util.function.BooleanSupplier condition, String message) throws InterruptedException {
