@@ -1,0 +1,207 @@
+package com.group14.server.network;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.group14.common.protocol.Protocol;
+import com.group14.server.dao.MessageDao.Message;
+import com.group14.server.persistence.JdbcDatabase;
+import com.google.gson.JsonArray;
+import com.group14.server.dao.MessageDao.Cursors;
+import com.group14.server.services.chat.ConversationService.ConversationException;
+import com.group14.server.services.chat.MessageHistoryService;
+import com.group14.server.services.chat.SendMessageService;
+import java.sql.SQLException;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+/** Ranh gioi JSON cho MESSAGES.* (contract muc 6) va event MESSAGE.CREATED / DELIVERY_CHANGED (muc 7). */
+public final class MessageHandlers {
+    private MessageHandlers() {}
+
+    public static Dispatcher install(Dispatcher dispatcher, JdbcDatabase database) {
+        var service = new SendMessageService(database);
+        var history = new MessageHistoryService(database);
+        dispatcher.on("MESSAGES.SEND", (connection, payload) -> {
+            only(payload, "conversationId", "clientMessageId", "content", "encryptedContent");
+            if (payload.has("encryptedContent")) {
+                throw new ProtocolException("VALIDATION_ERROR", "Hội thoại này không hỗ trợ tin mã hóa.");
+            }
+            long conversationId = positiveId(payload.get("conversationId"), "conversationId");
+            UUID clientMessageId = uuid(payload.get("clientMessageId"));
+            String content = string(payload.get("content"));
+            SendMessageService.Sent sent;
+            try {
+                sent = service.send(connection.userId(), conversationId, clientMessageId, content);
+            } catch (ConversationException e) {
+                throw new ProtocolException(e.code(), e.getMessage());
+            } catch (SQLException e) {
+                // Loi truoc/khi commit: khong bao thanh cong. Client gui lai cung clientMessageId la an toan.
+                System.err.println("[ERROR] send message failed, SQLState=" + e.getSQLState());
+                throw new ProtocolException("DEPENDENCY_UNAVAILABLE", "Chưa gửi được tin nhắn. Vui lòng thử lại.");
+            }
+            if (sent.created()) {
+                publish(dispatcher, service, sent.message());
+            }
+            JsonObject result = new JsonObject();
+            result.add("message", toJson(sent.message()));
+            result.addProperty("duplicate", !sent.created());
+            return result;
+        });
+        dispatcher.on("MESSAGES.LIST", (connection, payload) -> {
+            only(payload, "conversationId", "beforeMessageId", "afterMessageId", "pageSize");
+            long conversationId = positiveId(payload.get("conversationId"), "conversationId");
+            Long before = optionalId(payload, "beforeMessageId");
+            Long after = optionalId(payload, "afterMessageId");
+            Integer pageSize = optionalPageSize(payload);
+            var page = call(() -> history.list(connection.userId(), conversationId, before, after, pageSize));
+            JsonArray items = new JsonArray();
+            page.items().forEach(m -> items.add(toJson(m)));
+            JsonObject result = new JsonObject();
+            result.add("items", items);
+            result.addProperty("hasMore", page.hasMore());
+            result.addProperty("nextCursor", idString(page.nextCursor()));
+            return result;
+        });
+        dispatcher.on("MESSAGES.ACK_DELIVERED", (connection, payload) -> ack(dispatcher, history, connection, payload, false));
+        dispatcher.on("MESSAGES.ACK_READ", (connection, payload) -> ack(dispatcher, history, connection, payload, true));
+        return dispatcher;
+    }
+
+    /** Client chi ACK tin da nhan/hien thi. Doi con tro thi bao cho participant (ke ca socket khac cua actor). */
+    private static JsonObject ack(Dispatcher dispatcher, MessageHistoryService history, ClientConnection connection,
+            JsonObject payload, boolean read) throws ProtocolException {
+        only(payload, "conversationId", "messageId");
+        long conversationId = positiveId(payload.get("conversationId"), "conversationId");
+        long messageId = positiveId(payload.get("messageId"), "messageId");
+        int actor = connection.userId();
+        Cursors cursors = call(() -> history.ack(actor, conversationId, messageId, read));
+        JsonObject result = new JsonObject();
+        if (read) result.addProperty("lastReadMessageId", idString(cursors.lastRead()));
+        result.addProperty("lastDeliveredMessageId", idString(cursors.lastDelivered()));
+        if (cursors.changed()) {
+            JsonObject event = new JsonObject();
+            event.addProperty("conversationId", Long.toString(conversationId));
+            event.addProperty("userId", actor);
+            event.addProperty("lastReadMessageId", idString(cursors.lastRead()));
+            event.addProperty("lastDeliveredMessageId", idString(cursors.lastDelivered()));
+            try {
+                broadcast(dispatcher, history.currentParticipants(conversationId), Protocol.event("MESSAGE.DELIVERY_CHANGED", event));
+            } catch (SQLException e) {
+                System.err.println("[WARN] MESSAGE.DELIVERY_CHANGED not published, SQLState=" + e.getSQLState());
+            }
+        }
+        return result;
+    }
+
+    private static void broadcast(Dispatcher dispatcher, List<Integer> users, JsonObject event) {
+        for (int userId : users) {
+            for (ClientConnection c : dispatcher.registry().connectionsOf(userId)) {
+                c.send(event);
+            }
+        }
+    }
+
+    private static String idString(Long id) {
+        return id == null ? null : id.toString();
+    }
+
+    private interface Work<T> {
+        T run() throws SQLException, ConversationException;
+    }
+
+    private static <T> T call(Work<T> work) throws ProtocolException {
+        try {
+            return work.run();
+        } catch (ConversationException e) {
+            throw new ProtocolException(e.code(), e.getMessage());
+        } catch (SQLException e) {
+            System.err.println("[ERROR] message DB access failed, SQLState=" + e.getSQLState());
+            throw new ProtocolException("DEPENDENCY_UNAVAILABLE", "Không thể tải tin nhắn. Vui lòng thử lại.");
+        }
+    }
+
+    private static void only(JsonObject payload, String... allowed) throws ProtocolException {
+        if (!Set.of(allowed).containsAll(payload.keySet())) {
+            throw new ProtocolException("VALIDATION_ERROR", "Yêu cầu chứa trường không được phép.");
+        }
+    }
+
+    private static Long optionalId(JsonObject payload, String field) throws ProtocolException {
+        JsonElement v = payload.get(field);
+        return v == null || v.isJsonNull() ? null : positiveId(v, field);
+    }
+
+    private static Integer optionalPageSize(JsonObject payload) throws ProtocolException {
+        JsonElement v = payload.get("pageSize");
+        if (v == null || v.isJsonNull()) return null;
+        if (v.isJsonPrimitive() && v.getAsJsonPrimitive().isNumber()) {
+            double d = v.getAsDouble();
+            if (d == Math.rint(d) && d >= 1 && d <= Integer.MAX_VALUE) return (int) d;
+        }
+        throw new ProtocolException("VALIDATION_ERROR", "pageSize phải là số nguyên dương.");
+    }
+
+    /**
+     * Sau commit. Loi doc nguoi nhan khong lam hong ket qua gui: tin da luu, client tai lai se thay.
+     * ponytail: phat tu luong handler, hai tin gui song song co the toi client khac thu tu; client sap theo messageId.
+     */
+    private static void publish(Dispatcher dispatcher, SendMessageService service, Message message) {
+        JsonObject payload = new JsonObject();
+        payload.addProperty("conversationId", Long.toString(message.conversationId()));
+        payload.add("message", toJson(message));
+        JsonObject event = Protocol.event("MESSAGE.CREATED", payload);
+        try {
+            broadcast(dispatcher, service.recipients(message), event);
+        } catch (SQLException e) {
+            System.err.println("[WARN] MESSAGE.CREATED not published, SQLState=" + e.getSQLState());
+        }
+    }
+
+    static JsonObject toJson(Message m) {
+        JsonObject o = new JsonObject();
+        o.addProperty("messageId", Long.toString(m.messageId()));
+        o.addProperty("conversationId", Long.toString(m.conversationId()));
+        o.addProperty("senderUserId", m.senderUserId());
+        o.addProperty("clientMessageId", m.clientMessageId() == null ? null : m.clientMessageId().toString());
+        o.addProperty("encrypted", m.encrypted());
+        o.addProperty("content", m.content());
+        o.addProperty("createdAt", m.createdAt().toInstant().toString());
+        return o;
+    }
+
+    private static long positiveId(JsonElement v, String field) throws ProtocolException {
+        if (v != null && v.isJsonPrimitive() && v.getAsJsonPrimitive().isString()) {
+            String s = v.getAsString();
+            if (s.matches("[1-9][0-9]{0,18}")) {
+                try {
+                    return Long.parseLong(s);
+                } catch (NumberFormatException ignored) {
+                    // vuot long: roi xuong loi chung
+                }
+            }
+        }
+        throw new ProtocolException("VALIDATION_ERROR", field + " phải là chuỗi số nguyên dương.");
+    }
+
+    private static UUID uuid(JsonElement v) throws ProtocolException {
+        if (v != null && v.isJsonPrimitive() && v.getAsJsonPrimitive().isString()) {
+            String s = v.getAsString();
+            try {
+                UUID id = UUID.fromString(s);
+                // fromString nhan ca dang rut gon "1-1-1-1-1": chi nhan dang chuan 36 ky tu.
+                if (id.toString().equalsIgnoreCase(s)) return id;
+            } catch (IllegalArgumentException ignored) {
+                // roi xuong loi chung
+            }
+        }
+        throw new ProtocolException("VALIDATION_ERROR", "clientMessageId phải là UUID.");
+    }
+
+    private static String string(JsonElement v) throws ProtocolException {
+        if (v != null && v.isJsonPrimitive() && v.getAsJsonPrimitive().isString()) {
+            return v.getAsString();
+        }
+        throw new ProtocolException("VALIDATION_ERROR", "content phải là chuỗi.");
+    }
+}

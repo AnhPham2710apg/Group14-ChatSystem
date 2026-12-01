@@ -1,0 +1,179 @@
+package com.group14.server.dao;
+
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/** Tin nhan. Service so huu connection/transaction duoc truyen vao. */
+public final class MessageDao {
+
+    /** Tin da luu. content null khi tin ma hoa (C02 chi gui tin thuong). */
+    public record Message(long messageId, long conversationId, int senderUserId, UUID clientMessageId,
+                          String content, boolean encrypted, OffsetDateTime createdAt) {}
+
+    /** Hoi thoai ma actor la participant con quyen gui (chua bi chot ranh gioi lich su). */
+    public record Target(long conversationId, String type, Integer userLowId, Integer userHighId) {}
+
+    private static final String COLUMNS =
+            "message_id, conversation_id, sender_id, client_message_id, content, is_encrypted, created_at";
+
+    public Optional<Target> findTarget(Connection c, long conversationId, int actor) throws SQLException {
+        String sql = "SELECT c.conversation_id, c.type, c.user_low_id, c.user_high_id FROM public.conversations c "
+                + "JOIN public.conversation_participants p ON p.conversation_id = c.conversation_id "
+                + "WHERE c.conversation_id=? AND p.user_id=? AND p.history_visible_through_message_id IS NULL";
+        try (var s = c.prepareStatement(sql)) {
+            s.setLong(1, conversationId);
+            s.setInt(2, actor);
+            try (var r = s.executeQuery()) {
+                return r.next() ? Optional.of(new Target(r.getLong(1), r.getString(2),
+                        r.getObject(3, Integer.class), r.getObject(4, Integer.class))) : Optional.empty();
+            }
+        }
+    }
+
+    /**
+     * Rong neu (sender, clientMessageId) da co: UNIQUE partial cua migration 002 chan ban thu hai,
+     * ke ca khi hai lan gui lai chay song song (ban sau cho ban truoc commit roi DO NOTHING).
+     */
+    public Optional<Message> insert(Connection c, long conversationId, int sender, UUID clientMessageId, String content)
+            throws SQLException {
+        String sql = "INSERT INTO public.messages(conversation_id, sender_id, client_message_id, content) VALUES (?,?,?,?) "
+                + "ON CONFLICT (sender_id, client_message_id) WHERE client_message_id IS NOT NULL DO NOTHING "
+                + "RETURNING " + COLUMNS;
+        try (var s = c.prepareStatement(sql)) {
+            s.setLong(1, conversationId);
+            s.setInt(2, sender);
+            s.setObject(3, clientMessageId);
+            s.setString(4, content);
+            try (var r = s.executeQuery()) {
+                return r.next() ? Optional.of(read(r)) : Optional.empty();
+            }
+        }
+    }
+
+    public Optional<Message> findByClientId(Connection c, int sender, UUID clientMessageId) throws SQLException {
+        String sql = "SELECT " + COLUMNS + " FROM public.messages WHERE sender_id=? AND client_message_id=?";
+        try (var s = c.prepareStatement(sql)) {
+            s.setInt(1, sender);
+            s.setObject(2, clientMessageId);
+            try (var r = s.executeQuery()) {
+                return r.next() ? Optional.of(read(r)) : Optional.empty();
+            }
+        }
+    }
+
+    /** Participant con thay tin nay (cung predicate visible_messages): nguoi nhan event MESSAGE.CREATED. */
+    public List<Integer> viewers(Connection c, long conversationId, long messageId) throws SQLException {
+        String sql = "SELECT p.user_id FROM public.conversation_participants p "
+                + "WHERE p.conversation_id=? AND EXISTS (SELECT 1 FROM public.visible_messages(p.user_id, p.conversation_id) v "
+                + "WHERE v.message_id=?) ORDER BY p.user_id";
+        try (var s = c.prepareStatement(sql)) {
+            s.setLong(1, conversationId);
+            s.setLong(2, messageId);
+            List<Integer> result = new ArrayList<>();
+            try (var r = s.executeQuery()) {
+                while (r.next()) result.add(r.getInt(1));
+            }
+            return result;
+        }
+    }
+
+    public boolean isParticipant(Connection c, long conversationId, int userId) throws SQLException {
+        String sql = "SELECT 1 FROM public.conversation_participants WHERE conversation_id=? AND user_id=?";
+        try (var s = c.prepareStatement(sql)) {
+            s.setLong(1, conversationId);
+            s.setInt(2, userId);
+            try (var r = s.executeQuery()) {
+                return r.next();
+            }
+        }
+    }
+
+    /**
+     * Mot trang tin actor con thay, tra theo messageId tang dan (thu tu hien thi).
+     * after != null: tin moi hon after (dong bo offline); nguoc lai tin cu hon before.
+     */
+    public List<Message> page(Connection c, int actor, long conversationId, long before, Long after, int limit)
+            throws SQLException {
+        String sql = "SELECT " + COLUMNS + " FROM public.visible_messages(?, ?) WHERE "
+                + (after != null ? "message_id > ? ORDER BY message_id ASC" : "message_id < ? ORDER BY message_id DESC")
+                + " LIMIT ?";
+        try (var s = c.prepareStatement(sql)) {
+            s.setInt(1, actor);
+            s.setLong(2, conversationId);
+            s.setLong(3, after != null ? after : before);
+            s.setInt(4, limit);
+            List<Message> result = new ArrayList<>();
+            try (var r = s.executeQuery()) {
+                while (r.next()) result.add(read(r));
+            }
+            if (after == null) java.util.Collections.reverse(result);
+            return result;
+        }
+    }
+
+    /** Con tro sau ACK. old* la gia tri truoc, de biet co doi hay khong. */
+    public record Cursors(Long lastRead, Long lastDelivered, Long oldRead, Long oldDelivered) {
+        public boolean changed() {
+            return !java.util.Objects.equals(lastRead, oldRead) || !java.util.Objects.equals(lastDelivered, oldDelivered);
+        }
+    }
+
+    /**
+     * ACK chi tang: GREATEST voi gia tri cu, mot cau lenh tren dong participant da khoa.
+     * read=true day ca delivered (CHECK read <= delivered). Rong neu tin khong thuoc phan actor thay.
+     */
+    public Optional<Cursors> ack(Connection c, int actor, long conversationId, long messageId, boolean read)
+            throws SQLException {
+        String sql = """
+                WITH old AS (SELECT last_read_message_id AS r, last_delivered_message_id AS d
+                             FROM public.conversation_participants WHERE conversation_id=? AND user_id=? FOR UPDATE)
+                UPDATE public.conversation_participants p
+                SET last_delivered_message_id = GREATEST(COALESCE(old.d, 0), ?),
+                    last_read_message_id = CASE WHEN ? THEN GREATEST(COALESCE(old.r, 0), ?) ELSE old.r END
+                FROM old
+                WHERE p.conversation_id=? AND p.user_id=?
+                  AND EXISTS (SELECT 1 FROM public.visible_messages(?, ?) v WHERE v.message_id=?)
+                RETURNING p.last_read_message_id, p.last_delivered_message_id, old.r, old.d""";
+        try (var s = c.prepareStatement(sql)) {
+            s.setLong(1, conversationId);
+            s.setInt(2, actor);
+            s.setLong(3, messageId);
+            s.setBoolean(4, read);
+            s.setLong(5, messageId);
+            s.setLong(6, conversationId);
+            s.setInt(7, actor);
+            s.setInt(8, actor);
+            s.setLong(9, conversationId);
+            s.setLong(10, messageId);
+            try (var r = s.executeQuery()) {
+                return r.next() ? Optional.of(new Cursors(r.getObject(1, Long.class), r.getObject(2, Long.class),
+                        r.getObject(3, Long.class), r.getObject(4, Long.class))) : Optional.empty();
+            }
+        }
+    }
+
+    /** Participant con trong hoi thoai (chua bi chot ranh gioi): nhan MESSAGE.DELIVERY_CHANGED. */
+    public List<Integer> currentParticipants(Connection c, long conversationId) throws SQLException {
+        String sql = "SELECT user_id FROM public.conversation_participants WHERE conversation_id=? "
+                + "AND history_visible_through_message_id IS NULL ORDER BY user_id";
+        try (var s = c.prepareStatement(sql)) {
+            s.setLong(1, conversationId);
+            List<Integer> result = new ArrayList<>();
+            try (var r = s.executeQuery()) {
+                while (r.next()) result.add(r.getInt(1));
+            }
+            return result;
+        }
+    }
+
+    private static Message read(ResultSet r) throws SQLException {
+        return new Message(r.getLong(1), r.getLong(2), r.getInt(3), r.getObject(4, UUID.class), r.getString(5),
+                r.getBoolean(6), r.getObject(7, OffsetDateTime.class));
+    }
+}
