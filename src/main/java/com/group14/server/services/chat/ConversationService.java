@@ -50,6 +50,10 @@ public final class ConversationService {
         try {
             return database.inTransaction(c -> {
                 var accounts = conversations.lockPair(c, low, high);
+                // Guard cua dispatcher chay truoc transaction: actor co the bi khoa/xoa trong luc cho khoa.
+                if (accounts.stream().noneMatch(a -> a.userId() == actor && a.available())) {
+                    throw new Wrapped(new ConversationException("SESSION_REVOKED", "Phiên đăng nhập đã kết thúc."));
+                }
                 boolean targetAvailable = accounts.stream().anyMatch(a -> a.userId() == target && a.available());
                 if (!targetAvailable) {
                     // Khoa/xoa/khong ton tai cung mot thong bao: khong lo trang thai tai khoan.
