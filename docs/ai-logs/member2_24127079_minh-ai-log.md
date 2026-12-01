@@ -378,6 +378,68 @@
 
 ---
 
+### Phiên làm việc #016: Dọn issue và GitHub Project, sửa F05 (#145) và F04 (#144) theo review, review #139/#147
+- **Thời gian truy cập:** 2026-11-30 10:14 đến 2026-11-30 12:33 (giờ Việt Nam). Giờ của từng prompt lấy từ transcript. Giờ kết thúc lấy từ `Get-Date` lúc ghi log.
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5, chạy CLI trong Orca trên Windows, có dùng `gh` CLI và GitHub API. Phiên này không giao việc cho worker Codex.
+- **Mục đích sử dụng:**
+  - Liệt kê việc còn lại của Minh ở V2.
+  - Đóng các issue đã xong và chỉnh view GitHub Project.
+  - Sửa PR #145 (F05) và #144 (F04) theo review của Anh.
+  - Review lại thay đổi contract #139 và PR tích hợp #147 của Anh.
+- **Câu prompt đã dùng:** 6 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-30-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Danh sách việc còn lại của Minh theo mốc và phụ thuộc.
+  - Dọn issue:
+    - Đóng dạng completed 9 issue V1: #20, #27, #28, #29, #30, #45, #50, #52, #80.
+    - Đóng dạng not planned 8 issue V1 đã có issue V2 thay thế: #2, #3, #6, #7, #9, #17, #18, #36.
+    - Cập nhật Status trên GitHub Project. Tạo view #9 "Minh (C) – V2 việc hiện tại", lọc theo assignee Minh, V2 và issue đang mở.
+  - F05 (PR #145, commit `6c642f1`):
+    - `ClientTransport` dùng hàng đợi gửi có giới hạn (`client.write.queue`) và một luồng ghi riêng.
+    - Giới hạn số request chờ phản hồi (`client.max.pending`). Vượt giới hạn thì trả `RATE_LIMITED` ngay.
+    - Hàng đợi đầy thì ngắt kết nối thay vì chặn luồng gọi.
+    - Frame đã timeout hoặc thuộc phiên cũ thì không gửi.
+    - Thêm `Frames.write(DataOutputStream, byte[])`.
+    - `ClientTransportCheck` thêm 4 mục kiểm tra (442 check).
+  - F04 (PR #144, commit `cbf1d89`):
+    - `SessionRegistry`: `bind`, `unbind`, `revoke` và `revokeAll` chạy tuần tự (`synchronized`). `attach()` từ chối socket đã đóng.
+    - `ClientConnection`/`Dispatcher` có khóa đọc/ghi theo socket, bao cả phần kiểm phiên và handler. `AUTH.*` lấy khóa ghi, request thường lấy khóa đọc.
+    - Sửa thêm lỗi trả `inFlight` sau khi gửi phản hồi, gây `RATE_LIMITED` giả.
+    - `ServerNetworkCheck` thêm 3 ca kiểm tra (53 check).
+  - Merge F04 vào nhánh F05 (`df9dbd6`). Comment trả lời review trên #144 và #145.
+  - Bản review lần 2 của [#139](../ai-evidence/member2_24127079/review-pr139-2026-11-30-r2.md):
+    - Thay đổi `8096409` khớp code F04/F05.
+    - Còn một điểm nhỏ: danh sách giá trị `SESSION.REVOKED.reason`.
+  - Bản review [#147](../ai-evidence/member2_24127079/review-pr147-2026-11-30.md):
+    - Nhánh đang ghép F05 cũ, nên khi merge F05 mới có xung đột ở 3 file và 3 chỗ gọi constructor bị lỗi biên dịch.
+    - LOGIN bị thu hồi giữa xác thực và bind làm hiện thông báo "Phiên đã kết thúc".
+    - Kèm 3 điểm nhỏ.
+  - Hai bản review đăng dưới tên Minh sau khi Minh chọn cách đăng: #139 dạng Approve, #147 dạng Comment.
+  - Mục #016 này, file lịch sử prompt, dòng README mục 4.2.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh quyết định thứ tự làm việc, cho phép đóng issue, push hai nhánh F04/F05 và comment trên PR. Minh chọn đăng review #139 dạng Approve, #147 dạng Comment.
+  - Minh tự đọc nội dung review #139 và #147 trước khi chọn cách đăng.
+  - Minh tự xem lại trên GitHub các issue đã đóng và view #9 của Project.
+  - Minh đọc diff sửa F04 (#144) và F05 (#145) theo review của Anh.
+  - Đã kiểm chứng tự động (Claude chạy, Windows JDK 21.0.13):
+    - Nhánh F05: `ClientTransportCheck` PASS 442, `ServerNetworkCheck` PASS 53.
+    - Nhánh F04: `ServerNetworkCheck` PASS 53, chạy liên tiếp 10 lần đều PASS. `TlsCheck` PASS 11.
+    - `mvn --batch-mode --no-transfer-progress clean verify` trên Docker `maven:3.9-eclipse-temurin-21`: exit 0.
+    - Đột biến (cố ý sửa sai code để xem check có fail không), đều làm check fail:
+      - F05, 4 đột biến: bỏ kiểm `isDone`, hàng đợi vô hạn, bỏ giới hạn pending, bỏ kiểm kích thước frame.
+      - F04, 3 đột biến: bỏ `synchronized` ở registry, dispatcher luôn dùng khóa đọc, `attach` nhận socket đã đóng.
+    - Ca LOGOUT chờ request đang chạy (6b) fail trên code F04 cũ.
+    - Review #147: dùng `git merge-tree` để thử ghép F05 mới với head `5aabc32`.
+  - Chưa kiểm chứng:
+    - Chưa chạy `AccountNetworkCheck`/`AccountUiCheck` của #147, vì cần cụm PostgreSQL riêng.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-01 qua câu hỏi của Claude Code)
+  - F05: hàng đợi gửi có giới hạn và luồng ghi riêng. Hàng đợi đầy thì ngắt kết nối, không chặn luồng gọi.
+  - F04: `AUTH.*` lấy khóa ghi, request thường lấy khóa đọc, nên LOGOUT chờ request đang chạy xong.
+  - F04: `bind`/`unbind`/`revoke` của `SessionRegistry` chạy tuần tự (`synchronized`) để tránh race.
+  - `git merge-tree`: thử ghép hai nhánh để thấy xung đột mà không đụng working tree.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-30-prompts.md), [comment #145](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/145#issuecomment-7268753353), [comment #144](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/144#issuecomment-7268888472), [review #139 lần 2](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/139#pullrequestreview-6107313504), [review #147](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/147#pullrequestreview-6107313625).
+
+---
+
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
 1. **Kiến thức kỹ thuật mới đã lĩnh hội được:**
    - Cách FXML gắn với controller.
