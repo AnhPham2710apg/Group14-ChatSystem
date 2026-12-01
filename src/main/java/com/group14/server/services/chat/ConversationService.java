@@ -60,17 +60,15 @@ public final class ConversationService {
                     throw new Wrapped(new ConversationException("NOT_FOUND", "Không tìm thấy người dùng."));
                 }
                 if (conversations.blockedEitherWay(c, actor, target)) {
-                    throw new Wrapped(new ConversationException("FORBIDDEN", "Không thể nhắn tin với người dùng này."));
+                    throw new Wrapped(new ConversationException("FORBIDDEN", "Không thể trò chuyện với người dùng này."));
                 }
+                // Chi nguoi mo thanh participant: nguoi nhan chua thay hoi thoai toi khi co tin dau
+                // (MESSAGES.SEND them ho) hoac tu mo. Dong participant khong bi xoa khi an/xoa lich su.
                 var created = conversations.insertDirect(c, low, high);
-                if (created.isEmpty()) {
-                    // Phia kia da tao (co the vua commit); participant da duoc tao cung transaction do.
-                    return conversations.findDirect(c, low, high)
-                            .orElseThrow(() -> new SQLException("DIRECT conversation vanished after conflict."));
-                }
-                long id = created.get();
-                conversations.insertParticipant(c, id, low);
-                conversations.insertParticipant(c, id, high);
+                // Rong: phia kia da tao (co the vua commit), doc lai ban da commit.
+                long id = created.isPresent() ? created.get() : conversations.findDirect(c, low, high)
+                        .orElseThrow(() -> new SQLException("DIRECT conversation vanished after conflict."));
+                conversations.insertParticipant(c, id, actor);
                 return id;
             });
         } catch (Wrapped w) {

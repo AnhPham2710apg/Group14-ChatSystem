@@ -53,10 +53,12 @@ public final class SendMessageService {
                 var accounts = conversations.lockPair(c, target.userLowId(), target.userHighId());
                 if (accounts.size() != 2 || !accounts.stream().allMatch(ConversationDao.Account::available)
                         || conversations.blockedEitherWay(c, actor, peer)) {
-                    throw fail("FORBIDDEN", "Không thể nhắn tin với người dùng này.");
+                    throw fail("FORBIDDEN", "Không thể trò chuyện với người dùng này.");
                 }
                 var inserted = messages.insert(c, conversationId, actor, clientMessageId, content);
                 if (inserted.isPresent()) {
+                    // Tin dau: nguoi nhan chua mo thi thanh participant cung transaction (review #149 diem 2).
+                    conversations.insertParticipant(c, conversationId, peer);
                     return new Sent(inserted.get(), true);
                 }
                 // Lan gui lai song song vua commit cung clientMessageId.
