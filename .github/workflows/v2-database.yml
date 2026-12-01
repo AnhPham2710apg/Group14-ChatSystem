@@ -1,0 +1,95 @@
+name: V2 PostgreSQL integration
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: ci_only_password
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Create isolated databases
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -d postgres -c 'CREATE DATABASE chat_v2_fresh_ci'
+          psql -X -v ON_ERROR_STOP=1 -d postgres -c 'CREATE DATABASE chat_v2_upgrade_ci'
+      - name: Fresh V2 with demo roles
+        shell: pwsh
+        env:
+          PGDATABASE: chat_v2_fresh_ci
+        run: |
+          ./scripts/v2-db.ps1 -Mode Fresh -Demo
+          psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v2-demo-check.sql
+          if ($LASTEXITCODE -ne 0) { throw 'Demo check failed' }
+          $rejected = $false
+          try { ./scripts/v2-db.ps1 -Mode Fresh -Demo }
+          catch {
+            if ($_.Exception.Message -notmatch 'Fresh requires an empty') { throw }
+            $rejected = $true
+          }
+          if (-not $rejected) { throw 'Fresh accepted a populated database' }
+      - name: V1 schema and seed before upgrade
+        env:
+          PGDATABASE: chat_v2_upgrade_ci
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f script/01_create_database_postgres.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/02_dummy_data_postgres.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v1-schema-check.sql
+      - name: Upgrade populated V1 and verify rerun
+        shell: pwsh
+        env:
+          PGDATABASE: chat_v2_upgrade_ci
+        run: |
+          $before = psql -X -At -v ON_ERROR_STOP=1 -c 'SELECT count(*) FROM users;'
+          if ($LASTEXITCODE -ne 0) { throw 'V1 count failed' }
+          ./scripts/v2-db.ps1 -Mode Migrate
+          ./scripts/v2-db.ps1 -Mode Migrate
+          $after = psql -X -At -v ON_ERROR_STOP=1 -c 'SELECT count(*) FROM users;'
+          if ($LASTEXITCODE -ne 0 -or $before -ne $after) { throw 'Upgrade changed user count' }
+          psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v2-demo-check.sql
+          if ($LASTEXITCODE -ne 0) { throw 'Demo check failed' }
+      - name: Maven build and JDBC integration (requires F02)
+        if: ${{ hashFiles('scripts/checks/JdbcFoundationCheck.java', 'src/main/java/com/group14/server/persistence/JdbcDatabase.java') != '' }}
+        env:
+          JDBC_CHECK_URL: jdbc:postgresql://localhost:5432/chat_v2_upgrade_ci
+          JDBC_CHECK_USER: postgres
+          JDBC_CHECK_PASSWORD: ci_only_password
+        run: |
+          test -f scripts/checks/JdbcFoundationCheck.java
+          test -f src/main/java/com/group14/server/persistence/JdbcDatabase.java
+          mvn --batch-mode --no-transfer-progress clean verify
+          driver="$HOME/.m2/repository/org/postgresql/postgresql/42.7.2/postgresql-42.7.2.jar"
+          test -f "$driver"
+          mkdir -p target/jdbc-check
+          javac --release 21 -cp "target/classes:$driver" -d target/jdbc-check scripts/checks/JdbcFoundationCheck.java
+          java -cp "target/classes:target/jdbc-check:$driver" JdbcFoundationCheck
+      - name: Report pending F02 dependency
+        if: ${{ hashFiles('scripts/checks/JdbcFoundationCheck.java', 'src/main/java/com/group14/server/persistence/JdbcDatabase.java') == '' }}
+        run: echo '::warning::F02 not integrated yet; SQL checks are not a JDBC integration pass.'
