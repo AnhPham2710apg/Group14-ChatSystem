@@ -48,7 +48,11 @@ public final class Frames {
     }
 
     public static void write(DataOutputStream out, String json) throws IOException {
-        byte[] body = json.getBytes(StandardCharsets.UTF_8);
+        write(out, json.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** Body da ma hoa UTF-8 (client kiem do dai truoc khi xep hang). */
+    public static void write(DataOutputStream out, byte[] body) throws IOException {
         if (body.length < 1 || body.length > MAX_BYTES) {
             throw new IOException("Frame gui di vuot gioi han: " + body.length + " byte");
         }
