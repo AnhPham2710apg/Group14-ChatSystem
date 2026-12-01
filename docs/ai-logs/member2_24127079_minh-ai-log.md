@@ -440,6 +440,53 @@
 
 ---
 
+### Phiên làm việc #017: C01 phần server, danh sách hội thoại và DIRECT duy nhất (#111, PR #149)
+- **Thời gian truy cập:** 2026-11-30 12:37 đến 2026-11-30 13:06; 2026-12-01 09:53 đến 2026-12-01 09:56 (ghi log) (giờ Việt Nam). Giờ của từng prompt lấy từ transcript. Giờ kết thúc phần ghi log lấy từ `Get-Date`.
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5, chạy CLI trong Orca trên Windows, có dùng `gh` CLI, Docker (`postgres:16`, `maven:3.9-eclipse-temurin-21`). Phiên này không giao việc cho worker Codex.
+- **Mục đích sử dụng:**
+  - Làm C01 (#111) trên nhánh #142: `CONVERSATIONS.LIST` và `CONVERSATIONS.OPEN_DIRECT` phía server.
+  - Báo cho Minh phần coding cần Minh tham gia.
+  - Push nhánh và mở PR gán Anh review.
+  - Ghi log và điền phần Minh tự điền của #016, #017 qua câu hỏi trắc nghiệm.
+- **Câu prompt đã dùng:** 3 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-30b-12-01-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Nhánh `feature/v2-conversations-c01`: ghép F05 `df9dbd6` vào nền #142 (`78caa03`), rồi commit `89e459c`.
+  - `ConversationDao`:
+    - `lockPair` khóa hai dòng `users` theo ID tăng dần bằng `FOR SHARE`.
+    - `blockedEitherWay`, `findDirect`.
+    - `insertDirect` dùng `INSERT ... ON CONFLICT (user_low_id, user_high_id) DO NOTHING`.
+    - `insertParticipant`.
+    - `listForUser` dùng `visible_messages` cho tin cuối và số tin chưa đọc, phân trang keyset `(sortKey, conversationId)`.
+  - `ConversationService`: `openDirect` (validate, kiểm trạng thái người nhận, kiểm block hai chiều, tạo hội thoại và 2 participant trong một transaction) và `list` (cursor `sortKey:conversationId`, `pageSize` mặc định 50, tối đa 100).
+  - `ConversationHandlers`: validate payload, map lỗi sang mã contract.
+  - `scripts/checks/ConversationCheck.java` (47 check qua `ChatServer` TLS thật), thêm `-Check Conversation` vào `scripts/verify-jdbc.ps1`.
+  - `docs/v2/conversations.md`: DTO, mã lỗi, transaction, giới hạn cursor.
+  - Mô tả PR #149 ([bản sao](../ai-evidence/member2_24127079/pr149-description-2026-11-30.md)), gồm 3 quy tắc nhờ Anh xác nhận.
+  - Danh sách việc cần Minh tham gia: nối `ServerMain` và phần client/UI C01 sau khi #147 merge, test tay 2 client và chụp ảnh.
+  - Mục #017 này, file lịch sử prompt, dòng README mục 4.2. Câu hỏi trắc nghiệm để Minh chọn phần tự làm và kiến thức của #016 và #017.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh chọn làm C01 trên nhánh #142, cho phép push và mở PR #149 gán Anh review.
+  - Theo Minh trả lời ngày 2026-12-01:
+    - Minh đọc code C01 (`ConversationService`, `ConversationDao`, `ConversationHandlers`).
+    - Minh đọc mô tả PR #149 trước khi cho push.
+    - Minh tự chạy lại check.
+  - Đã kiểm chứng tự động (Claude chạy, Windows JDK 21.0.13):
+    - `ConversationCheck` trên PostgreSQL 16 (Docker `postgres:16`, nạp script `01` và `02`): PASS 47.
+    - Đột biến, 6/6 làm check fail: bỏ `ON CONFLICT`, bỏ kiểm block, bỏ kiểm trạng thái, dùng bảng `messages` thay `visible_messages`, cursor `<=`, bỏ lọc theo user. Trả lại code gốc thì PASS 47.
+    - `TlsCheck` PASS 11, `ServerNetworkCheck` PASS 53, `ClientTransportCheck` PASS 442 trên nhánh C01.
+    - `mvn --batch-mode --no-transfer-progress clean verify` trên Docker `maven:3.9-eclipse-temurin-21`: exit 0.
+  - Chưa kiểm chứng:
+    - `scripts/verify-jdbc.ps1 -Check Conversation` mới kiểm cú pháp, chưa chạy vì máy không có PostgreSQL 16 bản Windows.
+    - Chưa nối `ServerMain`, chưa có UI, chưa test tay 2 client.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-01 qua câu hỏi của Claude Code)
+  - `UNIQUE(user_low_id, user_high_id)` cộng `INSERT ... ON CONFLICT DO NOTHING` giữ một DIRECT duy nhất khi hai người mở cùng lúc.
+  - Khóa 2 dòng `users` theo ID tăng dần bằng `FOR SHARE`: chờ `block_user` commit và tránh deadlock.
+  - Keyset pagination: cursor `sortKey:conversationId`, lấy `size+1` dòng để biết `hasMore`.
+  - Mutation test: cố ý sửa sai code để xem check có fail không.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-30b-12-01-prompts.md), [mô tả PR #149](../ai-evidence/member2_24127079/pr149-description-2026-11-30.md), [PR #149](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/149).
+
+---
+
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
 1. **Kiến thức kỹ thuật mới đã lĩnh hội được:**
    - Cách FXML gắn với controller.
