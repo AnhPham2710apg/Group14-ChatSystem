@@ -417,7 +417,9 @@
   - Mục #016 này, file lịch sử prompt, dòng README mục 4.2.
 - **Nội dung sinh viên tự thực hiện & kiểm chứng:**
   - Minh quyết định thứ tự làm việc, cho phép đóng issue, push hai nhánh F04/F05 và comment trên PR. Minh chọn đăng review #139 dạng Approve, #147 dạng Comment.
-  - [Minh tự điền]
+  - Minh tự đọc nội dung review #139 và #147 trước khi chọn cách đăng.
+  - Minh tự xem lại trên GitHub các issue đã đóng và view #9 của Project.
+  - Minh đọc diff sửa F04 (#144) và F05 (#145) theo review của Anh.
   - Đã kiểm chứng tự động (Claude chạy, Windows JDK 21.0.13):
     - Nhánh F05: `ClientTransportCheck` PASS 442, `ServerNetworkCheck` PASS 53.
     - Nhánh F04: `ServerNetworkCheck` PASS 53, chạy liên tiếp 10 lần đều PASS. `TlsCheck` PASS 11.
@@ -429,7 +431,11 @@
     - Review #147: dùng `git merge-tree` để thử ghép F05 mới với head `5aabc32`.
   - Chưa kiểm chứng:
     - Chưa chạy `AccountNetworkCheck`/`AccountUiCheck` của #147, vì cần cụm PostgreSQL riêng.
-- **Kiến thức và kỹ năng Minh tự xác nhận:** [Minh tự điền]
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-01 qua câu hỏi của Claude Code)
+  - F05: hàng đợi gửi có giới hạn và luồng ghi riêng. Hàng đợi đầy thì ngắt kết nối, không chặn luồng gọi.
+  - F04: `AUTH.*` lấy khóa ghi, request thường lấy khóa đọc, nên LOGOUT chờ request đang chạy xong.
+  - F04: `bind`/`unbind`/`revoke` của `SessionRegistry` chạy tuần tự (`synchronized`) để tránh race.
+  - `git merge-tree`: thử ghép hai nhánh để thấy xung đột mà không đụng working tree.
 - **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-30-prompts.md), [comment #145](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/145#issuecomment-7268753353), [comment #144](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/144#issuecomment-7268888472), [review #139 lần 2](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/139#pullrequestreview-6107313504), [review #147](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/147#pullrequestreview-6107313625).
 
 ---
