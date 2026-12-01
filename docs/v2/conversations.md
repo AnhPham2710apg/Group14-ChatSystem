@@ -18,7 +18,7 @@ Bổ sung DTO cho hai action trong contract #139 mục 6. Actor luôn lấy từ
 - Transaction:
   1. Khóa hai dòng `users` theo ID tăng dần (`FOR SHARE`), sau đó kiểm trạng thái của cả người mở lẫn người nhận, rồi kiểm block. `FOR SHARE` vẫn cho hai lần mở cùng cặp chạy song song, nhưng phải chờ `block_user` (khóa `FOR UPDATE`) commit xong.
   2. Chạy `INSERT ... ON CONFLICT (user_low_id, user_high_id) DO NOTHING`. Nếu bản ghi đã có thì đọc lại bản ghi phía kia đã commit.
-  3. Thêm 2 participant trong cùng transaction với `history_visible_from_message_id=1`, `history_visible_through_message_id=NULL`, nghĩa là thấy toàn bộ lịch sử DIRECT.
+  3. Chỉ thêm participant cho **người mở** (`ON CONFLICT DO NOTHING`), với `history_visible_from_message_id=1`, `history_visible_through_message_id=NULL`, nghĩa là thấy toàn bộ lịch sử DIRECT. Người nhận thành participant khi tin đầu tiên lưu thành công (`MESSAGES.SEND`, C02) hoặc khi tự gọi `OPEN_DIRECT`. Bị từ chối (block, khóa) thì rollback, không thêm participant.
 
 ## CONVERSATIONS.LIST
 
@@ -33,6 +33,10 @@ Bổ sung DTO cho hai action trong contract #139 mục 6. Actor luôn lấy từ
 ```
 
 - Phạm vi: chỉ các hội thoại mà actor là participant. GROUP lấy `title` là tên nhóm và không có `peer`.
+- DIRECT (chốt theo review #149 của Anh):
+  - A mở mà chưa gửi tin: A thấy, B chưa thấy.
+  - B thấy sau khi tin đầu lưu thành công, hoặc khi B tự mở.
+  - Ẩn hoặc xóa hết lịch sử không bỏ dòng participant. Hội thoại vẫn trong danh sách với `lastMessage` null.
 - `lastMessage` và `unreadCount` dùng cùng predicate với lịch sử, tức hàm `visible_messages`. Hàm này loại tin đã ẩn, tin trước mốc xóa lịch sử và tin ngoài ranh giới participant.
 - `preview` là 120 ký tự đầu của tin, null với tin mã hóa. `lastMessage` null nếu actor chưa thấy tin nào.
 - `unreadCount` chỉ đếm tin của người khác.
