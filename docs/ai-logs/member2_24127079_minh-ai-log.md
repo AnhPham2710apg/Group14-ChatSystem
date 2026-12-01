@@ -549,6 +549,55 @@
 
 ---
 
+### Phiên làm việc #019: merge F05 (#145), sửa điểm 2 review #149 (ai thấy DIRECT)
+- **Thời gian truy cập:** 2026-12-01 12:04 đến 2026-12-01 21:08 (giờ Việt Nam). Giờ của từng prompt lấy từ transcript. Giờ kết thúc lấy từ `Get-Date` lúc ghi log. Từ khoảng 12:05 đến 20:38 không có prompt.
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5, chạy CLI trong Orca trên Windows, có dùng `gh` CLI, Docker (`postgres:16`, `maven:3.9-eclipse-temurin-21`). Phiên này không giao việc cho worker Codex.
+- **Mục đích sử dụng:**
+  - Theo dõi phản hồi của Anh và tiến độ nhóm.
+  - Merge F05 (#145) sau khi Anh approve.
+  - Sửa điểm 2 Anh yêu cầu ở review #149: người nhận chưa thấy DIRECT tới khi có tin đầu.
+  - Push và trả lời Anh, ghi log.
+- **Câu prompt đã dùng:** 5 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-01-p2-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Báo cáo tiến độ lúc 12:04 và 20:38. Lúc 20:38 Claude phát hiện comment đề xuất quy tắc ở phiên #018 đã bỏ sót lựa chọn Anh chốt trước đó (comment 7300759257).
+  - C01 (#149, commit `11bd85b`):
+    - `ConversationService.openDirect` chỉ thêm participant cho người mở. Người nhận tự mở thì được thêm.
+    - Thông báo `FORBIDDEN` đổi thành "Không thể trò chuyện với người dùng này.".
+    - `directVisibilityChecks` trong `ConversationCheck` (65 check). Cập nhật `docs/v2/conversations.md`.
+  - C02 (#153, commit `ebdac42`): `SendMessageService` thêm người nhận làm participant khi tin mới lưu. `firstMessageVisibilityChecks` trong `MessageCheck` (54 check). Cập nhật `docs/v2/messages.md`.
+  - C05 (#158, commit `6a95b5f`): test ẩn hết tin và CLEAR hết vẫn giữ hội thoại trong danh sách.
+  - C06 (#159, commit `34ebec7`): sửa setup `searchChecks` (người gửi tự mở DIRECT trước tin đầu).
+  - Merge bản sửa xuống chuỗi C02 → C04 → C05 → C06.
+  - Thao tác GitHub dưới tên Minh, theo yêu cầu từng lượt:
+    - Merge #145 vào `dev` (`0abb5ee`).
+    - Push 5 nhánh C01, C02, C04, C05, C06.
+    - Comment trả lời Anh ở #149: [bản sao](../ai-evidence/member2_24127079/prs-comments-2026-12-01-p2.md).
+  - Mục #019 này, file lịch sử prompt, dòng README mục 4.2. Câu hỏi trắc nghiệm để Minh chọn phần tự làm và kiến thức.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh quyết định merge #145, sửa điểm 2 theo lựa chọn của Anh, cho phép push và comment.
+  - Theo Minh trả lời ngày 2026-12-01:
+    - Minh đọc review lần 2 và các comment của Anh ở #149.
+    - Minh đọc diff bản sửa.
+    - Minh đọc comment trả lời trước khi gửi.
+    - Minh tự chạy lại check.
+  - Đã kiểm chứng tự động (Claude chạy, Windows JDK 21.0.13, PostgreSQL 16 Docker):
+    - Trên đầu chuỗi C06 `34ebec7`: `ConversationCheck` 65, `MessageCheck` 54, `MessageHistoryCheck` 90, `ClientTransportCheck` 443, `ServerNetworkCheck` 53, `TlsCheck` 11 đều PASS.
+    - `mvn --batch-mode --no-transfer-progress clean verify` trên Docker `maven:3.9-eclipse-temurin-21`: exit 0.
+    - Đột biến (cố ý sửa sai code để xem check có fail không):
+      - 4/5 làm check fail: thêm cả hai participant khi mở; bỏ thêm participant khi mở DIRECT có sẵn; bỏ thêm người nhận khi gửi; lọc danh sách theo tin còn thấy.
+      - Đột biến còn sống là thêm participant trước khi kiểm block. Nó cho cùng kết quả vì `FORBIDDEN` rollback cả transaction.
+  - Chưa kiểm chứng:
+    - Chưa nối `ServerMain`, chưa có UI, chưa test tay 2 client (chờ #147).
+    - Anh chưa re-review head `11bd85b`.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-01 qua câu hỏi của Claude Code)
+  - Dòng `conversation_participants` quyết định ai thấy hội thoại. Chỉ thêm người mở; người nhận được thêm khi có tin đầu hoặc tự mở.
+  - Lỗi `FORBIDDEN` rollback cả transaction nên không để lại participant thừa.
+  - Ẩn hoặc CLEAR không xóa dòng participant, nên khác với hội thoại chưa từng có tin.
+  - Sửa ở nhánh gốc C01 rồi merge lần lượt xuống các PR chồng nhau C02 → C04 → C05 → C06.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-01-p2-prompts.md), [comment #149](../ai-evidence/member2_24127079/prs-comments-2026-12-01-p2.md), [comment trên GitHub](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/149#issuecomment-7313281292), PR [#145](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/145), [#149](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/149), [#153](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/153).
+
+---
+
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
 1. **Kiến thức kỹ thuật mới đã lĩnh hội được:**
    - Cách FXML gắn với controller.
