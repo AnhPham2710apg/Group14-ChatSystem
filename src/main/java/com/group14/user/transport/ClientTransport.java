@@ -126,14 +126,17 @@ public final class ClientTransport implements AutoCloseable {
         this.outbox = new ArrayBlockingQueue<>(writeQueue);
         this.out = new DataOutputStream(new BufferedOutputStream(socket.getOutputStream()));
         DataInputStream in = new DataInputStream(new BufferedInputStream(socket.getInputStream()));
-        Thread.ofVirtual().name("client-reader").start(() -> readLoop(in));
-        writer = Thread.ofVirtual().name("client-writer").start(this::writeLoop);
+        // Gan writer va hen pinger truoc khi chay vong doc/ghi: EOF ngay luc khoi tao goi shutdown(),
+        // shutdown() can writer khac null va pinger da hen lich (shutdown truoc schedule -> RejectedExecutionException).
+        writer = Thread.ofVirtual().name("client-writer").unstarted(this::writeLoop);
         // Giu ket noi song qua idle timeout cua server; chi ping khi khong gui gi trong mot chu ky.
         pinger.scheduleAtFixedRate(() -> {
             if (System.nanoTime() - lastWriteNanos >= TimeUnit.MILLISECONDS.toNanos(pingIntervalMillis)) {
                 request("SYSTEM.PING", null);
             }
         }, pingIntervalMillis, pingIntervalMillis, TimeUnit.MILLISECONDS);
+        writer.start();
+        Thread.ofVirtual().name("client-reader").start(() -> readLoop(in));
     }
 
     /** Ket noi TLS theo config.properties (server.host/port, truststore, timeout, ping, gioi han hang doi). */
