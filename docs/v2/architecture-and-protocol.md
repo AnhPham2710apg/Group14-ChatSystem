@@ -169,6 +169,8 @@ Các trường liệt kê trong bảng là trường nghiệp vụ. Envelope, ac
 
 Event là tín hiệu cập nhật, client có thể tải lại trạng thái đã commit khi cần. Chỉ sự kiện MESSAGE.CREATED mang bản tin. Listener phải kiểm phiên/hội thoại hiện tại và hủy đăng ký khi view đóng. Nội dung event được giới hạn theo quyền người nhận, không broadcast toàn bộ dữ liệu tài khoản hoặc nhóm tới mọi kết nối.
 
+`SESSION.REVOKED.reason` là thông tin hiển thị/ghi log, không phải mã lỗi LOGIN hoặc bằng chứng quyền. Các giá trị gồm `PASSWORD_CHANGED`, `ACCOUNT_LOCKED`, `ACCOUNT_DELETED`, `ROLE_CHANGED`, `ACCOUNT_UNAVAILABLE`. Client luôn dọn phiên và về login cho event này, không rẽ nhánh xác thực/phân quyền theo reason. LOGIN bị từ chối trước khi hoàn tất gắn phiên hợp lệ chỉ trả lỗi request, không phát event thu hồi phiên.
+
 ## 8. Mã lỗi
 
 | Code | Xử lý client |
