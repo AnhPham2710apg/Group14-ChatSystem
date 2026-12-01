@@ -34,6 +34,7 @@ Bổ sung DTO cho `MESSAGES.SEND` (contract #139 mục 6) và event `MESSAGE.CRE
   1. Tìm tin theo `(actor, clientMessageId)`. Nếu đã có thì trả lại tin đó, kể cả khi sau đó đã bị chặn (không lặp side effect).
   2. Kiểm actor là participant còn quyền gửi, rồi khóa hai dòng `users` theo ID tăng dần bằng `FOR SHARE`. Kiểm trạng thái và block trong lúc giữ khóa. `block_user` (khóa `FOR UPDATE`) phải chờ, hoặc SEND chờ `block_user` commit rồi mới thấy block.
   3. `INSERT ... ON CONFLICT (sender_id, client_message_id) DO NOTHING`. Hai lần gửi lại chạy song song: lần sau chờ lần trước commit rồi đọc lại tin đó.
+  4. Tin mới lưu được thì thêm người nhận làm participant (`ON CONFLICT DO NOTHING`) trong cùng transaction. Người nhận chưa mở DIRECT chỉ thấy hội thoại sau tin đầu này (review #149). Tin bị từ chối thì rollback nên không thêm.
 
 ## MESSAGE.CREATED
 
