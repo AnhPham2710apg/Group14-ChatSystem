@@ -29,7 +29,7 @@ public final class MessageHandlers {
             }
             long conversationId = positiveId(payload.get("conversationId"), "conversationId");
             UUID clientMessageId = uuid(payload.get("clientMessageId"));
-            String content = string(payload.get("content"));
+            String content = string(payload.get("content"), "content");
             SendMessageService.Sent sent;
             try {
                 sent = service.send(connection.userId(), conversationId, clientMessageId, content);
@@ -61,6 +61,43 @@ public final class MessageHandlers {
             result.add("items", items);
             result.addProperty("hasMore", page.hasMore());
             result.addProperty("nextCursor", idString(page.nextCursor()));
+            return result;
+        });
+        dispatcher.on("MESSAGES.SEARCH", (connection, payload) -> {
+            only(payload, "query", "conversationId", "cursor", "pageSize");
+            String query = string(payload.get("query"), "query");
+            Long conversationId = optionalId(payload, "conversationId");
+            Long cursor = optionalId(payload, "cursor");
+            Integer pageSize = optionalPageSize(payload);
+            var page = call(() -> history.search(connection.userId(), query, conversationId, cursor, pageSize));
+            JsonArray items = new JsonArray();
+            for (var hit : page.items()) {
+                JsonObject o = new JsonObject();
+                o.addProperty("conversationId", Long.toString(hit.conversationId()));
+                o.addProperty("messageId", Long.toString(hit.messageId()));
+                o.addProperty("senderUserId", hit.senderUserId());
+                o.addProperty("snippet", hit.snippet());
+                o.addProperty("createdAt", hit.createdAt().toInstant().toString());
+                items.add(o);
+            }
+            JsonObject result = new JsonObject();
+            result.add("items", items);
+            result.addProperty("hasMore", page.hasMore());
+            result.addProperty("nextCursor", idString(page.nextCursor()));
+            return result;
+        });
+        dispatcher.on("MESSAGES.AROUND", (connection, payload) -> {
+            only(payload, "conversationId", "messageId", "pageSize");
+            long conversationId = positiveId(payload.get("conversationId"), "conversationId");
+            long messageId = positiveId(payload.get("messageId"), "messageId");
+            Integer pageSize = optionalPageSize(payload);
+            var around = call(() -> history.around(connection.userId(), conversationId, messageId, pageSize));
+            JsonArray items = new JsonArray();
+            around.items().forEach(m -> items.add(toJson(m)));
+            JsonObject result = new JsonObject();
+            result.add("items", items);
+            result.addProperty("olderCursor", idString(around.olderCursor()));
+            result.addProperty("newerCursor", idString(around.newerCursor()));
             return result;
         });
         dispatcher.on("MESSAGES.HIDE", (connection, payload) -> {
@@ -223,10 +260,10 @@ public final class MessageHandlers {
         throw new ProtocolException("VALIDATION_ERROR", "clientMessageId phải là UUID.");
     }
 
-    private static String string(JsonElement v) throws ProtocolException {
+    private static String string(JsonElement v, String field) throws ProtocolException {
         if (v != null && v.isJsonPrimitive() && v.getAsJsonPrimitive().isString()) {
             return v.getAsString();
         }
-        throw new ProtocolException("VALIDATION_ERROR", "content phải là chuỗi.");
+        throw new ProtocolException("VALIDATION_ERROR", field + " phải là chuỗi.");
     }
 }

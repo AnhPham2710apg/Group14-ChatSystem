@@ -75,6 +75,8 @@ public final class MessageHistoryCheck {
             concurrentAckCheck();
             hideChecks();
             clearChecks();
+            searchChecks();
+            aroundChecks();
         } finally {
             server.close();
         }
@@ -339,7 +341,117 @@ public final class MessageHistoryCheck {
         check(cursor(conv, 3, "cleared_before_message_id") == ids.get(ids.size() - 1), "CLEAR dong thoi lam lui moc");
     }
 
+    /** C06: tim chi trong phan actor thay, escape ky tu dac biet, phan trang, snippet quanh cho khop. */
+    private static void searchChecks() throws Exception {
+        try (var other = login(8); var minh = login(3); var anh = login(2); var dung = login(5)) {
+            String conv = open(other, 3);
+            String cafe = send(minh, conv, "Hen gap o quan Cafe Sach chieu nay");
+            String percent = send(minh, conv, "Giam gia 50% hom nay");
+            String underscore = send(minh, conv, "ten file la a_b.txt");
+            String plain = send(minh, conv, "chu aXb va 50 phan tram");
+            String slash = send(minh, conv, "duong dan C:\\temp");
+            String hidden = send(minh, conv, "cafe nay da an");
+            String longText = send(minh, conv, "x".repeat(200) + " cafe giua tin " + "y".repeat(200));
+            hide(other, conv, hidden);
+            String foreign = send(anh, open(anh, 5), "cafe cua anh va dung");
+
+            List<String> found = hitIds(search(other, "CAFE", null, null, null));
+            check(found.equals(List.of(longText, cafe)), "tim cafe sai (an, khong phan biet hoa thuong, hoi thoai khac): " + found);
+            check(hitIds(search(dung, "cafe", null, null, null)).contains(foreign), "dung phai tim thay tin cua minh");
+            check(hitIds(search(other, "50%", null, null, null)).equals(List.of(percent)), "% phai la ky tu thuong");
+            check(hitIds(search(other, "a_b", null, null, null)).equals(List.of(underscore)), "_ phai la ky tu thuong");
+            check(hitIds(search(other, "C:\\temp", null, null, null)).equals(List.of(slash)), "\\ phai la ky tu thuong");
+            check(!hitIds(search(other, "50", null, null, null)).contains(hidden) && hitIds(search(other, "50", null, null, null))
+                    .containsAll(List.of(percent, plain)), "tim 50 sai");
+
+            JsonObject hit = search(other, "cafe giua", null, null, null).getAsJsonArray("items").get(0).getAsJsonObject();
+            String snippet = hit.get("snippet").getAsString();
+            check(snippet.contains("cafe giua") && snippet.length() <= 120 && conv.equals(hit.get("conversationId").getAsString()),
+                    "snippet sai: " + snippet);
+
+            check(hitIds(search(other, "cafe", conv, null, null)).equals(List.of(longText, cafe)), "loc theo hoi thoai sai");
+            check("NOT_FOUND".equals(error(other, "MESSAGES.SEARCH", searchBody("cafe", open(anh, 5), null, null))),
+                    "tim trong hoi thoai khong tham gia: NOT_FOUND");
+
+            List<String> walked = new ArrayList<>();
+            String cursor = null;
+            for (int guard = 0; guard < 10; guard++) {
+                JsonObject page = search(other, "a", conv, cursor, 1);
+                walked.addAll(hitIds(page));
+                if (!page.get("hasMore").getAsBoolean()) break;
+                cursor = page.get("nextCursor").getAsString();
+            }
+            check(walked.equals(hitIds(search(other, "a", conv, null, null))), "phan trang tim kiem lech: " + walked);
+            check(search(other, "khong co dau", null, null, null).getAsJsonArray("items").isEmpty(), "khong khop phai tra rong");
+            for (String bad : new String[] {"", "   ", "x".repeat(201)}) {
+                check("VALIDATION_ERROR".equals(error(other, "MESSAGES.SEARCH", searchBody(bad, null, null, null))),
+                        "query khong hop le: " + bad.length());
+            }
+        }
+    }
+
+    /** C06: doan quanh tin dich cho viec cuon toi ket qua, cursor noi tiep duoc voi LIST. */
+    private static void aroundChecks() throws Exception {
+        try (var anh = login(2); var dung = login(5); var khoa = login(4)) {
+            String conv = open(anh, 3);
+            List<String> m = new ArrayList<>(ids(list(anh, conv, null, null, 100)));
+            for (int i = 0; i < 11; i++) m.add(send(anh, conv, "quanh " + i));
+            int n = m.size();
+            JsonObject mid = around(anh, conv, m.get(n - 6), 5);
+            check(ids(mid).equals(m.subList(n - 8, n - 3)) && m.get(n - 8).equals(mid.get("olderCursor").getAsString())
+                    && m.get(n - 4).equals(mid.get("newerCursor").getAsString()), "doan giua sai: " + ids(mid));
+            JsonObject next = list(anh, conv, null, mid.get("newerCursor").getAsString(), 100);
+            check(ids(next).equals(m.subList(n - 3, n)), "LIST noi tiep newerCursor sai");
+            JsonObject prev = list(anh, conv, mid.get("olderCursor").getAsString(), null, 100);
+            check(ids(prev).equals(m.subList(0, n - 8)), "LIST noi tiep olderCursor sai");
+
+            JsonObject first = around(anh, conv, m.get(0), 5);
+            check(ids(first).equals(m.subList(0, 3)) && first.get("olderCursor").isJsonNull(), "doan dau sai: " + ids(first));
+            JsonObject last = around(anh, conv, m.get(n - 1), 5);
+            check(ids(last).equals(m.subList(n - 3, n)) && last.get("newerCursor").isJsonNull(), "doan cuoi sai: " + ids(last));
+            check(ids(around(anh, conv, m.get(n - 6), 1)).equals(List.of(m.get(n - 6))), "pageSize 1 chi co tin dich");
+
+            hide(anh, conv, m.get(n - 2));
+            check("NOT_FOUND".equals(aroundError(anh, conv, m.get(n - 2))), "tin da an: NOT_FOUND");
+            check(!ids(around(anh, conv, m.get(n - 1), 5)).contains(m.get(n - 2)), "doan quanh van chua tin da an");
+            String foreign = send(dung, open(dung, 4), "khac");
+            check("NOT_FOUND".equals(aroundError(anh, conv, foreign)), "tin hoi thoai khac: NOT_FOUND");
+            check("NOT_FOUND".equals(aroundError(khoa, conv, m.get(n - 6))), "nguoi ngoai: NOT_FOUND");
+        }
+    }
+
     // ---- helper ----
+
+    private static JsonObject searchBody(String query, String conversationId, String cursor, Integer pageSize) {
+        JsonObject p = new JsonObject();
+        p.addProperty("query", query);
+        if (conversationId != null) p.addProperty("conversationId", conversationId);
+        if (cursor != null) p.addProperty("cursor", cursor);
+        if (pageSize != null) p.addProperty("pageSize", pageSize);
+        return p;
+    }
+
+    private static JsonObject search(ClientTransport t, String query, String conversationId, String cursor, Integer pageSize)
+            throws Exception {
+        return t.request("MESSAGES.SEARCH", searchBody(query, conversationId, cursor, pageSize)).get(10, TimeUnit.SECONDS);
+    }
+
+    private static List<String> hitIds(JsonObject page) {
+        return ids(page);
+    }
+
+    private static JsonObject around(ClientTransport t, String conversationId, String messageId, Integer pageSize) throws Exception {
+        JsonObject p = body(conversationId);
+        p.addProperty("messageId", messageId);
+        if (pageSize != null) p.addProperty("pageSize", pageSize);
+        return t.request("MESSAGES.AROUND", p).get(10, TimeUnit.SECONDS);
+    }
+
+    private static String aroundError(ClientTransport t, String conversationId, String messageId) throws Exception {
+        JsonObject p = body(conversationId);
+        p.addProperty("messageId", messageId);
+        return error(t, "MESSAGES.AROUND", p);
+    }
 
     private static JsonObject hide(ClientTransport t, String conversationId, String... ids) throws Exception {
         return t.request("MESSAGES.HIDE", hideBody(conversationId, ids)).get(10, TimeUnit.SECONDS);

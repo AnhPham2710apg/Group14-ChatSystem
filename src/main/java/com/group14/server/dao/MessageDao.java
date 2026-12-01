@@ -214,6 +214,36 @@ public final class MessageDao {
         }
     }
 
+    /** Ket qua tim: snippet 120 ky tu quanh cho khop dau tien. */
+    public record Hit(long conversationId, long messageId, int senderUserId, String snippet, OffsetDateTime createdAt) {}
+
+    /**
+     * Tim trong cac hoi thoai actor duoc thay (conversationId null = moi hoi thoai) qua search_messages:
+     * cung predicate visible_messages, bo tin ma hoa, escape % _ \ trong DB. Moi nhat truoc, keyset theo messageId.
+     */
+    public List<Hit> search(Connection c, int actor, String query, Long conversationId, long before, int limit)
+            throws SQLException {
+        String sql = "SELECT conversation_id, message_id, sender_id, "
+                + "substr(content, greatest(1, strpos(lower(content), lower(?)) - 40), 120), created_at "
+                + "FROM public.search_messages(?, ?, ?) WHERE message_id < ? ORDER BY message_id DESC LIMIT ?";
+        try (var s = c.prepareStatement(sql)) {
+            s.setString(1, query);
+            s.setInt(2, actor);
+            s.setString(3, query);
+            s.setObject(4, conversationId, java.sql.Types.BIGINT);
+            s.setLong(5, before);
+            s.setInt(6, limit);
+            List<Hit> result = new ArrayList<>();
+            try (var r = s.executeQuery()) {
+                while (r.next()) {
+                    result.add(new Hit(r.getLong(1), r.getLong(2), r.getInt(3), r.getString(4),
+                            r.getObject(5, OffsetDateTime.class)));
+                }
+            }
+            return result;
+        }
+    }
+
     /** Participant con trong hoi thoai (chua bi chot ranh gioi): nhan MESSAGE.DELIVERY_CHANGED. */
     public List<Integer> currentParticipants(Connection c, long conversationId) throws SQLException {
         String sql = "SELECT user_id FROM public.conversation_participants WHERE conversation_id=? "

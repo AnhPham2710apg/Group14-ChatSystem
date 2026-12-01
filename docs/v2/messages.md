@@ -77,6 +77,19 @@ Cả hai chỉ đổi phía actor. Người kia vẫn thấy đủ tin. Kết qu
   - Tin mốc phải thuộc hội thoại và nằm trong ranh giới lịch sử của actor (`history_visible_from/through`), nếu không thì `NOT_FOUND`.
 - Không phát event. Socket khác của actor thấy kết quả ở lần tải kế tiếp.
 
+## C06 (#116): MESSAGES.SEARCH / AROUND
+
+- `SEARCH` request: `{ "query": "cafe", "conversationId"?: "1", "cursor"?: "40", "pageSize"?: 1..100 }`.
+  - `query` được cắt khoảng trắng hai đầu, phải có 1 đến 200 ký tự.
+  - Tìm qua hàm DB `search_messages`: cùng predicate `visible_messages`, bỏ tin mã hóa, không phân biệt hoa thường (`ILIKE`). `%`, `_`, `\` được escape nên là ký tự thường.
+  - Có `conversationId` thì chỉ tìm trong hội thoại đó, actor không tham gia thì `NOT_FOUND`. Không có thì tìm mọi hội thoại actor thấy.
+  - Response: `{ "items": [{ conversationId, messageId, senderUserId, snippet, createdAt }], "hasMore", "nextCursor" }`. Mới nhất trước. `snippet` tối đa 120 ký tự, bắt đầu khoảng 40 ký tự trước chỗ khớp đầu tiên.
+- `AROUND` request: `{ "conversationId": "1", "messageId": "40", "pageSize"?: 1..100 }`.
+  - Response: `{ "items": [message...], "olderCursor": string|null, "newerCursor": string|null }`. `items` tăng dần, chứa tin đích, khoảng `(pageSize-1)/2` tin cũ hơn và phần còn lại mới hơn.
+  - `olderCursor` dùng làm `beforeMessageId`, `newerCursor` dùng làm `afterMessageId` cho `MESSAGES.LIST`. null khi đã hết phía đó.
+  - Tin đích phải là tin actor đang thấy, nếu không thì `NOT_FOUND`.
+  - Gần đầu hoặc cuối hội thoại thì đoạn ngắn hơn `pageSize`, server không bù phía còn lại.
+
 ## Kiểm chứng
 
 ```powershell
@@ -94,6 +107,11 @@ Cả hai chỉ đổi phía actor. Người kia vẫn thấy đủ tin. Kết qu
 - Ẩn chỉ phía actor, ẩn lại thành công, ID hội thoại khác làm hỏng cả yêu cầu mà không ẩn một phần, validation mảng.
 - Xóa lịch sử chỉ phía actor, mốc không lùi, mốc hội thoại khác hoặc ngoài ranh giới bị từ chối, danh sách hội thoại cập nhật `lastMessage`/`unreadCount`.
 - 32 CLEAR đồng thời: mốc cuối bằng ID lớn nhất.
+
+`MessageHistoryCheck` (C06):
+- Tin ẩn và tin của hội thoại không tham gia không xuất hiện. Không phân biệt hoa thường. `%`, `_`, `\` là ký tự thường.
+- Lọc theo hội thoại, phân trang khớp danh sách một lần, kết quả rỗng, `query` không hợp lệ, snippet quanh chỗ khớp.
+- AROUND ở giữa, đầu, cuối hội thoại; cursor nối tiếp được với LIST hai chiều; tin đã ẩn, tin hội thoại khác, người ngoài đều `NOT_FOUND`.
 
 `MessageCheck` chạy qua `ChatServer` TLS thật với dữ liệu seed V1 và migration 002. Phần đăng nhập trong check là bản giả, chỉ dùng để test. Check gồm:
 - Người nhận có hai socket đều nhận event, socket của người gửi cũng nhận, người ngoài không nhận.

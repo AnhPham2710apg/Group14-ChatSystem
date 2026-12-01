@@ -89,6 +89,55 @@ public final class MessageHistoryService {
         }
     }
 
+    public static final int MAX_QUERY = 200;
+
+    public record SearchPage(List<MessageDao.Hit> items, boolean hasMore, Long nextCursor) {}
+
+    /** C06 (#116): tim mot hoac moi hoi thoai actor co quyen. cursor = messageId cua ket qua cuoi trang truoc. */
+    public SearchPage search(int actor, String query, Long conversationId, Long cursor, Integer pageSize)
+            throws SQLException, ConversationException {
+        String q = query == null ? "" : query.strip();
+        if (q.isEmpty() || q.indexOf('\0') >= 0 || q.codePointCount(0, q.length()) > MAX_QUERY) {
+            throw new ConversationException("VALIDATION_ERROR", "Từ khóa phải có 1 đến " + MAX_QUERY + " ký tự.");
+        }
+        int size = pageSize(pageSize);
+        try (var c = database.openConnection()) {
+            if (conversationId != null) requireParticipant(c, conversationId, actor);
+            var rows = messages.search(c, actor, q, conversationId, cursor == null ? Long.MAX_VALUE : cursor, size + 1);
+            boolean more = rows.size() > size;
+            var items = more ? rows.subList(0, size) : rows;
+            return new SearchPage(List.copyOf(items), more, more ? items.get(size - 1).messageId() : null);
+        }
+    }
+
+    /** Doan quanh tin dich, tang dan. olderCursor/newerCursor dung lam beforeMessageId/afterMessageId cho LIST. */
+    public record Around(List<Message> items, Long olderCursor, Long newerCursor) {}
+
+    /**
+     * C06: nap doan chua messageId de cuon toi va highlight. Khoang (size-1)/2 tin cu hon, phan con lai moi hon.
+     * ponytail: khong bu phia thieu (gan dau/cuoi hoi thoai thi doan ngan hon size); client tai them bang LIST.
+     */
+    public Around around(int actor, long conversationId, long messageId, Integer pageSize)
+            throws SQLException, ConversationException {
+        int size = pageSize(pageSize);
+        int olderCount = (size - 1) / 2;
+        int newerCount = size - 1 - olderCount;
+        try (var c = database.openConnection()) {
+            // Trang tien tu messageId-1: phan tu dau phai la chinh tin dich neu actor con thay no.
+            List<Message> fromTarget = messages.page(c, actor, conversationId, 0, messageId - 1, newerCount + 2);
+            if (fromTarget.isEmpty() || fromTarget.get(0).messageId() != messageId) {
+                throw new ConversationException("NOT_FOUND", "Không tìm thấy tin nhắn.");
+            }
+            List<Message> older = messages.page(c, actor, conversationId, messageId, null, olderCount + 1);
+            boolean moreOlder = older.size() > olderCount;
+            boolean moreNewer = fromTarget.size() > newerCount + 1;
+            List<Message> items = new java.util.ArrayList<>(moreOlder ? older.subList(1, older.size()) : older);
+            items.addAll(moreNewer ? fromTarget.subList(0, newerCount + 1) : fromTarget);
+            return new Around(List.copyOf(items), moreOlder ? items.get(0).messageId() : null,
+                    moreNewer ? items.get(items.size() - 1).messageId() : null);
+        }
+    }
+
     public List<Integer> currentParticipants(long conversationId) throws SQLException {
         try (var c = database.openConnection()) {
             return messages.currentParticipants(c, conversationId);
