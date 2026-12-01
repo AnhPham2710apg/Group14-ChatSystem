@@ -125,3 +125,9 @@ Quá trình trao đổi ghi nhận tôi dành thêm lượt để yêu cầu gi�
 - Phần Codex hỗ trợ: truy vấn GitHub, viết DAO/service/handler/UI Admin, G02 group transaction và E01 thiết kế/migration; biên dịch, chạy PG16 và TLS check trên các DB thử riêng. B01–B05 đạt 21 service checks + 6 network checks; G02 đạt 11 checks; E01 fresh/rerun và ràng buộc schema đạt. Chưa test UI native, CI online, E2EE runtime hoặc nghiệm thu nhóm.
 - Phần Khoa thực hiện/xác nhận: yêu cầu xử lý 7 task. Chưa ghi nhận Khoa tự test code hoặc tự duyệt thiết kế; chỉ bổ sung khi có xác nhận thực tế.
 - Minh chứng: [Admin B01–B05](../ai-evidence/member3_24127421/session-2026-12-01-m1-admin.md); G02 [#120](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/120), E01 [#125](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/125) có evidence riêng trên nhánh của từng task. Khi tích hợp, bổ sung liên kết tương đối vào index chung. Cần tự học phân trang keyset, giao dịch và kiểm quyền server, epoch/key envelope, kiểm thử rollback/TLS.
+
+## Phiên V2 M2 (#007) — 01/12/2026
+
+- Khoa chọn thực hiện B06, B07, G03 và G04 trước vì cùng hạn 05/12/2026. Chưa ghi nhận Khoa tự chạy bộ kiểm trong phiên này.
+- Codex desktop đọc tiêu chí GitHub, ghép các nhánh phụ thuộc, triển khai Java/PostgreSQL/JavaFX, bổ sung kiểm thử và tài liệu. Tên model và giờ từng lượt chưa được đối chiếu.
+- [Minh chứng](../ai-evidence/member3_24127421/session-2026-12-01-v2-m2.md) và [hướng dẫn chạy](../v2/khoa-m2.md) ghi những luồng đã kiểm và phạm vi phụ thuộc G05.

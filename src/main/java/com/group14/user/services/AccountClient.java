@@ -75,6 +75,15 @@ public final class AccountClient implements AutoCloseable {
         });
     }
 
+    /** Subscribe to events for the current authenticated connection only. */
+    public AutoCloseable subscribe(String event, Consumer<JsonObject> listener) {
+        ClientTransport current;
+        synchronized (this) {
+            current = transport;
+        }
+        return current == null ? () -> {} : current.subscribe(event, listener);
+    }
+
     private void invalidate(ClientTransport source, String reason) {
         long noticeGeneration;
         synchronized (this) {

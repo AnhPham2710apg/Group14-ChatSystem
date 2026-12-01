@@ -67,6 +67,9 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v1-schema-check.sql
           psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/001_auth_version.sql
           psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/001_auth_version.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/002_message_client_id.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/002_message_client_id.sql
+          psql -X -v ON_ERROR_STOP=1 -d postgres -c 'CREATE DATABASE m2_seed TEMPLATE chat_v1_ci'
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -84,7 +87,14 @@ jobs:
             src/main/java/com/group14/common/security/TLSUtil.java \
             src/main/java/com/group14/user/transport/ClientTransport.java \
             src/main/java/com/group14/user/services/AccountClient.java \
-            scripts/checks/{JdbcFoundation,Registration,Authentication,AccountClientLifecycle,AccountNetwork,Tls,ServerNetwork,ClientTransport}Check.java
+            scripts/checks/{JdbcFoundation,Registration,Authentication,AccountClientLifecycle,AccountNetwork,Tls,ServerNetwork,ClientTransport,Conversation,Message,MessageHistory,GroupCreate,AdminM1,AdminNetwork,M2Network}Check.java
           for check in JdbcFoundation Registration Authentication AccountClientLifecycle AccountNetwork Tls ServerNetwork ClientTransport; do
             java -cp 'target/backend-check:lib/*' "${check}Check"
+          done
+          for check in Conversation Message MessageHistory GroupCreate AdminM1 AdminNetwork M2Network; do
+            database="check_${check,,}"
+            PGUSER=postgres PGPASSWORD=ci_only_password PGHOST=127.0.0.1 \
+              psql -X -v ON_ERROR_STOP=1 -d postgres -c "CREATE DATABASE $database TEMPLATE m2_seed"
+            JDBC_CHECK_URL="jdbc:postgresql://localhost:5432/$database" \
+              java -cp 'target/backend-check:lib/*' "${check}Check"
           done

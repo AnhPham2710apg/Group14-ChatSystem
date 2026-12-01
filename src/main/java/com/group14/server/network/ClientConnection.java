@@ -31,6 +31,7 @@ public final class ClientConnection {
     private final Socket socket;
     private final ChatServer server;
     private final String sessionId = UUID.randomUUID().toString();
+    private final java.time.OffsetDateTime acceptedAt = java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC);
     private final BlockingQueue<JsonObject> outbox;
     private final Semaphore inFlight;
     private final AtomicBoolean closed = new AtomicBoolean();
@@ -213,6 +214,10 @@ public final class ClientConnection {
 
     public String sessionId() {
         return sessionId;
+    }
+
+    public java.time.OffsetDateTime acceptedAt() {
+        return acceptedAt;
     }
 
     public boolean isClosed() {

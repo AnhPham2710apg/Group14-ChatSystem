@@ -9,11 +9,11 @@ public final class GroupDao {
     public record Member(int userId,String username,String fullName,String role,String status,boolean deleted,OffsetDateTime joinedAt) {}
     public record Detail(Group group,List<Member> members) {}
     public record Page(List<Group> items,boolean hasMore,String nextCursor) {}
-    public record Account(int id,String role,boolean available) {}
+    public record Account(int id,String role,boolean available,long authVersion) {}
     public Map<Integer,Account> lockAccounts(Connection c,Collection<Integer> ids)throws SQLException{
         Map<Integer,Account> result=new LinkedHashMap<>();
-        try(var s=c.prepareStatement("SELECT user_id,role,status,deleted_at FROM public.users WHERE user_id=ANY(?) ORDER BY user_id FOR SHARE")){
-            var array=c.createArrayOf("integer",ids.toArray());try{s.setArray(1,array);try(var r=s.executeQuery()){while(r.next())result.put(r.getInt(1),new Account(r.getInt(1),r.getString(2),r.getString(3).equals("ACTIVE")&&r.getObject(4)==null));}}finally{array.free();}
+        try(var s=c.prepareStatement("SELECT user_id,role,status,deleted_at,auth_version FROM public.users WHERE user_id=ANY(?) ORDER BY user_id FOR SHARE")){
+            var array=c.createArrayOf("integer",ids.toArray());try{s.setArray(1,array);try(var r=s.executeQuery()){while(r.next())result.put(r.getInt(1),new Account(r.getInt(1),r.getString(2),r.getString(3).equals("ACTIVE")&&r.getObject(4)==null,r.getLong(5)));}}finally{array.free();}
         }return result;
     }
     public int createGroup(Connection c,String name,boolean encrypted)throws SQLException {try(var s=c.prepareStatement("INSERT INTO public.chat_groups(group_name,is_encrypted) VALUES(?,?) RETURNING group_id")){s.setString(1,name);s.setBoolean(2,encrypted);try(var r=s.executeQuery()){r.next();return r.getInt(1);}}}

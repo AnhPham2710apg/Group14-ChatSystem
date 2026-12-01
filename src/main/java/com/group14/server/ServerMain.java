@@ -5,6 +5,11 @@ import com.group14.common.config.AppConfig;
 import com.group14.common.security.TLSUtil;
 import com.group14.server.network.ChatServer;
 import com.group14.server.network.AccountHandlers;
+import com.group14.server.network.ActivitySpamHandlers;
+import com.group14.server.network.AdminHandlers;
+import com.group14.server.network.ConversationHandlers;
+import com.group14.server.network.GroupHandlers;
+import com.group14.server.network.MessageHandlers;
 import com.group14.server.persistence.JdbcDatabase;
 import com.group14.server.network.Dispatcher;
 import com.group14.server.network.ProtocolException;
@@ -31,8 +36,9 @@ public class ServerMain {
         Dispatcher dispatcher = new Dispatcher(registry, userId -> {
             throw new ProtocolException("DEPENDENCY_UNAVAILABLE", "Máy chủ chưa sẵn sàng kiểm tra tài khoản.");
         });
-        AccountHandlers.install(dispatcher, JdbcDatabase.fromConfig());
-        com.group14.server.network.AdminHandlers.install(dispatcher, JdbcDatabase.fromConfig());
+        var database = JdbcDatabase.fromConfig();
+        AccountHandlers.install(dispatcher, database);
+        installApplicationHandlers(dispatcher, database);
         dispatcher.on("SYSTEM.PING", (connection, payload) -> {
             JsonObject result = new JsonObject();
             result.addProperty("serverTime", Instant.now().toString());
@@ -43,5 +49,13 @@ public class ServerMain {
         Runtime.getRuntime().addShutdownHook(new Thread(server::close, "server-shutdown"));
         server.start();
         System.out.println("[INFO] Server dang lang nghe ket noi tai cong " + server.port() + "...");
+    }
+
+    public static void installApplicationHandlers(Dispatcher dispatcher, JdbcDatabase database) {
+        AdminHandlers.install(dispatcher, database);
+        ConversationHandlers.install(dispatcher, database);
+        MessageHandlers.install(dispatcher, database);
+        GroupHandlers.install(dispatcher, database);
+        ActivitySpamHandlers.install(dispatcher, database);
     }
 }

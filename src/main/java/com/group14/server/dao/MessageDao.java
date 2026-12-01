@@ -160,8 +160,19 @@ public final class MessageDao {
 
     /** Participant con trong hoi thoai (chua bi chot ranh gioi): nhan MESSAGE.DELIVERY_CHANGED. */
     public List<Integer> currentParticipants(Connection c, long conversationId) throws SQLException {
-        String sql = "SELECT user_id FROM public.conversation_participants WHERE conversation_id=? "
-                + "AND history_visible_through_message_id IS NULL ORDER BY user_id";
+        String sql = """
+                SELECT p.user_id FROM public.conversation_participants p
+                JOIN public.users u USING(user_id)
+                JOIN public.conversations conversation USING(conversation_id)
+                WHERE p.conversation_id=? AND p.history_visible_through_message_id IS NULL
+                  AND u.status='ACTIVE' AND u.deleted_at IS NULL
+                  AND (conversation.type='DIRECT' OR EXISTS (
+                      SELECT 1 FROM public.group_members member
+                      JOIN public.chat_groups grp USING(group_id)
+                      WHERE member.group_id=conversation.group_id AND member.user_id=p.user_id
+                        AND grp.closed_at IS NULL))
+                ORDER BY p.user_id
+                """;
         try (var s = c.prepareStatement(sql)) {
             s.setLong(1, conversationId);
             List<Integer> result = new ArrayList<>();

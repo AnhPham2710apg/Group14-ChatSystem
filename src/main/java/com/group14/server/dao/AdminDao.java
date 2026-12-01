@@ -12,6 +12,8 @@ public final class AdminDao {
     public record FriendRow(int userId, String username, String fullName, String status) {}
     public record FriendStats(int userId, String username, String fullName, long directFriends, long friendsWithTwoHops) {}
     public record MonthCount(int month, long count) {}
+    public record ActivityRow(int userId, String username, String fullName, OffsetDateTime createdAt,
+                              long openCount, long directChatCount, long groupChatCount) {}
     public record Page<T>(List<T> items, boolean hasMore, String nextCursor) {}
     public record Identity(String username, String fullName, String email, String address, LocalDate dob, String gender) {}
     public record AuthState(String role, String status, boolean deleted, long version) {}
@@ -115,6 +117,99 @@ public final class AdminDao {
         return page(c,"public.friend_statistics","user_id,username,full_name,direct_friends,friends_with_two_hops","user_id",statisticSort(sort),w,a,cursor,size,r->new FriendStats(r.getInt(1),r.getString(2),r.getString(3),r.getLong(4),r.getLong(5)));
     }
     public List<MonthCount> months(Connection c,int year)throws SQLException{
-        if(year<1900||year>9998)throw new IllegalArgumentException("Năm không hợp lệ.");List<MonthCount> rows=new ArrayList<>();try(var s=c.prepareStatement("SELECT month,registrations FROM public.monthly_statistics(?) ORDER BY month")){s.setInt(1,year);try(var r=s.executeQuery()){while(r.next())rows.add(new MonthCount(r.getInt(1),r.getLong(2)));}}return rows;
+        return months(c, year, "REGISTRATIONS");
+    }
+
+    public List<MonthCount> months(Connection c, int year, String type) throws SQLException {
+        if (year < 1900 || year > 9998) {
+            throw new IllegalArgumentException("Năm không hợp lệ.");
+        }
+        String column = switch (Objects.toString(type, "")) {
+            case "REGISTRATIONS" -> "registrations";
+            case "ACTIVITY" -> "active_users";
+            default -> throw new IllegalArgumentException("Loại thống kê không hợp lệ.");
+        };
+        List<MonthCount> months = new ArrayList<>();
+        try (var statement = c.prepareStatement(
+                "SELECT month," + column + " FROM public.monthly_statistics(?) ORDER BY month")) {
+            statement.setInt(1, year);
+            try (var rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    months.add(new MonthCount(rows.getInt(1), rows.getLong(2)));
+                }
+            }
+        }
+        return List.copyOf(months);
+    }
+
+    public Page<ActivityRow> activity(Connection c, OffsetDateTime from, OffsetDateTime until, String query,
+                                      String comparator, Integer threshold, String sort, String cursor, int size)
+            throws SQLException {
+        List<String> where = new ArrayList<>();
+        List<Object> args = new ArrayList<>(List.of(from, until));
+        search(query, where, args);
+        if (comparator != null) {
+            if (threshold == null || threshold < 0) {
+                throw new IllegalArgumentException("Ngưỡng số lượt mở không hợp lệ.");
+            }
+            String operator = switch (comparator) {
+                case "GE" -> ">=";
+                case "EQ" -> "=";
+                case "LE" -> "<=";
+                default -> throw new IllegalArgumentException("Bộ lọc không hợp lệ.");
+            };
+            where.add("open_count " + operator + " ?");
+            args.add(threshold);
+        }
+        Sort order = switch (Objects.toString(sort, "NAME_ASC")) {
+            case "OPENS_ASC" -> new Sort("open_count", "bigint", false);
+            case "OPENS_DESC" -> new Sort("open_count", "bigint", true);
+            default -> userSort(sort);
+        };
+        return page(c, "public.activity_statistics(?,?)", "*", "user_id", order, where, args, cursor, size,
+                rows -> new ActivityRow(rows.getInt("user_id"), rows.getString("username"),
+                        rows.getString("full_name"), rows.getObject("created_at", OffsetDateTime.class),
+                        rows.getLong("open_count"), rows.getLong("people_chatted"), rows.getLong("groups_chatted")));
+    }
+
+    public Page<SpamDao.Report> spam(Connection c, OffsetDateTime from, OffsetDateTime until, String username,
+                                    String status, String sort, String cursor, int size) throws SQLException {
+        List<String> where = new ArrayList<>();
+        List<Object> args = new ArrayList<>();
+        if (from != null) {
+            where.add("created_at>=?");
+            args.add(from);
+        }
+        if (until != null) {
+            where.add("created_at<?");
+            args.add(until);
+        }
+        if (username != null && !username.isBlank()) {
+            if (username.length() > 200) {
+                throw new IllegalArgumentException("Từ khóa quá dài.");
+            }
+            where.add("(reporter_username ILIKE ? ESCAPE '\\' OR reported_username ILIKE ? ESCAPE '\\')");
+            args.add(pattern(username.strip()));
+            args.add(pattern(username.strip()));
+        }
+        if (status != null && !status.equals("ALL")) {
+            if (!Set.of("PENDING", "PROCESSED", "DISMISSED").contains(status)) {
+                throw new IllegalArgumentException("Trạng thái báo cáo không hợp lệ.");
+            }
+            where.add("status=?");
+            args.add(status);
+            if (status.equals("PENDING")) {
+                where.add("account_status='ACTIVE' AND deleted_at IS NULL"
+                        + " AND (last_unlocked_at IS NULL OR created_at>=last_unlocked_at)");
+            }
+        }
+        Sort order = switch (Objects.toString(sort, "CREATED_DESC")) {
+            case "CREATED_ASC" -> new Sort("created_at", "timestamptz", false);
+            case "CREATED_DESC" -> new Sort("created_at", "timestamptz", true);
+            case "USERNAME_ASC" -> new Sort("lower(reported_username)", "text", false);
+            case "USERNAME_DESC" -> new Sort("lower(reported_username)", "text", true);
+            default -> throw new IllegalArgumentException("Cách sắp xếp báo cáo không hợp lệ.");
+        };
+        return page(c, SpamDao.ROWS, "*", "report_id", order, where, args, cursor, size, SpamDao::read);
     }
 }

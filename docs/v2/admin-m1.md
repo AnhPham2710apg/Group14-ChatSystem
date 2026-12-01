@@ -14,7 +14,7 @@ Server lấy actor và authVersion từ session; check lại ACTIVE/ADMIN/versio
 
 ### Cách chạy
 
-Nạp schema/seed V1 vào database thử PG16 rỗng, chạy `script/migrations/001_account_auth_version.sql` theo A02. Không chạy chồng migration F06 candidate có cùng column/trigger. Cấu hình server theo F02; khởi động server TLS và AdminApp mặc định live (`--preview` để dùng giao diện V1). Đăng nhập bằng tài khoản admin demo của môi trường thử; UI chỉ có các chức năng B01–B05, các màn hình B06/B07/G04 sẽ được nối sau.
+Trên bản tích hợp M2, nạp schema và seed V1 vào database thử PG16 rỗng rồi áp dụng các file trong `script/v2-migrations` theo thứ tự tên. Với database đã dùng migration auth cũ của A02, cần kiểm tra trạng thái schema trước khi chuyển sang bộ migration chuẩn. Cấu hình server theo F02 và chạy `AdminApp` ở chế độ live mặc định. Đăng nhập bằng tài khoản admin của môi trường thử. Các màn hình nối ở milestone tiếp theo được mô tả trong [hướng dẫn M2](khoa-m2.md).
 
 `AdminM1Check` và `AdminNetworkCheck` dùng `JDBC_CHECK_URL/USER/PASSWORD` trỏ đến DB thử disposable. Biên dịch JDK21 cùng PostgreSQL JDBC, Gson, BCrypt và JavaFX; chương trình tự thay đổi seed thử, không chạy trên DB thật. Network check chạy server TLS loopback, dùng cert demo nguồn F03 và verify USER bị từ chối/ADMIN đọc dữ liệu, event thu hồi phiên. Chưa test UI native hoặc Maven CI toàn project. Thống nhất sort/comparator/state và date payload với F01 trước merge; API nhận timestamp ISO-8601 hoặc ngày yyyy-MM-dd quy đổi theo Asia/Ho_Chi_Minh.
 
