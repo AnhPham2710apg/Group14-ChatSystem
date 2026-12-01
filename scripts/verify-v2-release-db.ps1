@@ -18,6 +18,7 @@ $backupDir = New-Item -ItemType Directory -Path $EvidenceDir -Force
 $backup = Join-Path $backupDir.FullName "v1-$DatabasePrefix.dump"
 if (Test-Path -LiteralPath $backup) { throw "Backup already exists: $backup" }
 $fresh = $DatabasePrefix + '_fresh'
+$empty = $DatabasePrefix + '_empty'
 $upgrade = $DatabasePrefix + '_upgrade'
 $restore = $DatabasePrefix + '_restore'
 $maintenanceDatabase = $env:PGDATABASE
@@ -54,9 +55,20 @@ function Test-ReleaseSchema {
 
 try {
     Assert-Equal (Invoke-Psql -At -c "SELECT current_setting('server_version_num')::int / 10000") '16' 'R03 requires PostgreSQL 16.'
-    foreach ($name in @($fresh,$upgrade,$restore)) {
+    foreach ($name in @($fresh,$empty,$upgrade,$restore)) {
         Invoke-Psql -c "CREATE DATABASE $name"
     }
+    $env:PGDATABASE = $empty
+    & $runner -Mode Fresh -Psql $Psql
+    Assert-Equal (Invoke-Psql -At -c @'
+SELECT ((SELECT count(*) FROM public.v2_schema_migrations WHERE (version,name) IN
+         ((1,'auth_version'),(2,'message_client_id'),(3,'group_key_epochs'))) = 3
+    AND to_regclass('public.group_key_envelopes') IS NOT NULL
+    AND NOT EXISTS (SELECT FROM public.users)
+    AND NOT EXISTS (SELECT FROM public.messages));
+'@) 't' 'The clean installation did not apply the release migrations or created demo data.'
+    Write-Output 'PASS R03 fresh install without demo data.'
+
     $env:PGDATABASE = $fresh
     & $runner -Mode Fresh -Demo -Psql $Psql
     Test-ReleaseSchema

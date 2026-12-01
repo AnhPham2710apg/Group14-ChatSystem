@@ -36,4 +36,4 @@ Tạo `chat_restore_test` rỗng trước khi chạy ví dụ.
 ./scripts/verify-jdbc.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\16\bin' -Check R03
 ```
 
-`verify-v2-release-db.ps1` dùng chung trong CI và trên máy cá nhân. Runner dựng ba database thử để kiểm cài mới, nâng cấp và phục hồi. Bài kiểm tạo một bảng xung đột trong database thử để buộc migration 003 lỗi sau khi đã bắt đầu tạo bảng, rồi đối chiếu schema, lịch sử migration và dữ liệu trước khi cho chạy lại. Nó cũng kiểm cài lại bị từ chối trên database đã có dữ liệu, và dữ liệu demo chưa có khóa thật vẫn được nhận diện là dữ liệu minh họa.
+`verify-v2-release-db.ps1` dùng chung trong CI và trên máy cá nhân. Runner dựng bốn database thử để kiểm cài mới không nạp demo, cài demo, nâng cấp và phục hồi. Bài kiểm tạo một bảng xung đột trong database thử để buộc migration 003 lỗi sau khi đã bắt đầu tạo bảng, rồi đối chiếu schema, lịch sử migration và dữ liệu trước khi cho chạy lại. Nó cũng kiểm cài lại bị từ chối trên database đã có dữ liệu, và dữ liệu demo chưa có khóa thật vẫn được nhận diện là dữ liệu minh họa.
