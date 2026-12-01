@@ -96,6 +96,89 @@
             <id>admin</id>
             <properties><javafx.mainClass>com.group14.admin.AdminLauncher</javafx.mainClass></properties>
         </profile>
+        <!-- R01 (#132): scripts/package-release.ps1 chay mvn -Prelease -Djavafx.platform=win package -> target/release -->
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <version>3.8.1</version>
+                        <executions>
+                            <execution>
+                                <id>release-lib</id>
+                                <phase>package</phase>
+                                <goals><goal>copy-dependencies</goal></goals>
+                                <configuration>
+                                    <outputDirectory>${project.build.directory}/release/lib</outputDirectory>
+                                    <includeScope>runtime</includeScope>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-jar-plugin</artifactId>
+                        <version>3.4.2</version>
+                        <configuration>
+                            <archive>
+                                <manifest>
+                                    <addClasspath>true</addClasspath>
+                                    <classpathPrefix>lib/</classpathPrefix>
+                                </manifest>
+                            </archive>
+                        </configuration>
+                        <executions>
+                            <!-- Server khong chua code/giao dien client; client khong chua code server. UI client V1 con dung com.group14.preview.* nen giu lai. -->
+                            <execution>
+                                <id>server</id>
+                                <goals><goal>jar</goal></goals>
+                                <configuration>
+                                    <finalName>ChatServer</finalName>
+                                    <outputDirectory>${project.build.directory}/release</outputDirectory>
+                                    <classifier>server</classifier>
+                                    <excludes>
+                                        <exclude>com/group14/user/**</exclude>
+                                        <exclude>com/group14/admin/**</exclude>
+                                        <exclude>com/group14/preview/**</exclude>
+                                    </excludes>
+                                    <archive><manifest><mainClass>com.group14.server.ServerMain</mainClass></manifest></archive>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>user</id>
+                                <goals><goal>jar</goal></goals>
+                                <configuration>
+                                    <finalName>ChatUser</finalName>
+                                    <outputDirectory>${project.build.directory}/release</outputDirectory>
+                                    <classifier>user</classifier>
+                                    <excludes>
+                                        <exclude>com/group14/server/**</exclude>
+                                        <exclude>com/group14/admin/**</exclude>
+                                    </excludes>
+                                    <archive><manifest><mainClass>com.group14.user.UserLauncher</mainClass></manifest></archive>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>admin</id>
+                                <goals><goal>jar</goal></goals>
+                                <configuration>
+                                    <finalName>ChatAdmin</finalName>
+                                    <outputDirectory>${project.build.directory}/release</outputDirectory>
+                                    <classifier>admin</classifier>
+                                    <!-- Admin dung transport client va UI preview (preview tham chieu ca lop user) nen chi bo server. -->
+                                    <excludes>
+                                        <exclude>com/group14/server/**</exclude>
+                                    </excludes>
+                                    <archive><manifest><mainClass>com.group14.admin.AdminLauncher</mainClass></manifest></archive>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
         <profile>
             <id>anh-preview</id>
             <properties><javafx.mainClass>com.group14.preview.anh.AnhPreviewLauncher</javafx.mainClass></properties>
