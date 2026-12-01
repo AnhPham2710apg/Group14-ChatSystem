@@ -189,7 +189,7 @@ public class ClientTransportCheck {
 
         // 10. Gioi han request dang cho: vuot maxPending thi that bai RATE_LIMITED ngay, khong xep hang.
         List<String> ignored = new CopyOnWriteArrayList<>();
-        Peer silent = new Peer(serverTls, Long.MAX_VALUE, ignored);
+        Peer silent = new Peer(serverTls, ignored);
         ClientTransport tp = new ClientTransport(silent.connect(clientTls), fxThread, 2000, 60_000, 3, 16);
         for (int i = 0; i < 3; i++) tp.request("TEST.WAIT", null);
         CompletableFuture<JsonObject> over = tp.request("TEST.WAIT", null);
@@ -200,7 +200,7 @@ public class ClientTransportCheck {
         silent.close();
 
         // 11. Peer khong doc: hang doi ghi co gioi han, day thi dong ket noi; request() khong chan luong goi.
-        Peer stuck = new Peer(serverTls, Long.MAX_VALUE, ignored);
+        Peer stuck = new Peer(serverTls, ignored);
         ClientTransport tq = new ClientTransport(stuck.connect(clientTls), fxThread, 10_000, 60_000, 64, 4);
         CountDownLatch overflowLost = new CountDownLatch(1);
         tq.onDisconnect(e -> overflowLost.countDown());
@@ -222,15 +222,17 @@ public class ClientTransportCheck {
                 "request sau khi hang doi day khong that bai ngay");
         stuck.close();
 
-        // 12. Peer doc cham 1500 ms: writer ket o frame lon dau tien (da bat dau gui nen van di).
+        // 12. Hold the peer until a frame is writing and the queued request has timed out.
         //     Frame chua gui cua request da timeout bi bo; request sau do van gui.
         List<String> seenTimeout = new CopyOnWriteArrayList<>();
-        Peer slowA = new Peer(serverTls, 1500, seenTimeout);
+        Peer slowA = new Peer(serverTls, seenTimeout);
         ClientTransport ta = new ClientTransport(slowA.connect(clientTls), fxThread, 1000, 60_000, 64, 16);
         ta.request("TEST.BIG", blob());
+        check(slowA.writeStarted.await(5, TimeUnit.SECONDS), "first frame did not enter socket writer");
         CompletableFuture<JsonObject> timedOut = ta.request("TEST.TIMEDOUT", null);
-        Thread.sleep(1100);
         check(failure(timedOut) instanceof TimeoutException, "request trong hang doi khong timeout");
+        slowA.startReading();
+        awaitSeen(seenTimeout, "TEST.BIG");
         ta.request("TEST.AFTER", null);
         awaitSeen(seenTimeout, "TEST.AFTER");
         check(seenTimeout.equals(List.of("TEST.BIG", "TEST.AFTER")), "frame da timeout van duoc gui: " + seenTimeout);
@@ -239,14 +241,16 @@ public class ClientTransportCheck {
 
         // 13. Doi phien khi writer dang ket: frame chua gui cua phien cu bi bo, frame phien moi van gui.
         List<String> seenSession = new CopyOnWriteArrayList<>();
-        Peer slowB = new Peer(serverTls, 1500, seenSession);
+        Peer slowB = new Peer(serverTls, seenSession);
         ClientTransport tb = new ClientTransport(slowB.connect(clientTls), fxThread, 5000, 60_000, 64, 16);
         tb.request("TEST.BIG", blob());
-        Thread.sleep(200); // writer da lay frame lon va dang ket
+        check(slowB.writeStarted.await(5, TimeUnit.SECONDS), "old-session frame did not enter socket writer");
         CompletableFuture<JsonObject> oldSession = tb.request("TEST.OLD", null);
         tb.newSession();
-        tb.request("TEST.NEW", null);
         check(failure(oldSession) instanceof ClientTransport.StaleSessionException, "request phien cu trong hang doi khong bi huy");
+        slowB.startReading();
+        awaitSeen(seenSession, "TEST.BIG");
+        tb.request("TEST.NEW", null);
         awaitSeen(seenSession, "TEST.NEW");
         check(seenSession.equals(List.of("TEST.BIG", "TEST.NEW")), "frame phien cu van duoc gui: " + seenSession);
         JsonObject huge = new JsonObject();
@@ -298,21 +302,27 @@ public class ClientTransportCheck {
         }
     }
 
-    /** Server TLS tho: bat tay, cho readDelayMillis roi doc frame va ghi lai action; khong tra loi. */
+    /** TLS peer held by a latch; records wire order without replying. */
     private static final class Peer implements AutoCloseable {
         private final SSLServerSocket listener;
         private final List<Socket> accepted = new CopyOnWriteArrayList<>();
+        private final CountDownLatch reading = new CountDownLatch(1);
+        private final CountDownLatch writeStarted = new CountDownLatch(1);
+        private final Thread reader;
 
-        Peer(SSLContext tls, long readDelayMillis, List<String> actions) throws Exception {
+        Peer(SSLContext tls, List<String> actions) throws Exception {
             listener = (SSLServerSocket) tls.getServerSocketFactory().createServerSocket();
             listener.setReceiveBufferSize(4096); // dat truoc bind de socket nhan ke thua: peer cham lam day nhanh
             listener.bind(new InetSocketAddress(0));
-            Thread.ofVirtual().start(() -> {
+            reader = Thread.ofVirtual().start(() -> {
                 try {
                     SSLSocket s = (SSLSocket) listener.accept();
                     accepted.add(s);
                     s.startHandshake();
-                    Thread.sleep(readDelayMillis);
+                    reading.await();
+                    // The small initial window blocks the sender. Once released, drain promptly
+                    // rather than make platform-specific TCP window delays part of the assertion.
+                    s.setReceiveBufferSize(1 << 20);
                     DataInputStream in = new DataInputStream(new BufferedInputStream(s.getInputStream()));
                     String frame;
                     while ((frame = Frames.read(in)) != null) {
@@ -327,20 +337,34 @@ public class ClientTransportCheck {
         Socket connect(SSLContext clientTls) throws Exception {
             Socket s = TLSUtil.connect(clientTls, "localhost", listener.getLocalPort(), 3000);
             s.setSendBufferSize(4096);
-            return s;
+            return new Socket() {
+                @Override public java.io.InputStream getInputStream() throws java.io.IOException { return s.getInputStream(); }
+                @Override public java.io.OutputStream getOutputStream() throws java.io.IOException {
+                    return new java.io.FilterOutputStream(s.getOutputStream()) {
+                        @Override public void write(byte[] b, int off, int len) throws java.io.IOException {
+                            writeStarted.countDown(); out.write(b, off, len);
+                        }
+                        @Override public void write(int b) throws java.io.IOException { writeStarted.countDown(); out.write(b); }
+                    };
+                }
+                @Override public void close() throws java.io.IOException { s.close(); }
+            };
         }
+
+        void startReading() { reading.countDown(); }
 
         @Override
         public void close() throws Exception {
             for (Socket s : accepted) s.close();
+            reading.countDown();reader.interrupt();
             listener.close();
         }
     }
 
     private static void awaitSeen(List<String> seen, String action) throws InterruptedException {
-        long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(4);
+        long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(20);
         while (!seen.contains(action) && System.nanoTime() < until) Thread.sleep(20);
-        Thread.sleep(200); // frame thua (neu co) cung kip den
+        if (!seen.contains(action)) throw new AssertionError("Peer did not drain through " + action + ": " + seen);
     }
 
     private static JsonObject blob() {

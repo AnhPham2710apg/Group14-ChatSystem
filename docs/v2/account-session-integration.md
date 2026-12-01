@@ -83,7 +83,7 @@ Kết quả kiểm lại 01/12/2026
 | AccountClientLifecycleCheck | 8, gồm 2000 lần EOF sớm, offline logout, callback lock inversion |
 | AccountNetworkCheck | 171, thêm rejected proof không phát event/không đóng socket |
 | AccountUiCheck | 25, thêm rejected proof giữ form/username và thông báo đúng |
-| Tls / ServerNetwork / ClientTransport | 11 / 53 / 442 |
+| Tls / ServerNetwork / ClientTransport | 11 / 53 / 445 (fixture peer có latch) |
 | ApplicationFlowCheck | 40 |
 | SharedUiCheck | 32 |
 
