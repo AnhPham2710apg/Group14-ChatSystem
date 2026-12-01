@@ -48,6 +48,10 @@ Runner nạp schema/seed V1, migration auth_version hai lần, dùng cụm PG ri
 
 Log local tại `temp/v2-task-creation/*2026-12-01*`, evidence cụm tại `target/jdbc-check-*`. CI kiểm riêng sau push, không suy CI pass từ local. Worktree V1/main/dev và các file local cũ được giữ nguyên.
 
+## Cập nhật kiểm CI sau đồng bộ F05
+
+Khi đồng bộ F05 606c400/dev e93ced3, backend checks đều đạt tới ClientTransportCheck, nhưng fixture peer chậm trên Linux không kịp đọc hết frame 900 KB trước deadline của request kiểm sau, thấy danh sách wire rỗng. Đã thay sleep 1500 ms bằng latch giữ peer, quan sát writer bắt đầu ghi, đợi timeout/đổi phiên rồi mới cho đọc; tăng cửa sổ nhận ở pha drain và chỉ gửi sentinel sau frame đầu đã đọc xong. Local ClientTransportCheck 445 đạt. Overlay bỏ kiểm future.isDone làm test fail đúng với wire `[TEST.BIG, TEST.TIMEDOUT, TEST.AFTER]`, nên vẫn bắt lỗi gửi frame hết hạn. Không sửa runtime timeout để che lỗi. Healthcheck PostgreSQL dùng đúng user/DB, tránh log role root không tồn tại gây nhiễu chẩn đoán CI.
+
 ## Phần Anh tự thực hiện
 
 Anh yêu cầu lập kế hoạch, đồng ý triển khai và lựa chọn hai hành vi DIRECT ở trên. Không có xác nhận Anh đã tự test tay bản mới, tự chạy lệnh, tự viết source hoặc tự đánh giá kiến thức trong lượt này. Những hoạt động kỹ thuật trên là Codex thực hiện, cần Minh/Khoa review độc lập; vẫn hỏi Anh trước merge.
