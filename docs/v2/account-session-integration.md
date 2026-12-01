@@ -6,11 +6,13 @@ Phạm vi #94 và #95, cập nhật 01/12/2026. Ghép service/DAO của #140–#
 
 1. Dùng JDK 21, JavaFX 21.0.2 và PostgreSQL 16. Với DB mới, chạy `script/01_create_database_postgres.sql`, rồi `script/02_dummy_data_postgres.sql`.
 2. Với DB V1 đã có dữ liệu, giữ dữ liệu hiện có và chỉ chạy migration dưới đây. Không nạp lại schema/seed trên DB đang sử dụng.
-3. Chạy `psql -X -v ON_ERROR_STOP=1 -d chat_system_group14 -f script/migrations/001_account_auth_version.sql` bằng tài khoản quản lý DB. Migration transactional, chạy lại được, áp dụng sau schema V1; không thay hai script V1.
+3. Chạy `psql -X -v ON_ERROR_STOP=1 -d chat_system_group14 -f script/v2-migrations/001_auth_version.sql` bằng tài khoản quản lý DB. Migration transactional, chạy lại được, áp dụng sau schema V1; không thay hai script V1.
 4. Cấu hình server DB và TLS trong `config.properties`, client dùng truststore công khai đúng máy chủ. Chứng chỉ dev đi kèm chỉ phục vụ môi trường nhóm. Nếu đổi hostname, tạo cert/truststore tương ứng bằng `scripts/gen-dev-certs.ps1`.
 5. `scripts/compile.bat`, `scripts/run-server.bat`, rồi `scripts/run-user.bat`. SDK Windows cần đủ native DLL. UI cũng chạy được bằng `mvn -Puser javafx:run`.
 
 `lib/jbcrypt-0.4.jar` và giấy phép đi kèm giúp SDK/script mode chạy cùng dependency BCrypt như Maven. Script server lấy `lib/*`, không bỏ sót BCrypt khi đăng nhập. Client không nhận DB credential hoặc keystore riêng qua giao thức.
+
+Migration 001 dùng cùng file của F06 PR #152, snapshot `7017da3`, có advisory lock và ledger `v2_schema_migrations`. Runner/CI auth áp dụng file canonical này hai lần; không còn bản riêng tại `script/migrations`. Việc thống nhất đường dẫn tránh áp dụng hai migration cùng thêm `users.auth_version`. Đã kiểm lại account/network/UI trên schema V1 có seed rồi nâng cấp bằng file này.
 
 ## Phân tầng và hợp đồng
 

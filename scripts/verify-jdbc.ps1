@@ -55,7 +55,7 @@ try {
     $env:PGPASSWORD = $password
     $psql = Join-Path $PostgresBin 'psql.exe'
     $connection = @('-X', '-w', '-h', '127.0.0.1', '-p', "$port", '-U', 'jdbc_check', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1')
-    foreach ($file in @('script/01_create_database_postgres.sql', 'script/02_dummy_data_postgres.sql', 'script/migrations/001_account_auth_version.sql', 'script/migrations/001_account_auth_version.sql')) {
+    foreach ($file in @('script/01_create_database_postgres.sql', 'script/02_dummy_data_postgres.sql', 'script/v2-migrations/001_auth_version.sql', 'script/v2-migrations/001_auth_version.sql')) {
         & $psql @connection -f (Join-Path $projectDir $file)
         if ($LASTEXITCODE -ne 0) { throw "Schema/seed failed: $file" }
     }
