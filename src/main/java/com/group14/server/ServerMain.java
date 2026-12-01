@@ -32,6 +32,7 @@ public class ServerMain {
             throw new ProtocolException("DEPENDENCY_UNAVAILABLE", "Máy chủ chưa sẵn sàng kiểm tra tài khoản.");
         });
         AccountHandlers.install(dispatcher, JdbcDatabase.fromConfig());
+        com.group14.server.network.AdminHandlers.install(dispatcher, JdbcDatabase.fromConfig());
         dispatcher.on("SYSTEM.PING", (connection, payload) -> {
             JsonObject result = new JsonObject();
             result.addProperty("serverTime", Instant.now().toString());
