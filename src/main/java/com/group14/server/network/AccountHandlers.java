@@ -55,7 +55,7 @@ public final class AccountHandlers {
                 // A change committed after authentication but before bind must invalidate this proof.
                 try {
                     if (!access.isValid(connection)) {
-                        dispatcher.registry().revoke(connection, "ACCOUNT_UNAVAILABLE");
+                        dispatcher.registry().unbind(connection);
                         throw new ProtocolException("INVALID_CREDENTIALS", "Thông tin đăng nhập không hợp lệ.");
                     }
                 } catch (SQLException e) {

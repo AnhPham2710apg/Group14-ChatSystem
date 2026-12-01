@@ -1,0 +1,50 @@
+# Evidence re-review V2 ngày 01/12/2026
+
+Phiên/chuyên đề #016 của Anh, OpenAI Codex/ChatGPT trong Codex Desktop. Ngày theo hội thoại; không có giờ từng prompt hoặc metadata model để tự bổ sung. Đây là trích chọn yêu cầu và tổng hợp công việc, không phải full transcript.
+
+## Prompt nguyên văn
+
+> Xem task hiện tại của tôi và lập kế hoạch thực hiện chính xác và phù hợp
+
+> ok do it
+
+## Phần AI thực hiện
+
+- Kiểm Project và review mới, lưu kế hoạch 01/12 local. Phân biệt 19 subtask cá nhân với issue cha và phần V1 còn mở.
+- Re-review #144 cbf1d89 và #145 df9dbd6 trong checkout riêng. Maven verify, TLS 11, server 53, transport 442 đạt. Approve F04; tiếp tục request sửa F05 khi tái hiện lỗi constructor EOF.
+- Probe socket đóng ngay đầu vào, 2000 lượt tạo/close transport, thấy 549 lỗi NPE writer chưa gán/RejectedExecutionException pinger đã dừng ở code cũ. Sửa bằng khởi tạo đủ writer/pinger trước khi start reader/writer. Probe sau sửa không lỗi.
+- Ghép F05 mới vào #147, giải quyết ba conflict ClientConnection/Dispatcher/SessionRegistry. Giữ version/SessionCheck/fieldErrors/SQL mapping và lấy release permit trước send cùng queue/pending/stale write của Minh. Cập nhật ba constructor call site từ 4 lên 6 tham số.
+- Sửa LOGIN proof sai sau bind bằng unbind, giữ INVALID_CREDENTIALS và không phát SESSION.REVOKED. Thêm audit trigger test-only thay role trong auth transaction để tạo stale proof có thể tái hiện cố định.
+- Logout offline không mở socket mới. Thêm AccountClientLifecycleCheck cho offline logout, 2000 EOF sớm và khóa đối nghịch AccountClient/transport. Code AccountClient cũ tái hiện deadlock khi callback hoàn tất future đồng thời request chờ transport lock; overlay bytecode cũ làm check fail. Sửa không giữ monitor AccountClient khi gọi transport request/newSession/close. Đóng TLS chờ writer chạy nền.
+- Hai lượt ClientTransportCheck trên checkout tích hợp timeout ở burst 400 request với deadline chung 400 ms. Tách ca timeout sang transport riêng vẫn 400 ms; ca correlation dùng 5 giây. Chạy lại đạt 442, không loại kiểm timeout/backpressure.
+- Kiểm riêng PR #140 ec93eec trong worktree JDBC: Maven verify đạt, PostgreSQL16 mới nạp V1 schema/seed, JdbcFoundationCheck 23 đạt. Đưa ready và chuyển #88 In Review, request Khoa theo phạm vi đã phân công.
+- Bổ sung reason SESSION.REVOKED tại #139 e1fe090 theo góp ý Minh; reason không cấp quyền hoặc là mã lỗi LOGIN. Đề nghị Minh xác nhận tài liệu cuối.
+- Review hồ sơ #148/#150. #148 phù hợp diff/evidence. #150 có nhầm 78caa03 là nền #142; thực tế đó là merge F05 vào nhánh C01, nền xác thực chung là d19c183, đã comment để Minh sửa.
+
+## Kết quả trợ lý kiểm
+
+JDK21/JavaFX21.0.2/PG16 Windows, cùng nguồn tích hợp sau sửa
+
+| Bộ kiểm | Kết quả |
+|---|---|
+| JdbcFoundationCheck | 23 |
+| RegistrationCheck | 97 |
+| AuthenticationCheck | 86 |
+| AccountClientLifecycleCheck | 8 |
+| AccountNetworkCheck | 171 |
+| AccountUiCheck | 25 |
+| TlsCheck | 11 |
+| ServerNetworkCheck | 53 |
+| ClientTransportCheck | 442 |
+| ApplicationFlowCheck | 40 |
+| SharedUiCheck | 32 |
+
+Maven verify và SDK compile 51 Java source đạt, log AccountUiCheck không có CSS warning/error.
+
+Runner nạp schema/seed V1, migration auth_version hai lần, dùng cụm PG riêng và dừng trong finally. Test trigger/payload/password đều là fixture kiểm trong cụm tạm. Các trigger kiểm không cài vào ServerMain hoặc script DB phát hành.
+
+Log local tại `temp/v2-task-creation/*2026-12-01*`, evidence cụm tại `target/jdbc-check-*`. CI kiểm riêng sau push, không suy CI pass từ local. Worktree V1/main/dev và các file local cũ được giữ nguyên.
+
+## Phần Anh tự thực hiện
+
+Anh yêu cầu lập kế hoạch và đồng ý triển khai. Không có xác nhận Anh đã tự test tay bản mới, tự chạy lệnh, tự viết source hoặc tự đánh giá kiến thức trong lượt này. Những hoạt động kỹ thuật trên là Codex thực hiện, cần Minh/Khoa review độc lập; vẫn hỏi Anh trước merge.

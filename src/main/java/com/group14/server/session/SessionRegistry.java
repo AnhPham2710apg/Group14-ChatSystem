@@ -13,6 +13,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * Anh xa userId toi cac ket noi da xac thuc (contract muc 4: mot tai khoan nhieu socket).
  * Thu tu ghep voi xac thuc/khoa tai khoan: bind sau commit roi kiem lai trang thai;
  * ben khoa/doi mat khau commit truoc roi moi goi revokeAll.
+ * Moi thay doi (bind/unbind/revoke) tuan tu hoa tren registry: tap ket noi cua mot user khong bi
+ * go giua luc bind lay ra va them vao.
+ * ponytail: mot khoa chung cho moi user; tach khoa theo userId neu dang nhap/dang xuat thanh nut that.
  */
 public final class SessionRegistry {
     private final Map<Integer, Set<ClientConnection>> byUser = new ConcurrentHashMap<>();
@@ -23,16 +26,12 @@ public final class SessionRegistry {
     }
 
     public synchronized boolean bind(int userId, String role, long authVersion, ClientConnection connection) {
+        // close() sets closed before waiting for this registry lock to unbind.
         if (!connection.attach(userId, role, authVersion)) {
             return false;
         }
         byUser.computeIfAbsent(userId, id -> ConcurrentHashMap.newKeySet()).add(connection);
-        if (connection.isClosed()) {
-            // Socket dong xen giua attach va add: duong dong da unbind truoc khi co trong set.
-            connection.detach();
-            remove(userId, connection);
-        }
-        return !connection.isClosed();
+        return true;
     }
 
     /** Go ket noi khoi registry (logout hoac dong socket). */

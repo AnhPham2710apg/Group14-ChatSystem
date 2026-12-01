@@ -91,11 +91,13 @@ try {
             (Join-Path $projectDir 'src/main/java/com/group14/common/config/AppConfig.java'),
             (Join-Path $projectDir 'src/main/java/com/group14/common/security/TLSUtil.java'),
             (Join-Path $projectDir 'src/main/java/com/group14/user/transport/ClientTransport.java')
+            (Join-Path $projectDir 'src/main/java/com/group14/user/services/AccountClient.java')
         ) + @((Get-ChildItem (Join-Path $projectDir 'src/main/java/com/group14/common/protocol') -Filter *.java).FullName) + @(
             (Join-Path $PSScriptRoot 'checks/JdbcFoundationCheck.java'),
             (Join-Path $PSScriptRoot 'checks/RegistrationCheck.java'),
             (Join-Path $PSScriptRoot 'checks/AuthenticationCheck.java'),
             (Join-Path $PSScriptRoot 'checks/AccountNetworkCheck.java')
+            (Join-Path $PSScriptRoot 'checks/AccountClientLifecycleCheck.java')
         )
     }
     $moduleArguments = @()
@@ -109,6 +111,7 @@ try {
             (Join-Path $PSScriptRoot 'checks/RegistrationCheck.java'),
             (Join-Path $PSScriptRoot 'checks/AuthenticationCheck.java'),
             (Join-Path $PSScriptRoot 'checks/AccountNetworkCheck.java'),
+            (Join-Path $PSScriptRoot 'checks/AccountClientLifecycleCheck.java'),
             (Join-Path $PSScriptRoot 'checks/AccountUiCheck.java')
         )
     }
@@ -128,6 +131,8 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Authentication integration check failed.' }
     }
     if ($Check -eq 'AccountNetwork') {
+        & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) AccountClientLifecycleCheck
+        if ($LASTEXITCODE -ne 0) { throw 'Account client lifecycle check failed.' }
         & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) AccountNetworkCheck
         if ($LASTEXITCODE -ne 0) { throw 'Account network integration check failed.' }
     }

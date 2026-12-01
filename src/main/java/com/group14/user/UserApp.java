@@ -53,7 +53,7 @@ public class UserApp extends Application {
             javafx.scene.control.Button logout = new javafx.scene.control.Button("Đăng xuất");
             logout.setOnAction(e -> {
                 logout.setDisable(true);
-                client.request("AUTH.LOGOUT", new com.google.gson.JsonObject()).whenCompleteAsync((r, error) -> {
+                client.logout().whenCompleteAsync((r, error) -> {
                     if (activeUser != null) drafts.remove(activeUser);
                     activeWorkspace = null; activeUser = null;
                     client.reset(); showAuthentication(stage);

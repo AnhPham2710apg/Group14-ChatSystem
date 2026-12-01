@@ -55,6 +55,7 @@ public final class AccountNetworkCheck {
     private static void run() throws Exception {
         database = new JdbcDatabase(System.getenv("JDBC_CHECK_URL"), System.getenv("JDBC_CHECK_USER"),
                 System.getenv("JDBC_CHECK_PASSWORD"));
+        verifyRejectedLoginProof();
         var registry = new SessionRegistry();
         var dispatcher = AccountHandlers.install(new Dispatcher(registry, id -> false), database);
         dispatcher.on("ACCOUNT.TEST", (c, p) -> payload("role", c.role(), "actor", String.valueOf(c.userId())));
@@ -62,8 +63,8 @@ public final class AccountNetworkCheck {
         var trusted = TLSUtil.clientContext("certs/client-truststore.p12", "group14trust");
         try (var server = new ChatServer(listener, dispatcher, new ChatServer.Settings(4, 32, 8, 64, 90000, 5000))) {
             server.start();
-            try (var a = new ClientTransport(TLSUtil.connect(trusted, "localhost", server.port(), 5000), Runnable::run, 8000, 30000);
-                 var b = new ClientTransport(TLSUtil.connect(trusted, "localhost", server.port(), 5000), Runnable::run, 8000, 30000)) {
+            try (var a = new ClientTransport(TLSUtil.connect(trusted, "localhost", server.port(), 5000), Runnable::run, 8000, 30000, 64, 64);
+                 var b = new ClientTransport(TLSUtil.connect(trusted, "localhost", server.port(), 5000), Runnable::run, 8000, 30000, 64, 64)) {
                 error(a, "ACCOUNT.TEST", null, "UNAUTHENTICATED");
                 error(a, "AUTH.REGISTER", payload("username", "bad", "role", "ADMIN"), "VALIDATION_ERROR");
                 error(a, "AUTH.LOGIN", payload("username", "", "password", ""), "VALIDATION_ERROR");
@@ -159,6 +160,43 @@ public final class AccountNetworkCheck {
                 }
                 check(limited,"Auth rate limit applies before hashing");
                 error(b,"AUTH.LOGIN",payload("username","","password",""),"RATE_LIMITED");
+            }
+        }
+    }
+
+    /** Test-only audit trigger invalidates the proof after the locked auth read, before bind. */
+    public static void installProofInvalidationTrigger(JdbcDatabase db) throws Exception {
+        db.inTransaction(c -> {
+            try(var s=c.createStatement()) {
+                s.execute("CREATE OR REPLACE FUNCTION test_invalidate_login_proof() RETURNS trigger LANGUAGE plpgsql AS $$ "
+                        + "BEGIN IF NEW.status='SUCCESS' AND NEW.attempted_username IN ('net.reject.proof','ui.reject.proof') THEN "
+                        + "UPDATE users SET role=CASE WHEN role='USER' THEN 'ADMIN' ELSE 'USER' END WHERE user_id=NEW.user_id; "
+                        + "END IF; RETURN NEW; END; $$");
+                s.execute("DROP TRIGGER IF EXISTS test_invalidate_login_proof ON logins");
+                s.execute("CREATE TRIGGER test_invalidate_login_proof AFTER INSERT ON logins FOR EACH ROW EXECUTE FUNCTION test_invalidate_login_proof()");
+            }
+            return null;
+        });
+    }
+    private static void verifyRejectedLoginProof() throws Exception {
+        int id=new RegistrationService(database).register(new RegistrationRequest("net.reject.proof",PASSWORD,
+                "Rejected proof", "net.reject.proof@example.test",null,null,"OTHER"));
+        installProofInvalidationTrigger(database);
+        var registry=new SessionRegistry();
+        var dispatcher=AccountHandlers.install(new Dispatcher(registry,actor -> false),database);
+        dispatcher.on("SYSTEM.PING",(c,p)->new JsonObject());
+        var listener=TLSUtil.createSSLServerSocket(TLSUtil.serverContext("certs/server-keystore.p12","group14secret"),0);
+        try(var server=new ChatServer(listener,dispatcher,new ChatServer.Settings(2,16,8,64,90000,5000))) {
+            server.start();
+            try(var client=new ClientTransport(TLSUtil.connect(TLSUtil.clientContext("certs/client-truststore.p12","group14trust"),
+                    "localhost",server.port(),5000),Runnable::run,8000,30000,64,64)) {
+                var events=new java.util.concurrent.atomic.AtomicInteger();
+                client.subscribe("SESSION.REVOKED",p->events.incrementAndGet());
+                error(client,"AUTH.LOGIN",payload("username","net.reject.proof","password",PASSWORD),"INVALID_CREDENTIALS");
+                call(client,"SYSTEM.PING",null);
+                check(events.get()==0,"Rejected login proof must not emit a session-revoked event");
+                check(!registry.isOnline(id),"Rejected proof detached from registry");
+                check(client.isConnected(),"Rejected login keeps socket for corrected form retry");
             }
         }
     }

@@ -47,9 +47,19 @@ public final class AccountUiCheck extends Application {
             var listener = TLSUtil.createSSLServerSocket(TLSUtil.serverContext("certs/server-keystore.p12", "group14secret"), 0);
             var trust = TLSUtil.clientContext("certs/client-truststore.p12", "group14trust");
             server = new ChatServer(listener, dispatcher, new ChatServer.Settings(4,32,8,64,90000,5000)); server.start();
-            application = new UserApp(callbacks -> new ClientTransport(TLSUtil.connect(trust,"localhost",server.port(),5000),callbacks,8000,30000));
+            new com.group14.server.services.account.RegistrationService(db).register(
+                    new com.group14.server.services.account.RegistrationRequest("ui.reject.proof","UiPassword!2026",
+                            "Rejected UI proof","ui.reject.proof@example.test",null,null,"OTHER"));
+            AccountNetworkCheck.installProofInvalidationTrigger(db);
+            application = new UserApp(callbacks -> new ClientTransport(TLSUtil.connect(trust,"localhost",server.port(),5000),callbacks,8000,30000,64,64));
             application.start(stage); pulse();
             check(root() instanceof AuthWorkspace, "Normal app entry requires authentication");
+            Parent originalLogin=root();
+            input("username","ui.reject.proof"); input("password","UiPassword!2026"); button("Đăng nhập").fire();
+            waitFor(()->!button("Đăng nhập").isDisabled()); pulse();
+            check(root()==originalLogin,"Post-bind login rejection keeps the existing form");
+            check(((TextField)root().lookup("#username")).getText().equals("ui.reject.proof"),"Rejected proof retains entered username");
+            check(textShown("Thông tin đăng nhập không hợp lệ"),"Rejected proof shows generic credential error, not session-ended notice");
             button("Tạo tài khoản").fire(); pulse();
             input("username","ui.real.account"); input("fullName","Người dùng UI thật"); input("email","ui.real.account@example.test");
             input("password","UiPassword!2026"); input("confirmPassword","wrong"); button("Đăng ký").fire();

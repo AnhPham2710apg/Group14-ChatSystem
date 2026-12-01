@@ -59,8 +59,10 @@ public final class AccountClient implements AutoCloseable {
         return selected.thenCompose(c -> {
             synchronized (this) {
                 if (expected != generation) return CompletableFuture.failedFuture(new IOException("Phiên đã thay đổi."));
-                return c.request(action, payload);
             }
+            // Transport completes futures while holding its lifecycle lock on disconnect.
+            // Never take that lock while holding the AccountClient monitor (inverse callback order).
+            return c.request(action, payload);
         }).thenApply(response -> {
             synchronized (this) {
                 if (expected != generation) throw new CompletionException(new IOException("Phiên đã thay đổi."));
@@ -74,19 +76,52 @@ public final class AccountClient implements AutoCloseable {
     }
 
     private void invalidate(ClientTransport source, String reason) {
+        long noticeGeneration;
         synchronized (this) {
             if (transport != source) return;
-            reset();
+            generation++;
+            noticeGeneration = generation;
+            transport = null; connecting = null;
         }
-        callbacks.execute(() -> invalidated.accept(reason));
+        release(source);
+        callbacks.execute(() -> {
+            synchronized (this) { if (noticeGeneration != generation) return; }
+            invalidated.accept(reason);
+        });
+    }
+
+    /** Logout only the existing socket. Offline logout must not dial a new server connection. */
+    public CompletableFuture<JsonObject> logout() {
+        ClientTransport current;
+        synchronized (this) { current = transport; }
+        if (current == null || !current.isConnected()) {
+            reset();
+            JsonObject result = new JsonObject(); result.addProperty("loggedOut", true);
+            return CompletableFuture.completedFuture(result);
+        }
+        return current.request("AUTH.LOGOUT", new JsonObject());
     }
 
     /** Use a new physical connection after logout. No queued write from the old actor is reused. */
-    public synchronized void reset() {
-        generation++;
-        if (transport != null) { transport.newSession(); transport.close(); }
-        transport = null; connecting = null;
+    public void reset() {
+        ClientTransport previous;
+        synchronized (this) {
+            generation++;
+            previous = transport;
+            transport = null; connecting = null;
+        }
+        release(previous);
     }
 
-    @Override public synchronized void close() { closed = true; reset(); io.shutdownNow(); }
+    private static void release(ClientTransport previous) {
+        if (previous == null) return;
+        previous.newSession();
+        // SSLSocket.close may wait for a blocked writer. Keep that wait off the UI thread.
+        Thread.ofVirtual().name("account-dispose").start(previous::close);
+    }
+
+    @Override public void close() {
+        synchronized (this) { closed = true; }
+        reset(); io.shutdownNow();
+    }
 }

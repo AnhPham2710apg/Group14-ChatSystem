@@ -13,15 +13,17 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executor;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -33,9 +35,15 @@ import java.util.function.Consumer;
  * request() tra CompletableFuture ngay, mot luong doc nen ghep phan hoi theo requestId, mot luong ghi.
  * Event va thong bao mat ket noi chay tren callbackExecutor (Platform::runLater trong app).
  * Future hoan tat tren luong doc: UI dung thenAcceptAsync(..., Platform::runLater).
+ *
+ * Backpressure: toi da maxPending request dang cho (vuot thi RemoteError RATE_LIMITED ngay) va hang doi
+ * ghi co gioi han writeQueue frame. Hang doi day (server khong doc) thi dong ket noi, khong giu them
+ * frame trong bo nho.
+ * Ranh gioi phien: frame chua bat dau gui khi newSession() chay thi bi bo; frame da bat dau gui thuoc
+ * phien cu va phan hoi cua no bi bo qua.
  */
 public final class ClientTransport implements AutoCloseable {
-    /** Server tra success=false. */
+    /** Server tra success=false (hoac client tu tu choi RATE_LIMITED khi qua nhieu request dang cho). */
     public static final class RemoteError extends Exception {
         private final String code;
         private final Map<String, String> fieldErrors;
@@ -72,6 +80,9 @@ public final class ClientTransport implements AutoCloseable {
     private record Pending(CompletableFuture<JsonObject> future, long epoch) {
     }
 
+    private record Outgoing(byte[] body, CompletableFuture<JsonObject> future) {
+    }
+
     private final class Subscription implements AutoCloseable {
         final String event;
         final Consumer<JsonObject> listener;
@@ -95,63 +106,79 @@ public final class ClientTransport implements AutoCloseable {
     private final DataOutputStream out;
     private final Executor callbackExecutor;
     private final long timeoutMillis;
+    private final int maxPending;
+    private final BlockingQueue<Outgoing> outbox;
     private final Map<String, Pending> pending = new ConcurrentHashMap<>();
     private final List<Subscription> subscriptions = new CopyOnWriteArrayList<>();
     private final List<Consumer<Throwable>> disconnectListeners = new CopyOnWriteArrayList<>();
-    private final ExecutorService writer = Executors.newSingleThreadExecutor(Thread.ofVirtual().name("client-writer").factory());
+    private final Thread writer;
     private final ScheduledExecutorService pinger = Executors.newSingleThreadScheduledExecutor(Thread.ofVirtual().name("client-ping").factory());
     private final AtomicBoolean closed = new AtomicBoolean();
-    private volatile long epoch;
+    private volatile long epoch; // chi doi duoi khoa this (newSession)
     private volatile long lastWriteNanos = System.nanoTime();
 
-    public ClientTransport(Socket socket, Executor callbackExecutor, long timeoutMillis, long pingIntervalMillis)
-            throws IOException {
+    public ClientTransport(Socket socket, Executor callbackExecutor, long timeoutMillis, long pingIntervalMillis,
+            int maxPending, int writeQueue) throws IOException {
         this.socket = socket;
         this.callbackExecutor = callbackExecutor;
         this.timeoutMillis = timeoutMillis;
+        this.maxPending = maxPending;
+        this.outbox = new ArrayBlockingQueue<>(writeQueue);
         this.out = new DataOutputStream(new BufferedOutputStream(socket.getOutputStream()));
         DataInputStream in = new DataInputStream(new BufferedInputStream(socket.getInputStream()));
-        Thread.ofVirtual().name("client-reader").start(() -> readLoop(in));
+        // Both loops can call shutdown immediately. Publish every resource first.
+        writer = Thread.ofVirtual().name("client-writer").unstarted(this::writeLoop);
         // Giu ket noi song qua idle timeout cua server; chi ping khi khong gui gi trong mot chu ky.
         pinger.scheduleAtFixedRate(() -> {
             if (System.nanoTime() - lastWriteNanos >= TimeUnit.MILLISECONDS.toNanos(pingIntervalMillis)) {
                 request("SYSTEM.PING", null);
             }
         }, pingIntervalMillis, pingIntervalMillis, TimeUnit.MILLISECONDS);
+        writer.start();
+        Thread.ofVirtual().name("client-reader").start(() -> readLoop(in));
     }
 
-    /** Ket noi TLS theo config.properties (server.host/port, truststore, timeout, ping). */
+    /** Ket noi TLS theo config.properties (server.host/port, truststore, timeout, ping, gioi han hang doi). */
     public static ClientTransport connect(Executor callbackExecutor) throws IOException {
         Socket socket = TLSUtil.createSSLSocket(AppConfig.getServerHost(), AppConfig.getServerPort());
         return new ClientTransport(socket, callbackExecutor,
                 AppConfig.getInt("client.request.timeout.ms", 15_000),
-                AppConfig.getInt("client.ping.interval.ms", 30_000));
+                AppConfig.getInt("client.ping.interval.ms", 30_000),
+                AppConfig.getInt("client.max.pending", 64),
+                AppConfig.getInt("client.write.queue", 64));
     }
 
-    /** Gui request, tra ngay. Future: payload khi thanh cong; RemoteError, TimeoutException,
-     *  StaleSessionException hoac ConnectionLostException khi that bai. */
+    /** Gui request, tra ngay, khong chan luong goi. Future: payload khi thanh cong; RemoteError (ca
+     *  RATE_LIMITED khi qua maxPending request dang cho), TimeoutException, StaleSessionException,
+     *  ConnectionLostException hoac IllegalArgumentException (frame qua 1 MiB) khi that bai. */
     public CompletableFuture<JsonObject> request(String action, JsonObject payload) {
         CompletableFuture<JsonObject> future = new CompletableFuture<>();
-        if (closed.get()) {
-            future.completeExceptionally(new ConnectionLostException("Mất kết nối tới máy chủ.", null));
+        String requestId = UUID.randomUUID().toString();
+        byte[] body = Protocol.GSON.toJson(Protocol.request(requestId, action, payload)).getBytes(StandardCharsets.UTF_8);
+        if (body.length > Frames.MAX_BYTES) {
+            future.completeExceptionally(new IllegalArgumentException("Yêu cầu vượt quá 1 MiB."));
             return future;
         }
-        String requestId = UUID.randomUUID().toString();
-        pending.put(requestId, new Pending(future, epoch));
-        future.orTimeout(timeoutMillis, TimeUnit.MILLISECONDS).whenComplete((r, e) -> pending.remove(requestId));
-        String json = Protocol.GSON.toJson(Protocol.request(requestId, action, payload));
-        try {
-            writer.execute(() -> {
-                try {
-                    Frames.write(out, json);
-                    lastWriteNanos = System.nanoTime();
-                } catch (IOException e) {
-                    disconnect(e);
-                }
-            });
-        } catch (java.util.concurrent.RejectedExecutionException e) {
-            future.completeExceptionally(new ConnectionLostException("Mất kết nối tới máy chủ.", e));
+        boolean full;
+        synchronized (this) { // cung khoa voi newSession: request thuoc dung mot phien
+            if (closed.get()) {
+                future.completeExceptionally(new ConnectionLostException("Mất kết nối tới máy chủ.", null));
+                return future;
+            }
+            if (pending.size() >= maxPending) {
+                future.completeExceptionally(new RemoteError("RATE_LIMITED", "Quá nhiều yêu cầu đang chờ.", Map.of()));
+                return future;
+            }
+            Outgoing item = new Outgoing(body, future);
+            pending.put(requestId, new Pending(future, epoch));
+            full = !outbox.offer(item); // writer ket qua writeQueue frame: server khong doc
         }
+        if (full) {
+            // Chay nen: dong SSLSocket co the phai cho luong ghi dang ket, khong duoc chan luong goi (UI).
+            Thread.ofVirtual().start(() -> disconnect(new IOException("Hàng đợi gửi đầy, máy chủ không nhận dữ liệu.")));
+            return future; // that bai ConnectionLostException khi disconnect chay
+        }
+        future.orTimeout(timeoutMillis, TimeUnit.MILLISECONDS).whenComplete((r, e) -> pending.remove(requestId));
         return future;
     }
 
@@ -169,7 +196,8 @@ public final class ClientTransport implements AutoCloseable {
 
     /**
      * Ket thuc phien hien tai (logout, dang nhap tai khoan khac, SESSION.REVOKED): request dang cho
-     * that bai voi StaleSessionException, phan hoi tre bi bo, listener cu khong nhan event moi.
+     * that bai voi StaleSessionException, frame chua gui bi bo, phan hoi tre bi bo, listener cu khong
+     * nhan event moi.
      */
     public synchronized void newSession() {
         long current = ++epoch;
@@ -185,6 +213,25 @@ public final class ClientTransport implements AutoCloseable {
 
     public boolean isConnected() {
         return !closed.get();
+    }
+
+    private void writeLoop() {
+        try {
+            while (true) {
+                Outgoing item = outbox.take();
+                // newSession/timeout/close hoan tat future: hoac future da xong luc kiem (bo frame),
+                // hoac frame bat dau gui truoc do va thuoc phien cu (phan hoi bi bo qua).
+                if (item.future().isDone()) {
+                    continue;
+                }
+                Frames.write(out, item.body());
+                lastWriteNanos = System.nanoTime();
+            }
+        } catch (InterruptedException e) {
+            // Dang dong.
+        } catch (IOException e) {
+            disconnect(e);
+        }
     }
 
     private void readLoop(DataInputStream in) {
@@ -234,13 +281,12 @@ public final class ClientTransport implements AutoCloseable {
         if (!closed.compareAndSet(false, true)) {
             return;
         }
-        shutdown();
         ConnectionLostException lost = new ConnectionLostException("Mất kết nối tới máy chủ.", cause);
-        pending.values().forEach(p -> p.future().completeExceptionally(lost));
-        pending.clear();
+        failPending(lost);
         for (Consumer<Throwable> listener : disconnectListeners) {
             callbackExecutor.execute(() -> listener.accept(lost));
         }
+        shutdown();
     }
 
     @Override
@@ -248,15 +294,22 @@ public final class ClientTransport implements AutoCloseable {
         if (!closed.compareAndSet(false, true)) {
             return;
         }
+        failPending(new ConnectionLostException("Đã đóng kết nối.", null));
         shutdown();
-        ConnectionLostException closedByClient = new ConnectionLostException("Đã đóng kết nối.", null);
-        pending.values().forEach(p -> p.future().completeExceptionally(closedByClient));
-        pending.clear();
+    }
+
+    /** Hoan tat future truoc khi dong socket: dong SSLSocket co the cho luong ghi dang ket. */
+    private void failPending(ConnectionLostException cause) {
+        synchronized (this) { // request() kiem closed duoi khoa nay: khong con request moi lot vao sau
+            pending.values().forEach(p -> p.future().completeExceptionally(cause));
+            pending.clear();
+            outbox.clear();
+        }
     }
 
     private void shutdown() {
         pinger.shutdownNow();
-        writer.shutdownNow();
+        writer.interrupt();
         subscriptions.clear();
         try {
             socket.close();

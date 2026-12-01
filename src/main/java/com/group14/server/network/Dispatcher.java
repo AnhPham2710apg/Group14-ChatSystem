@@ -6,6 +6,7 @@ import com.group14.server.session.SessionRegistry;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.Lock;
 
 /** Dinh tuyen action toi handler, kiem phien/trang thai tai khoan truoc moi lenh can xac thuc. */
 public final class Dispatcher {
@@ -65,8 +66,9 @@ public final class Dispatcher {
         if (handler == null) {
             return Protocol.error(requestId, action, "UNKNOWN_ACTION", "Thao tác không được hỗ trợ.");
         }
-        // Multiple ordinary requests may run concurrently; AUTH excludes them for actor changes.
-        var lock = connection.dispatchLock(action.startsWith("AUTH."));
+        // Kiem phien va handler cung mot vung khoa: AUTH.* (khoa ghi) khong doi actor giua chung;
+        // request thuong (khoa doc) van chay dong thoi voi nhau.
+        Lock lock = connection.dispatchLock(action.startsWith("AUTH."));
         lock.lock();
         try {
             if (!PUBLIC_ACTIONS.contains(action)) {
@@ -79,8 +81,7 @@ public final class Dispatcher {
                     return Protocol.error(requestId, action, "SESSION_REVOKED", "Phiên đăng nhập đã kết thúc.");
                 }
             }
-            JsonObject result = handler.handle(connection, payload);
-            return Protocol.ok(requestId, action, result);
+            return Protocol.ok(requestId, action, handler.handle(connection, payload));
         } catch (ProtocolException e) {
             JsonObject result = Protocol.error(requestId, action, e.code(), e.getMessage());
             if (!e.fieldErrors().isEmpty()) {
