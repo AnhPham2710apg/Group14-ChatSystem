@@ -107,3 +107,11 @@ Quá trình trao đổi ghi nhận tôi dành thêm lượt để yêu cầu gi�
 
 - [ ] Đối chiếu giờ của các lượt đầu tháng và tên/phiên bản model nếu còn bản ghi gốc.
 - [x] Bổ sung tự đánh giá theo quá trình làm việc và sự xác nhận của Khoa ngày 20/11/2026.
+
+## Phiên V2 M1 (#006) — 01/12/2026
+
+- Mục đích: ưu tiên bảy issue đến hạn M1 (#104–#108, #120, #125), chuẩn bị draft theo các nhánh phụ thuộc chưa merge.
+- Công cụ: OpenAI Codex desktop; giờ từng lượt và model chưa xác minh. Prompt trích chọn: “Hãy tiến hành thực hiện và hoàn thành các task có deadline trong hôm nay”.
+- Phần Codex hỗ trợ: truy vấn GitHub, viết DAO/service/handler/UI Admin, G02 group transaction và E01 thiết kế/migration; biên dịch, chạy PG16 và TLS check trên các DB thử riêng. B01–B05 đạt 21 service checks + 6 network checks; G02 đạt 11 checks; E01 fresh/rerun và ràng buộc schema đạt. Chưa test UI native, CI online, E2EE runtime hoặc nghiệm thu nhóm.
+- Phần Khoa thực hiện/xác nhận: yêu cầu xử lý 7 task. Chưa ghi nhận Khoa tự test code hoặc tự duyệt thiết kế; chỉ bổ sung khi có xác nhận thực tế.
+- Minh chứng: [Admin B01–B05](../ai-evidence/member3_24127421/session-2026-12-01-m1-admin.md); G02 [#120](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/120), E01 [#125](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/125) có evidence riêng trên nhánh của từng task. Khi tích hợp, bổ sung liên kết tương đối vào index chung. Cần tự học phân trang keyset, giao dịch và kiểm quyền server, epoch/key envelope, kiểm thử rollback/TLS.

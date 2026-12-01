@@ -1,0 +1,21 @@
+import com.group14.server.dao.AdminDao;
+import com.group14.server.persistence.JdbcDatabase;
+import com.group14.server.services.admin.AdminService;
+import java.time.LocalDate;
+import java.util.*;
+import org.mindrot.jbcrypt.BCrypt;
+
+/** Use only a disposable database seeded with V1 and migrated using A02. */
+public final class AdminM1Check {
+ static int checks; static void check(boolean ok,String message){if(!ok)throw new AssertionError(message);checks++;}
+ static int id(JdbcDatabase db,String name)throws Exception{try(var c=db.openConnection();var s=c.prepareStatement("SELECT user_id FROM users WHERE username=?")){s.setString(1,name);try(var r=s.executeQuery()){r.next();return r.getInt(1);}}}
+ public static void main(String[] args)throws Exception {
+  var db=new JdbcDatabase(System.getenv("JDBC_CHECK_URL"),System.getenv("JDBC_CHECK_USER"),System.getenv("JDBC_CHECK_PASSWORD"));var s=new AdminService(db);int id=id(db,"admin"),anh=id(db,"anh.demo"),minh=id(db,"minh.demo"),khoa=id(db,"khoa.demo");var admin=new AdminService.Actor(id,1);var user=new AdminService.Actor(khoa,1);
+  try{s.users(user,null,null,null,null,20);throw new AssertionError("USER allowed");}catch(AdminService.Failure e){check(e.code().equals("FORBIDDEN"),"role guard");}
+  var first=s.users(admin,null,null,"NAME_ASC",null,2);check(first.hasMore()&&first.items().size()==2,"page");var second=s.users(admin,null,null,"NAME_ASC",first.nextCursor(),2);check(first.items().stream().noneMatch(x->second.items().stream().anyMatch(y->x.userId()==y.userId())),"no duplicate page rows");check(s.users(admin,"khoa", "ACTIVE",null,null,20).items().stream().anyMatch(x->x.userId()==khoa),"search");check(s.users(admin,"%",null,null,null,20).items().isEmpty(),"literal search");check(s.users(admin,null,"DELETED",null,null,20).items().size()==1,"deleted filter");
+  var newUser=s.create(admin,new AdminDao.Identity("m1.check","M1 Check","m1.check@example.test",null,null,"OTHER"),"M1-demo-password");check(newUser.role().equals("USER"),"create USER");var changed=s.update(admin,newUser.userId(),new AdminDao.Identity("m1.updated","M1 Updated","m1.updated@example.test",null,null,"OTHER"));check(changed.userId()==newUser.userId()&&changed.username().equals("m1.updated"),"stable ID");s.password(admin,newUser.userId(),"M1-new-password");try(var c=db.openConnection();var st=c.prepareStatement("SELECT password_hash,auth_version FROM users WHERE user_id=?")){st.setInt(1,newUser.userId());try(var r=st.executeQuery()){r.next();check(BCrypt.checkpw("M1-new-password",r.getString(1)),"password hashes");check(r.getLong(2)>1,"session version increment");}}
+  check(s.logins(admin,null,"DESC",null,20).items().stream().anyMatch(r->r.status().equals("FAILED")),"failed logins");check(s.logins(admin,anh,"ASC",null,20).items().stream().allMatch(r->Objects.equals(r.userId(),anh)),"logs selected by ID");check(s.friends(admin,minh,null,20).items().stream().anyMatch(r->r.status().equals("LOCKED")),"locked friends counted");var statistics=s.stats(admin,null,null,null,"DIRECT_DESC",null,20);check(statistics.items().stream().anyMatch(r->r.userId()==minh&&r.directFriends()>=2),"friend stats");
+  long expected=s.registrations(admin,LocalDate.of(2026,1,1),LocalDate.of(2027,1,1),null,"CREATED_ASC",null,100).items().size();var chart=s.monthly(admin,2026);check(chart.size()==12&&chart.stream().mapToLong(AdminDao.MonthCount::count).sum()==expected,"chart/list same year");check(s.registrations(admin,LocalDate.of(1990,1,1),LocalDate.of(1991,1,1),null,null,null,20).items().isEmpty(),"empty range");
+  check(s.state(admin,anh,"LOCKED").status().equals("LOCKED"),"lock OWNER");try(var c=db.openConnection();var st=c.prepareStatement("SELECT m.user_id FROM group_members m JOIN chat_groups g USING(group_id) WHERE g.group_name='Java demo' AND m.role='OWNER'")){try(var r=st.executeQuery()){r.next();check(r.getInt(1)==minh,"OWNER successor");}}check(s.state(admin,anh,"ACTIVE").status().equals("ACTIVE"),"unlock");check(s.state(admin,newUser.userId(),"DELETED").status().equals("DELETED"),"soft delete");check(s.logins(admin,anh,"DESC",null,20).items().size()>0,"history retained");System.out.println("PASS AdminM1Check: "+checks+" checks");
+ }
+}
