@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
@@ -68,6 +69,7 @@ public final class ConversationCheck {
             seedChecks();
             openDirectChecks();
             concurrencyChecks();
+            actorStateRaceChecks();
             visibilityAndPagingChecks();
         } finally {
             server.close();
@@ -143,6 +145,42 @@ public final class ConversationCheck {
             }
         } finally {
             pool.shutdownNow();
+        }
+    }
+
+    /**
+     * Actor qua guard khi con ACTIVE, roi bi khoa/xoa trong luc OPEN_DIRECT cho khoa hang users.
+     * Phai bi tu choi va khong de lai conversation (review #149).
+     */
+    private static void actorStateRaceChecks() throws Exception {
+        String[] changes = {"status='LOCKED'", "deleted_at=now()"};
+        for (String change : changes) {
+            int base = createUsers(2);
+            int actor = base;
+            int target = base + 1;
+            try (var t = login(actor); var c = database.openConnection()) {
+                c.setAutoCommit(false);
+                try (var s = c.prepareStatement("SELECT 1 FROM users WHERE user_id=? FOR UPDATE")) {
+                    s.setInt(1, actor);
+                    s.execute();
+                }
+                CompletableFuture<String> pending = CompletableFuture.supplyAsync(() -> {
+                    try {
+                        return openError(t, target);
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                });
+                Thread.sleep(500);
+                check(!pending.isDone(), "OPEN_DIRECT khong cho khoa hang actor (" + change + ")");
+                try (var s = c.prepareStatement("UPDATE users SET " + change + " WHERE user_id=?")) {
+                    s.setInt(1, actor);
+                    s.executeUpdate();
+                }
+                c.commit();
+                check("SESSION_REVOKED".equals(pending.get(10, TimeUnit.SECONDS)), "actor bi " + change + " van mo duoc DIRECT");
+            }
+            check(countDirect(actor, target) == 0, "actor bi " + change + " de lai conversation");
         }
     }
 
@@ -279,8 +317,8 @@ public final class ConversationCheck {
     /** Tao n user test, tra ID dau tien (ID lien tiep trong mot INSERT). */
     private static int createUsers(int n) throws SQLException {
         try (var c = database.openConnection(); var s = c.prepareStatement(
-                "INSERT INTO users(username,password_hash,full_name,email) SELECT 'c01.'||g,'x','C01 '||g,'c01.'||g||'@example.test' "
-                        + "FROM generate_series(1,?) g RETURNING user_id")) {
+                "INSERT INTO users(username,password_hash,full_name,email) SELECT 'c01.'||t||'.'||g,'x','C01 '||g,'c01.'||t||'.'||g||'@example.test' "
+                        + "FROM generate_series(1,?) g, (SELECT md5(random()::text) t) r RETURNING user_id")) {
             s.setInt(1, n);
             List<Integer> ids = new ArrayList<>();
             try (var r = s.executeQuery()) {

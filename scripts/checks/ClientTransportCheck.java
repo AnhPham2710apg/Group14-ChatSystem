@@ -251,6 +251,33 @@ public class ClientTransportCheck {
         slowB.close();
         fxThread.shutdown();
 
+        // Peer dong ngay luc khoi tao (EOF tuc thi): reader goi shutdown() trong khi constructor chua xong.
+        // Truoc ban sua: writer con null (NPE o luong doc) hoac pinger da shutdown (RejectedExecutionException).
+        AtomicInteger uncaught = new AtomicInteger();
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> uncaught.incrementAndGet());
+        int ctorFailures = 0;
+        for (int i = 0; i < 2000; i++) {
+            Socket eof = new Socket() {
+                @Override
+                public java.io.InputStream getInputStream() {
+                    return java.io.InputStream.nullInputStream();
+                }
+
+                @Override
+                public java.io.OutputStream getOutputStream() {
+                    return java.io.OutputStream.nullOutputStream();
+                }
+            };
+            try {
+                new ClientTransport(eof, Runnable::run, 10_000, 60_000, 64, 64).close();
+            } catch (Exception e) {
+                ctorFailures++;
+            }
+        }
+        Thread.sleep(500); // cho cac luong doc ao ket thuc
+        check(ctorFailures == 0 && uncaught.get() == 0,
+                "EOF ngay luc khoi tao: " + ctorFailures + " loi constructor, " + uncaught.get() + " loi luong nen");
+
         System.out.println("PASS ClientTransportCheck: " + checks + " checks");
     }
 
