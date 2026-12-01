@@ -76,6 +76,7 @@ public final class MessageCheck {
             validationChecks();
             commitFailureChecks();
             blockRaceCheck();
+            firstMessageVisibilityChecks();
         } finally {
             server.close();
         }
@@ -269,6 +270,46 @@ public final class MessageCheck {
     }
 
     // ---- helper ----
+
+    /** Review #149 diem 2: B chua thay DIRECT do A mo; tin dau luu xong thi B thay va nhan event. */
+    private static void firstMessageVisibilityChecks() throws Exception {
+        int a = newUser();
+        int b = newUser();
+        try (var ta = login(a); var tb = login(b)) {
+            var inbox = events(tb);
+            String id = open(ta, b);
+            check(!conversationIds(tb).contains(id), "B thay DIRECT trong do A mo");
+            check("NOT_FOUND".equals(error(tb, "MESSAGES.SEND", body(id, UUID.randomUUID(), "x"))),
+                    "B gui vao hoi thoai chua thay");
+            String first = send(ta, id, UUID.randomUUID(), "Tin dau").getAsJsonObject("message").get("messageId").getAsString();
+            await(inbox, first);
+            check(conversationIds(tb).contains(id), "tin dau luu xong ma B van chua thay hoi thoai");
+            check(!send(tb, id, UUID.randomUUID(), "Tra loi").get("duplicate").getAsBoolean(), "B tra loi duoc sau tin dau");
+        }
+        // Tin dau bi tu choi (B chan A): rollback, B van chua la participant.
+        int c = newUser();
+        int d = newUser();
+        try (var tc = login(c); var td = login(d)) {
+            String id = open(tc, d);
+            exec("INSERT INTO user_blocks(blocker_id,blocked_id) VALUES (" + d + "," + c + ")");
+            check("FORBIDDEN".equals(error(tc, "MESSAGES.SEND", body(id, UUID.randomUUID(), "x"))), "gui khi bi chan");
+            check(!conversationIds(td).contains(id), "tin bi tu choi van lam B thay hoi thoai");
+        }
+    }
+
+    private static Set<String> conversationIds(ClientTransport t) throws Exception {
+        JsonObject p = new JsonObject();
+        p.addProperty("pageSize", 100);
+        Set<String> ids = new HashSet<>();
+        t.request("CONVERSATIONS.LIST", p).get(10, TimeUnit.SECONDS).getAsJsonArray("items")
+                .forEach(e -> ids.add(e.getAsJsonObject().get("conversationId").getAsString()));
+        return ids;
+    }
+
+    private static int newUser() throws SQLException {
+        return (int) count("INSERT INTO users(username,password_hash,full_name,email) SELECT 'c02.'||t,'x','C02','c02.'||t||'@example.test' "
+                + "FROM (SELECT md5(random()::text) t) r RETURNING user_id");
+    }
 
     private static ClientTransport connect() throws Exception {
         return new ClientTransport(TLSUtil.connect(clientTls, "localhost", port, 3000), Runnable::run, 10_000, 60_000, 64, 64);
