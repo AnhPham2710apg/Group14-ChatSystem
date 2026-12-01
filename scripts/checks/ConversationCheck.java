@@ -70,6 +70,7 @@ public final class ConversationCheck {
             openDirectChecks();
             concurrencyChecks();
             actorStateRaceChecks();
+            directVisibilityChecks();
             visibilityAndPagingChecks();
         } finally {
             server.close();
@@ -97,8 +98,9 @@ public final class ConversationCheck {
     private static void openDirectChecks() throws Exception {
         try (var dung = login(5); var other = login(8); var anh = login(2)) {
             String id = open(dung, 8);
+            check(participants(Long.parseLong(id)).equals(List.of(5)), "DIRECT moi chi co nguoi mo la participant");
             check(id.equals(open(dung, 8)) && id.equals(open(other, 5)), "mo lai hoac mo tu phia kia phai ra cung ID");
-            check(participants(Long.parseLong(id)).equals(List.of(5, 8)), "DIRECT moi co dung hai participant");
+            check(participants(Long.parseLong(id)).equals(List.of(5, 8)), "phia kia tu mo thi thanh participant");
             check(countDirect(5, 8) == 1, "chi mot conversation cho cap 5-8");
             check("FORBIDDEN".equals(openError(anh, 4)), "anh chan khoa: khong mo duoc");
             check("FORBIDDEN".equals(openError(login(4), 2)), "bi chan cung khong mo duoc phia kia");
@@ -181,6 +183,38 @@ public final class ConversationCheck {
                 check("SESSION_REVOKED".equals(pending.get(10, TimeUnit.SECONDS)), "actor bi " + change + " van mo duoc DIRECT");
             }
             check(countDirect(actor, target) == 0, "actor bi " + change + " de lai conversation");
+        }
+    }
+
+    /**
+     * Review #149 diem 2: A mo DIRECT chua co tin thi B chua thay; B tu mo thi thay.
+     * Tin dau va an/xoa het tin kiem o MessageCheck/MessageHistoryCheck (can MESSAGES.SEND).
+     */
+    private static void directVisibilityChecks() throws Exception {
+        int a = createUsers(2);
+        int b = a + 1;
+        try (var ta = login(a); var tb = login(b)) {
+            String id = open(ta, b);
+            check(ids(list(ta, null, null).getAsJsonArray("items")).contains(id), "A khong thay hoi thoai minh mo");
+            check(!ids(list(tb, null, null).getAsJsonArray("items")).contains(id), "B thay DIRECT trong do A mo");
+            check(id.equals(open(tb, a)), "B mo lai phai ra cung ID");
+            JsonObject row = find(list(tb, null, null).getAsJsonArray("items"), id);
+            check(row.get("lastMessage").isJsonNull(), "B tu mo: thay hoi thoai chua co tin: " + row);
+        }
+        // Da co DIRECT (chi A la participant) roi B chan A: B mo bi tu choi va van khong thay.
+        int c = createUsers(2);
+        int d = c + 1;
+        try (var tc = login(c); var td = login(d)) {
+            String id = open(tc, d);
+            try (var conn = database.openConnection(); var s = conn.prepareStatement(
+                    "INSERT INTO user_blocks(blocker_id,blocked_id) VALUES (?,?)")) {
+                s.setInt(1, d);
+                s.setInt(2, c);
+                s.executeUpdate();
+            }
+            check("FORBIDDEN".equals(openError(td, c)), "co block van mo duoc DIRECT cu");
+            check(participants(Long.parseLong(id)).equals(List.of(c)), "mo bi chan van them participant");
+            check(!ids(list(td, null, null).getAsJsonArray("items")).contains(id), "B bi tu choi van thay hoi thoai");
         }
     }
 
@@ -330,12 +364,17 @@ public final class ConversationCheck {
         }
     }
 
+    /** Gia lap MESSAGES.SEND (C02): ca hai phia la participant, roi them tin. */
     private static long insertMessage(long conversation, int sender, String text) throws SQLException {
         try (var c = database.openConnection(); var s = c.prepareStatement(
-                "INSERT INTO messages(conversation_id,sender_id,content) VALUES (?,?,?) RETURNING message_id")) {
+                "WITH p AS (INSERT INTO conversation_participants(conversation_id,user_id,history_visible_from_message_id) "
+                        + "SELECT conversation_id, unnest(ARRAY[user_low_id,user_high_id]), 1 FROM conversations "
+                        + "WHERE conversation_id=? ON CONFLICT DO NOTHING) "
+                        + "INSERT INTO messages(conversation_id,sender_id,content) VALUES (?,?,?) RETURNING message_id")) {
             s.setLong(1, conversation);
-            s.setInt(2, sender);
-            s.setString(3, text);
+            s.setLong(2, conversation);
+            s.setInt(3, sender);
+            s.setString(4, text);
             try (var r = s.executeQuery()) {
                 r.next();
                 return r.getLong(1);
