@@ -13,9 +13,10 @@ Bổ sung DTO cho hai action trong contract #139 mục 6. Actor luôn lấy từ
   | `VALIDATION_ERROR` | Tự nhắn cho chính mình, hoặc `targetUserId` sai kiểu |
   | `NOT_FOUND` | Người nhận không tồn tại, bị khóa hoặc đã xóa. Ba trường hợp dùng chung một thông báo |
   | `FORBIDDEN` | Một trong hai phía đã chặn phía kia |
+  | `SESSION_REVOKED` | Tài khoản người mở bị khóa hoặc xóa trong lúc chờ khóa (sau bước kiểm session của dispatcher) |
 
 - Transaction:
-  1. Khóa hai dòng `users` theo ID tăng dần (`FOR SHARE`), sau đó kiểm trạng thái và block. `FOR SHARE` vẫn cho hai lần mở cùng cặp chạy song song, nhưng phải chờ `block_user` (khóa `FOR UPDATE`) commit xong.
+  1. Khóa hai dòng `users` theo ID tăng dần (`FOR SHARE`), sau đó kiểm trạng thái của cả người mở lẫn người nhận, rồi kiểm block. `FOR SHARE` vẫn cho hai lần mở cùng cặp chạy song song, nhưng phải chờ `block_user` (khóa `FOR UPDATE`) commit xong.
   2. Chạy `INSERT ... ON CONFLICT (user_low_id, user_high_id) DO NOTHING`. Nếu bản ghi đã có thì đọc lại bản ghi phía kia đã commit.
   3. Thêm 2 participant trong cùng transaction với `history_visible_from_message_id=1`, `history_visible_through_message_id=NULL`, nghĩa là thấy toàn bộ lịch sử DIRECT.
 
@@ -49,4 +50,5 @@ Bổ sung DTO cho hai action trong contract #139 mục 6. Actor luôn lấy từ
 - Mở lại DIRECT ở cả hai chiều.
 - Block, khóa, xóa, validation.
 - 16 luồng mở cùng một cặp theo hai chiều, lặp 6 cặp.
+- Người mở bị khóa hoặc xóa trong lúc chờ khóa hàng `users`: bị từ chối, không để lại hội thoại.
 - Tin đã ẩn, số tin chưa đọc, thứ tự, phân trang.
