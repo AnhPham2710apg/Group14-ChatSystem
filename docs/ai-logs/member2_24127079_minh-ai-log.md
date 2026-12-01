@@ -323,6 +323,61 @@
 
 ---
 
+### Phiên làm việc #015: Review #139/#142, F03 TLS (#89), F04 server (#90), F05 client transport (#91)
+- **Thời gian truy cập:** 2026-11-29 23:47 đến 2026-11-30 00:33 (giờ Việt Nam). Giờ của từng prompt lấy từ transcript. Giờ kết thúc lấy từ `Get-Date` lúc ghi log.
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5, chạy CLI trong Orca trên Windows, có dùng `gh` CLI. Phiên này không giao việc cho worker Codex: Minh yêu cầu "không cần giao codex".
+- **Mục đích sử dụng:**
+  - Tổng hợp task V2 được giao và việc đã làm ở V1.
+  - Kiểm tra blocked-by của các task V2.
+  - Review PR #139 (contract) và #142 (xác thực) của Anh.
+  - Làm lần lượt F03 #89, F04 #90, F05 #91, mỗi task một PR.
+- **Câu prompt đã dùng:** 5 prompt và câu trả lời Minh chọn, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-29-30-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Tổng hợp 14 task V2 của Minh theo mốc và phụ thuộc. So blocked-by của toàn bộ V2 với dòng "Sau ..." trong từng issue. 14 task của Minh đã đủ nên không sửa gì.
+  - Bản review [#139](../ai-evidence/member2_24127079/review-pr139-2026-11-30.md) có 5 điểm: thiếu `AUTH.RESUME` cho reconnect, ping, `MESSAGE.CREATED` tới người gửi, giới hạn danh sách ID, adapter `java.time`.
+  - Bản review [#142](../ai-evidence/member2_24127079/review-pr142-2026-11-30.md): cách ghép bind/revoke, câu hỏi về `INVALID_CREDENTIALS` so với `ACCOUNT_UNAVAILABLE`, hàm `isActive`.
+  - Hai bản review đăng dạng comment dưới tên Minh, sau khi Minh đồng ý.
+  - F03 (PR #143):
+    - `TLSUtil` tách keystore server và truststore client, bỏ TrustManager tin mọi chứng chỉ, bật kiểm hostname, báo lỗi cấu hình rõ ràng.
+    - Tạo chứng chỉ dev mới có SAN `localhost`/`127.0.0.1`, kèm `scripts/gen-dev-certs.ps1`. Bỏ keystore khỏi `src/main/resources`.
+    - `scripts/checks/TlsCheck.java`.
+  - F04 (PR #144):
+    - `common.protocol.Frames`, `Protocol` (Gson có adapter `java.time`).
+    - `server.network.ChatServer`, `ClientConnection`, `Dispatcher`, `ProtocolException`.
+    - `server.session.SessionRegistry`.
+    - `ServerMain` mới, thêm các key cấu hình giới hạn, `lib/gson-2.10.1.jar`.
+    - `scripts/checks/ServerNetworkCheck.java`.
+  - F05 (PR #145):
+    - `user.transport.ClientTransport`: request trả `CompletableFuture`, luồng đọc nền ghép phản hồi theo requestId, timeout, `subscribe`/hủy đăng ký, `newSession()`, báo mất kết nối, ping.
+    - `scripts/checks/ClientTransportCheck.java`.
+  - Mô tả PR #143–#145, mục #015 này và file lịch sử prompt.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh quyết định thứ tự làm việc, việc tự làm không giao Codex, việc đăng review, push và mở PR cho từng task. Minh chọn các câu trả lời trong hộp câu hỏi.
+  - Minh tự đọc hai bản review trước khi cho đăng.
+  - Minh tự bật Docker Desktop để chạy Maven.
+  - Minh tự mở xem diff và nội dung PR #143, #144, #145 trên GitHub.
+  - Minh tự chạy lại ít nhất một lệnh kiểm tra (check trong `scripts/checks/` hoặc Maven).
+  - Đã kiểm chứng tự động (Claude chạy):
+    - `mvn --batch-mode --no-transfer-progress clean verify` trên Docker `maven:3.9-eclipse-temurin-21`: BUILD SUCCESS, chạy ở nhánh F04 và nhánh F05.
+    - Linux JDK 21.0.12: `TlsCheck` PASS 11, `ServerNetworkCheck` PASS 45, `ClientTransportCheck` PASS 418.
+    - Windows JDK 21.0.13: `scripts/javafx.ps1 -CompileOnly` đạt. `ServerNetworkCheck` chạy 4 lần, `ClientTransportCheck` chạy 3 lần, đều PASS.
+    - Đột biến (cố ý sửa sai code để xem check có fail không): 1 ở F03, 4 ở F04, 4 ở F05, đều làm check fail.
+    - `ServerMain` thật trả `SYSTEM.PING` qua TLSv1.3.
+    - CI của PR #143: 2/2 pass.
+  - Sự cố trong phiên: khi dọn một lần chạy check bị treo, Claude chạy `taskkill /F /IM java.exe`. Lệnh này có thể đã tắt cả tiến trình Java khác trên máy. Đã báo Minh. Sau đó Claude sửa check để tự thoát (`System.exit`) khi fail, để không bị treo nữa.
+  - Chưa kiểm chứng:
+    - Chưa nối DB: `AccountCheck` của `ServerMain` đang mặc định từ chối, sẽ nối ở #94.
+    - Chưa ghép transport với giao diện JavaFX: phần này làm ở C07.
+    - Chưa thử trên hai máy khác nhau với chứng chỉ có SAN là IP LAN.
+- **Kiến thức và kỹ năng Minh tự xác nhận** (Minh chọn từ danh sách AI gợi ý ngày 30/11/2026, xác nhận giải thích lại được khi vấn đáp):
+  - `SSLSocket` thô không tự kiểm tên máy chủ. Phải bật `setEndpointIdentificationAlgorithm("HTTPS")`. Chứng chỉ cần SAN `localhost`/`127.0.0.1`. Keystore chứa khóa riêng chỉ để ở server, client chỉ có truststore.
+  - TCP là luồng byte nên phải tự đóng khung từng thông điệp: 4 byte độ dài rồi đến JSON. Kiểm độ dài trước khi cấp bộ đệm. Framing hỏng thì đóng kết nối.
+  - Dùng executor có giới hạn và giới hạn số request đang xử lý trên mỗi kết nối. Mọi phản hồi đi qua một luồng ghi duy nhất có hàng đợi, để không ghi chồng lên socket.
+  - `request()` trả `CompletableFuture`, ghép phản hồi theo requestId. Đổi phiên thì tăng epoch, nên phản hồi trễ và listener cũ không cập nhật UI. Cập nhật UI qua `Platform.runLater`.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-29-30-prompts.md), [review #139](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/139#pullrequestreview-6103868069), [review #142](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/142#pullrequestreview-6103868174), PR #143, #144, #145.
+
+---
+
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
 1. **Kiến thức kỹ thuật mới đã lĩnh hội được:**
    - Cách FXML gắn với controller.
