@@ -1,6 +1,6 @@
 # Nhật ký sử dụng AI của Phạm Nhựt Anh
 
-**MSSV:** 24127014. **Tuyên bố B:** Có sử dụng AI. **Cập nhật:** 27/11/2026.
+**MSSV:** 24127014. **Tuyên bố B:** Có sử dụng AI. **Cập nhật:** 29/11/2026.
 
 ## Cách đọc và đính chính
 
@@ -24,6 +24,8 @@ Hai chuyên đề #001/#002 dùng Codex/ChatGPT theo xác nhận trực tiếp c
 | #010 | 17/11/2026 theo phiên hiện tại; thiếu giờ từng tin | OpenAI Codex trong Codex Desktop; không suy model cho toàn bộ các lượt | Đồng bộ gallery A và nội dung báo cáo | [session-2026-11-17-prompts.md](../ai-evidence/member1_24127014/session-2026-11-17-prompts.md) |
 | #011 | 17/11/2026 theo phiên hiện tại; không có giờ/phút tin nhắn | OpenAI Codex, Codex Desktop; model hiện tại gpt-6.1-sol theo ngữ cảnh runtime | Tổ chức phiên, evidence và bàn giao | [session-2026-11-17-prompts.md](../ai-evidence/member1_24127014/session-2026-11-17-prompts.md) |
 | #012 | 27/11/2026 theo hội thoại hiện tại; không gán giờ từng prompt | OpenAI Codex, Codex Desktop, gpt-6.1-sol theo runtime | Rà repo, lập kế hoạch V2, tạo 52 task/Project và triển khai contract #87 và JDBC #88 | [session-2026-11-27-v2.md](../ai-evidence/member1_24127014/session-2026-11-27-v2.md) |
+| #013 | 29/11/2026 theo hội thoại, không có giờ từng prompt | OpenAI Codex, Codex Desktop, gpt-6.1-sol theo runtime | RegistrationService/UserDao, BCrypt, validation và kiểm đồng thời #93 | [session-2026-11-29-registration.md](../ai-evidence/member1_24127014/session-2026-11-29-registration.md) |
+| #014 | 29/11/2026 theo hội thoại, không có giờ từng prompt | OpenAI Codex, Codex Desktop, gpt-6.1-sol theo runtime | AuthenticationService/LoginDao, audit và kiểm đồng thời cho #94 | [session-2026-11-29-authentication.md](../ai-evidence/member1_24127014/session-2026-11-29-authentication.md) |
 
 ## Chi tiết từng phiên
 
