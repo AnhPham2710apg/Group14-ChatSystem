@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$PostgresBin,
-    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'Conversation')][string]$Check = 'JdbcFoundation',
+    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'Conversation', 'Message')][string]$Check = 'JdbcFoundation',
     [string]$BCryptJar
 )
 $ErrorActionPreference = 'Stop'
@@ -20,7 +20,7 @@ if ($Check -ne 'JdbcFoundation') {
     if (-not (Test-Path -LiteralPath $BCryptJar)) { throw 'Run Maven first or supply -BCryptJar for jbcrypt 0.4.' }
     $classPath += [IO.Path]::PathSeparator + $BCryptJar
 }
-if ($Check -eq 'Conversation') { $classPath += [IO.Path]::PathSeparator + (Join-Path $projectDir 'lib/gson-2.10.1.jar') }
+if ($Check -in 'Conversation', 'Message') { $classPath += [IO.Path]::PathSeparator + (Join-Path $projectDir 'lib/gson-2.10.1.jar') }
 $work = Join-Path $projectDir ('target/jdbc-check-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work -Force | Out-Null
 $data = Join-Path $work 'data'
@@ -57,6 +57,11 @@ try {
         & $psql @connection -f (Join-Path $projectDir $file)
         if ($LASTEXITCODE -ne 0) { throw "Schema/seed failed: $file" }
     }
+    if ($Check -eq 'Message') {
+        # C02 can cot client_message_id cua migration 002 (format runner F06).
+        & $psql @connection -f (Join-Path $projectDir 'script/v2-migrations/002_message_client_id.sql')
+        if ($LASTEXITCODE -ne 0) { throw 'Migration 002 failed.' }
+    }
     $classes = Join-Path $work 'classes'
     New-Item -ItemType Directory -Path $classes | Out-Null
     $sources = @(
@@ -83,12 +88,12 @@ try {
             (Join-Path $PSScriptRoot 'checks/AuthenticationCheck.java')
         )
     }
-    if ($Check -eq 'Conversation') {
+    if ($Check -in 'Conversation', 'Message') {
         # C01 chay qua ChatServer TLS that: can protocol, security, network, session va client transport.
         $main = Join-Path $projectDir 'src/main/java/com/group14'
         $sources = @(Get-ChildItem -Recurse -Filter *.java -Path (Join-Path $main 'common/config'), (Join-Path $main 'common/protocol'),
             (Join-Path $main 'common/security'), (Join-Path $main 'server'), (Join-Path $main 'user/transport') | ForEach-Object FullName)
-        $sources += @((Join-Path $PSScriptRoot 'checks/JdbcFoundationCheck.java'), (Join-Path $PSScriptRoot 'checks/ConversationCheck.java'))
+        $sources += @((Join-Path $PSScriptRoot 'checks/JdbcFoundationCheck.java'), (Join-Path $PSScriptRoot "checks/${Check}Check.java"))
     }
     & $compiler --release 21 -encoding UTF-8 -cp $classPath -d $classes @sources
     if ($LASTEXITCODE -ne 0) { throw 'JDBC source/check compilation failed.' }
@@ -97,12 +102,12 @@ try {
     $env:JDBC_CHECK_PASSWORD = $password
     & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) JdbcFoundationCheck
     if ($LASTEXITCODE -ne 0) { throw 'JDBC integration check failed.' }
-    if ($Check -eq 'Conversation') {
+    if ($Check -in 'Conversation', 'Message') {
         Push-Location $projectDir
-        try { & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) ConversationCheck } finally { Pop-Location }
-        if ($LASTEXITCODE -ne 0) { throw 'Conversation integration check failed.' }
+        try { & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) "${Check}Check" } finally { Pop-Location }
+        if ($LASTEXITCODE -ne 0) { throw "$Check integration check failed." }
     }
-    if ($Check -ne 'JdbcFoundation' -and $Check -ne 'Conversation') {
+    if ($Check -notin 'JdbcFoundation', 'Conversation', 'Message') {
         & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) RegistrationCheck
         if ($LASTEXITCODE -ne 0) { throw 'Registration integration check failed.' }
     }
