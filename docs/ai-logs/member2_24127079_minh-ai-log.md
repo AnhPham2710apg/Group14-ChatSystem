@@ -487,6 +487,68 @@
 
 ---
 
+### Phiên làm việc #018: C02, sửa F05 (#145) và C01 (#149) theo review, merge F03/F04, C04–C06 phần server
+- **Thời gian truy cập:** 2026-12-01 09:58 đến 2026-12-01 12:00 (giờ Việt Nam). Giờ của từng prompt lấy từ transcript. Giờ kết thúc lấy từ `Get-Date` lúc ghi log.
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5, chạy CLI trong Orca trên Windows, có dùng `gh` CLI, Docker (`postgres:16`, `maven:3.9-eclipse-temurin-21`). Phiên này không giao việc cho worker Codex.
+- **Mục đích sử dụng:**
+  - Push log #016/#017 và mở PR #150.
+  - Làm phần server C02, C04, C05, C06 và mở PR.
+  - Sửa F05 (#145) và C01 (#149) theo review của Anh.
+  - Merge các PR đã được approve.
+  - Theo dõi tiến độ của Minh và của nhóm.
+  - Chốt đề xuất 3 quy tắc C01/C02 và ghi log.
+- **Câu prompt đã dùng:** 13 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-01-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - C02 (#112, PR #153, commit `d4f44ed`):
+    - Migration `script/v2-migrations/002_message_client_id.sql` (cột `client_message_id`, unique `(sender_id, client_message_id)`).
+    - `MessageDao`, `SendMessageService`, `MessageHandlers`: `MESSAGES.SEND` và event `MESSAGE.CREATED` sau commit.
+    - `MessageCheck` (47 check), `docs/v2/messages.md`, `verify-jdbc.ps1 -Check Message`.
+  - F05 (#145, commit `606c400`):
+    - Constructor `ClientTransport` tạo `writer` (chưa chạy) và hẹn lịch `pinger` trước khi chạy vòng đọc/ghi.
+    - Regression 2000 lần EOF ngay lúc khởi tạo trong `ClientTransportCheck` (443 check).
+  - C04 (#114, PR #157, commit `2500efb`): `MESSAGES.LIST` (`beforeMessageId`/`afterMessageId`), `ACK_DELIVERED`/`ACK_READ` chỉ tăng, event `MESSAGE.DELIVERY_CHANGED`, `MessageHistoryService`, `MessageHistoryCheck`.
+  - C05 (#115, PR #158, commit `2017c30`): `MESSAGES.HIDE` (tất cả hoặc không), `MESSAGES.CLEAR` (mốc chỉ tăng, trong ranh giới lịch sử).
+  - C06 (#116, PR #159, commit `b0afd81`): `MESSAGES.SEARCH` qua `search_messages`, `MESSAGES.AROUND`.
+  - C01 (#149, commit `dbc9398`):
+    - `openDirect` kiểm lại người mở sau khi khóa cặp user, trả `SESSION_REVOKED`.
+    - Regression `actorStateRaceChecks` (`ConversationCheck` 55 check).
+    - Ghép F05 `606c400` vào C01, rồi ghép xuống chuỗi C02 → C04 → C05 → C06.
+  - Thao tác GitHub dưới tên Minh, theo yêu cầu từng lượt:
+    - Push các nhánh, mở PR #150, #153, #157, #158, #159.
+    - Merge vào `dev`: #143, #146, #144 (đổi base sang `dev` trước), #148. Đổi base #145, #150 sang `dev`.
+    - Đóng issue #89, #90.
+    - Comment #145, #149 và comment đề xuất quy tắc cho nhóm trên #149.
+    - Nội dung các mô tả và comment: [bản sao](../ai-evidence/member2_24127079/prs-comments-2026-12-01.md).
+  - Báo cáo tiến độ của Minh và nhóm. Danh sách việc còn lại theo phụ thuộc issue.
+  - Mục #018 này, file lịch sử prompt, dòng README mục 4.2. Câu hỏi trắc nghiệm để Minh chọn quy tắc, phần tự làm và kiến thức.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh quyết định thứ tự việc, cho phép push, mở PR, merge PR đã approve, đóng issue và comment.
+  - Minh chọn đề xuất cho nhóm: có block thì từ chối `OPEN_DIRECT` kể cả DIRECT cũ; người bị chặn nhận `FORBIDDEN`.
+  - Theo Minh trả lời ngày 2026-12-01:
+    - Minh đọc code C02–C06 (`SendMessageService`, `MessageHistoryService`, `MessageDao`, `MessageHandlers`).
+    - Minh đọc review của Anh ở #145 và #149 trước khi cho sửa.
+    - Minh đọc mô tả các PR #153, #157–#159 trước khi cho push.
+    - Minh tự chạy lại check.
+  - Đã kiểm chứng tự động (Claude chạy, Windows JDK 21.0.13, PostgreSQL 16 Docker):
+    - Trên đầu chuỗi C06 sau khi ghép bản sửa C01: `ConversationCheck` 55, `MessageCheck` 47, `MessageHistoryCheck` 87, `ClientTransportCheck` 443, `ServerNetworkCheck` 53, `TlsCheck` 11 đều PASS.
+    - `mvn --batch-mode --no-transfer-progress clean verify` trên Docker `maven:3.9-eclipse-temurin-21`: exit 0 (C02, F05, C06).
+    - Migration 002 chạy lần hai thì bỏ qua.
+    - Đột biến (cố ý sửa sai code để xem check có fail không):
+      - C02: 9/10 làm check fail. Đột biến còn sống là phát event cho mọi participant; với DIRECT cho cùng kết quả.
+      - C04 10/10, C05 8/8, C06 8/8, C01 2/2.
+      - F05: code cũ làm regression EOF fail (161 lỗi constructor, 74 lỗi luồng nền).
+  - Chưa kiểm chứng:
+    - `verify-jdbc.ps1 -Check Message`/`MessageHistory` mới kiểm cú pháp, vì máy không có PostgreSQL 16 bản Windows.
+    - Chưa nối `ServerMain`, chưa có UI, chưa test tay 2 client (chờ #147).
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-01 qua câu hỏi của Claude Code)
+  - Unique `(sender_id, client_message_id)` cộng `ON CONFLICT`: gửi lại sau khi mất phản hồi không nhân bản tin.
+  - Phát `MESSAGE.CREATED` sau commit. Lỗi commit thì không báo gửi thành công.
+  - ACK chỉ tăng nhờ `GREATEST` trên dòng đã khóa `FOR UPDATE`. ACK song song không làm giảm con trỏ.
+  - Kiểm session trước transaction chưa đủ. Phải kiểm lại trạng thái sau khi khóa (lỗi ở #149 và #145).
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-01-prompts.md), [mô tả PR và comment](../ai-evidence/member2_24127079/prs-comments-2026-12-01.md), PR [#153](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/153), [#157](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/157), [#158](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/158), [#159](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/159), [comment #145](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/145#issuecomment-7300558651), [comment #149](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/149#issuecomment-7301236925), [đề xuất quy tắc](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/149#issuecomment-7301269709).
+
+---
+
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
 1. **Kiến thức kỹ thuật mới đã lĩnh hội được:**
    - Cách FXML gắn với controller.
