@@ -56,7 +56,8 @@ public final class M2NetworkCheck {
                  var adminClient = login(trust, server.port(), admin)) {
                 exerciseGroups(database, ownerClient, moderatorClient, memberClient, outsiderClient, adminClient,
                         owner, moderator, member, outsider);
-                exerciseActivityAndSpam(ownerClient, targetClient, adminClient, owner, reporterTarget);
+                exerciseActivityAndSpam(ownerClient, targetClient, adminClient, owner, reporterTarget,
+                        trust, server.port());
             }
         }
         System.out.println("PASS M2NetworkCheck: " + checks + " checks");
@@ -163,6 +164,17 @@ public final class M2NetworkCheck {
             check(hasRole(call(memberClient, "GROUPS.GET", "groupId", groupId), moderator.id(), "OWNER"),
                     "remaining members see committed successor");
 
+            var explicit = call(moderatorClient, "GROUPS.CREATE", "name", "M2 Explicit successor",
+                    "memberUserIds", List.of(owner.id(), member.id()));
+            int explicitId = explicit.getAsJsonObject("group").get("groupId").getAsInt();
+            call(moderatorClient, "GROUPS.SET_ROLE", "groupId", explicitId,
+                    "targetUserId", owner.id(), "role", "ADMIN");
+            var explicitDeparture = call(moderatorClient, "GROUPS.LEAVE", "groupId", explicitId,
+                    "successorUserId", member.id());
+            check(explicitDeparture.get("ownerId").getAsInt() == member.id()
+                    && hasRole(call(adminClient, "ADMIN.GROUPS.GET", "groupId", explicitId), member.id(), "OWNER"),
+                    "an eligible explicit successor takes priority over a group admin");
+
             var closing = call(moderatorClient, "GROUPS.CREATE", "name", "M2 Closing",
                     "memberUserIds", List.of(outsider.id()));
             int closingId = closing.getAsJsonObject("group").get("groupId").getAsInt();
@@ -177,10 +189,14 @@ public final class M2NetworkCheck {
     }
 
     private static void exerciseActivityAndSpam(ClientTransport ownerClient, ClientTransport targetClient,
-            ClientTransport adminClient, User owner, User target) throws Exception {
+            ClientTransport adminClient, User owner, User target, SSLContext trust, int port) throws Exception {
         String launch = UUID.randomUUID().toString();
         check(call(ownerClient, "APP.OPEN", "launchId", launch).get("recorded").getAsBoolean(), "record launch");
         call(ownerClient, "APP.OPEN", "launchId", launch);
+        try (var reconnected = login(trust, port, owner)) {
+            check(call(reconnected, "APP.OPEN", "launchId", launch).get("recorded").getAsBoolean(),
+                    "same launch can be retried on a different authenticated connection");
+        }
         reject(ownerClient, "VALIDATION_ERROR", "APP.OPEN", "launchId", "bad-id");
         reject(ownerClient, "FORBIDDEN", "ADMIN.ACTIVITY.LIST",
                 "from", OffsetDateTime.now().minusDays(1).toString(), "until", OffsetDateTime.now().plusDays(1).toString());
@@ -202,8 +218,14 @@ public final class M2NetworkCheck {
         check(chatOnly.get("openCount").getAsLong() == 0 && chatOnly.get("directChatCount").getAsLong() == 1,
                 "chat-only accounts appear with zero opens");
         var months = call(adminClient, "ADMIN.STATS.MONTHLY", "year", 1900, "type", "ACTIVITY").getAsJsonArray("items");
-        check(months.size() == 12 && months.get(0).getAsJsonObject().get("count").getAsLong() == 0,
-                "monthly chart has 12 months including zeroes");
+        check(months.size() == 12, "monthly chart contains all 12 months");
+        for (int i = 0; i < months.size(); i++) {
+            var month = months.get(i).getAsJsonObject();
+            if (month.get("month").getAsInt() != i + 1 || month.get("count").getAsLong() != 0) {
+                throw new AssertionError("Months with no data should be ordered and filled with zero");
+            }
+        }
+        checks++;
 
         reject(ownerClient, "VALIDATION_ERROR", "SPAM.SUBMIT", "targetUserId", target.id(), "reasonCode", "OTHER");
         int report = call(ownerClient, "SPAM.SUBMIT", "targetUserId", target.id(), "reasonCode", "OTHER",

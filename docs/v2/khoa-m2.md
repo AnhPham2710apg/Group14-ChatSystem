@@ -28,9 +28,22 @@ Cần JDK 21 và PostgreSQL 16. Runner tạo và dừng cụm PostgreSQL riêng,
 - `M2UiCheck` dùng hai kết nối User và một kết nối Admin. Ca kiểm mở view thật, đổi tên và vai trò, thu hồi quyền, biểu đồ 12 tháng và gửi báo cáo từ một hội thoại trực tiếp để Admin thấy.
 - Để xem thủ công, khởi động `ServerMain` với CSDL demo V2. Từ `UserApp` mở `Nhóm chat` và `Hội thoại thật`. Từ `AdminApp` mặc định mở `Hoạt động`, `Biểu đồ hoạt động`, `Báo cáo spam` hoặc `Nhóm chat`. Khi thêm thành viên, dùng ID tài khoản hiển thị ở chi tiết hội thoại trực tiếp hoặc trong danh sách tài khoản của Admin demo.
 
-Kết quả local ngày 01/12/2026 trên PostgreSQL 16 và JavaFX 21.0.2. `M2NetworkCheck` đạt 49 ca và `M2UiCheck` đạt 14 ca. Các bộ hồi quy auth, TLS tài khoản, hội thoại, tin nhắn, lịch sử, G02 và Admin M1 trong cùng lệnh cũng đạt. Runner đã dừng cụm thử sau khi chạy.
+Kết quả local ngày 02/12/2026 trên PostgreSQL 16 và JavaFX 21.0.2. `M2NetworkCheck` đạt 52 ca và `M2UiCheck` đạt 14 ca. Các bộ hồi quy auth, TLS tài khoản, hội thoại, tin nhắn, lịch sử, G02 và Admin M1 trong cùng lệnh cũng đạt. Runner đã dừng cụm thử sau khi chạy. Chạy riêng `TlsCheck` (11 ca), `ServerNetworkCheck` (53 ca), `ClientTransportCheck` (445 ca) và `mvn --batch-mode --no-transfer-progress clean verify` đều đạt trên Windows.
 
 ## Điểm còn phụ thuộc khi tích hợp
 
-- [G05 #123](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/123) chưa có mặt trên nhánh kiểm thử. B06 đã kiểm số liệu nhóm qua dữ liệu tin nhắn `GROUP` trong PostgreSQL. Khi G05 được ghép, cần chạy lại với tin nhóm gửi từ client, xác nhận tiếp nhận tin sau khi đổi thành viên và đối chiếu số liệu Admin.
-- Kết quả kiểm thử là trên bản ghép local. CI GitHub và nghiệm thu trên `dev` cần chạy lại khi nhóm chốt các nhánh phụ thuộc, gồm [#142](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/142) và [#147](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/147).
+| Phụ thuộc | Mốc để nghiệm thu |
+|---|---|
+| A02, C02, C04 | Nhánh thử dùng auth tích hợp [#147](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/147), gồm service xác thực [#142](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/142), gửi trực tiếp [#153](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/153) và lịch sử [#157](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/157). Kiểm lại trên phiên bản cuối khi các PR nền được duyệt. |
+| B02, G01, G02, F06 | Bản thử dùng Admin M1 [#154](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/154), chính sách nhóm [#151](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/151), tạo nhóm [#155](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/155) và migration/CI [#152](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/152). F05 đã vào `dev` qua [#145](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/145). |
+| [G05 #123](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/123) | Chưa có mặt trên nhánh kiểm thử. B06 đã kiểm số liệu nhóm qua fixture tin nhắn `GROUP` trong PostgreSQL. G03 đã kiểm quyền gửi, giới hạn lịch sử và việc loại người rời khỏi event xác nhận đọc. G05 có thể tích hợp với hợp đồng G03 hiện tại. Sau khi ghép G05, cần kiểm gửi và nhận tin nhóm từ client thật, bao gồm trước và sau khi đổi thành viên, rồi đối chiếu số liệu Admin. |
+
+## Phạm vi review trên GitHub
+
+Commit `163422b` là nền tích hợp đã ghép các phụ thuộc ở trên. So sánh từ commit này chỉ hiện phần M2, gồm code, bộ kiểm và tài liệu bàn giao. Khi `dev` đã có phiên bản các phụ thuộc được duyệt, đưa riêng các commit M2 lên nền `dev` mới, đối chiếu lại danh sách file thay đổi và chạy lại CI trên PR đích. PR dùng nền tích hợp chỉ phục vụ review sớm.
+
+```text
+git log --oneline 163422b..HEAD
+git diff --stat 163422b...HEAD
+git diff --check 163422b...HEAD
+```

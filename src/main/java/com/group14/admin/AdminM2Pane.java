@@ -65,7 +65,11 @@ final class AdminM2Pane extends VBox implements AutoCloseable {
         members.setId("adminGroupMembers");
         var now = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
         year = new TextField(Integer.toString(now.getYear()));
-        query.setPromptText(view == View.GROUPS ? "Tên nhóm" : "Tên hoặc tên đăng nhập");
+        query.setPromptText(switch (view) {
+            case GROUPS -> "Tên nhóm";
+            case SPAM -> "Tên đăng nhập người báo hoặc bị báo";
+            default -> "Họ tên hoặc tên đăng nhập";
+        });
         threshold.setPromptText("Số lượt mở");
         threshold.setPrefColumnCount(8);
         year.setPrefColumnCount(6);
