@@ -598,6 +598,54 @@
 
 ---
 
+### Phiên làm việc #020: R01 đóng JAR (#132, PR #163), review #147 và #161, approve lại #139
+- **Thời gian truy cập:** 2026-12-01 21:10 đến 2026-12-01 22:16 (giờ Việt Nam). Giờ của từng prompt lấy từ transcript. Giờ kết thúc lấy từ `Get-Date` lúc ghi log.
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5, chạy CLI trong Orca trên Windows, có dùng `gh` CLI, Docker (`postgres:16`, `maven:3.9-eclipse-temurin-21`), JDK 21.0.13. Phiên này không giao việc cho worker Codex.
+- **Mục đích sử dụng:**
+  - Push log #019 (PR #162).
+  - Làm R01 (#132): đóng JAR Server, User, Admin với cấu hình ngoài.
+  - Review #147 (head `a0a76e0`) và #161 (head `6ca5d5c`) của Anh, approve lại #139.
+  - Kiểm tra hook "Việc tiếp theo" và liệt kê việc còn lại.
+- **Câu prompt đã dùng:** 8 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-01-p3-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - R01 (#132, PR #163, commit `1ceae99`):
+    - `pom.xml` profile `release`: `ChatServer.jar` (không có code client), `ChatUser.jar`, `ChatAdmin.jar` (không có code server), `lib/` với JavaFX bản Windows.
+    - `scripts/package-release.ps1`, `release/run-server.bat`, `run-user.bat`, `run-admin.bat`, `.gitignore` cho file sinh ra.
+    - `AppConfig` cảnh báo khi không thấy `config.properties`. `scripts/checks/ReleasePingCheck.java`. `docs/v2/release.md`.
+  - Review dưới tên Minh, theo yêu cầu từng lượt ([bản sao](../ai-evidence/member2_24127079/reviews-prs-2026-12-01-p3.md)):
+    - #147 (COMMENT): 5 điểm review trước đã xử lý; đồng ý lỗi login timeout Khoa nêu, đề xuất `reset()` để lần thử sau dùng socket mới.
+    - #161 (COMMENT): lifecycle client/UI ổn; 2 điểm nhỏ về lưu hồ sơ khi timeout và mở lại trang khi đang lưu.
+    - #139 (APPROVE head `e1fe090`): commit mới chỉ thêm đoạn `SESSION.REVOKED.reason`, khớp code #147/#161.
+  - Push nhánh log #019, mở PR #162. Push R01, mở PR #163 gán Anh review.
+  - Mục #020 này, file lịch sử prompt, bản sao review, dòng README mục 4.2. Câu hỏi trắc nghiệm để Minh chọn phần tự làm và kiến thức.
+  - Ban đầu Claude trả lời sai là không thấy hook "Việc tiếp theo". Hook chạy sau lệnh Bash và có hiện trong phiên này; Claude đã sửa lại câu trả lời.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh quyết định làm R01 trước, cho phép push, mở PR, đăng review #147/#161 và approve #139.
+  - Theo Minh trả lời ngày 2026-12-01:
+    - Minh đọc diff R01 (`pom.xml`, `package-release.ps1`, `run-*.bat`).
+    - Minh đọc nội dung hai review trước khi đăng.
+    - Minh đọc commit mới của #139 trước khi approve.
+    - Minh tự chạy JAR.
+  - Đã kiểm chứng tự động (Claude chạy, Windows JDK 21.0.13, PostgreSQL 16 Docker):
+    - R01:
+      - `package-release.ps1` (build bằng Docker) và `mvn --batch-mode --no-transfer-progress clean verify`: BUILD SUCCESS.
+      - `jdeps --missing-deps` trên 3 JAR: lần đầu báo UI client còn dùng `com.group14.preview.*`; sau khi giữ gói này thì không thiếu class.
+      - `ReleasePingCheck` từ `release/`: PASS ở port 8814. Đổi `server.port=18814` trong `release/config.properties`, không build lại: PASS ở 18814. `run-server.bat`: PASS.
+      - `ChatUser.jar`, `ChatAdmin.jar` mở JavaFX và còn chạy sau 8 giây.
+    - #147 head `a0a76e0`: Maven verify BUILD SUCCESS; `ClientTransportCheck` 445, `ServerNetworkCheck` 53, `TlsCheck` 11, `AccountClientLifecycleCheck` 8 PASS.
+    - #161 head `6ca5d5c` (gồm #147), DB tạm nạp 01 + 02 + `001_auth_version.sql` hai lần: `JdbcFoundationCheck` 23, `RegistrationCheck` 97, `AuthenticationCheck` 86, `AccountNetworkCheck` 171, `ProfileCheck` 68 PASS. DB tạm và worktree tạm đã xóa sau khi xong.
+  - Chưa kiểm chứng:
+    - Ảnh chụp User/Admin chạy từ JAR (Minh tự chụp).
+    - `AccountUiCheck` của #147/#161 (cần JavaFX SDK). Lỗi login timeout của #147 chỉ xác nhận bằng đọc code, chưa tự tái hiện.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-01 qua câu hỏi của Claude Code)
+  - JAR mỏng: manifest `Class-Path` trỏ `lib/`, mỗi JAR có `Main-Class` riêng, thư viện dùng chung.
+  - Cấu hình ngoài JAR: `AppConfig` đọc `config.properties` ở thư mục đang chạy; file bat `cd` vào `release/` nên đổi DB/port không cần build lại.
+  - `jdeps --missing-deps` phát hiện UI client còn dùng gói `preview`.
+  - Lỗi login timeout ở #147: server bind trễ vào socket cũ nên lần sau nhận `CONFLICT`; sửa bằng `reset()` để dùng socket mới.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-01-p3-prompts.md), [review và mô tả PR](../ai-evidence/member2_24127079/reviews-prs-2026-12-01-p3.md), PR [#163](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/163), [#147](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/147), [#161](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/161), [#139](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/139).
+
+---
+
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
 1. **Kiến thức kỹ thuật mới đã lĩnh hội được:**
    - Cách FXML gắn với controller.
