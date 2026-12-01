@@ -1,0 +1,71 @@
+param([Parameter(Mandatory = $true)][string]$PostgresBin)
+$ErrorActionPreference = 'Stop'
+$projectDir = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$version = (& (Join-Path $PostgresBin 'postgres.exe') --version | Out-String).Trim()
+if ($version -notmatch 'PostgreSQL\) 16\.') { throw 'PostgreSQL server 16 is required.' }
+$compiler = if ($env:JAVA_HOME) { Join-Path $env:JAVA_HOME 'bin/javac.exe' } else { (Get-Command javac).Source }
+$runtime = Join-Path (Split-Path $compiler) 'java.exe'
+if ((& $compiler -version 2>&1 | Out-String) -notmatch 'javac 21(?:\.|\s)') { throw 'JDK 21 is required.' }
+$driver = Join-Path $projectDir 'lib/postgresql-42.7.2.jar'
+if (-not (Test-Path -LiteralPath $driver)) { throw 'Missing PostgreSQL JDBC driver in lib/.' }
+$work = Join-Path $projectDir ('target/jdbc-check-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $work -Force | Out-Null
+$data = Join-Path $work 'data'
+$passwordFile = Join-Path $work 'password.tmp'
+$password = [guid]::NewGuid().ToString('N')
+[IO.File]::WriteAllText($passwordFile, $password, [Text.UTF8Encoding]::new($false))
+$previousEnvironment = @{}
+foreach ($name in @('PGPASSWORD', 'JDBC_CHECK_URL', 'JDBC_CHECK_USER', 'JDBC_CHECK_PASSWORD')) {
+    $previousEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
+}
+$listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
+$listener.Start()
+$port = $listener.LocalEndpoint.Port
+$listener.Stop()
+$pgctl = Join-Path $PostgresBin 'pg_ctl.exe'
+try {
+    & (Join-Path $PostgresBin 'initdb.exe') -D $data -U jdbc_check --pwfile=$passwordFile --auth=scram-sha-256 --encoding=UTF8 --locale=C --no-sync
+    if ($LASTEXITCODE -ne 0) { throw 'initdb failed.' }
+    # Redirect both streams so the background server does not hold PowerShell's native pipeline open.
+    $startArguments = @(
+        '-D', ('"' + $data + '"'),
+        '-l', ('"' + (Join-Path $work 'server.log') + '"'),
+        '-o', ('"-h 127.0.0.1 -p ' + $port + '"'),
+        '-w', 'start'
+    )
+    $start = Start-Process -FilePath $pgctl -ArgumentList $startArguments -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $work 'pg-start.out') -RedirectStandardError (Join-Path $work 'pg-start.err')
+    $null = $start.Handle
+    if (-not $start.WaitForExit(30000)) { throw 'PostgreSQL start timed out; inspect the evidence directory.' }
+    if ($start.ExitCode -ne 0) { throw 'PostgreSQL start failed; inspect pg-start.err.' }
+    $env:PGPASSWORD = $password
+    $psql = Join-Path $PostgresBin 'psql.exe'
+    $connection = @('-X', '-w', '-h', '127.0.0.1', '-p', "$port", '-U', 'jdbc_check', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1')
+    foreach ($file in @('script/01_create_database_postgres.sql', 'script/02_dummy_data_postgres.sql')) {
+        & $psql @connection -f (Join-Path $projectDir $file)
+        if ($LASTEXITCODE -ne 0) { throw "Schema/seed failed: $file" }
+    }
+    $classes = Join-Path $work 'classes'
+    New-Item -ItemType Directory -Path $classes | Out-Null
+    $sources = @(
+        (Join-Path $projectDir 'src/main/java/com/group14/common/config/AppConfig.java'),
+        (Join-Path $projectDir 'src/main/java/com/group14/server/persistence/JdbcDatabase.java'),
+        (Join-Path $PSScriptRoot 'checks/JdbcFoundationCheck.java')
+    )
+    & $compiler --release 21 -encoding UTF-8 -cp $driver -d $classes @sources
+    if ($LASTEXITCODE -ne 0) { throw 'JDBC source/check compilation failed.' }
+    $env:JDBC_CHECK_URL = "jdbc:postgresql://127.0.0.1:$port/postgres"
+    $env:JDBC_CHECK_USER = 'jdbc_check'
+    $env:JDBC_CHECK_PASSWORD = $password
+    & $runtime -cp ($classes + [IO.Path]::PathSeparator + $driver) JdbcFoundationCheck
+    if ($LASTEXITCODE -ne 0) { throw 'JDBC integration check failed.' }
+    Write-Output "PASS fresh PostgreSQL 16 JDBC verification; evidence $work"
+} finally {
+    if (Test-Path -LiteralPath (Join-Path $data 'postmaster.pid')) {
+        & $pgctl -D $data -m fast -w stop
+        if ($LASTEXITCODE -ne 0) { Write-Warning "Inspect temporary server: $data" }
+    }
+    foreach ($name in $previousEnvironment.Keys) {
+        [Environment]::SetEnvironmentVariable($name, $previousEnvironment[$name], 'Process')
+    }
+    Remove-Item -LiteralPath $passwordFile -ErrorAction SilentlyContinue
+}

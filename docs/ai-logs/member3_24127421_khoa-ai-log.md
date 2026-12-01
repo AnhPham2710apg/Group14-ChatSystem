@@ -22,6 +22,7 @@
 | **E05–E06** | Đến 07/11/2026, chưa rõ giờ | OpenAI Codex desktop | Chuẩn bị nhật ký, sửa góp ý UI và đồng bộ tiến độ | Minh chứng giai đoạn đầu |
 | **E07–E08** | 09/11/2026, chưa rõ giờ | OpenAI Codex desktop | Phối hợp liên miền, review sơ bộ PR của Minh | Minh chứng giai đoạn đầu |
 | **E09–E12** | 15–20/11/2026, giờ ghi theo từng lượt | OpenAI Codex desktop | Đồng bộ Admin B, review DB/UI, bổ sung báo cáo | Minh chứng giai đoạn sau |
+| **#005** | 01/12/2026, chưa rõ giờ từng prompt | OpenAI Codex desktop | F06 môi trường PG16/migration/CI, G01 đặc tả quyền nhóm | [Session V2 M0](../ai-evidence/member3_24127421/session-2026-12-01-v2-m0.md) |
 
 Thời điểm commit/PR là mốc của sản phẩm, **không dùng để suy ra ngày giờ bắt đầu hoặc toàn bộ thời gian trao đổi**. Cần kiểm tra giờ từ lịch sử thực tế trước khi điền chi tiết.
 
@@ -78,6 +79,15 @@ Các mục #001–#004 dưới đây giữ kết quả và giới hạn của b�
 - **Minh chứng:** E04 ghi các prompt thiết kế và lời nhắn của Khoa báo kết quả tự chạy.
 
 ---
+
+### #005 — Nền V2: F06 (#92), G01 (#119)
+
+- **Thời gian truy cập:** 01/12/2026; giờ từng prompt chưa có nguồn xác nhận.
+- **AI hỗ trợ:** đối chiếu task GitHub, quyết định 15/11, F01 #139 và F02 #140; soạn bản đề xuất quyền nhóm/OWNER/mã hóa; chuẩn bị runner PostgreSQL 16, migration auth_version, CI và check SQL.
+- **Khoa thực hiện / quyết định:** yêu cầu ưu tiên hai task quá hạn; báo đã tự fetch remote, Codex xác nhận ref mới. Chưa có xác nhận Khoa tự chạy test F06 hoặc đồng ý các lựa chọn mới ở G01.
+- **Kiểm chứng do Codex thực hiện:** PG16.15, snapshot F02 `ec93eec`, 76 assertion schema V1 và 23 JDBC checks pass; fresh, upgrade, rerun, demo roles và 8/8 user pass; không tự nhận kết quả Maven toàn project, CI online hoặc test server end-to-end.
+- **Sản phẩm:** G01 draft PR [#151](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/151), F06 bản chuẩn bị chờ push/review. Cả hai chưa nghiệm thu.
+- **Minh chứng và nội dung cần tự học:** [session 01/12](../ai-evidence/member3_24127421/session-2026-12-01-v2-m0.md); đọc hiểu transaction migration, auth_version, phân biệt quyền hệ thống/nhóm, ranh giới lịch sử và giới hạn phục hồi khóa. Khoa cần tự xác nhận sau khi đọc/chạy.
 
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
 

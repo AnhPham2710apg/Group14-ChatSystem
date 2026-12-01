@@ -102,6 +102,7 @@ Nhật ký [member1](docs/ai-logs/member1_24127014_anh-ai-log.md) tổ chức #0
 | #009 | Kiểm repo, review Minh và đính chính AI | 16/11/2026 theo bản ghi closeout; thiếu giờ từng tin | [session-v1-closeout-prompts.md](docs/ai-evidence/member1_24127014/session-v1-closeout-prompts.md) |
 | #010 | Gallery, báo cáo và sửa package | 17/11/2026 theo phiên hiện tại; thiếu giờ từng tin | [session-2026-11-17-prompts.md](docs/ai-evidence/member1_24127014/session-2026-11-17-prompts.md) |
 | #011 | Rà toàn bộ hồ sơ theo mẫu Minh | 17/11/2026 theo phiên hiện tại; không có giờ/phút tin nhắn | [session-2026-11-17-prompts.md](docs/ai-evidence/member1_24127014/session-2026-11-17-prompts.md) |
+| #012 | Lập kế hoạch V2, tạo task/Project và kiến trúc #87 và JDBC #88 | 27/11/2026 theo hội thoại, không có giờ từng prompt | [evidence](docs/ai-evidence/member1_24127014/session-2026-11-27-v2.md) |
 
 Anh đã xác nhận đọc/test UI và kiến thức FXML/controller/CSS, responsive, JDK/JavaFX/Maven, DB và quy trình PR; không nhận lệnh tự động hoặc native test của reviewer là Anh tự làm. Evidence có nhãn trích chọn/tổng hợp, chưa phải full transcript.
 
