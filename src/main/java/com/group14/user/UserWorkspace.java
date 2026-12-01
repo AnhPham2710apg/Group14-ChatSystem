@@ -13,6 +13,8 @@ public final class UserWorkspace {
  private final MainChatController controller;
  private final Runnable logout;
  private boolean authenticatedProfile;
+ private com.group14.user.services.ProfileClient profileClient;
+ private java.util.function.Consumer<com.group14.user.services.ProfileClient.Profile> profileChanged=ignored -> {};
  private PreviewPage currentAccountPage;
  public PreviewPage currentAccountPage(){return currentAccountPage;}
  private AccountFormController.FormData account = new AccountFormController.FormData("minh.nguyen","Nguyễn Tiến Minh","minh@example.test","TP. Hồ Chí Minh",java.time.LocalDate.of(2005,6,15),"Khác / không cung cấp");
@@ -31,6 +33,7 @@ public final class UserWorkspace {
   });
  }
  public void setAuthenticatedProfile(AccountFormController.FormData profile){account=profile;authenticatedProfile=true;}
+ public void connectProfile(com.group14.user.services.ProfileClient client,java.util.function.Consumer<com.group14.user.services.ProfileClient.Profile> changed){profileClient=client;profileChanged=changed;}
  public Parent root(){return root;}
  public String draft(){var input=(TextField)chat.lookup("#messageInput");return input==null?"":input.getText();}
  private void showContent(Node page,String title){
@@ -54,6 +57,10 @@ public final class UserWorkspace {
  public void showAccount(PreviewPage page){
   if(page!=PreviewPage.PROFILE && page!=PreviewPage.CHANGE_PASSWORD) throw new IllegalArgumentException("Not a user account page");
   currentAccountPage=page;
+  if(profileClient!=null && page==PreviewPage.PROFILE){
+   var live=new ProfilePane(profileClient,this::showChat,profileChanged);
+   ScrollPane scroll=new ScrollPane(live);scroll.setFitToWidth(true);showContent(scroll,page.title());return;
+  }
   try{
    Label feedback=new Label("Dữ liệu tài khoản minh họa");feedback.setWrapText(true);
    Parent[] holder=new Parent[1];

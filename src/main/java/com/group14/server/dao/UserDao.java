@@ -73,15 +73,47 @@ public final class UserDao {
     }
 
     private static Credentials readCredentials(ResultSet rows) throws SQLException {
-        var identity = new AccountIdentity(rows.getInt("user_id"), rows.getString("username"),
-                rows.getString("full_name"), rows.getString("email"), rows.getString("address"),
-                rows.getObject("dob", LocalDate.class), rows.getString("gender"), rows.getString("status"),
-                rows.getString("role"), rows.getObject("created_at", OffsetDateTime.class));
-        return new Credentials(identity, rows.getString("password_hash"), rows.getObject("deleted_at") != null,
+        return new Credentials(readIdentity(rows), rows.getString("password_hash"), rows.getObject("deleted_at") != null,
                 rows.getLong("auth_version"));
     }
 
+    private static AccountIdentity readIdentity(ResultSet rows) throws SQLException {
+        return new AccountIdentity(rows.getInt("user_id"), rows.getString("username"),
+                rows.getString("full_name"), rows.getString("email"), rows.getString("address"),
+                rows.getObject("dob", LocalDate.class), rows.getString("gender"), rows.getString("status"),
+                rows.getString("role"), rows.getObject("created_at", OffsetDateTime.class));
+    }
+
     public record AccessState(boolean active, String role, long authVersion) {}
+
+    /** Safe profile snapshot. Never loads password material for profile operations. */
+    public record ProfileSnapshot(AccountIdentity identity, boolean deleted, long authVersion) {}
+
+    public Optional<ProfileSnapshot> lockProfile(Connection connection, int userId, boolean update) throws SQLException {
+        String sql = "SELECT user_id, username, full_name, email, address, dob, gender, status, role, "
+                + "created_at, deleted_at, auth_version FROM public.users WHERE user_id=? "
+                + (update ? "FOR UPDATE" : "FOR SHARE");
+        try (var statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, userId);
+            try (var rows = statement.executeQuery()) {
+                return rows.next() ? Optional.of(new ProfileSnapshot(readIdentity(rows),
+                        rows.getObject("deleted_at") != null, rows.getLong("auth_version"))) : Optional.empty();
+            }
+        }
+    }
+
+    public AccountIdentity updateProfile(Connection connection, int userId, String fullName, String email,
+            String address, LocalDate dob, String gender) throws SQLException {
+        try (var statement = connection.prepareStatement("UPDATE public.users SET full_name=?, email=?, address=?, dob=?, gender=? "
+                + "WHERE user_id=? RETURNING user_id, username, full_name, email, address, dob, gender, status, role, created_at")) {
+            statement.setString(1, fullName); statement.setString(2, email); statement.setString(3, address);
+            statement.setObject(4, dob, Types.DATE); statement.setString(5, gender); statement.setInt(6, userId);
+            try (var rows = statement.executeQuery()) {
+                if (!rows.next()) throw new SQLException("Locked account disappeared during profile update.");
+                return readIdentity(rows);
+            }
+        }
+    }
 
     /** Minimal authorization read, never loads credential hashes. */
     public Optional<AccessState> findAccessState(Connection connection, int userId) throws SQLException {

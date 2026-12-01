@@ -50,6 +50,11 @@ public class UserApp extends Application {
                     switch(text(user,"gender")){case "MALE" -> "Nam";case "FEMALE" -> "Nữ";default -> "Khác / không cung cấp";}));
             javafx.scene.control.Label identity = new javafx.scene.control.Label("Đã đăng nhập · " + user.get("fullName").getAsString()
                     + " · Trò chuyện minh họa");
+            workspace.connectProfile(new com.group14.user.services.ProfileClient(client), profile -> {
+                if(activeWorkspace==workspace && Integer.toString(profile.userId()).equals(activeUser)) {
+                    identity.setText("Đã đăng nhập · "+profile.fullName()+" · Trò chuyện minh họa");
+                }
+            });
             javafx.scene.control.Button logout = new javafx.scene.control.Button("Đăng xuất");
             logout.setOnAction(e -> {
                 logout.setDisable(true);

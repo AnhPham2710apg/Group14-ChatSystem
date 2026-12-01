@@ -44,6 +44,7 @@ public final class AccountUiCheck extends Application {
             var db = new JdbcDatabase(System.getenv("JDBC_CHECK_URL"), System.getenv("JDBC_CHECK_USER"), System.getenv("JDBC_CHECK_PASSWORD"));
             registry = new SessionRegistry();
             var dispatcher = AccountHandlers.install(new Dispatcher(registry, id -> false), db);
+            ProfileHandlers.install(dispatcher,db);
             var listener = TLSUtil.createSSLServerSocket(TLSUtil.serverContext("certs/server-keystore.p12", "group14secret"), 0);
             var trust = TLSUtil.clientContext("certs/client-truststore.p12", "group14trust");
             server = new ChatServer(listener, dispatcher, new ChatServer.Settings(4,32,8,64,90000,5000)); server.start();
@@ -51,6 +52,9 @@ public final class AccountUiCheck extends Application {
                     new com.group14.server.services.account.RegistrationRequest("ui.reject.proof","UiPassword!2026",
                             "Rejected UI proof","ui.reject.proof@example.test",null,null,"OTHER"));
             AccountNetworkCheck.installProofInvalidationTrigger(db);
+            new com.group14.server.services.account.RegistrationService(db).register(
+                    new com.group14.server.services.account.RegistrationRequest("ui.profile.duplicate","UiPassword!2026",
+                            "Duplicate email","ui.duplicate@example.test",null,null,"OTHER"));
             application = new UserApp(callbacks -> new ClientTransport(TLSUtil.connect(trust,"localhost",server.port(),5000),callbacks,8000,30000,64,64));
             application.start(stage); pulse();
             check(root() instanceof AuthWorkspace, "Normal app entry requires authentication");
@@ -77,8 +81,27 @@ public final class AccountUiCheck extends Application {
             check(textShown("Đã đăng nhập · Người dùng UI thật"),"Actual DB identity in workspace");
             var composer = (TextField)root().lookup("#messageInput"); composer.setText("Bản nháp sau mất phiên");
             ((Button)root().lookup(".rail-avatar")).fire(); pulse();
+            waitFor(()->root().lookup("#username")!=null);
             check(((TextField)root().lookup("#username")).getText().equals("ui.real.account"),"Profile never impersonates seed identity");
-            check(button("Lưu thông tin").isDisabled(),"Unwired profile cannot report a fake DB save");
+            check(!button("Lưu thông tin").isDisabled(),"Profile editor enabled after loading DB");
+            input("fullName","  Hồ sơ đã lưu  ");input("email","ui.profile.saved@example.test");input("address","  Địa chỉ lưu thật  ");
+            ((DatePicker)root().lookup("#dateOfBirth")).getEditor().setText("15/06/2005");
+            ((ComboBox<?>)root().lookup("#gender")).getSelectionModel().select(2);
+            button("Lưu thông tin").fire();check(button("Lưu thông tin").isDisabled(),"Save locks form while request is pending");
+            waitFor(()->textShown("Đã lưu thông tin cá nhân"));
+            check(((TextField)root().lookup("#fullName")).getText().equals("Hồ sơ đã lưu"),"Saved form uses normalized server result");
+            check(((DatePicker)root().lookup("#dateOfBirth")).getValue().equals(java.time.LocalDate.of(2005,6,15)),"Saved DOB displayed correctly");
+            check(textShown("Đã đăng nhập · Hồ sơ đã lưu"),"Identity header refreshes after committed profile save");
+            input("fullName","Không được ghi");input("email","UI.DUPLICATE@example.test");button("Lưu thông tin").fire();
+            waitFor(()->textShown("Email đã được sử dụng"));
+            check(!button("Lưu thông tin").isDisabled(),"Conflict re-enables editing");
+            check(((TextField)root().lookup("#email")).getText().equals("UI.DUPLICATE@example.test"),"Conflict retains entered email");
+            button("Hủy").fire();pulse();((Button)root().lookup(".rail-avatar")).fire();
+            waitFor(()->root().lookup("#username")!=null);
+            check(((TextField)root().lookup("#fullName")).getText().equals("Hồ sơ đã lưu"),"Rejected profile changes never persisted");
+            input("fullName","Unsaved edit");button("Hủy").fire();pulse();((Button)root().lookup(".rail-avatar")).fire();
+            waitFor(()->root().lookup("#username")!=null);
+            check(((TextField)root().lookup("#fullName")).getText().equals("Hồ sơ đã lưu"),"Cancel discards unsaved profile edits");
             button("← Quay lại trò chuyện").fire(); pulse();
             int id;
             try(var c=db.openConnection();var s=c.createStatement();var rs=s.executeQuery("SELECT user_id FROM users WHERE username='ui.real.account'")){rs.next();id=rs.getInt(1);}
@@ -93,6 +116,8 @@ public final class AccountUiCheck extends Application {
             input("username","ui.real.account"); input("password","UiPassword!2026"); button("Đăng nhập").fire();
             waitFor(() -> !(root() instanceof AuthWorkspace));
             check(((TextField)root().lookup("#messageInput")).getText().isEmpty(),"Explicit logout clears draft");
+            ((Button)root().lookup(".rail-avatar")).fire();waitFor(()->root().lookup("#username")!=null);
+            check(((TextField)root().lookup("#email")).getText().equals("ui.profile.saved@example.test"),"Profile survives logout/login and reload");
             server.close(); waitFor(() -> root() instanceof AuthWorkspace);
             check(textShown("Mất kết nối"),"Disconnect returns to login with explanation");
             System.out.println("PASS AccountUiCheck: " + checks + " checks");

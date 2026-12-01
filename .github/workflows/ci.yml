@@ -84,7 +84,8 @@ jobs:
             src/main/java/com/group14/common/security/TLSUtil.java \
             src/main/java/com/group14/user/transport/ClientTransport.java \
             src/main/java/com/group14/user/services/AccountClient.java \
-            scripts/checks/{JdbcFoundation,Registration,Authentication,AccountClientLifecycle,AccountNetwork,Tls,ServerNetwork,ClientTransport}Check.java
-          for check in JdbcFoundation Registration Authentication AccountClientLifecycle AccountNetwork Tls ServerNetwork ClientTransport; do
+            src/main/java/com/group14/user/services/ProfileClient.java \
+            scripts/checks/{JdbcFoundation,Registration,Authentication,AccountClientLifecycle,AccountNetwork,Profile,Tls,ServerNetwork,ClientTransport}Check.java
+          for check in JdbcFoundation Registration Authentication AccountClientLifecycle AccountNetwork Profile Tls ServerNetwork ClientTransport; do
             java -cp 'target/backend-check:lib/*' "${check}Check"
           done

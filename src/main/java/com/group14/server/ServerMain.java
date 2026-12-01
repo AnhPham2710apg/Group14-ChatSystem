@@ -5,6 +5,7 @@ import com.group14.common.config.AppConfig;
 import com.group14.common.security.TLSUtil;
 import com.group14.server.network.ChatServer;
 import com.group14.server.network.AccountHandlers;
+import com.group14.server.network.ProfileHandlers;
 import com.group14.server.persistence.JdbcDatabase;
 import com.group14.server.network.Dispatcher;
 import com.group14.server.network.ProtocolException;
@@ -31,7 +32,9 @@ public class ServerMain {
         Dispatcher dispatcher = new Dispatcher(registry, userId -> {
             throw new ProtocolException("DEPENDENCY_UNAVAILABLE", "Máy chủ chưa sẵn sàng kiểm tra tài khoản.");
         });
-        AccountHandlers.install(dispatcher, JdbcDatabase.fromConfig());
+        JdbcDatabase database=JdbcDatabase.fromConfig();
+        AccountHandlers.install(dispatcher, database);
+        ProfileHandlers.install(dispatcher, database);
         dispatcher.on("SYSTEM.PING", (connection, payload) -> {
             JsonObject result = new JsonObject();
             result.addProperty("serverTime", Instant.now().toString());
