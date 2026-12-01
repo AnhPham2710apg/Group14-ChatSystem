@@ -28,3 +28,5 @@ Xác thực V2 ngày 29/11/2026 xem [session-2026-11-29-authentication.md](sessi
 Tích hợp ngày 30/11/2026 xem [session-2026-11-30-auth-integration.md](session-2026-11-30-auth-integration.md), review nền mạng, session có version và UI xác thực thật #94/#95.
 
 Re-review ngày 01/12/2026 xem [session-2026-12-01-auth-rereview.md](session-2026-12-01-auth-rereview.md), cập nhật F04/F05 và sửa review/lifecycle client ở #147.
+
+Hồ sơ cá nhân thật #96 xem [session-2026-12-01-profile.md](session-2026-12-01-profile.md), service/DAO/API và UI lưu/hủy với PostgreSQL/TLS thật.

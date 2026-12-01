@@ -153,7 +153,7 @@ public final class ProfileCheck {
                 var result=call(client,"ACCOUNT.UPDATE",json(update("Saved via TLS","profile.tls@example.test"))).getAsJsonObject("user");
                 check(result.get("fullName").getAsString().equals("Saved via TLS"),"TLS update returns committed state");
                 call(client,"AUTH.LOGOUT",null);call(client,"AUTH.LOGIN",login("profile.network"));
-                check(call(client,"ACCOUNT.GET",null).getAsJsonObject("user").get("email").getAsString().equals("profile.tls@example.test"),"Round trip across physical authentication lifecycle");
+                check(call(client,"ACCOUNT.GET",null).getAsJsonObject("user").get("email").getAsString().equals("profile.tls@example.test"),"Profile persists across logout/login");
                 // Guard sees ACTIVE via MVCC; profile service then waits for the row lock and rechecks.
                 try(var blocker=db.openConnection();var s=blocker.prepareStatement("SELECT user_id FROM users WHERE user_id=? FOR UPDATE")) {
                     blocker.setAutoCommit(false);s.setInt(1,a);try(var rows=s.executeQuery()){rows.next();}
