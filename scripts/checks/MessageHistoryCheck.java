@@ -355,6 +355,7 @@ public final class MessageHistoryCheck {
     private static void searchChecks() throws Exception {
         try (var other = login(8); var minh = login(3); var anh = login(2); var dung = login(5)) {
             String conv = open(other, 3);
+            check(conv.equals(open(minh, 8)), "minh mo lai phai ra cung hoi thoai"); // minh gui truoc khi co tin dau
             String cafe = send(minh, conv, "Hen gap o quan Cafe Sach chieu nay");
             String percent = send(minh, conv, "Giam gia 50% hom nay");
             String underscore = send(minh, conv, "ten file la a_b.txt");
