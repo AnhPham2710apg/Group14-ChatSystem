@@ -126,7 +126,8 @@ public final class ClientTransport implements AutoCloseable {
         this.outbox = new ArrayBlockingQueue<>(writeQueue);
         this.out = new DataOutputStream(new BufferedOutputStream(socket.getOutputStream()));
         DataInputStream in = new DataInputStream(new BufferedInputStream(socket.getInputStream()));
-        // Both loops can call shutdown immediately. Publish every resource first.
+        // Gan writer va hen pinger truoc khi chay vong doc/ghi: EOF ngay luc khoi tao goi shutdown(),
+        // shutdown() can writer khac null va pinger da hen lich (shutdown truoc schedule -> RejectedExecutionException).
         writer = Thread.ofVirtual().name("client-writer").unstarted(this::writeLoop);
         // Giu ket noi song qua idle timeout cua server; chi ping khi khong gui gi trong mot chu ky.
         pinger.scheduleAtFixedRate(() -> {
