@@ -273,7 +273,12 @@ public final class MessageHistoryCheck {
                     "tin khong yeu cau van bi an");
         }
         try (var dung = login(5)) {
-            check(list(dung, open(dung, 4), null, null, null).getAsJsonArray("items").size() == 2, "dang nhap lai mat ket qua an");
+            String conv = open(dung, 4);
+            check(list(dung, conv, null, null, null).getAsJsonArray("items").size() == 2, "dang nhap lai mat ket qua an");
+            // Review #149: an het tin khong lam hoi thoai bien mat (khac voi chua tung co tin).
+            List<String> rest = ids(list(dung, conv, null, null, null));
+            hide(dung, conv, rest.toArray(String[]::new));
+            check(conversation(dung, conv).get("lastMessage").isJsonNull(), "an het tin: hoi thoai phai con, lastMessage null");
         }
     }
 
@@ -303,6 +308,11 @@ public final class MessageHistoryCheck {
             JsonObject row = conversation(khoa, conv);
             check(row.get("lastMessage").isJsonNull() && row.get("unreadCount").getAsInt() == 0,
                     "danh sach hoi thoai van thay tin da xoa: " + row);
+            // Review #149: nguoi nhan (chua tu mo) xoa het lich su van giu hoi thoai trong danh sach.
+            try (var other = login(8)) {
+                clear(other, conv, m.get(3));
+                check(conversation(other, conv).get("lastMessage").isJsonNull(), "CLEAR het: hoi thoai phai con o phia nguoi nhan");
+            }
 
             // Moc truoc ranh gioi lich su cua actor (vd. vao nhom sau tin do) bi tu choi.
             long early = insertMessage(2, 2, "truoc khi vao nhom");
