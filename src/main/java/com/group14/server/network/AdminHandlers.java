@@ -28,15 +28,51 @@ public final class AdminHandlers {
     private static AdminDao.Identity identity(JsonObject p){return new AdminDao.Identity(text(p,"username"),text(p,"fullName"),text(p,"email"),text(p,"address"),date(p,"dob"),text(p,"gender"));}
     private static JsonObject user(AdminDao.UserRow row){JsonObject o=new JsonObject();o.add("user",Protocol.GSON.toJsonTree(row));return o;}
     public static Dispatcher install(Dispatcher d,JdbcDatabase db){var s=new AdminService(db);
+        var events = new GroupEvents(d, db);
         handler(d,"ADMIN.USERS.LIST",Set.of("query","status","sort","cursor","pageSize"),(a,p)->json(s.users(a,text(p,"query"),text(p,"status"),text(p,"sort"),text(p,"cursor"),size(p))));
         handler(d,"ADMIN.USERS.CREATE",Set.of("username","password","fullName","email","address","dob","gender"),(a,p)->user(s.create(a,identity(p),text(p,"password"))));
         handler(d,"ADMIN.USERS.UPDATE",Set.of("targetUserId","username","fullName","email","address","dob","gender"),(a,p)->user(s.update(a,requiredInt(p,"targetUserId"),identity(p))));
-        handler(d,"ADMIN.USERS.SET_STATE",Set.of("targetUserId","state"),(a,p)->{int id=requiredInt(p,"targetUserId");var result=s.changeState(a,id,text(p,"state"));if(result.changed())d.registry().revokeAll(id,"ACCOUNT_STATE_CHANGED");return user(result.user());});
+        handler(d, "ADMIN.USERS.SET_STATE", Set.of("targetUserId", "state"), (a, p) -> {
+            int id = requiredInt(p, "targetUserId");
+            String state = text(p, "state");
+            var result = s.changeState(a, id, state);
+            if (result.changed()) {
+                if (!state.equals("ACTIVE")) {
+                    d.registry().revokeAll(id, state.equals("DELETED") ? "ACCOUNT_DELETED" : "ACCOUNT_LOCKED");
+                }
+                events.accountChanged(id);
+            }
+            return user(result.user());
+        });
         handler(d,"ADMIN.USERS.SET_PASSWORD",Set.of("targetUserId","newPassword"),(a,p)->{int id=requiredInt(p,"targetUserId");s.password(a,id,text(p,"newPassword"));d.registry().revokeAll(id,"PASSWORD_CHANGED");JsonObject o=new JsonObject();o.addProperty("changed",true);return o;});
         handler(d,"ADMIN.LOGINS.LIST",Set.of("targetUserId","order","cursor","pageSize"),(a,p)->json(s.logins(a,number(p,"targetUserId"),text(p,"order"),text(p,"cursor"),size(p))));
         handler(d,"ADMIN.FRIENDS.LIST",Set.of("targetUserId","cursor","pageSize"),(a,p)->json(s.friends(a,requiredInt(p,"targetUserId"),text(p,"cursor"),size(p))));
         handler(d,"ADMIN.FRIEND_STATS.LIST",Set.of("query","comparator","threshold","sort","cursor","pageSize"),(a,p)->{Integer t=number(p,"threshold");return json(s.stats(a,text(p,"query"),text(p,"comparator"),t==null?null:t.longValue(),text(p,"sort"),text(p,"cursor"),size(p)));});
         handler(d,"ADMIN.REGISTRATIONS.LIST",Set.of("from","until","query","sort","cursor","pageSize"),(a,p)->json(s.registrations(a,boundary(p,"from"),boundary(p,"until"),text(p,"query"),text(p,"sort"),text(p,"cursor"),size(p))));
-        handler(d,"ADMIN.STATS.MONTHLY",Set.of("year","type"),(a,p)->{if(!"REGISTRATIONS".equals(text(p,"type")))throw new IllegalArgumentException();JsonObject o=new JsonObject();o.add("items",Protocol.GSON.toJsonTree(s.monthly(a,requiredInt(p,"year"))));return o;});return d;
+        handler(d, "ADMIN.STATS.MONTHLY", Set.of("year", "type"), (a, p) -> {
+            JsonObject result = new JsonObject();
+            result.add("items", Protocol.GSON.toJsonTree(s.monthly(a, requiredInt(p, "year"), text(p, "type"))));
+            return result;
+        });
+        handler(d, "ADMIN.ACTIVITY.LIST",
+                Set.of("from", "until", "query", "comparator", "threshold", "sort", "cursor", "pageSize"),
+                (a, p) -> json(s.activity(a, boundary(p, "from"), boundary(p, "until"), text(p, "query"),
+                        text(p, "comparator"), number(p, "threshold"), text(p, "sort"), text(p, "cursor"), size(p))));
+        handler(d, "ADMIN.SPAM.LIST",
+                Set.of("from", "until", "username", "status", "sort", "cursor", "pageSize"),
+                (a, p) -> json(s.spam(a, boundary(p, "from"), boundary(p, "until"), text(p, "username"),
+                        text(p, "status"), text(p, "sort"), text(p, "cursor"), size(p))));
+        handler(d, "ADMIN.SPAM.RESOLVE", Set.of("reportId", "resolution"), (a, p) -> {
+            var resolved = s.resolveSpam(a, requiredInt(p, "reportId"), text(p, "resolution"));
+            if (resolved.accountLocked()) {
+                int target = resolved.report().reportedId();
+                d.registry().revokeAll(target, "ACCOUNT_LOCKED");
+                events.accountChanged(target);
+            }
+            JsonObject result = new JsonObject();
+            result.add("report", Protocol.GSON.toJsonTree(resolved.report()));
+            return result;
+        });
+        return d;
     }
 }

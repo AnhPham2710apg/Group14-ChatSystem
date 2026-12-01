@@ -1,0 +1,322 @@
+package com.group14.user;
+
+import com.group14.common.ui.AppDialogs;
+import com.group14.user.services.AccountClient;
+import com.group14.user.services.ConversationClient;
+import com.group14.user.services.ConversationClient.Group;
+import com.group14.user.services.ConversationClient.Member;
+import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import javafx.application.Platform;
+import javafx.geometry.Insets;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.ChoiceDialog;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
+import javafx.scene.control.SplitPane;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TextInputDialog;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.stage.Window;
+
+/** Live group dialogs for the authenticated user. */
+final class LiveGroupPane extends SplitPane implements AutoCloseable {
+    private record NewGroup(String name, List<Integer> members) {}
+
+    private final ConversationClient client;
+    private final int actorId;
+    private final ListView<Group> groups = new ListView<>();
+    private final ListView<Member> members = new ListView<>();
+    private final Label status = new Label();
+    private final Label title = new Label("Chọn một nhóm");
+    private final Button more = new Button("Tải thêm nhóm");
+    private final Button rename = new Button("Đổi tên");
+    private final Button add = new Button("Thêm thành viên");
+    private final Button remove = new Button("Loại thành viên");
+    private final Button role = new Button("Đổi quyền admin");
+    private final Button leave = new Button("Rời nhóm");
+    private final AutoCloseable subscription;
+    private Group current;
+    private String actorRole;
+    private String nextCursor;
+    private int listRequest;
+    private int detailRequest;
+    private boolean closed;
+    private boolean changing;
+    private boolean updatingList;
+
+    LiveGroupPane(AccountClient account, int actorId) {
+        this.client = new ConversationClient(account);
+        this.actorId = actorId;
+        groups.setId("liveGroups");
+        members.setId("liveGroupMembers");
+        title.setId("liveGroupTitle");
+        Button create = new Button("Tạo nhóm");
+        Button refresh = new Button("Làm mới");
+        create.setOnAction(event -> openCreate());
+        refresh.setOnAction(event -> loadGroups(null, selectedId()));
+        more.setOnAction(event -> loadGroups(nextCursor, selectedId()));
+        rename.setOnAction(event -> changeName());
+        add.setOnAction(event -> addMembers());
+        remove.setOnAction(event -> {
+            Member target = members.getSelectionModel().getSelectedItem();
+            if (current != null && target != null) {
+                perform(client.removeMember(current.groupId(), target.userId()));
+            }
+        });
+        role.setOnAction(event -> {
+            Member target = members.getSelectionModel().getSelectedItem();
+            if (current != null && target != null) {
+                String next = "ADMIN".equals(target.role()) ? "MEMBER" : "ADMIN";
+                perform(client.setRole(current.groupId(), target.userId(), next));
+            }
+        });
+        leave.setOnAction(event -> leaveGroup());
+        groups.getSelectionModel().selectedItemProperty().addListener((observable, oldGroup, group) -> {
+            if (!updatingList) {
+                loadDetail(group);
+            }
+        });
+        members.getSelectionModel().selectedItemProperty().addListener((observable, oldMember, member) -> updateButtons());
+        var left = new VBox(8, new HBox(8, create, refresh), groups, more);
+        var right = new VBox(8, title, members, new HBox(8, rename, add, remove, role, leave), status);
+        VBox.setVgrow(groups, javafx.scene.layout.Priority.ALWAYS);
+        VBox.setVgrow(members, javafx.scene.layout.Priority.ALWAYS);
+        left.setPadding(new Insets(12));
+        right.setPadding(new Insets(12));
+        status.setWrapText(true);
+        getItems().addAll(left, right);
+        setDividerPositions(.3);
+        subscription = account.subscribe("GROUP.CHANGED", event -> {
+            int groupId = event.get("groupId").getAsInt();
+            Integer selected = selectedId();
+            if (Integer.valueOf(groupId).equals(selected)) {
+                clearDetail();
+            }
+            loadGroups(null, selected);
+        });
+        updateButtons();
+        loadGroups(null, null);
+    }
+
+    private Integer selectedId() {
+        Group selected = groups.getSelectionModel().getSelectedItem();
+        return selected == null ? null : selected.groupId();
+    }
+
+    private void loadGroups(String cursor, Integer preferred) {
+        int request = ++listRequest;
+        more.setDisable(true);
+        client.groups(cursor).whenCompleteAsync((page, error) -> {
+            if (closed || request != listRequest) {
+                return;
+            }
+            if (error != null) {
+                status.setText(message(error));
+                more.setDisable(nextCursor == null);
+                return;
+            }
+            updatingList = true;
+            try {
+                if (cursor == null) {
+                    groups.getItems().setAll(page.items());
+                } else {
+                    groups.getItems().addAll(page.items());
+                }
+                Group selected = groups.getItems().stream()
+                        .filter(group -> Integer.valueOf(group.groupId()).equals(preferred))
+                        .findFirst().orElse(null);
+                if (selected == null) {
+                    groups.getSelectionModel().clearSelection();
+                } else {
+                    groups.getSelectionModel().select(selected);
+                }
+            } finally {
+                updatingList = false;
+            }
+            loadDetail(groups.getSelectionModel().getSelectedItem());
+            nextCursor = page.nextCursor();
+            more.setDisable(nextCursor == null);
+        }, Platform::runLater);
+    }
+
+    private void loadDetail(Group selected) {
+        clearDetail();
+        int request = detailRequest;
+        if (selected == null) {
+            return;
+        }
+        title.setText(selected.name());
+        client.group(selected.groupId()).whenCompleteAsync((detail, error) -> {
+            if (closed || request != detailRequest) {
+                return;
+            }
+            if (error != null) {
+                title.setText("Nhóm không khả dụng");
+                status.setText(message(error));
+                return;
+            }
+            current = detail.group();
+            title.setText(current.name() + (current.closedAt() == null ? "" : " · Đã đóng"));
+            members.getItems().setAll(detail.members());
+            actorRole = detail.members().stream().filter(member -> member.userId() == actorId && member.active())
+                    .map(Member::role).findFirst().orElse(null);
+            updateButtons();
+        }, Platform::runLater);
+    }
+
+    private void clearDetail() {
+        detailRequest++;
+        current = null;
+        actorRole = null;
+        title.setText("Chọn một nhóm");
+        members.getItems().clear();
+        updateButtons();
+    }
+
+    private void updateButtons() {
+        boolean canEdit = !changing && current != null && current.closedAt() == null && actorRole != null;
+        rename.setDisable(!canEdit);
+        add.setDisable(!canEdit);
+        leave.setDisable(!canEdit);
+        Member target = members.getSelectionModel().getSelectedItem();
+        boolean other = target != null && target.userId() != actorId && !"OWNER".equals(target.role());
+        boolean owner = "OWNER".equals(actorRole);
+        remove.setDisable(!canEdit || !other || !(owner || "ADMIN".equals(actorRole) && "MEMBER".equals(target.role())));
+        role.setDisable(!canEdit || !other || !owner || (!target.active() && !"ADMIN".equals(target.role())));
+    }
+
+    private void perform(CompletableFuture<?> operation) {
+        changing = true;
+        updateButtons();
+        status.setText("Đang cập nhật nhóm…");
+        operation.whenCompleteAsync((response, error) -> {
+            if (closed) {
+                return;
+            }
+            changing = false;
+            status.setText(error == null ? "Đã cập nhật nhóm." : message(error));
+            updateButtons();
+            loadGroups(null, selectedId());
+        }, Platform::runLater);
+    }
+
+    private void openCreate() {
+        var dialog = new Dialog<NewGroup>();
+        dialog.setTitle("Tạo nhóm chat");
+        var name = new TextField();
+        var ids = new TextField();
+        ids.setPromptText("Ví dụ: 2, 5");
+        var content = new VBox(8, new Label("Tên nhóm"), name, new Label("ID thành viên, cách nhau bằng dấu phẩy"), ids);
+        dialog.getDialogPane().setContent(content);
+        var create = new ButtonType("Tạo nhóm", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().setAll(create, ButtonType.CANCEL);
+        dialog.getDialogPane().lookupButton(create).disableProperty().bind(name.textProperty().isEmpty().or(ids.textProperty().isEmpty()));
+        dialog.setResultConverter(button -> button == create ? new NewGroup(name.getText(), parseIds(ids.getText())) : null);
+        AppDialogs.prepare(dialog, owner()).showAndWait().ifPresent(entry -> {
+            if (entry.members().isEmpty()) {
+                status.setText("Nhập ít nhất một ID tài khoản hợp lệ.");
+                return;
+            }
+            client.createGroup(entry.name(), entry.members()).whenCompleteAsync((group, error) -> {
+                if (closed) {
+                    return;
+                }
+                status.setText(error == null ? "Đã tạo nhóm." : message(error));
+                if (error == null) {
+                    loadGroups(null, group.groupId());
+                }
+            }, Platform::runLater);
+        });
+    }
+
+    private void changeName() {
+        Group selected = current;
+        var dialog = new TextInputDialog(selected.name());
+        dialog.setTitle("Đổi tên nhóm");
+        dialog.setHeaderText(null);
+        dialog.setContentText("Tên nhóm");
+        AppDialogs.prepare(dialog, owner()).showAndWait()
+                .filter(name -> !name.isBlank())
+                .ifPresent(name -> perform(client.renameGroup(selected.groupId(), name)));
+    }
+
+    private void addMembers() {
+        Group selected = current;
+        var dialog = new TextInputDialog();
+        dialog.setTitle("Thêm thành viên");
+        dialog.setHeaderText("Nhập các ID tài khoản, cách nhau bằng dấu phẩy");
+        AppDialogs.prepare(dialog, owner()).showAndWait().ifPresent(value -> {
+            var ids = parseIds(value);
+            if (ids.isEmpty()) {
+                status.setText("Danh sách ID không hợp lệ.");
+            } else {
+                perform(client.addMembers(selected.groupId(), ids));
+            }
+        });
+    }
+
+    private void leaveGroup() {
+        Group selected = current;
+        Integer successor = null;
+        if ("OWNER".equals(actorRole)) {
+            // Use a label map so the automatic option isn't a real account.
+            java.util.Map<String, Integer> options = new java.util.LinkedHashMap<>();
+            options.put("Tự chọn người kế nhiệm", null);
+            members.getItems().stream().filter(member -> member.userId() != actorId && member.active())
+                    .forEach(member -> options.put(member.toString(), member.userId()));
+            var dialog = new ChoiceDialog<>("Tự chọn người kế nhiệm", options.keySet());
+            dialog.setTitle("Rời nhóm");
+            dialog.setHeaderText("Chọn người kế nhiệm trước khi rời nhóm");
+            var choice = AppDialogs.prepare(dialog, owner()).showAndWait();
+            if (choice.isEmpty()) {
+                return;
+            }
+            successor = options.get(choice.get());
+        } else {
+            var confirmation = new javafx.scene.control.Alert(
+                    javafx.scene.control.Alert.AlertType.CONFIRMATION, "Rời nhóm " + selected.name() + "?",
+                    ButtonType.OK, ButtonType.CANCEL);
+            if (AppDialogs.prepare(confirmation, owner()).showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+                return;
+            }
+        }
+        perform(client.leaveGroup(selected.groupId(), successor));
+    }
+
+    private static List<Integer> parseIds(String input) {
+        try {
+            return Arrays.stream(input.split(",", -1)).map(String::strip).map(Integer::valueOf)
+                    .peek(id -> { if (id <= 0) throw new NumberFormatException(); }).distinct().toList();
+        } catch (NumberFormatException invalid) {
+            return List.of();
+        }
+    }
+
+    private Window owner() {
+        return getScene().getWindow();
+    }
+
+    static String message(Throwable error) {
+        while (error instanceof CompletionException && error.getCause() != null) {
+            error = error.getCause();
+        }
+        return error.getMessage() != null ? error.getMessage() : "Không thể hoàn tất yêu cầu.";
+    }
+
+    @Override
+    public void close() {
+        closed = true;
+        try {
+            subscription.close();
+        } catch (Exception unexpected) {
+            System.err.println("Group subscription could not be closed.");
+        }
+    }
+}

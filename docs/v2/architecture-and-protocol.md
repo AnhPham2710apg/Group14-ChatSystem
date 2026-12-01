@@ -145,11 +145,11 @@ Các trường liệt kê trong bảng là trường nghiệp vụ. Envelope, ac
 | ADMIN.FRIEND_STATS.LIST | query?, comparator?, threshold?, sort?, cursor?, pageSize? | directFriends, friendsWithTwoHops | ADMIN / Khoa |
 | ADMIN.GROUPS.LIST | query?, sort?, cursor?, pageSize? | groups, members/admin qua detail | ADMIN / Khoa |
 | ADMIN.GROUPS.GET | groupId | group, members, roles | ADMIN / Khoa |
-| ADMIN.SPAM.LIST | from?, until?, username?, sort?, cursor?, pageSize? | paged reports | ADMIN / Khoa |
-| ADMIN.SPAM.RESOLVE | reportId, PROCESSED/DISMISSED | report | ADMIN, PROCESSED qua khóa account / Khoa |
+| ADMIN.SPAM.LIST | from?, until?, username?, status?, sort?, cursor?, pageSize? | paged reports | ADMIN / Khoa |
+| ADMIN.SPAM.RESOLVE | reportId, resolution (PROCESSED/DISMISSED) | report | ADMIN, PROCESSED qua khóa account / Khoa |
 | ADMIN.REGISTRATIONS.LIST | from, until, query?, sort?, cursor?, pageSize? | paged users | ADMIN / Khoa |
 | ADMIN.ACTIVITY.LIST | from, until, query?, comparator?, threshold?, sort?, cursor?, pageSize? | openCount, directChatCount, groupChatCount | ADMIN / Khoa |
-| ADMIN.STATS.MONTHLY | year, REGISTRATIONS/ACTIVITY | 12 month/count entries | ADMIN / Khoa |
+| ADMIN.STATS.MONTHLY | year, type (REGISTRATIONS/ACTIVITY) | 12 month/count entries | ADMIN / Khoa |
 
 `user public profile` gồm userId, username, fullName, email, address, dob, gender, status, role, createdAt. `public user summary` chỉ gồm userId, username, fullName và online nếu người gọi được thấy. Password/hash không có trong DTO phản hồi. Gender dùng MALE/FEMALE/OTHER. Giới hạn độ dài theo schema, UI gửi chuỗi nhập còn service chuẩn hóa và kiểm lại. Khoảng thời gian dùng `[from, until)`, UI chuyển ngày kết thúc bao gồm sang đầu ngày tiếp theo theo Asia/Ho_Chi_Minh.
 
@@ -165,7 +165,7 @@ Các trường liệt kê trong bảng là trường nghiệp vụ. Envelope, ac
 | ACCOUNT.CHANGED | targetUserId | chính user và Admin được phép |
 | MESSAGE.CREATED | conversationId, message | participant còn quyền tại thứ tự commit |
 | MESSAGE.DELIVERY_CHANGED | conversationId, userId, delivered/read cursor | participant có quyền |
-| GROUP.CHANGED | groupId, changeType | thành viên có quyền, người bị loại nhận thông báo mất quyền |
+| GROUP.CHANGED | groupId, changeType | thành viên có quyền và ADMIN hệ thống xem metadata. Người rời hoặc bị loại nhận ACCESS_LOST |
 
 Event là tín hiệu cập nhật, client có thể tải lại trạng thái đã commit khi cần. Chỉ sự kiện MESSAGE.CREATED mang bản tin. Listener phải kiểm phiên/hội thoại hiện tại và hủy đăng ký khi view đóng. Nội dung event được giới hạn theo quyền người nhận, không broadcast toàn bộ dữ liệu tài khoản hoặc nhóm tới mọi kết nối.
 
