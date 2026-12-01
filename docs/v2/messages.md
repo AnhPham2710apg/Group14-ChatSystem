@@ -64,6 +64,19 @@ Bổ sung DTO cho `MESSAGES.SEND` (contract #139 mục 6) và event `MESSAGE.CRE
 - Tin phải nằm trong phần actor thấy (`visible_messages`), nếu không thì `NOT_FOUND`. Gồm cả tin của hội thoại khác, tin đã ẩn, tin ngoài ranh giới.
 - Event `MESSAGE.DELIVERY_CHANGED` `{ conversationId, userId, lastReadMessageId, lastDeliveredMessageId }` phát sau commit tới participant còn trong hội thoại (gồm socket khác của actor), chỉ khi con trỏ thật sự đổi.
 
+## C05 (#115): MESSAGES.HIDE / CLEAR
+
+Cả hai chỉ đổi phía actor. Người kia vẫn thấy đủ tin. Kết quả nằm trong DB nên đăng nhập lại vẫn giữ.
+
+- `HIDE` request: `{ "conversationId": "1", "messageIds": ["40", "41"] }`, 1 đến 100 ID, không trùng. Response: `{ "hiddenMessageIds": [...] }`.
+  - Mỗi ID phải là tin actor đang thấy trong hội thoại này, hoặc tin actor đã ẩn trước đó (ẩn lại là retry hợp lệ).
+  - Một ID sai (hội thoại khác, ngoài quyền, không tồn tại) thì từ chối cả yêu cầu với `NOT_FOUND`, không ẩn một phần.
+- `CLEAR` request: `{ "conversationId": "1", "throughMessageId": "45" }`. Response: `{ "clearedBeforeMessageId": "45" }`.
+  - Ghi `cleared_before_message_id`. Tin có ID ≤ mốc biến mất khỏi LIST, SEARCH, `lastMessage` và `unreadCount` của actor.
+  - Mốc chỉ tăng (`GREATEST` trong một câu `UPDATE`). Xóa lại hoặc gửi mốc cũ trả mốc hiện tại.
+  - Tin mốc phải thuộc hội thoại và nằm trong ranh giới lịch sử của actor (`history_visible_from/through`), nếu không thì `NOT_FOUND`.
+- Không phát event. Socket khác của actor thấy kết quả ở lần tải kế tiếp.
+
 ## Kiểm chứng
 
 ```powershell
@@ -76,6 +89,11 @@ Bổ sung DTO cho `MESSAGES.SEND` (contract #139 mục 6) và event `MESSAGE.CRE
 - Tin ẩn, đã xóa lịch sử, ngoài ranh giới rời nhóm không hiện, và không ACK được.
 - Người nhận offline nhận đủ tin sau login. LIST không ghi delivered. ACK lùi hoặc lặp không đổi con trỏ, không phát event. ACK_READ đẩy delivered.
 - 65 ACK_READ đồng thời với ID ngẫu nhiên: con trỏ cuối bằng ID lớn nhất.
+
+`MessageHistoryCheck` (C05):
+- Ẩn chỉ phía actor, ẩn lại thành công, ID hội thoại khác làm hỏng cả yêu cầu mà không ẩn một phần, validation mảng.
+- Xóa lịch sử chỉ phía actor, mốc không lùi, mốc hội thoại khác hoặc ngoài ranh giới bị từ chối, danh sách hội thoại cập nhật `lastMessage`/`unreadCount`.
+- 32 CLEAR đồng thời: mốc cuối bằng ID lớn nhất.
 
 `MessageCheck` chạy qua `ChatServer` TLS thật với dữ liệu seed V1 và migration 002. Phần đăng nhập trong check là bản giả, chỉ dùng để test. Check gồm:
 - Người nhận có hai socket đều nhận event, socket của người gửi cũng nhận, người ngoài không nhận.

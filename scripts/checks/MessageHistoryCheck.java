@@ -73,6 +73,8 @@ public final class MessageHistoryCheck {
             visibilityChecks();
             offlineAndAckChecks();
             concurrentAckCheck();
+            hideChecks();
+            clearChecks();
         } finally {
             server.close();
         }
@@ -241,7 +243,146 @@ public final class MessageHistoryCheck {
                 "ACK dong thoi lam giam con tro");
     }
 
+    /** C05: an chi phia actor, tat ca hoac khong, an lai la retry hop le. */
+    private static void hideChecks() throws Exception {
+        try (var khoa = login(4); var dung = login(5); var anh = login(2)) {
+            String conv = open(khoa, 5);
+            List<String> m = new ArrayList<>();
+            for (int i = 0; i < 4; i++) m.add(send(khoa, conv, "an " + i));
+            String foreign = send(anh, open(anh, 5), "hoi thoai khac");
+
+            JsonObject r = hide(dung, conv, m.get(0), m.get(1));
+            check(r.getAsJsonArray("hiddenMessageIds").size() == 2
+                    && m.get(0).equals(r.getAsJsonArray("hiddenMessageIds").get(0).getAsString()), "HIDE tra sai: " + r);
+            check(ids(list(dung, conv, null, null, null)).equals(m.subList(2, 4)), "dung van thay tin da an");
+            check(ids(list(khoa, conv, null, null, null)).equals(m), "an cua dung anh huong khoa");
+            check(hide(dung, conv, m.get(0)).getAsJsonArray("hiddenMessageIds").size() == 1, "an lai tin da an phai thanh cong");
+
+            check("NOT_FOUND".equals(hideError(dung, conv, m.get(2), foreign)), "ID cua hoi thoai khac phai bi tu choi");
+            check(ids(list(dung, conv, null, null, null)).equals(m.subList(2, 4)), "tu choi nhung van an mot phan");
+            check("NOT_FOUND".equals(hideError(anh, conv, m.get(2))), "nguoi ngoai an tin: NOT_FOUND");
+            check("VALIDATION_ERROR".equals(hideError(dung, conv)), "mang rong bi tu choi");
+            check("VALIDATION_ERROR".equals(hideError(dung, conv, m.get(2), m.get(2))), "ID trung bi tu choi");
+            String[] many = new String[101];
+            for (int i = 0; i < 101; i++) many[i] = Integer.toString(i + 1);
+            check("VALIDATION_ERROR".equals(hideError(dung, conv, many)), "101 ID bi tu choi");
+            JsonObject notArray = body(conv);
+            notArray.addProperty("messageIds", m.get(2));
+            check("VALIDATION_ERROR".equals(error(dung, "MESSAGES.HIDE", notArray)), "messageIds khong phai mang");
+            check(count("SELECT count(*) FROM message_hidden WHERE user_id=5 AND message_id IN (" + m.get(2) + "," + m.get(3) + ")") == 0,
+                    "tin khong yeu cau van bi an");
+        }
+        try (var dung = login(5)) {
+            check(list(dung, open(dung, 4), null, null, null).getAsJsonArray("items").size() == 2, "dang nhap lai mat ket qua an");
+        }
+    }
+
+    /** C05: xoa lich su phia actor, chi tang, ben kia van thay, danh sach hoi thoai cap nhat theo. */
+    private static void clearChecks() throws Exception {
+        try (var khoa = login(4); var dung = login(5); var anh = login(2)) {
+            String conv = open(khoa, 8);
+            List<String> m = new ArrayList<>();
+            for (int i = 0; i < 4; i++) m.add(send(khoa, conv, "xoa " + i));
+            String foreign = send(dung, open(dung, 8), "hoi thoai khac");
+
+            check(m.get(2).equals(clear(khoa, conv, m.get(2)).get("clearedBeforeMessageId").getAsString()), "CLEAR tra sai moc");
+            check(ids(list(khoa, conv, null, null, null)).equals(m.subList(3, 4)), "tin truoc moc van hien");
+            try (var other = login(8)) {
+                check(ids(list(other, conv, null, null, null)).equals(m), "khoa xoa lam other mat tin");
+            }
+            check(m.get(2).equals(clear(khoa, conv, m.get(0)).get("clearedBeforeMessageId").getAsString()),
+                    "CLEAR moc cu lam lui moc");
+            check(m.get(2).equals(clear(khoa, conv, m.get(2)).get("clearedBeforeMessageId").getAsString()), "CLEAR lai phai giu moc");
+            check("NOT_FOUND".equals(clearError(khoa, conv, foreign)), "moc thuoc hoi thoai khac: NOT_FOUND");
+            check("NOT_FOUND".equals(clearError(anh, conv, m.get(3))), "nguoi ngoai xoa: NOT_FOUND");
+            JsonObject numeric = body(conv);
+            numeric.addProperty("throughMessageId", 3);
+            check("VALIDATION_ERROR".equals(error(khoa, "MESSAGES.CLEAR", numeric)), "throughMessageId phai la chuoi");
+
+            clear(khoa, conv, m.get(3));
+            JsonObject row = conversation(khoa, conv);
+            check(row.get("lastMessage").isJsonNull() && row.get("unreadCount").getAsInt() == 0,
+                    "danh sach hoi thoai van thay tin da xoa: " + row);
+
+            // Moc truoc ranh gioi lich su cua actor (vd. vao nhom sau tin do) bi tu choi.
+            long early = insertMessage(2, 2, "truoc khi vao nhom");
+            long joined = insertMessage(2, 2, "sau khi vao nhom");
+            exec("UPDATE conversation_participants SET history_visible_from_message_id=" + joined + " WHERE conversation_id=2 AND user_id=4");
+            check("NOT_FOUND".equals(clearError(khoa, "2", Long.toString(early))), "moc ngoai ranh gioi: NOT_FOUND");
+            check(Long.toString(joined).equals(clear(khoa, "2", Long.toString(joined)).get("clearedBeforeMessageId").getAsString()),
+                    "moc trong ranh gioi phai xoa duoc");
+        }
+        // 32 CLEAR dong thoi voi moc ngau nhien: moc cuoi la ID lon nhat.
+        List<Long> ids = new ArrayList<>();
+        String conv;
+        try (var dung = login(5)) {
+            conv = open(dung, 3);
+            for (int i = 0; i < 10; i++) ids.add(Long.parseLong(send(dung, conv, "clear dong thoi " + i)));
+        }
+        var service = new MessageHistoryService(database);
+        var pool = Executors.newFixedThreadPool(16);
+        try {
+            CountDownLatch go = new CountDownLatch(1);
+            List<Future<Long>> futures = new ArrayList<>();
+            for (int i = 0; i < 32; i++) {
+                long id = i == 0 ? ids.get(ids.size() - 1) : ids.get(ThreadLocalRandom.current().nextInt(ids.size()));
+                futures.add(pool.submit(() -> {
+                    go.await();
+                    return service.clear(3, Long.parseLong(conv), id);
+                }));
+            }
+            go.countDown();
+            for (var f : futures) f.get(20, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+        check(cursor(conv, 3, "cleared_before_message_id") == ids.get(ids.size() - 1), "CLEAR dong thoi lam lui moc");
+    }
+
     // ---- helper ----
+
+    private static JsonObject hide(ClientTransport t, String conversationId, String... ids) throws Exception {
+        return t.request("MESSAGES.HIDE", hideBody(conversationId, ids)).get(10, TimeUnit.SECONDS);
+    }
+
+    private static String hideError(ClientTransport t, String conversationId, String... ids) throws Exception {
+        return error(t, "MESSAGES.HIDE", hideBody(conversationId, ids));
+    }
+
+    private static JsonObject hideBody(String conversationId, String... ids) {
+        JsonObject p = body(conversationId);
+        JsonArray a = new JsonArray();
+        for (String id : ids) a.add(id);
+        p.add("messageIds", a);
+        return p;
+    }
+
+    private static JsonObject clear(ClientTransport t, String conversationId, String through) throws Exception {
+        JsonObject p = body(conversationId);
+        p.addProperty("throughMessageId", through);
+        return t.request("MESSAGES.CLEAR", p).get(10, TimeUnit.SECONDS);
+    }
+
+    private static String clearError(ClientTransport t, String conversationId, String through) throws Exception {
+        JsonObject p = body(conversationId);
+        p.addProperty("throughMessageId", through);
+        return error(t, "MESSAGES.CLEAR", p);
+    }
+
+    private static JsonObject conversation(ClientTransport t, String conversationId) throws Exception {
+        JsonObject page = t.request("CONVERSATIONS.LIST", new JsonObject()).get(10, TimeUnit.SECONDS);
+        for (var e : page.getAsJsonArray("items")) {
+            if (conversationId.equals(e.getAsJsonObject().get("conversationId").getAsString())) return e.getAsJsonObject();
+        }
+        throw new AssertionError("khong thay conversation " + conversationId);
+    }
+
+    private static long count(String sql) throws SQLException {
+        try (var c = database.openConnection(); var s = c.createStatement(); var r = s.executeQuery(sql)) {
+            r.next();
+            return r.getLong(1);
+        }
+    }
 
     private static ClientTransport connect() throws Exception {
         return new ClientTransport(TLSUtil.connect(clientTls, "localhost", port, 3000), Runnable::run, 10_000, 60_000, 64, 64);

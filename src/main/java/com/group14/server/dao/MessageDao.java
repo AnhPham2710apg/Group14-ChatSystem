@@ -158,6 +158,62 @@ public final class MessageDao {
         }
     }
 
+    /**
+     * So ID (trong ids) thuoc phan actor duoc thay cua hoi thoai: dang thay, hoac chinh actor da an
+     * (an lai la retry hop le). ID cua hoi thoai khac khong duoc dem.
+     */
+    public int countHideable(Connection c, int actor, long conversationId, Long[] ids) throws SQLException {
+        String sql = """
+                SELECT count(*) FROM unnest(?::bigint[]) AS t(id)
+                WHERE EXISTS (SELECT 1 FROM public.visible_messages(?, ?) v WHERE v.message_id = t.id)
+                   OR EXISTS (SELECT 1 FROM public.message_hidden h JOIN public.messages m ON m.message_id = h.message_id
+                              WHERE h.user_id = ? AND h.message_id = t.id AND m.conversation_id = ?)""";
+        try (var s = c.prepareStatement(sql)) {
+            s.setArray(1, c.createArrayOf("bigint", ids));
+            s.setInt(2, actor);
+            s.setLong(3, conversationId);
+            s.setInt(4, actor);
+            s.setLong(5, conversationId);
+            try (var r = s.executeQuery()) {
+                r.next();
+                return r.getInt(1);
+            }
+        }
+    }
+
+    public void hide(Connection c, int actor, Long[] ids) throws SQLException {
+        String sql = "INSERT INTO public.message_hidden(user_id, message_id) SELECT ?, unnest(?::bigint[]) ON CONFLICT DO NOTHING";
+        try (var s = c.prepareStatement(sql)) {
+            s.setInt(1, actor);
+            s.setArray(2, c.createArrayOf("bigint", ids));
+            s.executeUpdate();
+        }
+    }
+
+    /**
+     * Xoa lich su phia actor: cleared_before chi tang (GREATEST tren dong dang khoa boi UPDATE).
+     * Tin moc phai thuoc hoi thoai va nam trong ranh gioi lich su cua actor. Rong neu khong hop le.
+     */
+    public Optional<Long> clear(Connection c, int actor, long conversationId, long throughMessageId) throws SQLException {
+        String sql = """
+                UPDATE public.conversation_participants p
+                SET cleared_before_message_id = GREATEST(COALESCE(p.cleared_before_message_id, 0), ?)
+                WHERE p.conversation_id = ? AND p.user_id = ?
+                  AND EXISTS (SELECT 1 FROM public.messages m WHERE m.message_id = ? AND m.conversation_id = p.conversation_id
+                              AND m.message_id >= p.history_visible_from_message_id
+                              AND (p.history_visible_through_message_id IS NULL OR m.message_id <= p.history_visible_through_message_id))
+                RETURNING p.cleared_before_message_id""";
+        try (var s = c.prepareStatement(sql)) {
+            s.setLong(1, throughMessageId);
+            s.setLong(2, conversationId);
+            s.setInt(3, actor);
+            s.setLong(4, throughMessageId);
+            try (var r = s.executeQuery()) {
+                return r.next() ? Optional.of(r.getLong(1)) : Optional.empty();
+            }
+        }
+    }
+
     /** Participant con trong hoi thoai (chua bi chot ranh gioi): nhan MESSAGE.DELIVERY_CHANGED. */
     public List<Integer> currentParticipants(Connection c, long conversationId) throws SQLException {
         String sql = "SELECT user_id FROM public.conversation_participants WHERE conversation_id=? "

@@ -63,6 +63,31 @@ public final class MessageHandlers {
             result.addProperty("nextCursor", idString(page.nextCursor()));
             return result;
         });
+        dispatcher.on("MESSAGES.HIDE", (connection, payload) -> {
+            only(payload, "conversationId", "messageIds");
+            long conversationId = positiveId(payload.get("conversationId"), "conversationId");
+            JsonElement raw = payload.get("messageIds");
+            if (raw == null || !raw.isJsonArray()) {
+                throw new ProtocolException("VALIDATION_ERROR", "messageIds phải là mảng.");
+            }
+            List<Long> ids = new java.util.ArrayList<>();
+            for (JsonElement e : raw.getAsJsonArray()) ids.add(positiveId(e, "messageIds"));
+            List<Long> hidden = call(() -> history.hide(connection.userId(), conversationId, ids));
+            JsonArray out = new JsonArray();
+            hidden.forEach(id -> out.add(id.toString()));
+            JsonObject result = new JsonObject();
+            result.add("hiddenMessageIds", out);
+            return result;
+        });
+        dispatcher.on("MESSAGES.CLEAR", (connection, payload) -> {
+            only(payload, "conversationId", "throughMessageId");
+            long conversationId = positiveId(payload.get("conversationId"), "conversationId");
+            long through = positiveId(payload.get("throughMessageId"), "throughMessageId");
+            long cleared = call(() -> history.clear(connection.userId(), conversationId, through));
+            JsonObject result = new JsonObject();
+            result.addProperty("clearedBeforeMessageId", Long.toString(cleared));
+            return result;
+        });
         dispatcher.on("MESSAGES.ACK_DELIVERED", (connection, payload) -> ack(dispatcher, history, connection, payload, false));
         dispatcher.on("MESSAGES.ACK_READ", (connection, payload) -> ack(dispatcher, history, connection, payload, true));
         return dispatcher;

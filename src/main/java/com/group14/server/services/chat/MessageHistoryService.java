@@ -56,6 +56,39 @@ public final class MessageHistoryService {
         }
     }
 
+    /**
+     * C05 (#115): an tin chi phia actor. Mot ID sai (hoi thoai khac, ngoai quyen) thi tu choi ca yeu cau,
+     * khong an mot phan. An lai tin da an la retry hop le.
+     */
+    public List<Long> hide(int actor, long conversationId, List<Long> messageIds) throws SQLException, ConversationException {
+        if (messageIds.isEmpty() || messageIds.size() > MAX_PAGE || new java.util.HashSet<>(messageIds).size() != messageIds.size()) {
+            throw new ConversationException("VALIDATION_ERROR", "messageIds phải có 1 đến " + MAX_PAGE + " ID không trùng.");
+        }
+        Long[] ids = messageIds.toArray(Long[]::new);
+        try {
+            database.inTransaction(c -> {
+                if (messages.countHideable(c, actor, conversationId, ids) != ids.length) {
+                    throw new Wrapped(new ConversationException("NOT_FOUND", "Không tìm thấy tin nhắn."));
+                }
+                messages.hide(c, actor, ids);
+                return null;
+            });
+        } catch (Wrapped w) {
+            throw w.failure;
+        }
+        return List.copyOf(messageIds);
+    }
+
+    /** C05: xoa lich su phia actor toi het throughMessageId. Chi tang; xoa lai moc cu tra moc hien tai. */
+    public long clear(int actor, long conversationId, long throughMessageId) throws SQLException, ConversationException {
+        try {
+            return database.inTransaction(c -> messages.clear(c, actor, conversationId, throughMessageId)
+                    .orElseThrow(() -> new Wrapped(new ConversationException("NOT_FOUND", "Không tìm thấy tin nhắn."))));
+        } catch (Wrapped w) {
+            throw w.failure;
+        }
+    }
+
     public List<Integer> currentParticipants(long conversationId) throws SQLException {
         try (var c = database.openConnection()) {
             return messages.currentParticipants(c, conversationId);
