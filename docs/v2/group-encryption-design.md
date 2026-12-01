@@ -1,6 +1,6 @@
 # E01 — Thiết kế mã hóa nhóm và migration (đề xuất)
 
-Refs #125, G01 #119/#151, F03 #89, F06 #92/#152, E02–E04 #126–#128. Đầu vào G01 và F03 còn draft; không coi các lựa chọn mới đã được duyệt. Migration 002 là nháp trên pipeline F06; cần phối hợp Anh về migration auth_version của A02 trước khi tích hợp. Không triển khai primitive mật mã tự chế tại E01.
+Refs #125, G01 #119/#151, F03 #89, F06 #92/#152, E02–E04 #126–#128. Đầu vào G01 và F03 còn draft; không coi các lựa chọn mới đã được duyệt. Migration E01 dùng phiên bản `003` trên pipeline F06. C02 [#153](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/153) dùng phiên bản `002` cho mã chống trùng tin nhắn. Cần phối hợp Anh về migration auth_version của A02 trước khi tích hợp. Không triển khai primitive mật mã tự chế tại E01.
 
 ## 1. Mô hình đe dọa và giới hạn
 
@@ -27,11 +27,11 @@ Server xác thực actor từ session, kiểm quyền OWNER khi bật/tắt mã 
 
 Lost-device: đề xuất không recovery khóa cũ từ server. Thu hồi public device cũ, xác minh thiết bị mới, cấp khóa epoch tương lai sau consent nhóm; không tự cấp khóa cho lịch sử. Multi-device/backup/recovery nâng cao ngoài scope nếu nhóm không duyệt. Cần chốt G01 trước khi cho phép `encrypted=true` ở G02.
 
-`script/v2-migrations/002_group_key_epochs.sql`: ledger transactional, thêm `key_devices`, `group_key_epochs`, `group_epoch_members`, `group_key_envelopes` với khóa ngoại, one-active-device/epoch và kiểm độ dài. Các FK giữ ranh giới recipient/epoch; chưa thay đổi bảng messages cũ hay đưa auth vào DB. Các điều kiện snapshot ACTIVE và envelope đủ là nghiệp vụ E03, không chỉ dựa constraint. Legacy demo không được quảng cáo là tin giải mã được. C02/E04 review thêm binding hoặc constraint cho các tin V2 mới mà không làm mất dữ liệu V1.
+`script/v2-migrations/003_group_key_epochs.sql` ghi phiên bản trong cùng giao dịch với các thay đổi schema. Script thêm `key_devices`, `group_key_epochs`, `group_epoch_members` và `group_key_envelopes`, kèm khóa ngoại, giới hạn một thiết bị hoặc phiên bản khóa đang hoạt động và kiểm độ dài. Khóa ngoại giới hạn người nhận theo từng phiên bản khóa. E03 chịu trách nhiệm kiểm thành viên ACTIVE và đủ dữ liệu phân phối khóa. C02/E04 review thêm điều kiện cho các tin V2 mới và giữ dữ liệu V1.
 
 ## 6. Nghiệm thu/review
 
-Kiểm chứng local do Codex thực hiện: PostgreSQL 16.15, disposable DB, `v2-db.ps1 -Mode Fresh -Demo` và `-Mode Migrate` lần hai PASS; `group-key-schema-check.sql` PASS metadata, unique epoch, ownership và recipient FK. Không phải test mật mã/end-to-end. Các byte fixtures chỉ kiểm độ dài và FK. Cluster đã dừng.
+Kiểm chứng local ngày 02/12/2026 do Codex thực hiện trên PostgreSQL 16.15 với ba cơ sở dữ liệu thử riêng. E01 độc lập áp dụng `001 → 003`. Cài mới cùng C02 áp dụng `001 → 002 → 003`. Bản nâng cấp từ V1 đã có C02 tiếp nhận `003`, giữ bản ghi `002` và dữ liệu người dùng, tin nhắn, nhóm và người tham gia có sẵn. Cả ba chạy lại thành công và qua `group-key-schema-check.sql`. Phép kiểm này xác minh schema và ràng buộc khóa ngoại bằng byte thử. Kiểm mật mã và gửi tin mã hóa từ client thuộc E02–E04.
 
 - [ ] Anh/Minh/Khoa chốt fingerprint verification, thư viện và suite, G01/F03, một thiết bị, recovery, quyền bật/tắt. Đây là điều kiện Done của E01.
 - [ ] Minh review ảnh hưởng C01/C02, schema ciphertext/event/history.

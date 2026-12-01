@@ -7,9 +7,9 @@ DO $$ BEGIN
    RAISE EXCEPTION 'F06 migration missing';
  END IF;
 END $$;
-SELECT EXISTS(SELECT 1 FROM public.v2_schema_migrations WHERE version=2 AND name='group_key_epochs') AS applied \gset
+SELECT EXISTS(SELECT 1 FROM public.v2_schema_migrations WHERE version=3 AND name='group_key_epochs') AS applied \gset
 \if :applied
- \echo Migration 002 already recorded; skipping.
+ \echo Migration 003 already recorded; skipping.
 \else
  CREATE TABLE public.key_devices (
    device_id uuid PRIMARY KEY,
@@ -50,6 +50,6 @@ SELECT EXISTS(SELECT 1 FROM public.v2_schema_migrations WHERE version=2 AND name
  );
  -- V1 placeholder encrypted seed has no real key metadata. Preserve it, do not fabricate keys.
  -- New ciphertext validation and atomic membership/epoch state changes belong to E02/E03/E04.
- INSERT INTO public.v2_schema_migrations(version,name) VALUES(2,'group_key_epochs');
+ INSERT INTO public.v2_schema_migrations(version,name) VALUES(3,'group_key_epochs');
 \endif
 COMMIT;
