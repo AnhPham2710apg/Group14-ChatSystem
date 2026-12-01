@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$PostgresBin,
-    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'Conversation', 'Message')][string]$Check = 'JdbcFoundation',
+    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'Conversation', 'Message', 'MessageHistory')][string]$Check = 'JdbcFoundation',
     [string]$BCryptJar
 )
 $ErrorActionPreference = 'Stop'
@@ -20,7 +20,7 @@ if ($Check -ne 'JdbcFoundation') {
     if (-not (Test-Path -LiteralPath $BCryptJar)) { throw 'Run Maven first or supply -BCryptJar for jbcrypt 0.4.' }
     $classPath += [IO.Path]::PathSeparator + $BCryptJar
 }
-if ($Check -in 'Conversation', 'Message') { $classPath += [IO.Path]::PathSeparator + (Join-Path $projectDir 'lib/gson-2.10.1.jar') }
+if ($Check -in 'Conversation', 'Message', 'MessageHistory') { $classPath += [IO.Path]::PathSeparator + (Join-Path $projectDir 'lib/gson-2.10.1.jar') }
 $work = Join-Path $projectDir ('target/jdbc-check-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work -Force | Out-Null
 $data = Join-Path $work 'data'
@@ -57,7 +57,7 @@ try {
         & $psql @connection -f (Join-Path $projectDir $file)
         if ($LASTEXITCODE -ne 0) { throw "Schema/seed failed: $file" }
     }
-    if ($Check -eq 'Message') {
+    if ($Check -in 'Message', 'MessageHistory') {
         # C02 can cot client_message_id cua migration 002 (format runner F06).
         & $psql @connection -f (Join-Path $projectDir 'script/v2-migrations/002_message_client_id.sql')
         if ($LASTEXITCODE -ne 0) { throw 'Migration 002 failed.' }
@@ -88,7 +88,7 @@ try {
             (Join-Path $PSScriptRoot 'checks/AuthenticationCheck.java')
         )
     }
-    if ($Check -in 'Conversation', 'Message') {
+    if ($Check -in 'Conversation', 'Message', 'MessageHistory') {
         # C01 chay qua ChatServer TLS that: can protocol, security, network, session va client transport.
         $main = Join-Path $projectDir 'src/main/java/com/group14'
         $sources = @(Get-ChildItem -Recurse -Filter *.java -Path (Join-Path $main 'common/config'), (Join-Path $main 'common/protocol'),
@@ -102,12 +102,12 @@ try {
     $env:JDBC_CHECK_PASSWORD = $password
     & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) JdbcFoundationCheck
     if ($LASTEXITCODE -ne 0) { throw 'JDBC integration check failed.' }
-    if ($Check -in 'Conversation', 'Message') {
+    if ($Check -in 'Conversation', 'Message', 'MessageHistory') {
         Push-Location $projectDir
         try { & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) "${Check}Check" } finally { Pop-Location }
         if ($LASTEXITCODE -ne 0) { throw "$Check integration check failed." }
     }
-    if ($Check -notin 'JdbcFoundation', 'Conversation', 'Message') {
+    if ($Check -notin 'JdbcFoundation', 'Conversation', 'Message', 'MessageHistory') {
         & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) RegistrationCheck
         if ($LASTEXITCODE -ne 0) { throw 'Registration integration check failed.' }
     }

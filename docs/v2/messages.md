@@ -43,11 +43,39 @@ Bổ sung DTO cho `MESSAGES.SEND` (contract #139 mục 6) và event `MESSAGE.CRE
 - Nếu đọc danh sách người nhận lỗi thì vẫn trả thành công, vì tin đã lưu. Client tải lại sẽ thấy.
 - Hai tin gửi song song có thể tới client khác thứ tự. Client sắp theo `messageId`.
 
+## C04 (#114): MESSAGES.LIST
+
+- Request: `{ "conversationId": "1", "beforeMessageId"?: "40", "afterMessageId"?: "12", "pageSize"?: 1..100 }`. Chỉ dùng một trong hai cursor. Không gửi cursor nào thì lấy trang mới nhất.
+- `afterMessageId` là trường bổ sung so với contract mục 6, dùng để đồng bộ sau khi offline: client gửi ID tin cuối đã có, nhận các tin mới hơn.
+- Response: `{ "items": [message...], "hasMore": bool, "nextCursor": string|null }`.
+  - `items` luôn tăng dần theo `messageId`, tức thứ tự hiển thị.
+  - Lùi trang (`beforeMessageId` hoặc không cursor): `nextCursor` là ID cũ nhất trong trang, gửi làm `beforeMessageId` lần sau.
+  - Tiến trang (`afterMessageId`): `nextCursor` là ID mới nhất trong trang, gửi làm `afterMessageId` lần sau.
+- Chỉ đọc qua `visible_messages`: tin đã ẩn, tin trước mốc xóa lịch sử và tin ngoài ranh giới rời nhóm không xuất hiện.
+- Không phải participant hoặc hội thoại không tồn tại thì `NOT_FOUND`.
+- LIST không tự ghi `delivered`. Chỉ ACK của client mới đổi con trỏ.
+
+## C04: MESSAGES.ACK_DELIVERED / ACK_READ
+
+- Request: `{ "conversationId": "1", "messageId": "40" }`.
+- Response: `ACK_DELIVERED` trả `{ "lastDeliveredMessageId" }`. `ACK_READ` trả `{ "lastReadMessageId", "lastDeliveredMessageId" }`.
+- Con trỏ chỉ tăng (`GREATEST` với giá trị cũ trên dòng participant đã khóa `FOR UPDATE`). ACK lặp lại hoặc ACK tin cũ hơn trả con trỏ hiện tại, không lỗi.
+- `ACK_READ` đẩy cả `delivered` lên, vì DB có CHECK `read <= delivered`.
+- Tin phải nằm trong phần actor thấy (`visible_messages`), nếu không thì `NOT_FOUND`. Gồm cả tin của hội thoại khác, tin đã ẩn, tin ngoài ranh giới.
+- Event `MESSAGE.DELIVERY_CHANGED` `{ conversationId, userId, lastReadMessageId, lastDeliveredMessageId }` phát sau commit tới participant còn trong hội thoại (gồm socket khác của actor), chỉ khi con trỏ thật sự đổi.
+
 ## Kiểm chứng
 
 ```powershell
 ./scripts/verify-jdbc.ps1 -PostgresBin 'C:/path/to/PostgreSQL/16/bin' -Check Message
+./scripts/verify-jdbc.ps1 -PostgresBin 'C:/path/to/PostgreSQL/16/bin' -Check MessageHistory
 ```
+
+`MessageHistoryCheck` (C04):
+- Lùi hết trang bằng `beforeMessageId`, tiến bằng `afterMessageId`, khớp danh sách đầy đủ. Validation cursor, `pageSize`, người ngoài.
+- Tin ẩn, đã xóa lịch sử, ngoài ranh giới rời nhóm không hiện, và không ACK được.
+- Người nhận offline nhận đủ tin sau login. LIST không ghi delivered. ACK lùi hoặc lặp không đổi con trỏ, không phát event. ACK_READ đẩy delivered.
+- 65 ACK_READ đồng thời với ID ngẫu nhiên: con trỏ cuối bằng ID lớn nhất.
 
 `MessageCheck` chạy qua `ChatServer` TLS thật với dữ liệu seed V1 và migration 002. Phần đăng nhập trong check là bản giả, chỉ dùng để test. Check gồm:
 - Người nhận có hai socket đều nhận event, socket của người gửi cũng nhận, người ngoài không nhận.
