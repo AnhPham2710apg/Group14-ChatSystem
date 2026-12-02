@@ -646,6 +646,42 @@
 
 ---
 
+### Phiên làm việc #021: sửa log #017 (PR #150) theo Anh, re-review và approve #147, #161
+- **Thời gian truy cập:** 2026-12-02 07:55 đến 2026-12-02 11:20 (giờ Việt Nam). Giờ của từng prompt lấy từ transcript. Giờ kết thúc lấy từ `date` lúc ghi log.
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5, chạy CLI trong Orca trên Windows, có dùng `gh` CLI, Docker (`postgres:16`, `maven:3.9-eclipse-temurin-21`). Phiên này không giao việc cho worker Codex.
+- **Mục đích sử dụng:**
+  - Kiểm phản hồi mới của Anh trên các PR của Minh và sửa theo phản hồi.
+  - Re-review phần Anh nhờ Minh: #147 (sửa login timeout) và #161 (lifecycle hồ sơ).
+- **Câu prompt đã dùng:** 5 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-02-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Rà PR: #149 và chuỗi C02–C06 chưa có phản hồi mới của Anh. #150 có review của Anh chỉ ra dòng nền #142 sai.
+  - PR #150 (commit `7fc0ca7`): sửa dòng nền ở phiên #017 thành "từ nền #142 `d19c183`, ghép F05 `df9dbd6` bằng merge commit `78caa03`". Kiểm bằng `git merge-base 89e459c d19c183` trước khi sửa. Push và trả lời Anh trên PR.
+  - Review dưới tên Minh, theo yêu cầu từng lượt ([bản sao](../ai-evidence/member2_24127079/reviews-prs-2026-12-02.md)):
+    - #147 (APPROVE head `0af0cc1`): `AUTH.LOGIN` lỗi ngoài `RemoteError` gọi `resetIfCurrent` bỏ socket của lần thử; kiểm `generation` chặn callback trễ; server `attach` từ chối kết nối đã đóng. Điểm nhỏ: chưa có test cho ca `reset()` trước khi timeout.
+    - #161 (APPROVE head `f118820`): `ProfileClient` xếp GET/UPDATE tuần tự qua `requestAfter`; lưu bị timeout thì tải lại từ DB. Điểm nhỏ: tải lại vẫn có thể đọc bản cũ khi UPDATE còn chạy, thông báo đã nói "chưa xác nhận".
+  - Mục #021 này, file lịch sử prompt, bản sao review, dòng README mục 4.2. Câu hỏi trắc nghiệm để Minh chọn phần tự làm và kiến thức.
+  - Claude ghi nhầm giờ "08:30" vào `task_plan.md` (giờ thật lúc approve là 11:18), đã sửa khi ghi log.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh quyết định sửa theo phản hồi của Anh, cho phép push #150, chọn approve cả #147 và #161.
+  - Theo Minh trả lời ngày 2026-12-02:
+    - Minh đọc dòng sửa log #150 và comment trả lời Anh.
+    - Minh đọc delta #147 (`AccountClient`, check `loginTimeout`) và delta #161 (`ProfileClient`, `ProfilePane`).
+    - Minh đọc kết luận hai review trước khi approve.
+  - Đã kiểm chứng tự động (Claude chạy, PostgreSQL 16.16 Docker, JDK 21, nạp SQL như `ci.yml`, `001_auth_version.sql` hai lần):
+    - #147 head `0af0cc1`: `JdbcFoundationCheck` 23, `RegistrationCheck` 97, `AuthenticationCheck` 100, `AccountClientLifecycleCheck` 13, `AccountNetworkCheck` 171, `TlsCheck` 11, `ServerNetworkCheck` 54, `ClientTransportCheck` 445 PASS.
+    - #161 head `f118820`: như trên, thêm `ProfileCheck` 75 PASS.
+    - `mvn --batch-mode --no-transfer-progress clean verify` trên cả hai head: BUILD SUCCESS.
+    - Đột biến bỏ lời gọi `resetIfCurrent`: `AccountClientLifecycleCheck` FAIL (`Read timed out`).
+  - Chưa kiểm chứng: `AccountUiCheck` và test tay giao diện của #147/#161 (cần JavaFX SDK).
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-02 qua câu hỏi của Claude Code)
+  - LOGIN timeout không phải `RemoteError` thì `resetIfCurrent` đóng socket cũ; server `unbind` nên phiên trễ không dùng được.
+  - So `generation` để callback cũ không reset phiên mới sau đăng xuất hoặc đăng nhập lại.
+  - `ProfileClient` nối request sau request trước để GET không đọc trước khi UPDATE xong.
+  - Thử đột biến: bỏ `resetIfCurrent` thì check FAIL, chứng minh test bắt được lỗi.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-02-prompts.md), [review và comment](../ai-evidence/member2_24127079/reviews-prs-2026-12-02.md), PR [#150](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/150), [#147](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/147), [#161](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/161).
+
+---
+
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
 1. **Kiến thức kỹ thuật mới đã lĩnh hội được:**
    - Cách FXML gắn với controller.
