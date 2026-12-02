@@ -153,7 +153,7 @@ Các trường liệt kê trong bảng là trường nghiệp vụ. Envelope, ac
 
 `user public profile` gồm userId, username, fullName, email, address, dob, gender, status, role, createdAt. `public user summary` chỉ gồm userId, username, fullName và online nếu người gọi được thấy. Password/hash không có trong DTO phản hồi. Gender dùng MALE/FEMALE/OTHER. Giới hạn độ dài theo schema, UI gửi chuỗi nhập còn service chuẩn hóa và kiểm lại. Khoảng thời gian dùng `[from, until)`, UI chuyển ngày kết thúc bao gồm sang đầu ngày tiếp theo theo Asia/Ho_Chi_Minh.
 
-`encryptedContent` có ciphertext Base64, keyVersion và các metadata thuật toán được G01/E01 duyệt. DB lưu bytes trong `ciphertext`, phiên bản trong `key_version`, `content NULL`. Quy tắc bật/tắt mã hóa, identity key/envelope và recovery được chốt tại #119/#125 trước khi thêm action phân phối khóa. Khi mã hóa end-to-end, việc gửi plaintext cho LLM phải do user chủ động cho phép theo thiết kế E04/L03.
+`encryptedContent` có ciphertext Base64, keyVersion và các metadata thuật toán được G01/E01 duyệt. DB lưu bytes trong `ciphertext`, phiên bản trong `key_version`, `content NULL`. Quy tắc bật/tắt mã hóa, identity key/envelope và recovery được chốt tại #119/#125 trước khi thêm action phân phối khóa. Theo lựa chọn Anh ngày 02/12/2026, V2 tắt LLM trong chat E2EE; server không giải mã nội dung nhóm hoặc đưa plaintext nhóm mã hóa tới nhà cung cấp LLM. Chi tiết quyết định và kế hoạch tích hợp: [implementation-plan.md](implementation-plan.md).
 
 ## 7. Event
 

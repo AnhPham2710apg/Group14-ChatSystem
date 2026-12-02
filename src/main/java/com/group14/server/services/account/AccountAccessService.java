@@ -1,7 +1,6 @@
 package com.group14.server.services.account;
 
 import com.group14.server.dao.UserDao;
-import com.group14.server.network.ClientConnection;
 import com.group14.server.persistence.JdbcDatabase;
 import java.sql.SQLException;
 
@@ -12,13 +11,12 @@ public final class AccountAccessService {
 
     public AccountAccessService(JdbcDatabase database) { this.database = database; }
 
-    public boolean isValid(ClientConnection connection) throws SQLException {
-        Integer actor = connection.userId();
+    public boolean isValid(Integer actor, String role, long authVersion) throws SQLException {
         if (actor == null) return false;
         try (var db = database.openConnection()) {
             var state = users.findAccessState(db, actor).orElse(null);
-            return state != null && state.active() && state.authVersion() == connection.authVersion()
-                    && state.role().equals(connection.role());
+            return state != null && state.active() && state.authVersion() == authVersion
+                    && state.role().equals(role);
         }
     }
 }

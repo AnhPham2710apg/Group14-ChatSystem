@@ -30,6 +30,8 @@ jobs:
 
       - name: Build check (compile only, no tests yet)
         run: mvn --batch-mode --no-transfer-progress clean verify
+      - name: Verify compiled layer dependencies
+        run: java scripts/checks/ArchitectureCheck.java target/classes --self-test
 
   database:
     name: PostgreSQL 16 and V2 account/network checks

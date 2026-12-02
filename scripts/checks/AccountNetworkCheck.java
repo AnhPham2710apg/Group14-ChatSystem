@@ -115,7 +115,7 @@ public final class AccountNetworkCheck {
                 call(a, "AUTH.RESET_PASSWORD", null);
                 var connection = captured.get(5, TimeUnit.SECONDS);
                 check(registry.bind(id, proof.identity().role(), proof.authVersion(), connection), "Late bind with old proof");
-                check(!new AccountAccessService(database).isValid(connection), "Old password proof fails immediately after bind");
+                check(!new AccountAccessService(database).isValid(connection.userId(), connection.role(), connection.authVersion()), "Old password proof fails immediately after bind");
                 error(a, "ACCOUNT.TEST", null, "SESSION_REVOKED");
                 update(id, "status='LOCKED'");
                 error(a, "AUTH.LOGIN", payload("username", "network.account", "password", "new password"), "INVALID_CREDENTIALS");

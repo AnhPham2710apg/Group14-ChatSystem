@@ -19,7 +19,7 @@ public final class AccountHandlers {
         var authentication = new AuthenticationService(database);
         var access = new AccountAccessService(database);
         var limiter = new AuthRateLimiter();
-        dispatcher.withSessionCheck(access::isValid);
+        dispatcher.withSessionCheck(c -> access.isValid(c.userId(), c.role(), c.authVersion()));
         dispatcher.on("AUTH.REGISTER", (connection, payload) -> {
             limiter.acquire(connection.socket().getInetAddress());
             rejectExtra(payload, Set.of("username", "password", "fullName", "email", "address", "dob", "gender"));
@@ -54,7 +54,7 @@ public final class AccountHandlers {
                 }
                 // A change committed after authentication but before bind must invalidate this proof.
                 try {
-                    if (!access.isValid(connection)) {
+                    if (!access.isValid(connection.userId(), connection.role(), connection.authVersion())) {
                         dispatcher.registry().unbind(connection);
                         throw new ProtocolException("INVALID_CREDENTIALS", "Thông tin đăng nhập không hợp lệ.");
                     }
