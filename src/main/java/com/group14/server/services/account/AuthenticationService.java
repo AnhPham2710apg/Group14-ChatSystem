@@ -39,6 +39,7 @@ public final class AuthenticationService {
             UserDao.Credentials current = snapshot == null ? null
                     : users.findForAuthentication(connection, snapshot.identity().userId()).orElse(null);
             boolean success = current != null && passwordMatches
+                    && users.matchesUsername(connection, current.identity().userId(), username)
                     && current.passwordHash().equals(snapshot.passwordHash())
                     && !current.deleted() && "ACTIVE".equals(current.identity().status());
             Integer userId = current == null ? null : current.identity().userId();
