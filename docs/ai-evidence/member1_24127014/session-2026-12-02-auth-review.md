@@ -22,3 +22,9 @@ Anh duyệt kế hoạch sửa #142/#147, đồng bộ #161 rồi triển khai #
 AccountClient bỏ kết nối/generation của AUTH.LOGIN khi lỗi không phải RemoteError. Callback của generation cũ không được reset kết nối mới; RemoteError giữ nguyên để sửa dữ liệu và thử lại. Đóng socket chạy ngoài JavaFX thread.
 
 AccountClientLifecycleCheck đạt 13 kiểm tra, gồm timeout login, đóng socket cũ, phản hồi muộn và đăng nhập lại trên kết nối mới; lỗi credential từ server tái sử dụng kết nối mới. Biên dịch/chạy cùng check với AccountClient cũ a0a76e0 thất bại do socket timeout không đóng (mutation đạt mục đích). Bộ kiểm cũng giữ EOF, logout offline và phát hiện đảo thứ tự khóa.
+
+## Ổn định assertion mạng sau CI Linux của #166
+
+CI run46804408096 đạt Profile75/PasswordChange50 nhưng đỏ ở ServerNetworkCheck do giả định response HOLD phải đến trước LOGOUT. Dispatcher nhả khóa sau handler và trước enqueue response, nên response có thể đảo thứ tự dù actor được bảo vệ đúng. Sửa fixture để đợi LOGOUT thực sự xếp hàng trên session lock, rồi đối chiếu hai response theo requestId và giữ assertion actor before/after. Không đổi runtime giao thức.
+
+ServerNetworkCheck54 PASS trên Windows. Mutation thay sessionLock dùng chung bằng lock riêng mỗi request FAIL tại barrier LOGOUT chờ HOLD, xác nhận không bỏ kiểm loại lỗi mất bảo vệ actor. Đưa sửa vào #147 rồi đồng bộ các nhánh con để CI dùng cùng fixture.
