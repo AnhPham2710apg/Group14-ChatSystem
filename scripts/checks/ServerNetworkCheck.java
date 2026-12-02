@@ -60,6 +60,7 @@ public class ServerNetworkCheck {
         CountDownLatch slowGate = new CountDownLatch(1);
         CountDownLatch holdStarted = new CountDownLatch(1);
         CountDownLatch holdGate = new CountDownLatch(1);
+        var heldConnection = new java.util.concurrent.atomic.AtomicReference<ClientConnection>();
         List<ClientConnection> grabbed = new CopyOnWriteArrayList<>();
         dispatcher
                 .on("SYSTEM.PING", (c, p) -> new JsonObject())
@@ -91,6 +92,7 @@ public class ServerNetworkCheck {
                     return new JsonObject();
                 })
                 .on("TEST.HOLD", (c, p) -> {
+                    heldConnection.set(c);
                     Integer before = c.userId();
                     holdStarted.countDown();
                     holdGate.await(5, TimeUnit.SECONDS);
@@ -249,17 +251,24 @@ public class ServerNetworkCheck {
             c.call("AUTH.LOGIN", user(700));
             String hold = c.send("TEST.HOLD", new JsonObject());
             check(holdStarted.await(2, TimeUnit.SECONDS), "TEST.HOLD khong chay");
+            // Observe actual write-lock admission instead of assuming worker/response ordering.
+            var field = ClientConnection.class.getDeclaredField("sessionLock");
+            field.setAccessible(true);
+            var sessionLock = (java.util.concurrent.locks.ReentrantReadWriteLock) field.get(heldConnection.get());
             String logout = c.send("AUTH.LOGOUT", new JsonObject());
-            Thread.sleep(200); // LOGOUT co du thoi gian chay xen neu khong bi chan
+            waitUntil(sessionLock::hasQueuedThreads, "AUTH.LOGOUT khong cho khoa cua TEST.HOLD");
             holdGate.countDown();
             JsonObject first = c.next();
             JsonObject second = c.next();
-            check(first.get("requestId").getAsString().equals(hold), "AUTH.LOGOUT chay xen request dang xu ly: " + first);
-            JsonObject held = first.getAsJsonObject("payload");
+            JsonObject holdResponse = first.get("requestId").getAsString().equals(hold) ? first : second;
+            JsonObject logoutResponse = first.get("requestId").getAsString().equals(logout) ? first : second;
+            check(holdResponse.get("requestId").getAsString().equals(hold) && holdResponse.get("success").getAsBoolean(),
+                    "Khong nhan duoc phan hoi TEST.HOLD: " + holdResponse);
+            JsonObject held = holdResponse.getAsJsonObject("payload");
             check(held.get("before").getAsInt() == 700 && !held.get("after").isJsonNull() && held.get("after").getAsInt() == 700,
                     "actor doi giua luc kiem phien va handler: " + held);
-            check(second.get("requestId").getAsString().equals(logout) && second.get("success").getAsBoolean(),
-                    "logout sau request thuong that bai: " + second);
+            check(logoutResponse.get("requestId").getAsString().equals(logout) && logoutResponse.get("success").getAsBoolean(),
+                    "logout sau request thuong that bai: " + logoutResponse);
         }
 
         // 6c. Registry: bind xen voi unbind phien cuoi cua user khong de ket noi da gan nam ngoai registry.
