@@ -450,7 +450,7 @@
   - Ghi log và điền phần Minh tự điền của #016, #017 qua câu hỏi trắc nghiệm.
 - **Câu prompt đã dùng:** 3 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-11-30b-12-01-prompts.md).
 - **Nội dung do AI tạo ra:**
-  - Nhánh `feature/v2-conversations-c01`: ghép F05 `df9dbd6` vào nền #142 (`78caa03`), rồi commit `89e459c`.
+  - Nhánh `feature/v2-conversations-c01`: từ nền #142 `d19c183`, ghép F05 `df9dbd6` bằng merge commit `78caa03`, rồi commit `89e459c`.
   - `ConversationDao`:
     - `lockPair` khóa hai dòng `users` theo ID tăng dần bằng `FOR SHARE`.
     - `blockedEitherWay`, `findDirect`.
