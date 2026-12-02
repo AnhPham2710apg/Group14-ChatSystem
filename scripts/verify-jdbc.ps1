@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$PostgresBin,
-    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password')][string]$Check = 'JdbcFoundation',
+    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'Revocation')][string]$Check = 'JdbcFoundation',
     [string]$BCryptJar,
     [switch]$WithUi,
     [string]$JavaFxModules,
@@ -76,7 +76,7 @@ try {
             (Join-Path $PSScriptRoot 'checks/RegistrationCheck.java')
         )
     }
-    if ($Check -in @('Authentication', 'AccountNetwork', 'Profile', 'Password')) {
+    if ($Check -in @('Authentication', 'AccountNetwork', 'Profile', 'Password', 'Revocation')) {
         $sources += @(
             (Join-Path $projectDir 'src/main/java/com/group14/server/dao/LoginDao.java'),
             (Join-Path $projectDir 'src/main/java/com/group14/server/services/account/LoginRequest.java'),
@@ -85,7 +85,7 @@ try {
             (Join-Path $PSScriptRoot 'checks/AuthenticationCheck.java')
         )
     }
-    if ($Check -in @('AccountNetwork','Profile','Password')) {
+    if ($Check -in @('AccountNetwork','Profile','Password','Revocation')) {
         $classPath += [IO.Path]::PathSeparator + (Join-Path $projectDir 'lib/gson-2.10.1.jar')
         $sources = @((Get-ChildItem (Join-Path $projectDir 'src/main/java/com/group14/server') -Filter *.java -Recurse).FullName) + @(
             (Join-Path $projectDir 'src/main/java/com/group14/common/config/AppConfig.java'),
@@ -100,13 +100,16 @@ try {
             (Join-Path $PSScriptRoot 'checks/AccountNetworkCheck.java')
             (Join-Path $PSScriptRoot 'checks/AccountClientLifecycleCheck.java')
             (Join-Path $PSScriptRoot 'checks/ProfileCheck.java'),
-            (Join-Path $PSScriptRoot 'checks/PasswordChangeCheck.java')
+            (Join-Path $PSScriptRoot 'checks/PasswordChangeCheck.java'),
+            (Join-Path $PSScriptRoot 'checks/AdminM1Check.java'),
+            (Join-Path $PSScriptRoot 'checks/AdminNetworkCheck.java'),
+            (Join-Path $PSScriptRoot 'checks/SessionRevocationCheck.java')
         )
     }
     $moduleArguments = @()
     if ($WithUi) {
-        if ($Check -notin @('AccountNetwork','Profile','Password') -or -not $JavaFxModules -or -not $JavaFxNative) {
-            throw 'WithUi requires AccountNetwork/Profile/Password, JavaFxModules and JavaFxNative.'
+        if ($Check -notin @('AccountNetwork','Profile','Password','Revocation') -or -not $JavaFxModules -or -not $JavaFxNative) {
+            throw 'WithUi requires AccountNetwork/Profile/Password/Revocation, JavaFxModules and JavaFxNative.'
         }
         $moduleArguments = @('--module-path', $JavaFxModules, '--add-modules', 'javafx.controls,javafx.fxml')
         $sources = @((Get-ChildItem (Join-Path $projectDir 'src/main/java') -Filter *.java -Recurse).FullName) + @(
@@ -117,7 +120,11 @@ try {
             (Join-Path $PSScriptRoot 'checks/AccountClientLifecycleCheck.java'),
             (Join-Path $PSScriptRoot 'checks/ProfileCheck.java'),
             (Join-Path $PSScriptRoot 'checks/PasswordChangeCheck.java'),
-            (Join-Path $PSScriptRoot 'checks/AccountUiCheck.java')
+            (Join-Path $PSScriptRoot 'checks/AdminM1Check.java'),
+            (Join-Path $PSScriptRoot 'checks/AdminNetworkCheck.java'),
+            (Join-Path $PSScriptRoot 'checks/SessionRevocationCheck.java'),
+            (Join-Path $PSScriptRoot 'checks/AccountUiCheck.java'),
+            (Join-Path $PSScriptRoot 'checks/RevocationUiCheck.java')
         )
     }
     & $compiler --release 21 -encoding UTF-8 @moduleArguments -cp $classPath -d $classes @sources
@@ -131,27 +138,41 @@ try {
         & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) RegistrationCheck
         if ($LASTEXITCODE -ne 0) { throw 'Registration integration check failed.' }
     }
-    if ($Check -in @('Authentication', 'AccountNetwork', 'Profile', 'Password')) {
+    if ($Check -eq 'Revocation') {
+        & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) AdminM1Check
+        if ($LASTEXITCODE -ne 0) { throw 'Admin service check failed.' }
+    }
+    if ($Check -in @('Authentication', 'AccountNetwork', 'Profile', 'Password', 'Revocation')) {
         & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) AuthenticationCheck
         if ($LASTEXITCODE -ne 0) { throw 'Authentication integration check failed.' }
     }
-    if ($Check -in @('AccountNetwork','Profile','Password')) {
+    if ($Check -in @('AccountNetwork','Profile','Password','Revocation')) {
         & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) AccountClientLifecycleCheck
         if ($LASTEXITCODE -ne 0) { throw 'Account client lifecycle check failed.' }
         & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) AccountNetworkCheck
         if ($LASTEXITCODE -ne 0) { throw 'Account network integration check failed.' }
     }
-    if ($Check -in @('Profile','Password')) {
+    if ($Check -in @('Profile','Password','Revocation')) {
         & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) ProfileCheck
         if ($LASTEXITCODE -ne 0) { throw 'Profile integration check failed.' }
     }
-    if ($Check -eq 'Password') {
+    if ($Check -in @('Password','Revocation')) {
         & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) PasswordChangeCheck
         if ($LASTEXITCODE -ne 0) { throw 'Password integration check failed.' }
+    }
+    if ($Check -eq 'Revocation') {
+        & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) AdminNetworkCheck
+        if ($LASTEXITCODE -ne 0) { throw 'Admin network check failed.' }
+        & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) SessionRevocationCheck
+        if ($LASTEXITCODE -ne 0) { throw 'Session revocation check failed.' }
     }
     if ($WithUi) {
         & $runtime "-Djava.library.path=$JavaFxNative" @moduleArguments -cp ($classes + [IO.Path]::PathSeparator + $classPath + [IO.Path]::PathSeparator + (Join-Path $projectDir 'src/main/resources')) AccountUiCheck
         if ($LASTEXITCODE -ne 0) { throw 'Account UI integration check failed.' }
+        if ($Check -eq 'Revocation') {
+            & $runtime "-Djava.library.path=$JavaFxNative" @moduleArguments -cp ($classes + [IO.Path]::PathSeparator + $classPath + [IO.Path]::PathSeparator + (Join-Path $projectDir 'src/main/resources')) RevocationUiCheck
+            if ($LASTEXITCODE -ne 0) { throw 'Revocation UI check failed.' }
+        }
     }
     Write-Output "PASS fresh PostgreSQL 16 JDBC verification; evidence $work"
 } finally {

@@ -17,7 +17,7 @@ public final class PasswordChangeService {
     private final UserDao users = new UserDao();
     public PasswordChangeService(JdbcDatabase database) { this.database = Objects.requireNonNull(database); }
 
-    public void change(int actor, long authVersion, PasswordChangeRequest request) throws SQLException {
+    public long change(int actor, long authVersion, PasswordChangeRequest request) throws SQLException {
         validate(request);
         UserDao.Credentials snapshot;
         try (var connection = database.openConnection()) {
@@ -31,11 +31,10 @@ public final class PasswordChangeService {
         if (!matches) throw new PasswordChangeException(PasswordChangeException.Code.INVALID_CREDENTIALS,
                 "Mật khẩu hiện tại không đúng.", Map.of("currentPassword", "Vui lòng kiểm tra mật khẩu hiện tại."));
         String replacement = BCrypt.hashpw(request.newPassword(), BCrypt.gensalt(12));
-        database.inTransaction(connection -> {
+        return database.inTransaction(connection -> {
             var current = valid(users.findForPasswordChange(connection, actor, true).orElse(null), authVersion);
             if (!current.passwordHash().equals(snapshot.passwordHash())) throw revoked();
-            users.updatePassword(connection, actor, replacement);
-            return null;
+            return users.updatePassword(connection, actor, replacement);
         });
     }
 

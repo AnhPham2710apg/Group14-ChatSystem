@@ -96,10 +96,13 @@ public final class UserDao {
     }
 
     /** Caller owns the account row lock and commits before notifying sessions. */
-    public void updatePassword(Connection connection, int userId, String hash) throws SQLException {
-        try (var statement = connection.prepareStatement("UPDATE public.users SET password_hash=? WHERE user_id=?")) {
+    public long updatePassword(Connection connection, int userId, String hash) throws SQLException {
+        try (var statement = connection.prepareStatement("UPDATE public.users SET password_hash=? WHERE user_id=? RETURNING auth_version")) {
             statement.setString(1, hash); statement.setInt(2, userId);
-            if (statement.executeUpdate() != 1) throw new SQLException("Locked account disappeared during password update.");
+            try (var rows = statement.executeQuery()) {
+                if (!rows.next()) throw new SQLException("Locked account disappeared during password update.");
+                return rows.getLong(1);
+            }
         }
     }
 

@@ -100,7 +100,12 @@ public final class AdminDao {
     public UserRow state(Connection c,int id,String status)throws SQLException{
         boolean deleted=status.equals("DELETED");try(var s=c.prepareStatement("SELECT public.change_account_state(?,?,?)")){s.setInt(1,id);s.setString(2,deleted?"LOCKED":status);s.setBoolean(3,deleted);s.execute();}return byId(c,id);
     }
-    public void password(Connection c,int id,String hash)throws SQLException{try(var s=c.prepareStatement("UPDATE public.users SET password_hash=? WHERE user_id=? AND deleted_at IS NULL")){s.setString(1,hash);s.setInt(2,id);if(s.executeUpdate()!=1)throw new IllegalArgumentException("Không tìm thấy tài khoản.");}}
+    public long password(Connection c,int id,String hash)throws SQLException{
+        try(var s=c.prepareStatement("UPDATE public.users SET password_hash=? WHERE user_id=? AND deleted_at IS NULL RETURNING auth_version")){
+            s.setString(1,hash);s.setInt(2,id);
+            try(var rows=s.executeQuery()){if(!rows.next())throw new IllegalArgumentException("Không tìm thấy tài khoản.");return rows.getLong(1);}
+        }
+    }
 
     public Page<LoginRow> logins(Connection c,Integer target,String order,String cursor,int size)throws SQLException{
         List<String>w=new ArrayList<>();List<Object>a=new ArrayList<>();if(target!=null){w.add("user_id=?");a.add(target);}boolean descending=order==null||order.equals("DESC");if(!descending&&!order.equals("ASC"))throw new IllegalArgumentException("Order không hợp lệ.");

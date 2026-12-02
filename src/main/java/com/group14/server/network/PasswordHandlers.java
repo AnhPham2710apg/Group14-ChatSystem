@@ -20,10 +20,10 @@ public final class PasswordHandlers {
             Integer actor = connection.userId();
             if (actor == null) throw new ProtocolException("UNAUTHENTICATED", "Vui lòng đăng nhập.");
             try {
-                service.change(actor, connection.authVersion(),
+                long version = service.change(actor, connection.authVersion(),
                         new PasswordChangeRequest(text(payload, "currentPassword"), text(payload, "newPassword")));
                 // change() has committed. DB version guard also rejects sessions that miss this event.
-                dispatcher.registry().revokeAll(actor, "PASSWORD_CHANGED");
+                dispatcher.registry().revokeOlderThan(actor, version, "PASSWORD_CHANGED");
                 var result = new JsonObject(); result.addProperty("changed", true); return result;
             } catch (PasswordChangeException e) {
                 if (e.code() == PasswordChangeException.Code.SESSION_REVOKED)

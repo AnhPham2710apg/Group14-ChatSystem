@@ -35,3 +35,5 @@ Sửa review xác thực ngày 02/12/2026: [session-2026-12-02-auth-review.md](s
 Đổi mật khẩu thật #97: [session-2026-12-02-password.md](session-2026-12-02-password.md).
 
 Phân tầng theo lý thuyết và kế hoạch toàn nhóm: [session-2026-12-02-theory-readiness.md](session-2026-12-02-theory-readiness.md).
+
+Thu hồi phiên liên phân hệ #99: [session-2026-12-02-session-revocation.md](session-2026-12-02-session-revocation.md).

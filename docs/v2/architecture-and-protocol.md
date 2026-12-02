@@ -66,7 +66,7 @@ Danh sách phân trang có `items`, `hasMore`, `nextCursor` nullable. API lịch
 - Đăng ký luôn cấp USER, ACTIVE ở server. Payload đăng ký không nhận role/status. Mỗi socket có tối đa một actor xác thực. Login lần nữa phải logout trước, trả CONFLICT nếu socket đã có actor.
 - Login thành công gắn actor/role vào server session theo socket. Response trả public profile. Client không gửi actorId, role hoặc quyền để thay cho session trong các lệnh tiếp theo.
 - Cho phép nhiều socket của một tài khoản. Registry ánh xạ userId tới các phiên. Online khi có ít nhất một phiên hợp lệ, offline khi phiên cuối đóng, hết hạn hoặc bị thu hồi.
-- Logout thu hồi socket hiện tại. Đổi/reset mật khẩu, admin đặt mật khẩu, khóa hoặc xóa mềm thu hồi mọi phiên của tài khoản sau commit. Client nhận `SESSION.REVOKED` rồi đóng session và về login. Nếu không nhận event, server vẫn từ chối yêu cầu tiếp theo.
+- Logout thu hồi socket hiện tại. Đổi/reset mật khẩu, admin đặt mật khẩu, khóa hoặc xóa mềm thu hồi mọi phiên mang version cũ của tài khoản sau commit. Bằng chứng mới đăng nhập sau commit được giữ. Client nhận `SESSION.REVOKED` rồi đóng session và về login. Nếu không nhận event, server vẫn từ chối yêu cầu tiếp theo.
 - Mỗi request đã xác thực kiểm lại trạng thái actor. Lệnh Admin cần ADMIN ở server. Đọc/sửa profile dùng actorId của session. Target userId chỉ được nhận tại các action quản trị hoặc quan hệ có kiểm quyền.
 - Account LOCKED/deleted không login/gửi/tải tin. Chỉ admin được thay đổi trạng thái user. Lời mời, block, nhóm, tin, lịch sử và spam đều kiểm quyền trên tài nguyên.
 - TLS client xác minh truststore và hostname server. Cấu hình DB và private keystore nằm tại server. Credential DB không được gửi qua giao thức client.
@@ -77,7 +77,7 @@ Khi mất kết nối, client giữ bản nháp, kết nối lại và yêu cầ
 
 Phiên gửi có thể nhận cả response `MESSAGES.SEND` và event `MESSAGE.CREATED`. Client gộp theo `messageId`, ghép bản nháp theo `clientMessageId` để chỉ hiển thị một bản tin.
 
-DB V2 dùng `auth_version` tăng khi password_hash, status, deleted_at hoặc role thực sự đổi. Xác thực trả version nội bộ đã kiểm trong transaction. Bind sau commit, lưu version theo socket rồi đối chiếu DB ngay sau bind và trước mỗi lệnh cần xác thực. Version, role hoặc trạng thái không khớp thì thu hồi phiên. Sửa hồ sơ thông thường giữ version. Migration V2 tách khỏi schema V1. `revokeAll` sau commit giúp báo ngay tới client, còn kiểm DB/version bảo vệ cả trường hợp sự kiện bị bỏ lỡ hoặc bind chạy xen kẽ.
+DB V2 dùng `auth_version` tăng khi password_hash, status, deleted_at hoặc role thực sự đổi. Xác thực trả version nội bộ đã kiểm trong transaction. Bind sau commit, lưu version theo socket rồi đối chiếu DB ngay sau bind và trước mỗi lệnh cần xác thực. Version, role hoặc trạng thái không khớp thì thu hồi phiên. Sửa hồ sơ thông thường giữ version. Migration V2 tách khỏi schema V1. `revokeOlderThan` sau commit báo ngay tới các socket có version nhỏ hơn version vừa commit; không thu hồi nhầm đăng nhập mới chạy xen kẽ. Kiểm DB/version bảo vệ cả trường hợp sự kiện bị bỏ lỡ. Mở khóa không khôi phục phiên cũ; no-op trạng thái không phát thu hồi.
 
 LOGIN sai mật khẩu, tài khoản khóa hoặc đã xóa đều trả `INVALID_CREDENTIALS` với thông báo chung. Seed V1 dùng BCrypt `$2a$` cost 10, đăng ký V2 dùng cost 12. Hash không được thư viện hỗ trợ bị từ chối và vẫn ghi audit FAILED. Không gửi password/hash/auth_version trong public profile.
 
