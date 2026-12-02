@@ -20,12 +20,18 @@ public final class AccountFormController {
     /** Application adapter receives validated form values without looking up FXML nodes. */
     public static LoadedForm loadConnected(PreviewPage page, Consumer<String> feedback,
             Consumer<PreviewPage> navigate, Consumer<Submission> submit, Runnable cancel) throws IOException {
+        return loadConnected(page,feedback,navigate,submit,cancel,null);
+    }
+
+    public static LoadedForm loadConnected(PreviewPage page, Consumer<String> feedback,
+            Consumer<PreviewPage> navigate, Consumer<Submission> submit, Runnable cancel, FormData data) throws IOException {
         AccountFormController[] holder = new AccountFormController[1];
         var controller = new AccountFormController(page, "Có dữ liệu", feedback, navigate,
                 () -> submit.accept(holder[0].submission()));
         holder[0] = controller;
         controller.applicationMode = true;
         controller.cancelAction = cancel;
+        controller.data = data;
         FXMLLoader loader = new FXMLLoader(AccountFormController.class.getResource("/com/group14/preview/anh/account-form.fxml"));
         loader.setControllerFactory(type -> controller);
         return new LoadedForm(loader.load(), controller);

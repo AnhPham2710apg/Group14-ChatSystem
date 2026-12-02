@@ -28,6 +28,7 @@ Hai chuyên đề #001/#002 dùng Codex/ChatGPT theo xác nhận trực tiếp c
 | #014 | 29/11/2026 theo hội thoại, không có giờ từng prompt | OpenAI Codex, Codex Desktop, gpt-6.1-sol theo runtime | AuthenticationService/LoginDao, audit và kiểm đồng thời cho #94 | [session-2026-11-29-authentication.md](../ai-evidence/member1_24127014/session-2026-11-29-authentication.md) |
 | #015 | 30/11/2026 theo hội thoại, không gán giờ từng prompt | OpenAI Codex/ChatGPT trong Codex Desktop | Review #139/#142–#146, migration auth_version, TLS handlers và UI thật #94/#95 | [session-2026-11-30-auth-integration.md](../ai-evidence/member1_24127014/session-2026-11-30-auth-integration.md) |
 | #016 | 01/12/2026 theo hội thoại, không gán giờ từng prompt | OpenAI Codex/ChatGPT trong Codex Desktop | Re-review F04/F05, sửa #147, kiểm EOF sớm và deadlock client, chuẩn bị JDBC review | [session-2026-12-01-auth-rereview.md](../ai-evidence/member1_24127014/session-2026-12-01-auth-rereview.md) |
+| #017 | 01/12/2026 theo hội thoại, không gán giờ từng prompt | OpenAI Codex/ChatGPT trong Codex Desktop | ProfileService/DAO/API, async profile UI và kiểm quyền/rollback/concurrency #96 | [session-2026-12-01-profile.md](../ai-evidence/member1_24127014/session-2026-12-01-profile.md) |
 
 ## Chi tiết từng phiên
 
@@ -165,6 +166,12 @@ Hai chuyên đề #001/#002 dùng Codex/ChatGPT theo xác nhận trực tiếp c
 - **Yêu cầu:** “Xem task hiện tại của tôi và lập kế hoạch thực hiện chính xác và phù hợp”, “ok do it”.
 - **AI thực hiện:** kiểm Project/review mới, re-review F04/F05, ghép code mới vào #147, sửa login sau bind/logout offline, kiểm và sửa EOF khởi tạo transport cùng deadlock AccountClient. Bổ sung regression, tài liệu, CI, evidence; kiểm riêng JDBC để đưa #140 ready.
 - **Kiểm chứng và trách nhiệm:** [evidence #016](../ai-evidence/member1_24127014/session-2026-12-01-auth-rereview.md). Lệnh kiểm do Codex chạy. Anh duyệt kế hoạch; không ghi rằng Anh đã tự chạy các ca mới, tự sửa code hoặc tự xác nhận kiến thức trong lượt này. Không merge khi chưa được Anh xác nhận.
+
+### Phiên #017 — Hồ sơ cá nhân thật
+- **Nguồn/công cụ:** 01/12/2026 theo hội thoại, OpenAI Codex/ChatGPT trong Codex Desktop; không suy giờ/model từ commit.
+- **Yêu cầu trích chọn:** “Xem task hiện tại của tôi và lập kế hoạch thực hiện chính xác và phù hợp”, “ok do it”.
+- **AI thực hiện:** re-review #145/#149, đồng bộ #147, triển khai #96 trên nhánh riêng. Thêm ProfileService/handler/client/UI dùng actor của socket, row lock/version guard, validation, rollback, email conflict và save/cancel thật. Bổ sung test, CI và tài liệu.
+- **Kết quả/giới hạn:** [evidence #017](../ai-evidence/member1_24127014/session-2026-12-01-profile.md), [hướng dẫn #96](../v2/account-profile.md). Các lệnh kiểm do Codex chạy; không nhận là Anh tự test tay, tự sửa source hoặc tự xác nhận kiến thức mới. #97 và các luồng khác không được tính hoàn thành từ thay đổi này.
 
 ## Kiến thức và trách nhiệm cá nhân
 

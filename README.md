@@ -107,6 +107,7 @@ Nhật ký [member1](docs/ai-logs/member1_24127014_anh-ai-log.md) tổ chức #0
 | #014 | Xác thực và log đăng nhập PostgreSQL16 cho #94 | 29/11/2026 theo hội thoại, không có giờ từng prompt | [evidence](docs/ai-evidence/member1_24127014/session-2026-11-29-authentication.md) |
 | #015 | Review nền mạng, tích hợp session và UI đăng ký/đăng nhập thật #94/#95 | 30/11/2026 theo hội thoại, không gán giờ từng prompt | [evidence](docs/ai-evidence/member1_24127014/session-2026-11-30-auth-integration.md) |
 | #016 | Re-review F04/F05, sửa review #147, EOF và deadlock client | 01/12/2026 theo hội thoại, không gán giờ từng prompt | [evidence](docs/ai-evidence/member1_24127014/session-2026-12-01-auth-rereview.md) |
+| #017 | Hồ sơ cá nhân thật #96, kiểm transaction/quyền và UI | 01/12/2026 theo hội thoại, không gán giờ từng prompt | [evidence](docs/ai-evidence/member1_24127014/session-2026-12-01-profile.md) |
 
 Anh đã xác nhận đọc/test UI và kiến thức FXML/controller/CSS, responsive, JDK/JavaFX/Maven, DB và quy trình PR; không nhận lệnh tự động hoặc native test của reviewer là Anh tự làm. Evidence có nhãn trích chọn/tổng hợp, chưa phải full transcript.
 

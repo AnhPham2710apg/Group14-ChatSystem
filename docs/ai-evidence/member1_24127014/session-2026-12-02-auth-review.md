@@ -23,6 +23,11 @@ AccountClient bỏ kết nối/generation của AUTH.LOGIN khi lỗi không ph�
 
 AccountClientLifecycleCheck đạt 13 kiểm tra, gồm timeout login, đóng socket cũ, phản hồi muộn và đăng nhập lại trên kết nối mới; lỗi credential từ server tái sử dụng kết nối mới. Biên dịch/chạy cùng check với AccountClient cũ a0a76e0 thất bại do socket timeout không đóng (mutation đạt mục đích). Bộ kiểm cũng giữ EOF, logout offline và phát hiện đảo thứ tự khóa.
 
+## Bổ sung #161 — profile lifecycle
+
+Tuần tự hóa GET/UPDATE theo workspace; request xếp hàng giữ phiên lúc tạo để không chạy với actor mới sau logout. Save lỗi không phải RemoteError tải lại DB và ghi rõ lần lưu chưa xác nhận. Snapshot sau timeout không chứng minh server sẽ không commit muộn; không báo giả rollback hoặc success.
+
+Runner Profile -WithUi trên PG16/JavaFX Windows: JDBC23, Registration97, Authentication100, Lifecycle13, AccountNetwork171, Profile75, AccountUi40 PASS. Ca mới delay handler TLS để kiểm GET chờ UPDATE và hủy phiên không mở socket cho actor khác. Chưa nhận là Anh đã test tay.
 ## Ổn định assertion mạng sau CI Linux của #166
 
 CI run46804408096 đạt Profile75/PasswordChange50 nhưng đỏ ở ServerNetworkCheck do giả định response HOLD phải đến trước LOGOUT. Dispatcher nhả khóa sau handler và trước enqueue response, nên response có thể đảo thứ tự dù actor được bảo vệ đúng. Sửa fixture để đợi LOGOUT thực sự xếp hàng trên session lock, rồi đối chiếu hai response theo requestId và giữ assertion actor before/after. Không đổi runtime giao thức.
