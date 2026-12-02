@@ -31,3 +31,5 @@ Re-review ngày 01/12/2026 xem [session-2026-12-01-auth-rereview.md](session-202
 
 Hồ sơ cá nhân thật #96 xem [session-2026-12-01-profile.md](session-2026-12-01-profile.md), service/DAO/API và UI lưu/hủy với PostgreSQL/TLS thật.
 Sửa review xác thực ngày 02/12/2026: [session-2026-12-02-auth-review.md](session-2026-12-02-auth-review.md).
+
+Đổi mật khẩu thật #97: [session-2026-12-02-password.md](session-2026-12-02-password.md).
