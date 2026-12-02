@@ -40,6 +40,10 @@ Minh sở hữu thay đổi chính trong `MainChatController` và transport. Anh
 
 ## 3. Envelope và kiểu dữ liệu
 
+Client gửi `SYSTEM.PING` sau 30 giây không gửi frame. Server đóng socket sau 90 giây không nhận frame. Hai khoảng thời gian có cấu hình. Mảng `messageIds` và `memberUserIds` tối đa 100 phần tử, vượt giới hạn trả `VALIDATION_ERROR`.
+
+Các miền dùng `common.protocol.Protocol.GSON` với adapter ISO-8601 cho LocalDate, Instant và OffsetDateTime trên JDK 21.
+
 | Trường | Request | Response | Event |
 |---|---|---|---|
 | version | số nguyên `1` | `1` | `1` |
@@ -68,6 +72,14 @@ Danh sách phân trang có `items`, `hasMore`, `nextCursor` nullable. API lịch
 - TLS client xác minh truststore và hostname server. Cấu hình DB và private keystore nằm tại server. Credential DB không được gửi qua giao thức client.
 
 ## 5. Ghi DB, sự kiện và gửi lại
+
+Khi mất kết nối, client giữ bản nháp, kết nối lại và yêu cầu người dùng đăng nhập lại. Không giữ mật khẩu để tự đăng nhập. `sessionId` là định danh kết nối phục vụ đối chiếu, không phải bearer token và không dùng để resume. Sau login, tải lại dữ liệu được quyền thấy và gộp tin theo `messageId`.
+
+Phiên gửi có thể nhận cả response `MESSAGES.SEND` và event `MESSAGE.CREATED`. Client gộp theo `messageId`, ghép bản nháp theo `clientMessageId` để chỉ hiển thị một bản tin.
+
+DB V2 dùng `auth_version` tăng khi password_hash, status, deleted_at hoặc role thực sự đổi. Xác thực trả version nội bộ đã kiểm trong transaction. Bind sau commit, lưu version theo socket rồi đối chiếu DB ngay sau bind và trước mỗi lệnh cần xác thực. Version, role hoặc trạng thái không khớp thì thu hồi phiên. Sửa hồ sơ thông thường giữ version. Migration V2 tách khỏi schema V1. `revokeAll` sau commit giúp báo ngay tới client, còn kiểm DB/version bảo vệ cả trường hợp sự kiện bị bỏ lỡ hoặc bind chạy xen kẽ.
+
+LOGIN sai mật khẩu, tài khoản khóa hoặc đã xóa đều trả `INVALID_CREDENTIALS` với thông báo chung. Seed V1 dùng BCrypt `$2a$` cost 10, đăng ký V2 dùng cost 12. Hash không được thư viện hỗ trợ bị từ chối và vẫn ghi audit FAILED. Không gửi password/hash/auth_version trong public profile.
 
 - Service mở transaction, truyền cùng Connection cho các DAO tham gia. DAO đóng Statement/ResultSet của mình, caller quản lý Connection. Một Connection không dùng đồng thời giữa hai handler.
 - Thứ tự khóa liên miền theo contract DB là users tăng dần ID → chat_groups → conversations → conversation_participants. Không giữ JDBC transaction khi chờ SMTP/LLM/network client.
@@ -157,6 +169,8 @@ Các trường liệt kê trong bảng là trường nghiệp vụ. Envelope, ac
 
 Event là tín hiệu cập nhật, client có thể tải lại trạng thái đã commit khi cần. Chỉ sự kiện MESSAGE.CREATED mang bản tin. Listener phải kiểm phiên/hội thoại hiện tại và hủy đăng ký khi view đóng. Nội dung event được giới hạn theo quyền người nhận, không broadcast toàn bộ dữ liệu tài khoản hoặc nhóm tới mọi kết nối.
 
+`SESSION.REVOKED.reason` là thông tin hiển thị/ghi log, không phải mã lỗi LOGIN hoặc bằng chứng quyền. Các giá trị gồm `PASSWORD_CHANGED`, `ACCOUNT_LOCKED`, `ACCOUNT_DELETED`, `ROLE_CHANGED`, `ACCOUNT_UNAVAILABLE`. Client luôn dọn phiên và về login cho event này, không rẽ nhánh xác thực/phân quyền theo reason. LOGIN bị từ chối trước khi hoàn tất gắn phiên hợp lệ chỉ trả lỗi request, không phát event thu hồi phiên.
+
 ## 8. Mã lỗi
 
 | Code | Xử lý client |
@@ -165,7 +179,6 @@ Event là tín hiệu cập nhật, client có thể tải lại trạng thái �
 | UNAUTHENTICATED / SESSION_REVOKED | dọn phiên và về login |
 | FORBIDDEN | báo không đủ quyền, refresh trạng thái liên quan |
 | INVALID_CREDENTIALS | thông báo đăng nhập chung |
-| ACCOUNT_UNAVAILABLE | account khóa/xóa sau xác thực trạng thái phù hợp |
 | NOT_FOUND | tài nguyên không tồn tại hoặc cần che sự tồn tại |
 | CONFLICT | trạng thái đã đổi, định danh trùng hoặc version sai |
 | RATE_LIMITED | giữ form, chỉ thử lại sau khoảng server chỉ định |

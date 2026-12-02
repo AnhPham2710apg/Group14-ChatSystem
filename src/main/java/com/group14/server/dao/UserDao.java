@@ -12,10 +12,10 @@ import java.util.Optional;
 /** Account persistence. The service owns the supplied connection and its transaction. */
 public final class UserDao {
     private static final String AUTH_COLUMNS = "user_id, username, password_hash, full_name, email, "
-            + "address, dob, gender, status, role, created_at, deleted_at";
+            + "address, dob, gender, status, role, created_at, deleted_at, auth_version";
 
     /** Internal authentication material, kept on the server and excluded from profile responses. */
-    public record Credentials(AccountIdentity identity, String passwordHash, boolean deleted) {
+    public record Credentials(AccountIdentity identity, String passwordHash, boolean deleted, long authVersion) {
         @Override
         public String toString() {
             return "Credentials[redacted]";
@@ -89,6 +89,22 @@ public final class UserDao {
                 rows.getString("full_name"), rows.getString("email"), rows.getString("address"),
                 rows.getObject("dob", LocalDate.class), rows.getString("gender"), rows.getString("status"),
                 rows.getString("role"), rows.getObject("created_at", OffsetDateTime.class));
-        return new Credentials(identity, rows.getString("password_hash"), rows.getObject("deleted_at") != null);
+        return new Credentials(identity, rows.getString("password_hash"), rows.getObject("deleted_at") != null,
+                rows.getLong("auth_version"));
+    }
+
+    public record AccessState(boolean active, String role, long authVersion) {}
+
+    /** Minimal authorization read, never loads credential hashes. */
+    public Optional<AccessState> findAccessState(Connection connection, int userId) throws SQLException {
+        try (var statement = connection.prepareStatement(
+                "SELECT status, deleted_at, role, auth_version FROM public.users WHERE user_id=?")) {
+            statement.setInt(1, userId);
+            try (var rows = statement.executeQuery()) {
+                return rows.next() ? Optional.of(new AccessState("ACTIVE".equals(rows.getString("status"))
+                        && rows.getObject("deleted_at") == null, rows.getString("role"),
+                        rows.getLong("auth_version"))) : Optional.empty();
+            }
+        }
     }
 }

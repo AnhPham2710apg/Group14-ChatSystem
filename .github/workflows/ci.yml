@@ -6,7 +6,6 @@ on:
   push:
     branches: [main, dev]
   pull_request:
-    branches: [main, dev]
   workflow_dispatch:
 
 permissions:
@@ -33,7 +32,7 @@ jobs:
         run: mvn --batch-mode --no-transfer-progress clean verify
 
   database:
-    name: PostgreSQL 16 schema and seed
+    name: PostgreSQL 16 and V2 account/network checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
@@ -46,7 +45,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "pg_isready -U postgres -d chat_v1_ci"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -66,3 +65,26 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f script/01_create_database_postgres.sql
           psql -X -v ON_ERROR_STOP=1 -f script/02_dummy_data_postgres.sql
           psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v1-schema-check.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/001_auth_version.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/001_auth_version.sql
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compile and run V2 backend regressions
+        env:
+          JDBC_CHECK_URL: jdbc:postgresql://localhost:5432/chat_v1_ci
+          JDBC_CHECK_USER: postgres
+          JDBC_CHECK_PASSWORD: ci_only_password
+        run: |
+          mkdir -p target/backend-check
+          javac --release 21 -encoding UTF-8 -cp 'lib/*' -d target/backend-check \
+            $(find src/main/java/com/group14/server src/main/java/com/group14/common/protocol -name '*.java') \
+            src/main/java/com/group14/common/config/AppConfig.java \
+            src/main/java/com/group14/common/security/TLSUtil.java \
+            src/main/java/com/group14/user/transport/ClientTransport.java \
+            src/main/java/com/group14/user/services/AccountClient.java \
+            scripts/checks/{JdbcFoundation,Registration,Authentication,AccountClientLifecycle,AccountNetwork,Tls,ServerNetwork,ClientTransport}Check.java
+          for check in JdbcFoundation Registration Authentication AccountClientLifecycle AccountNetwork Tls ServerNetwork ClientTransport; do
+            java -cp 'target/backend-check:lib/*' "${check}Check"
+          done

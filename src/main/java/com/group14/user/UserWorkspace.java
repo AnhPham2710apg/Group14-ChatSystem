@@ -12,6 +12,7 @@ public final class UserWorkspace {
  private final Parent social;
  private final MainChatController controller;
  private final Runnable logout;
+ private boolean authenticatedProfile;
  private PreviewPage currentAccountPage;
  public PreviewPage currentAccountPage(){return currentAccountPage;}
  private AccountFormController.FormData account = new AccountFormController.FormData("minh.nguyen","Nguyễn Tiến Minh","minh@example.test","TP. Hồ Chí Minh",java.time.LocalDate.of(2005,6,15),"Khác / không cung cấp");
@@ -29,7 +30,9 @@ public final class UserWorkspace {
    if(root.getCenter()==chat)controller.fitPreviewWidth(width.doubleValue());
   });
  }
+ public void setAuthenticatedProfile(AccountFormController.FormData profile){account=profile;authenticatedProfile=true;}
  public Parent root(){return root;}
+ public String draft(){var input=(TextField)chat.lookup("#messageInput");return input==null?"":input.getText();}
  private void showContent(Node page,String title){
   sidebar.setVisible(false);sidebar.setManaged(false);root.setRight(null);
   setRailActive(page==social ? "Bạn bè" : "");
@@ -62,6 +65,7 @@ public final class UserWorkspace {
     }else feedback.setText("Đã xem trước thao tác đổi mật khẩu. Mật khẩu thật không thay đổi.");
    },()->{if(page==PreviewPage.CHANGE_PASSWORD)showAccount(PreviewPage.PROFILE);else showChat();},account);
    holder[0]=form;
+   if(authenticatedProfile){form.setDisable(true);feedback.setText("Thông tin tài khoản đã đăng nhập. Chức năng cập nhật hồ sơ sẽ được bổ sung trong V2.");}
    form.getStyleClass().add("panel");
    VBox body=new VBox(16,form,feedback);body.getStyleClass().add("account-workspace");
    body.getStylesheets().add(getClass().getResource("/com/group14/preview/anh/preview.css").toExternalForm());

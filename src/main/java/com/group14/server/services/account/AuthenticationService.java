@@ -28,6 +28,14 @@ public final class AuthenticationService {
     /** remoteAddress comes from the accepted server socket, never the client JSON payload. */
     public AccountIdentity authenticate(LoginRequest request, InetAddress remoteAddress)
             throws AuthenticationException, SQLException {
+        return authenticateVerified(request, remoteAddress).identity();
+    }
+
+    /** Server-only proof read under the same lock as the committed successful login audit. */
+    public record VerifiedAccount(AccountIdentity identity, long authVersion) {}
+
+    public VerifiedAccount authenticateVerified(LoginRequest request, InetAddress remoteAddress)
+            throws AuthenticationException, SQLException {
         String username = validate(request);
         UserDao.Credentials snapshot;
         try (var connection = database.openConnection()) {
@@ -35,7 +43,7 @@ public final class AuthenticationService {
         }
         // BCrypt runs after the read connection closes and before taking the account row lock.
         boolean passwordMatches = matchesPassword(request.password(), snapshot == null ? DUMMY_HASH : snapshot.passwordHash());
-        AccountIdentity identity = database.inTransaction(connection -> {
+        VerifiedAccount identity = database.inTransaction(connection -> {
             UserDao.Credentials current = snapshot == null ? null
                     : users.findForAuthentication(connection, snapshot.identity().userId()).orElse(null);
             boolean success = current != null && passwordMatches
@@ -44,7 +52,7 @@ public final class AuthenticationService {
                     && !current.deleted() && "ACTIVE".equals(current.identity().status());
             Integer userId = current == null ? null : current.identity().userId();
             logins.insert(connection, userId, username, remoteAddress, success);
-            return success ? current.identity() : null;
+            return success ? new VerifiedAccount(current.identity(), current.authVersion()) : null;
         });
         if (identity == null) {
             throw new AuthenticationException(AuthenticationException.Code.INVALID_CREDENTIALS,

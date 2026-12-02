@@ -1,7 +1,10 @@
 param(
     [Parameter(Mandatory = $true)][string]$PostgresBin,
-    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication')][string]$Check = 'JdbcFoundation',
-    [string]$BCryptJar
+    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork')][string]$Check = 'JdbcFoundation',
+    [string]$BCryptJar,
+    [switch]$WithUi,
+    [string]$JavaFxModules,
+    [string]$JavaFxNative
 )
 $ErrorActionPreference = 'Stop'
 $projectDir = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -52,7 +55,7 @@ try {
     $env:PGPASSWORD = $password
     $psql = Join-Path $PostgresBin 'psql.exe'
     $connection = @('-X', '-w', '-h', '127.0.0.1', '-p', "$port", '-U', 'jdbc_check', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1')
-    foreach ($file in @('script/01_create_database_postgres.sql', 'script/02_dummy_data_postgres.sql')) {
+    foreach ($file in @('script/01_create_database_postgres.sql', 'script/02_dummy_data_postgres.sql', 'script/v2-migrations/001_auth_version.sql', 'script/v2-migrations/001_auth_version.sql')) {
         & $psql @connection -f (Join-Path $projectDir $file)
         if ($LASTEXITCODE -ne 0) { throw "Schema/seed failed: $file" }
     }
@@ -73,7 +76,7 @@ try {
             (Join-Path $PSScriptRoot 'checks/RegistrationCheck.java')
         )
     }
-    if ($Check -eq 'Authentication') {
+    if ($Check -in @('Authentication', 'AccountNetwork')) {
         $sources += @(
             (Join-Path $projectDir 'src/main/java/com/group14/server/dao/LoginDao.java'),
             (Join-Path $projectDir 'src/main/java/com/group14/server/services/account/LoginRequest.java'),
@@ -82,7 +85,37 @@ try {
             (Join-Path $PSScriptRoot 'checks/AuthenticationCheck.java')
         )
     }
-    & $compiler --release 21 -encoding UTF-8 -cp $classPath -d $classes @sources
+    if ($Check -eq 'AccountNetwork') {
+        $classPath += [IO.Path]::PathSeparator + (Join-Path $projectDir 'lib/gson-2.10.1.jar')
+        $sources = @((Get-ChildItem (Join-Path $projectDir 'src/main/java/com/group14/server') -Filter *.java -Recurse).FullName) + @(
+            (Join-Path $projectDir 'src/main/java/com/group14/common/config/AppConfig.java'),
+            (Join-Path $projectDir 'src/main/java/com/group14/common/security/TLSUtil.java'),
+            (Join-Path $projectDir 'src/main/java/com/group14/user/transport/ClientTransport.java')
+            (Join-Path $projectDir 'src/main/java/com/group14/user/services/AccountClient.java')
+        ) + @((Get-ChildItem (Join-Path $projectDir 'src/main/java/com/group14/common/protocol') -Filter *.java).FullName) + @(
+            (Join-Path $PSScriptRoot 'checks/JdbcFoundationCheck.java'),
+            (Join-Path $PSScriptRoot 'checks/RegistrationCheck.java'),
+            (Join-Path $PSScriptRoot 'checks/AuthenticationCheck.java'),
+            (Join-Path $PSScriptRoot 'checks/AccountNetworkCheck.java')
+            (Join-Path $PSScriptRoot 'checks/AccountClientLifecycleCheck.java')
+        )
+    }
+    $moduleArguments = @()
+    if ($WithUi) {
+        if ($Check -ne 'AccountNetwork' -or -not $JavaFxModules -or -not $JavaFxNative) {
+            throw 'WithUi requires AccountNetwork, JavaFxModules and JavaFxNative.'
+        }
+        $moduleArguments = @('--module-path', $JavaFxModules, '--add-modules', 'javafx.controls,javafx.fxml')
+        $sources = @((Get-ChildItem (Join-Path $projectDir 'src/main/java') -Filter *.java -Recurse).FullName) + @(
+            (Join-Path $PSScriptRoot 'checks/JdbcFoundationCheck.java'),
+            (Join-Path $PSScriptRoot 'checks/RegistrationCheck.java'),
+            (Join-Path $PSScriptRoot 'checks/AuthenticationCheck.java'),
+            (Join-Path $PSScriptRoot 'checks/AccountNetworkCheck.java'),
+            (Join-Path $PSScriptRoot 'checks/AccountClientLifecycleCheck.java'),
+            (Join-Path $PSScriptRoot 'checks/AccountUiCheck.java')
+        )
+    }
+    & $compiler --release 21 -encoding UTF-8 @moduleArguments -cp $classPath -d $classes @sources
     if ($LASTEXITCODE -ne 0) { throw 'JDBC source/check compilation failed.' }
     $env:JDBC_CHECK_URL = "jdbc:postgresql://127.0.0.1:$port/postgres"
     $env:JDBC_CHECK_USER = 'jdbc_check'
@@ -93,9 +126,19 @@ try {
         & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) RegistrationCheck
         if ($LASTEXITCODE -ne 0) { throw 'Registration integration check failed.' }
     }
-    if ($Check -eq 'Authentication') {
+    if ($Check -in @('Authentication', 'AccountNetwork')) {
         & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) AuthenticationCheck
         if ($LASTEXITCODE -ne 0) { throw 'Authentication integration check failed.' }
+    }
+    if ($Check -eq 'AccountNetwork') {
+        & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) AccountClientLifecycleCheck
+        if ($LASTEXITCODE -ne 0) { throw 'Account client lifecycle check failed.' }
+        & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) AccountNetworkCheck
+        if ($LASTEXITCODE -ne 0) { throw 'Account network integration check failed.' }
+    }
+    if ($WithUi) {
+        & $runtime "-Djava.library.path=$JavaFxNative" @moduleArguments -cp ($classes + [IO.Path]::PathSeparator + $classPath + [IO.Path]::PathSeparator + (Join-Path $projectDir 'src/main/resources')) AccountUiCheck
+        if ($LASTEXITCODE -ne 0) { throw 'Account UI integration check failed.' }
     }
     Write-Output "PASS fresh PostgreSQL 16 JDBC verification; evidence $work"
 } finally {
