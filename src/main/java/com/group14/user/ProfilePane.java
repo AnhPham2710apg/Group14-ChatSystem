@@ -20,9 +20,13 @@ public final class ProfilePane extends VBox {
     private final Button retry=new Button("Thử tải lại");
     private AccountFormController.LoadedForm form;
     private long revision;
+    private final Runnable changePassword;
 
     public ProfilePane(ProfileClient client,Runnable back,Consumer<ProfileClient.Profile> committed) {
-        super(16);this.client=client;this.back=back;this.committed=committed;
+        this(client,back,committed,null);
+    }
+    public ProfilePane(ProfileClient client,Runnable back,Consumer<ProfileClient.Profile> committed,Runnable changePassword) {
+        super(16);this.client=client;this.back=back;this.committed=committed;this.changePassword=changePassword;
         getStyleClass().add("account-workspace");
         getStylesheets().add(getClass().getResource("/com/group14/preview/anh/preview.css").toExternalForm());
         feedback.setWrapText(true); feedback.setId("profileFeedback");
@@ -45,12 +49,12 @@ public final class ProfilePane extends VBox {
             var data=new AccountFormController.FormData(value.username(),value.fullName(),value.email(),value.address(),value.dob(),
                     switch(value.gender()){case "MALE" -> "Nam";case "FEMALE" -> "Nữ";default -> "Khác / không cung cấp";});
             form=AccountFormController.loadConnected(PreviewPage.PROFILE,feedback::setText,destination -> {
-                feedback.setText("Chức năng đổi mật khẩu chưa khả dụng.");
+                if(changePassword!=null)changePassword.run();
             },submission -> save(submission.profile()),back,data);
             form.root().getStyleClass().add("panel");
             // Password changes are a separate service task, never run the old preview success path.
             form.root().lookupAll(".button").stream().filter(n -> n instanceof Button b && "Đổi mật khẩu".equals(b.getText()))
-                    .forEach(n -> n.setDisable(true));
+                    .forEach(n -> n.setDisable(changePassword==null));
             formHost.getChildren().setAll(form.root());
         } catch(java.io.IOException e) { throw new IllegalStateException("Cannot load profile form",e); }
     }

@@ -12,7 +12,8 @@ import javafx.scene.layout.*;
 public final class AccountFormController {
     public record FormData(String username, String fullName, String email, String address,
                            java.time.LocalDate dateOfBirth, String gender) {}
-    public record Submission(FormData profile, String password) {
+    public record Submission(FormData profile, String password, String currentPassword) {
+        public Submission(FormData profile, String password) { this(profile, password, null); }
         @Override public String toString() { return "Submission[redacted]"; }
     }
     public record LoadedForm(Parent root, AccountFormController controller) {}
@@ -40,15 +41,15 @@ public final class AccountFormController {
     private Submission submission() {
         String selected = gender.getValue();
         return new Submission(new FormData(username.getText(), fullName.getText(), email.getText(), address.getText(),
-                dateOfBirth.getValue(), "Nam".equals(selected) ? "MALE" : "Nữ".equals(selected) ? "FEMALE" : "OTHER"), password.getText());
+                dateOfBirth.getValue(), "Nam".equals(selected) ? "MALE" : "Nữ".equals(selected) ? "FEMALE" : "OTHER"), password.getText(), currentPassword.getText());
     }
 
-    public void clearPasswords() { password.clear(); confirmPassword.clear(); }
+    public void clearPasswords() { password.clear(); confirmPassword.clear(); currentPassword.clear(); }
 
     public void showFieldErrors(java.util.Map<String, String> errors) {
         for (var e : errors.entrySet()) {
             Control field = switch (e.getKey()) {
-                case "username" -> username; case "password" -> password; case "fullName" -> fullName;
+                case "username" -> username; case "password", "newPassword" -> password; case "currentPassword" -> currentPassword; case "fullName" -> fullName;
                 case "email" -> email; case "address" -> address; case "dob" -> dateOfBirth;
                 case "gender" -> gender; default -> null;
             };
@@ -61,7 +62,7 @@ public final class AccountFormController {
     @FXML private GridPane passwordPair, nameEmailRow, demographics;
     @FXML private FlowPane actions, navigationActions;
     @FXML private TextField username, fullName, email, address;
-    @FXML private PasswordField password, confirmPassword;
+    @FXML private PasswordField password, confirmPassword, currentPassword;
     @FXML private DatePicker dateOfBirth;
     @FXML private ComboBox<String> gender;
     @FXML private Button primaryAction, secondaryAction, tertiaryAction;

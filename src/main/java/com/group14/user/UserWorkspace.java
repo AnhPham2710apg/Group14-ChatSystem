@@ -14,6 +14,8 @@ public final class UserWorkspace {
  private final Runnable logout;
  private boolean authenticatedProfile;
  private com.group14.user.services.ProfileClient profileClient;
+ private com.group14.user.services.PasswordClient passwordClient;
+ private Runnable passwordChanged=()->{};
  private java.util.function.Consumer<com.group14.user.services.ProfileClient.Profile> profileChanged=ignored -> {};
  private PreviewPage currentAccountPage;
  public PreviewPage currentAccountPage(){return currentAccountPage;}
@@ -34,6 +36,7 @@ public final class UserWorkspace {
  }
  public void setAuthenticatedProfile(AccountFormController.FormData profile){account=profile;authenticatedProfile=true;}
  public void connectProfile(com.group14.user.services.ProfileClient client,java.util.function.Consumer<com.group14.user.services.ProfileClient.Profile> changed){profileClient=client;profileChanged=changed;}
+ public void connectPassword(com.group14.user.services.PasswordClient client,Runnable changed){passwordClient=client;passwordChanged=changed;}
  public Parent root(){return root;}
  public String draft(){var input=(TextField)chat.lookup("#messageInput");return input==null?"":input.getText();}
  private void showContent(Node page,String title){
@@ -58,7 +61,11 @@ public final class UserWorkspace {
   if(page!=PreviewPage.PROFILE && page!=PreviewPage.CHANGE_PASSWORD) throw new IllegalArgumentException("Not a user account page");
   currentAccountPage=page;
   if(profileClient!=null && page==PreviewPage.PROFILE){
-   var live=new ProfilePane(profileClient,this::showChat,profileChanged);
+   var live=new ProfilePane(profileClient,this::showChat,profileChanged,passwordClient==null?null:()->showAccount(PreviewPage.CHANGE_PASSWORD));
+   ScrollPane scroll=new ScrollPane(live);scroll.setFitToWidth(true);showContent(scroll,page.title());return;
+  }
+  if(passwordClient!=null && page==PreviewPage.CHANGE_PASSWORD){
+   var live=new PasswordPane(passwordClient,()->showAccount(PreviewPage.PROFILE),passwordChanged);
    ScrollPane scroll=new ScrollPane(live);scroll.setFitToWidth(true);showContent(scroll,page.title());return;
   }
   try{

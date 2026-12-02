@@ -55,6 +55,12 @@ public class UserApp extends Application {
                     identity.setText("Đã đăng nhập · "+profile.fullName()+" · Trò chuyện minh họa");
                 }
             });
+            workspace.connectPassword(new com.group14.user.services.PasswordClient(client), () -> {
+                if(activeWorkspace!=workspace)return;
+                if(activeUser!=null)drafts.put(activeUser,workspace.draft());
+                activeWorkspace=null;activeUser=null;client.reset();showAuthentication(stage);
+                ((AuthWorkspace)stage.getScene().getRoot()).showNotice("Đã đổi mật khẩu. Vui lòng đăng nhập lại.");
+            });
             javafx.scene.control.Button logout = new javafx.scene.control.Button("Đăng xuất");
             logout.setOnAction(e -> {
                 logout.setDisable(true);
