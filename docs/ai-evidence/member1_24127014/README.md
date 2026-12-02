@@ -22,3 +22,7 @@ Evidence văn bản được Anh xác nhận chấp nhận; ảnh chat không b�
 V2 ngày 27/11/2026 xem [session-2026-11-27-v2.md](session-2026-11-27-v2.md), gồm prompt trích chọn, phần trợ lý thực hiện và kết quả kiểm chứng.
 
 V2 ngày 29/11/2026 xem [session-2026-11-29-registration.md](session-2026-11-29-registration.md), phần triển khai và kiểm chứng đăng ký tài khoản #93.
+
+Xác thực V2 ngày 29/11/2026 xem [session-2026-11-29-authentication.md](session-2026-11-29-authentication.md), phần service/DAO và kiểm đồng thời cho #94.
+
+Sửa review xác thực ngày 02/12/2026: [session-2026-12-02-auth-review.md](session-2026-12-02-auth-review.md).

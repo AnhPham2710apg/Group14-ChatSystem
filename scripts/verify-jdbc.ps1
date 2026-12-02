@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$PostgresBin,
-    [ValidateSet('JdbcFoundation', 'Registration')][string]$Check = 'JdbcFoundation',
+    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication')][string]$Check = 'JdbcFoundation',
     [string]$BCryptJar
 )
 $ErrorActionPreference = 'Stop'
@@ -13,7 +13,7 @@ if ((& $compiler -version 2>&1 | Out-String) -notmatch 'javac 21(?:\.|\s)') { th
 $driver = Join-Path $projectDir 'lib/postgresql-42.7.2.jar'
 if (-not (Test-Path -LiteralPath $driver)) { throw 'Missing PostgreSQL JDBC driver in lib/.' }
 $classPath = $driver
-if ($Check -eq 'Registration') {
+if ($Check -ne 'JdbcFoundation') {
     if (-not $BCryptJar) {
         $BCryptJar = Join-Path $env:USERPROFILE '.m2/repository/org/mindrot/jbcrypt/0.4/jbcrypt-0.4.jar'
     }
@@ -63,13 +63,23 @@ try {
         (Join-Path $projectDir 'src/main/java/com/group14/server/persistence/JdbcDatabase.java'),
         (Join-Path $PSScriptRoot 'checks/JdbcFoundationCheck.java')
     )
-    if ($Check -eq 'Registration') {
+    if ($Check -ne 'JdbcFoundation') {
         $sources += @(
+            (Join-Path $projectDir 'src/main/java/com/group14/server/models/AccountIdentity.java'),
             (Join-Path $projectDir 'src/main/java/com/group14/server/dao/UserDao.java'),
             (Join-Path $projectDir 'src/main/java/com/group14/server/services/account/RegistrationRequest.java'),
             (Join-Path $projectDir 'src/main/java/com/group14/server/services/account/RegistrationException.java'),
             (Join-Path $projectDir 'src/main/java/com/group14/server/services/account/RegistrationService.java'),
             (Join-Path $PSScriptRoot 'checks/RegistrationCheck.java')
+        )
+    }
+    if ($Check -eq 'Authentication') {
+        $sources += @(
+            (Join-Path $projectDir 'src/main/java/com/group14/server/dao/LoginDao.java'),
+            (Join-Path $projectDir 'src/main/java/com/group14/server/services/account/LoginRequest.java'),
+            (Join-Path $projectDir 'src/main/java/com/group14/server/services/account/AuthenticationException.java'),
+            (Join-Path $projectDir 'src/main/java/com/group14/server/services/account/AuthenticationService.java'),
+            (Join-Path $PSScriptRoot 'checks/AuthenticationCheck.java')
         )
     }
     & $compiler --release 21 -encoding UTF-8 -cp $classPath -d $classes @sources
@@ -79,9 +89,13 @@ try {
     $env:JDBC_CHECK_PASSWORD = $password
     & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) JdbcFoundationCheck
     if ($LASTEXITCODE -ne 0) { throw 'JDBC integration check failed.' }
-    if ($Check -eq 'Registration') {
+    if ($Check -ne 'JdbcFoundation') {
         & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) RegistrationCheck
         if ($LASTEXITCODE -ne 0) { throw 'Registration integration check failed.' }
+    }
+    if ($Check -eq 'Authentication') {
+        & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) AuthenticationCheck
+        if ($LASTEXITCODE -ne 0) { throw 'Authentication integration check failed.' }
     }
     Write-Output "PASS fresh PostgreSQL 16 JDBC verification; evidence $work"
 } finally {

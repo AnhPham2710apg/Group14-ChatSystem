@@ -25,6 +25,7 @@ Hai chuyên đề #001/#002 dùng Codex/ChatGPT theo xác nhận trực tiếp c
 | #011 | 17/11/2026 theo phiên hiện tại; không có giờ/phút tin nhắn | OpenAI Codex, Codex Desktop; model hiện tại gpt-6.1-sol theo ngữ cảnh runtime | Tổ chức phiên, evidence và bàn giao | [session-2026-11-17-prompts.md](../ai-evidence/member1_24127014/session-2026-11-17-prompts.md) |
 | #012 | 27/11/2026 theo hội thoại hiện tại; không gán giờ từng prompt | OpenAI Codex, Codex Desktop, gpt-6.1-sol theo runtime | Rà repo, lập kế hoạch V2, tạo 52 task/Project và triển khai contract #87 và JDBC #88 | [session-2026-11-27-v2.md](../ai-evidence/member1_24127014/session-2026-11-27-v2.md) |
 | #013 | 29/11/2026 theo hội thoại, không có giờ từng prompt | OpenAI Codex, Codex Desktop, gpt-6.1-sol theo runtime | RegistrationService/UserDao, BCrypt, validation và kiểm đồng thời #93 | [session-2026-11-29-registration.md](../ai-evidence/member1_24127014/session-2026-11-29-registration.md) |
+| #014 | 29/11/2026 theo hội thoại, không có giờ từng prompt | OpenAI Codex, Codex Desktop, gpt-6.1-sol theo runtime | AuthenticationService/LoginDao, audit và kiểm đồng thời cho #94 | [session-2026-11-29-authentication.md](../ai-evidence/member1_24127014/session-2026-11-29-authentication.md) |
 
 ## Chi tiết từng phiên
 
@@ -308,6 +309,12 @@ Kết quả chốt UI/DB: #71/#72 đã merge, #73/#74 cũng đã merge. Evidence
 
 ## Cập nhật evidence Git ngày 17/11/2026
 Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chiếu SHA256 khớp và kiểm 53 commit với dev 8228b13. Ảnh tại docs/v1/git-commits/anh/anh-commits-dev-1.png và -2.png. Các mục lịch sử ghi thiếu ảnh trước đó đã được cập nhật bằng bằng chứng mới; PR78 chưa nằm trên dev khi chụp.
+
+### Phiên #018 — Sửa review auth và tiếp tục V2
+- **Ngày/công cụ:** 02/12/2026, Codex/ChatGPT trong Codex Desktop; không suy giờ prompt từ commit.
+- **Yêu cầu Anh:** “ok do it”, sau kế hoạch rà task và sửa #142/#147, đồng bộ hồ sơ, tiếp tục #97.
+- **Hỗ trợ:** phân tích race đổi username, kiểm lại bằng SQL trong khóa hàng, thêm regression PG16 hai kết nối. JDBC23/Registration97/Authentication100 đạt.
+- **Evidence:** [session-2026-12-02-auth-review.md](../ai-evidence/member1_24127014/session-2026-12-02-auth-review.md). Kiểm tự động do trợ lý thực hiện; chưa gán tự đánh giá hay thao tác tay cho Anh, chưa merge.
 
 ## Bàn giao nội dung V1 và kiểm tra gallery cuối
 Đặc tả miền A được đồng bộ schema tích hợp; nguồn báo cáo dùng data-contract-a.md. Bộ kiểm tra gallery mở rộng101 phát hiện/sửa metadata menu sau điều hướng nội bộ. Compile29, gallery101/shared32/composer21/appflow42/account16/spam7/AdminStats PASS. Nội dung báo cáo dùng câu mô tả V1, hướng dẫn review/phát hành lưu riêng trong tài liệu bàn giao.
