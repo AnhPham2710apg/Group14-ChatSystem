@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   database:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       postgres:
@@ -36,6 +36,16 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - name: Use PostgreSQL 16 client tools
+        run: |
+          pg16_bin=/usr/lib/postgresql/16/bin
+          if [[ ! -x "$pg16_bin/pg_dump" || ! -x "$pg16_bin/pg_restore" ]]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends postgresql-client-16
+          fi
+          "$pg16_bin/pg_dump" --version
+          "$pg16_bin/pg_restore" --version
+          printf '%s\n' "$pg16_bin" >> "$GITHUB_PATH"
       - name: Verify R03 fresh install, upgrade, backup and rollback
         shell: pwsh
         env:

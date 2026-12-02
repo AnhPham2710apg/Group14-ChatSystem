@@ -12,6 +12,13 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 if (-not $env:PGHOST -or -not $env:PGUSER -or -not $env:PGDATABASE) {
     throw 'Set PGHOST, PGUSER and PGDATABASE for a disposable PostgreSQL 16 test cluster.'
 }
+foreach ($toolPath in @($PgDump, $PgRestore)) {
+    $clientVersion = & $toolPath --version
+    if ($LASTEXITCODE -ne 0 -or ($clientVersion -join ' ') -notmatch '\(PostgreSQL\)\s+16(?:\.|\s|$)') {
+        throw "R03 requires PostgreSQL 16 backup and restore tools. $toolPath reported: $clientVersion"
+    }
+    Write-Output $clientVersion
+}
 if (-not $DatabasePrefix) { $DatabasePrefix = 'r03_' + [guid]::NewGuid().ToString('N').Substring(0,12) }
 if (-not $EvidenceDir) { $EvidenceDir = Join-Path $root "target/$DatabasePrefix" }
 $backupDir = New-Item -ItemType Directory -Path $EvidenceDir -Force

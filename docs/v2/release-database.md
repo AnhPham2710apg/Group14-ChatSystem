@@ -16,6 +16,8 @@ Chọn một trong hai lệnh. Seed demo có tài khoản mẫu và quyền nhó
 
 ## Sao lưu và nâng cấp V1
 
+Dùng cả `pg_dump` và `pg_restore` phiên bản 16 khi database đích chạy PostgreSQL 16. Kiểm bằng `pg_dump --version` và `pg_restore --version` trước khi chạy. CI dùng các công cụ cùng phiên bản chính với máy chủ.
+
 1. Dừng ghi dữ liệu trong lúc nâng cấp. Đặt kết nối PostgreSQL vào đúng database V1. Tạo backup custom format với một tên mới. Khôi phục thử trên một database rỗng khác và kiểm dữ liệu trước khi chạy trên database đích.
 2. Chạy `Migrate` trên bản sao V1 đã khôi phục trước. Kiểm dữ liệu người dùng, tin nhắn và nhóm. Ghi lại phiên bản migration và xác nhận lượt chạy lần hai bỏ qua các bản đã áp dụng.
 3. Nếu một file migration lỗi, giao dịch của file đó hoàn tác. Các file đã hoàn tất trước đó vẫn được ghi nhận. Sửa nguyên nhân trên bản sao rồi thử lại. Khi cần quay về toàn bộ bản V1, khôi phục backup vào một database rỗng khác và đối chiếu dữ liệu trước khi chuyển ứng dụng.
