@@ -69,6 +69,13 @@ public final class AccountClient implements AutoCloseable {
             }
             return response;
         }).whenComplete((r, e) -> {
+            Throwable cause = e;
+            while (cause instanceof CompletionException && cause.getCause() != null) cause = cause.getCause();
+            // LOGIN may have committed and bound a session after the client timed out. Retire only
+            // this attempt's connection; a late callback must never reset a newer generation.
+            if ("AUTH.LOGIN".equals(action) && cause != null && !(cause instanceof ClientTransport.RemoteError)) {
+                resetIfCurrent(expected);
+            }
             synchronized (this) {
                 if (connecting != null && connecting.isCompletedExceptionally()) connecting = null;
             }
@@ -106,6 +113,17 @@ public final class AccountClient implements AutoCloseable {
     public void reset() {
         ClientTransport previous;
         synchronized (this) {
+            generation++;
+            previous = transport;
+            transport = null; connecting = null;
+        }
+        release(previous);
+    }
+
+    private void resetIfCurrent(long expected) {
+        ClientTransport previous;
+        synchronized (this) {
+            if (generation != expected) return;
             generation++;
             previous = transport;
             transport = null; connecting = null;

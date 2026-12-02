@@ -16,3 +16,9 @@ Anh duyệt kế hoạch sửa #142/#147, đồng bộ #161 rồi triển khai #
 `scripts/verify-jdbc.ps1 -PostgresBin <PostgreSQL16/bin> -Check Authentication` trên cụm PG16 tạm, JDK21: JDBC23, Registration97, Authentication100 PASS. Ca mới giữ khóa hàng bằng kết nối thứ hai rồi đổi username: tên cũ FAILED, tên mới đăng nhập được; đổi chữ hoa/thường vẫn SUCCESS. Các ca đổi hash/trạng thái và audit commit failure tiếp tục đạt.
 
 Đây là kiểm tra tự động do trợ lý chạy, không xác nhận Anh đã tự test hoặc tự viết source. Phần đăng nhập timeout/profile được cập nhật ở các PR phụ thuộc; kết quả tại đây dành cho #142. Chưa merge dev/main.
+
+## Bổ sung #147 — login timeout
+
+AccountClient bỏ kết nối/generation của AUTH.LOGIN khi lỗi không phải RemoteError. Callback của generation cũ không được reset kết nối mới; RemoteError giữ nguyên để sửa dữ liệu và thử lại. Đóng socket chạy ngoài JavaFX thread.
+
+AccountClientLifecycleCheck đạt 13 kiểm tra, gồm timeout login, đóng socket cũ, phản hồi muộn và đăng nhập lại trên kết nối mới; lỗi credential từ server tái sử dụng kết nối mới. Biên dịch/chạy cùng check với AccountClient cũ a0a76e0 thất bại do socket timeout không đóng (mutation đạt mục đích). Bộ kiểm cũng giữ EOF, logout offline và phát hiện đảo thứ tự khóa.
