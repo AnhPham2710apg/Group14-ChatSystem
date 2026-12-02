@@ -1,6 +1,8 @@
 import com.group14.user.services.AccountClient;
 import com.group14.user.transport.ClientTransport;
 import com.group14.common.protocol.Frames;
+import com.group14.common.protocol.Protocol;
+import com.google.gson.JsonParser;
 import java.io.*;
 import java.net.*;
 import java.lang.management.ManagementFactory;
@@ -18,6 +20,7 @@ public final class AccountClientLifecycleCheck {
             if (args.length==0) immediateEof();
             callbackLockOrder();
             offlineLogout();
+            loginTimeout();
             System.out.println("PASS AccountClientLifecycleCheck: " + checks + " checks");
         } catch(Throwable failure) { failure.printStackTrace(); System.exit(1); }
     }
@@ -86,6 +89,61 @@ public final class AccountClientLifecycleCheck {
             }
         }
     }
+    private static void loginTimeout() throws Exception {
+        try (var listener = new ServerSocket(0, 2, InetAddress.getLoopbackAddress())) {
+            var oldClosed = new CompletableFuture<Boolean>();
+            var lateFinished = new CompletableFuture<Void>();
+            var serverFinished = new CompletableFuture<Void>();
+            Thread.ofVirtual().start(() -> {
+                try {
+                    Socket old = listener.accept();
+                    Thread.ofVirtual().start(() -> {
+                        try (old) {
+                            old.setSoTimeout(5000);
+                            var input = new DataInputStream(old.getInputStream());
+                            var request = JsonParser.parseString(Frames.read(input)).getAsJsonObject();
+                            oldClosed.complete(Frames.read(input) == null);
+                            // A delayed successful login belongs to the retired socket only.
+                            try { Frames.write(new DataOutputStream(old.getOutputStream()), Protocol.GSON.toJson(
+                                    Protocol.ok(request.get("requestId").getAsString(), "AUTH.LOGIN", null))); }
+                            catch (IOException expected) { /* peer is already closed */ }
+                            lateFinished.complete(null);
+                        } catch (Throwable e) { oldClosed.completeExceptionally(e); lateFinished.completeExceptionally(e); }
+                    });
+                    try (Socket fresh = listener.accept()) {
+                        fresh.setSoTimeout(5000);
+                        for (int i = 0; i < 2; i++) {
+                            var request = JsonParser.parseString(Frames.read(new DataInputStream(fresh.getInputStream()))).getAsJsonObject();
+                            String id = request.get("requestId").getAsString();
+                            Frames.write(new DataOutputStream(fresh.getOutputStream()), Protocol.GSON.toJson(i == 0
+                                    ? Protocol.error(id, "AUTH.LOGIN", "INVALID_CREDENTIALS", "Rejected")
+                                    : Protocol.ok(id, "AUTH.LOGIN", null)));
+                        }
+                        // Keep the fresh socket alive until the account is disposed.
+                        Frames.read(new DataInputStream(fresh.getInputStream()));
+                    }
+                    serverFinished.complete(null);
+                } catch (Throwable e) { serverFinished.completeExceptionally(e); }
+            });
+            var connections = new AtomicInteger();
+            try (var account = new AccountClient(Runnable::run, ignored -> {}, callbacks ->
+                    new ClientTransport(new Socket(InetAddress.getLoopbackAddress(), listener.getLocalPort()), callbacks,
+                            connections.incrementAndGet() == 1 ? 500 : 5000, 60000, 64, 64))) {
+                try { account.request("AUTH.LOGIN", null).get(5, TimeUnit.SECONDS); throw new AssertionError("Missing timeout"); }
+                catch (ExecutionException e) { check(e.getCause() instanceof TimeoutException, "First LOGIN times out"); }
+                check(oldClosed.get(5, TimeUnit.SECONDS), "Timed-out LOGIN closes its physical socket");
+                try { account.request("AUTH.LOGIN", null).get(5, TimeUnit.SECONDS); throw new AssertionError("Missing remote rejection"); }
+                catch (ExecutionException e) { check(e.getCause() instanceof ClientTransport.RemoteError,
+                        "Business error is preserved on retry"); }
+                check(account.request("AUTH.LOGIN", null).get(5, TimeUnit.SECONDS) != null,
+                        "Retry logs in on a fresh connection without stale-session CONFLICT");
+                check(connections.get() == 2, "RemoteError reuses the fresh socket instead of resetting it");
+                lateFinished.get(5, TimeUnit.SECONDS);
+            }
+            serverFinished.get(5, TimeUnit.SECONDS);
+        }
+    }
+
     private static void offlineLogout() throws Exception {
         var attempts = new AtomicInteger();
         try(var account = new AccountClient(Runnable::run, ignored -> {}, callbacks -> {

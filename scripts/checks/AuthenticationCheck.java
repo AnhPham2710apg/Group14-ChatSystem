@@ -82,8 +82,10 @@ public final class AuthenticationCheck {
         verifyInvalidInput();
         verifyScopedAddress();
         verifyAuditCommitFailure();
-        verifyConcurrentChange(false);
-        verifyConcurrentChange(true);
+        verifyConcurrentChange("lock");
+        verifyConcurrentChange("password");
+        verifyConcurrentChange("rename");
+        verifyConcurrentChange("case");
         System.out.println("PASS AuthenticationCheck: " + checks + " checks");
     }
 
@@ -201,8 +203,11 @@ public final class AuthenticationCheck {
         }
     }
 
-    private static void verifyConcurrentChange(boolean passwordChange) throws Exception {
-        String username = passwordChange ? "auth.race-password" : "auth.race-lock";
+    private static void verifyConcurrentChange(String change) throws Exception {
+        boolean passwordChange = change.equals("password");
+        boolean rename = change.equals("rename") || change.equals("case");
+        String username = "auth.race-" + change;
+        String renamed = change.equals("case") ? username.toUpperCase(java.util.Locale.ROOT) : username + "-new";
         int id = create(username);
         String replacementHash = BCrypt.hashpw("Replacement Password!", BCrypt.gensalt(10));
         String url = System.getenv("JDBC_CHECK_URL");
@@ -219,14 +224,21 @@ public final class AuthenticationCheck {
                 }
                 var result = executor.submit(() -> raceService.authenticate(new LoginRequest(username, PASSWORD), source));
                 waitForAuthenticationLock();
-                String sql = passwordChange ? "UPDATE users SET password_hash=? WHERE user_id=?"
+                String sql = rename ? "UPDATE users SET username=? WHERE user_id=?"
+                        : passwordChange ? "UPDATE users SET password_hash=? WHERE user_id=?"
                         : "UPDATE users SET status=? WHERE user_id=?";
                 try (var statement = blocker.prepareStatement(sql)) {
-                    statement.setString(1, passwordChange ? replacementHash : "LOCKED");
+                    statement.setString(1, rename ? renamed : passwordChange ? replacementHash : "LOCKED");
                     statement.setInt(2, id);
                     statement.executeUpdate();
                 }
                 blocker.commit();
+                if (change.equals("case")) {
+                    check(result.get(30, TimeUnit.SECONDS).userId() == id,
+                            "Case-only rename retains case-insensitive login under the row lock");
+                    latestAudit(username, id, "SUCCESS", "127.0.0.1");
+                    return;
+                }
                 try {
                     result.get(30, TimeUnit.SECONDS);
                     throw new AssertionError("Account changed after verification but login still succeeded");
@@ -241,6 +253,11 @@ public final class AuthenticationCheck {
         if (passwordChange) {
             AccountIdentity identity = authentication.authenticate(new LoginRequest(username, "Replacement Password!"), source);
             check(identity.userId() == id, "Replacement password works after the rejected stale attempt");
+        }
+        if (rename) {
+            reject(new LoginRequest(username, PASSWORD));
+            check(authentication.authenticate(new LoginRequest(renamed, PASSWORD), source).userId() == id,
+                    "Renamed username works while the old name is rejected");
         }
     }
 

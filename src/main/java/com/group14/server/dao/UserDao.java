@@ -72,6 +72,18 @@ public final class UserDao {
         }
     }
 
+    /** Called while the service holds the account row lock; use the lookup's PostgreSQL collation. */
+    public boolean matchesUsername(Connection connection, int userId, String username) throws SQLException {
+        try (var statement = connection.prepareStatement(
+                "SELECT lower(username)=lower(?) FROM public.users WHERE user_id=?")) {
+            statement.setString(1, username);
+            statement.setInt(2, userId);
+            try (var rows = statement.executeQuery()) {
+                return rows.next() && rows.getBoolean(1);
+            }
+        }
+    }
+
     private static Credentials readCredentials(ResultSet rows) throws SQLException {
         return new Credentials(readIdentity(rows), rows.getString("password_hash"), rows.getObject("deleted_at") != null,
                 rows.getLong("auth_version"));

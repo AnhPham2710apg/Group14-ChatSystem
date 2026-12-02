@@ -30,3 +30,4 @@ Tích hợp ngày 30/11/2026 xem [session-2026-11-30-auth-integration.md](sessio
 Re-review ngày 01/12/2026 xem [session-2026-12-01-auth-rereview.md](session-2026-12-01-auth-rereview.md), cập nhật F04/F05 và sửa review/lifecycle client ở #147.
 
 Hồ sơ cá nhân thật #96 xem [session-2026-12-01-profile.md](session-2026-12-01-profile.md), service/DAO/API và UI lưu/hủy với PostgreSQL/TLS thật.
+Sửa review xác thực ngày 02/12/2026: [session-2026-12-02-auth-review.md](session-2026-12-02-auth-review.md).
