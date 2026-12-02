@@ -339,5 +339,12 @@ Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chi�
 - **Hỗ trợ:** phân tích race đổi username, kiểm lại bằng SQL trong khóa hàng, thêm regression PG16 hai kết nối. JDBC23/Registration97/Authentication100 đạt.
 - **Evidence:** [session-2026-12-02-auth-review.md](../ai-evidence/member1_24127014/session-2026-12-02-auth-review.md). Kiểm tự động do trợ lý thực hiện; chưa gán tự đánh giá hay thao tác tay cho Anh, chưa merge.
 
+### Phiên #019 — Đổi mật khẩu A05
+- **Ngày/công cụ:** 02/12/2026, Codex/ChatGPT trong Codex Desktop; không có giờ prompt/model cụ thể để khai thêm.
+- **Yêu cầu:** “ok do it” sau kế hoạch task hiện tại, gồm #97 sau sửa nền xác thực.
+- **Hỗ trợ:** service/DAO/handler kiểm mật khẩu và transaction/version, revoke sau commit; client service và form JavaFX thật, kiểm nhiều socket, race và rollback. PG16/TLS/JavaFX đạt PasswordChange50/UI52 cùng hồi quy nền.
+- **Phần Anh:** duyệt triển khai và giữ quyền xác nhận trước merge; không gán kiểm tự động hoặc tự đánh giá thành việc Anh tự làm.
+- **Evidence:** [session-2026-12-02-password.md](../ai-evidence/member1_24127014/session-2026-12-02-password.md); hướng dẫn/ma trận tại docs/v2/account-password.md. Chưa merge dev/main.
+
 ## Bàn giao nội dung V1 và kiểm tra gallery cuối
 Đặc tả miền A được đồng bộ schema tích hợp; nguồn báo cáo dùng data-contract-a.md. Bộ kiểm tra gallery mở rộng101 phát hiện/sửa metadata menu sau điều hướng nội bộ. Compile29, gallery101/shared32/composer21/appflow42/account16/spam7/AdminStats PASS. Nội dung báo cáo dùng câu mô tả V1, hướng dẫn review/phát hành lưu riêng trong tài liệu bàn giao.

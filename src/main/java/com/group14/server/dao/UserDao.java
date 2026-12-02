@@ -84,6 +84,25 @@ public final class UserDao {
         }
     }
 
+    /** Server-only credential snapshot; the final password update requires an exclusive row lock. */
+    public Optional<Credentials> findForPasswordChange(Connection connection, int userId, boolean lock) throws SQLException {
+        try (var statement = connection.prepareStatement("SELECT " + AUTH_COLUMNS
+                + " FROM public.users WHERE user_id=?" + (lock ? " FOR UPDATE" : ""))) {
+            statement.setInt(1, userId);
+            try (var rows = statement.executeQuery()) {
+                return rows.next() ? Optional.of(readCredentials(rows)) : Optional.empty();
+            }
+        }
+    }
+
+    /** Caller owns the account row lock and commits before notifying sessions. */
+    public void updatePassword(Connection connection, int userId, String hash) throws SQLException {
+        try (var statement = connection.prepareStatement("UPDATE public.users SET password_hash=? WHERE user_id=?")) {
+            statement.setString(1, hash); statement.setInt(2, userId);
+            if (statement.executeUpdate() != 1) throw new SQLException("Locked account disappeared during password update.");
+        }
+    }
+
     private static Credentials readCredentials(ResultSet rows) throws SQLException {
         return new Credentials(readIdentity(rows), rows.getString("password_hash"), rows.getObject("deleted_at") != null,
                 rows.getLong("auth_version"));
