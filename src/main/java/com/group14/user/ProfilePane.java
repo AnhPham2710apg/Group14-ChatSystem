@@ -34,13 +34,14 @@ public final class ProfilePane extends VBox {
         getChildren().addAll(formHost,feedback,retry);
         Platform.runLater(this::load);
     }
-    private void load() {
+    private void load() { load(null); }
+    private void load(String notice) {
         long current=++revision;
         formHost.getChildren().setAll(new Label("Đang tải hồ sơ…"));
         retry.setVisible(false);retry.setManaged(false);feedback.setText("");
         client.get().whenCompleteAsync((profile,error) -> {
             if(current!=revision || getScene()==null) return;
-            if(error==null) { render(profile); committed.accept(profile); }
+            if(error==null) { render(profile); committed.accept(profile); if(notice!=null)feedback.setText(notice); }
             else { formHost.getChildren().clear(); failure(error); retry.setVisible(true);retry.setManaged(true); }
         },Platform::runLater);
     }
@@ -66,14 +67,19 @@ public final class ProfilePane extends VBox {
                     if(error==null) committed.accept(profile);
                     if(current!=revision || getScene()==null) return;
                     if(error==null) { render(profile);feedback.setText("Đã lưu thông tin cá nhân."); }
-                    else { form.root().setDisable(false);failure(error); }
+                    else if(!(cause(error) instanceof ClientTransport.RemoteError)) {
+                        load("Chưa xác nhận được lần lưu trước. Đã tải lại hồ sơ từ máy chủ; vui lòng kiểm tra dữ liệu trước khi sửa tiếp.");
+                    } else { form.root().setDisable(false);failure(error); }
                 },Platform::runLater);
     }
     private void failure(Throwable error) {
-        Throwable cause=error;
-        while(cause instanceof CompletionException && cause.getCause()!=null)cause=cause.getCause();
+        Throwable cause=cause(error);
         if(cause instanceof ClientTransport.RemoteError remote) {
             feedback.setText(remote.getMessage());if(form!=null)form.controller().showFieldErrors(remote.fieldErrors());
         } else feedback.setText("Không thể hoàn tất yêu cầu. Kiểm tra kết nối và thử lại.");
+    }
+    private static Throwable cause(Throwable error) {
+        while(error instanceof CompletionException && error.getCause()!=null)error=error.getCause();
+        return error;
     }
 }

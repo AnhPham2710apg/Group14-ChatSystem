@@ -7,6 +7,8 @@ import com.group14.server.persistence.JdbcDatabase;
 import com.group14.server.services.account.*;
 import com.group14.server.session.SessionRegistry;
 import com.group14.user.transport.ClientTransport;
+import com.group14.user.services.AccountClient;
+import com.group14.user.services.ProfileClient;
 import java.net.InetAddress;
 import java.time.*;
 import java.util.concurrent.*;
@@ -47,7 +49,7 @@ public final class ProfileCheck {
         try {
             db=new JdbcDatabase(System.getenv("JDBC_CHECK_URL"),System.getenv("JDBC_CHECK_USER"),System.getenv("JDBC_CHECK_PASSWORD"));
             service=new ProfileService(db);
-            serviceChecks(); networkChecks();
+            serviceChecks(); networkChecks(); clientOrdering(false); clientOrdering(true);
             System.out.println("PASS ProfileCheck: "+checks+" checks");
         }catch(Throwable failure){failure.printStackTrace();System.exit(1);}
     }
@@ -122,6 +124,48 @@ public final class ProfileCheck {
         try {service.update(id,1,update("Claimed","claimed@example.test"));return 1;}
         catch(ProfileException e){if(e.code()!=ProfileException.Code.CONFLICT)throw e;return 0;}
     }
+    /** Delay only a fixture handler to exercise client ordering and session boundaries over TLS. */
+    private static void clientOrdering(boolean reset) throws Exception {
+        var entered=new CountDownLatch(1);var release=new CountDownLatch(1);var gotRead=new CountDownLatch(1);
+        var state=new java.util.concurrent.atomic.AtomicReference<>("Before");
+        var connections=new java.util.concurrent.atomic.AtomicInteger();
+        var dispatcher=new Dispatcher(new SessionRegistry(),id -> true);
+        dispatcher.on("AUTH.LOGIN",(c,p) -> {dispatcher.registry().bind(1,"USER",c);return new JsonObject();});
+        java.util.function.Supplier<JsonObject> profile=() -> {
+            var result=new JsonObject();result.add("user",Protocol.GSON.toJsonTree(new ProfileClient.Profile(
+                    1,"fixture",state.get(),"fixture@example.test",null,null,"OTHER")));return result;
+        };
+        dispatcher.on("ACCOUNT.UPDATE",(c,p) -> {
+            entered.countDown();if(!release.await(5,TimeUnit.SECONDS))throw new AssertionError("Fixture release timed out");
+            state.set("After");return profile.get();
+        });
+        dispatcher.on("ACCOUNT.GET",(c,p) -> {gotRead.countDown();return profile.get();});
+        var trust=TLSUtil.clientContext("certs/client-truststore.p12","group14trust");
+        var listener=TLSUtil.createSSLServerSocket(TLSUtil.serverContext("certs/server-keystore.p12","group14secret"),0);
+        try(var server=new ChatServer(listener,dispatcher,new ChatServer.Settings(4,32,8,64,90000,5000))) {
+            server.start();
+            try(var account=new AccountClient(Runnable::run,ignored -> {},callbacks -> {
+                connections.incrementAndGet();return new ClientTransport(TLSUtil.connect(trust,"localhost",server.port(),5000),callbacks,8000,30000,64,64);
+            })) {
+                account.request("AUTH.LOGIN",null).get(5,TimeUnit.SECONDS);
+                var client=new ProfileClient(account);
+                var save=client.update(new ProfileClient.Update("After","fixture@example.test",null,null,"OTHER"));
+                check(entered.await(5,TimeUnit.SECONDS),"Save is running at server before reopening profile");
+                var reload=client.get();
+                check(!gotRead.await(400,TimeUnit.MILLISECONDS),"Reopened profile cannot read before pending save completes");
+                if(reset) {
+                    account.reset();release.countDown();
+                    try {reload.get(5,TimeUnit.SECONDS);throw new AssertionError("Queued old-session read accepted");}
+                    catch(ExecutionException expected){check(true,"Queued read fails when its captured session ends");}
+                    check(connections.get()==1,"Queued old profile never opens a connection for another actor");
+                } else {
+                    release.countDown();save.get(5,TimeUnit.SECONDS);
+                    check(reload.get(5,TimeUnit.SECONDS).fullName().equals("After"),"Reopened profile reads acknowledged saved state");
+                }
+            } finally {release.countDown();}
+        }
+    }
+
     private static void networkChecks() throws Exception {
         int a=create("profile.network"),b=create("profile.other");
         var registry=new SessionRegistry();var dispatcher=AccountHandlers.install(new Dispatcher(registry,id->false),db);

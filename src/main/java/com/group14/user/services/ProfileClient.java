@@ -12,12 +12,18 @@ public final class ProfileClient {
         @Override public String toString() { return "ProfileUpdate[redacted]"; }
     }
     private final AccountClient account;
+    private CompletableFuture<?> pending=CompletableFuture.completedFuture(null);
     public ProfileClient(AccountClient account) { this.account=Objects.requireNonNull(account); }
-    public CompletableFuture<Profile> get() {
-        return account.request("ACCOUNT.GET",null).thenApply(r -> Protocol.GSON.fromJson(r.get("user"),Profile.class));
+    public synchronized CompletableFuture<Profile> get() {
+        return queue("ACCOUNT.GET",null);
     }
-    public CompletableFuture<Profile> update(Update request) {
-        return account.request("ACCOUNT.UPDATE",Protocol.GSON.toJsonTree(request).getAsJsonObject())
+    public synchronized CompletableFuture<Profile> update(Update request) {
+        return queue("ACCOUNT.UPDATE",Protocol.GSON.toJsonTree(request).getAsJsonObject());
+    }
+    private CompletableFuture<Profile> queue(String action,com.google.gson.JsonObject payload) {
+        var result=account.requestAfter(action,payload,pending)
                 .thenApply(r -> Protocol.GSON.fromJson(r.get("user"),Profile.class));
+        pending=result.handle((v,e) -> null);
+        return result;
     }
 }
