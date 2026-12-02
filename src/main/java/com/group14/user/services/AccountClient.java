@@ -53,17 +53,22 @@ public final class AccountClient implements AutoCloseable {
     }
 
     public CompletableFuture<JsonObject> request(String action, JsonObject payload) {
+        return requestAfter(action, payload, CompletableFuture.completedFuture(null));
+    }
+
+    /** Capture this session now, even when a profile operation must wait for an earlier save. */
+    CompletableFuture<JsonObject> requestAfter(String action, JsonObject payload, CompletableFuture<?> before) {
         long expected;
         CompletableFuture<ClientTransport> selected;
         synchronized (this) { expected = generation; selected = connection(); }
-        return selected.thenCompose(c -> {
+        return selected.thenCompose(c -> before.handle((v, e) -> null).thenCompose(ignored -> {
             synchronized (this) {
                 if (expected != generation) return CompletableFuture.failedFuture(new IOException("Phiên đã thay đổi."));
             }
             // Transport completes futures while holding its lifecycle lock on disconnect.
             // Never take that lock while holding the AccountClient monitor (inverse callback order).
             return c.request(action, payload);
-        }).thenApply(response -> {
+        })).thenApply(response -> {
             synchronized (this) {
                 if (expected != generation) throw new CompletionException(new IOException("Phiên đã thay đổi."));
             }

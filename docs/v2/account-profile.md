@@ -53,4 +53,8 @@ UI check chạy UserApp với server TLS và DB thật, kiểm tải/sửa/lưu/
 
 ## Review và phối hợp
 
+Cập nhật review 02/12: nhánh đã nhận sửa username/login timeout của #142/#147. ProfileClient tuần tự hóa GET/UPDATE trong cùng workspace để mở lại trang không đọc trước một lần lưu đang chờ phản hồi. Request xếp hàng giữ generation và socket từ lúc tạo, không chuyển sang actor mới sau logout. Khi save lỗi ngoài RemoteError, form tải lại DB và thông báo kết quả trước chưa xác nhận; không báo chắc chắn đã rollback hoặc đã lưu. Nếu server hoàn tất sau timeout, lần tải lại chỉ là snapshot tại thời điểm đọc, không phải xác nhận thay cho ACK bị mất; dữ liệu cùng tài khoản vẫn theo last-valid-commit-wins đã ghi.
+
+Kiểm ngày 02/12 trên PostgreSQL16/JavaFX Windows thật: JDBC23, Registration97, Authentication100, Lifecycle13, Network171, Profile75, UI40 PASS. Profile75 thêm ca TLS giữ update, mở lại trang chờ kết quả lưu và logout khi GET còn xếp hàng. Bộ kiểm tự động do trợ lý chạy; không thay xác nhận test tay của Anh.
+
 PR này chỉ thêm #96 trên nhánh con của #147. Khoa review DAO/transaction/validation và tác động với Admin #154; Minh review async/lifecycle UI/client. Các method DAO mới là additive, API authenticate/registration cũ được giữ. Không gộp #97 hoặc tự merge các PR nền vào dev/main.

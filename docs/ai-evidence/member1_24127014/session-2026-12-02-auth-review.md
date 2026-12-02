@@ -22,3 +22,9 @@ Anh duyệt kế hoạch sửa #142/#147, đồng bộ #161 rồi triển khai #
 AccountClient bỏ kết nối/generation của AUTH.LOGIN khi lỗi không phải RemoteError. Callback của generation cũ không được reset kết nối mới; RemoteError giữ nguyên để sửa dữ liệu và thử lại. Đóng socket chạy ngoài JavaFX thread.
 
 AccountClientLifecycleCheck đạt 13 kiểm tra, gồm timeout login, đóng socket cũ, phản hồi muộn và đăng nhập lại trên kết nối mới; lỗi credential từ server tái sử dụng kết nối mới. Biên dịch/chạy cùng check với AccountClient cũ a0a76e0 thất bại do socket timeout không đóng (mutation đạt mục đích). Bộ kiểm cũng giữ EOF, logout offline và phát hiện đảo thứ tự khóa.
+
+## Bổ sung #161 — profile lifecycle
+
+Tuần tự hóa GET/UPDATE theo workspace; request xếp hàng giữ phiên lúc tạo để không chạy với actor mới sau logout. Save lỗi không phải RemoteError tải lại DB và ghi rõ lần lưu chưa xác nhận. Snapshot sau timeout không chứng minh server sẽ không commit muộn; không báo giả rollback hoặc success.
+
+Runner Profile -WithUi trên PG16/JavaFX Windows: JDBC23, Registration97, Authentication100, Lifecycle13, AccountNetwork171, Profile75, AccountUi40 PASS. Ca mới delay handler TLS để kiểm GET chờ UPDATE và hủy phiên không mở socket cho actor khác. Chưa nhận là Anh đã test tay.
