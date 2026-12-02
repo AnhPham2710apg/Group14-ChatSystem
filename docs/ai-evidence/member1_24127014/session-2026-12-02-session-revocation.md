@@ -14,3 +14,9 @@ Hai lỗi trong bước chuẩn bị kiểm được sửa: AdminNetworkCheck d�
 Anh xác nhận triển khai kế hoạch và các lựa chọn nghiệp vụ trước đó. Kiểm tự động là việc của trợ lý; không nhận là Anh đã trực tiếp chạy lệnh/test tay hoặc tự viết các source. Anh nghiệm thu thao tác bàn phím, focus, resize/DPI trên máy dùng thật và cho phép merge riêng. Phần social/chat đang phát triển theo các issue/PR khác; #99 không tự tính toàn V2 hoàn thành.
 
 Nguồn và cách chạy: [account-session-revocation.md](../../v2/account-session-revocation.md).
+
+## Kết quả thực chạy
+
+Source `ac0f23d`, JDK21/PostgreSQL16/JavaFX Windows: Maven verify67 source PASS; ArchitectureCheck2538 cạnh và negative fixture PASS. Runner: JDBC23/Registration97/AdminM1 21/Authentication100/Lifecycle13/AccountNetwork171/Profile75/PasswordChange50/AdminNetwork6/SessionRevocation81/AccountUi52/RevocationUi38 đều PASS. Cụm DB tạm dừng bình thường. Log ở target hoặc file *.log bị ignore, không ghi dữ liệu thử vào schema V1.
+
+PR170, CI run46905881496: Build và PostgreSQL16/network đều PASS. PR nền169 được Minh approve đúng head8db8235; Admin154 vẫn draft. Không tự nhận các PR nền đã merge hoặc toàn hệ thống V2 đã nghiệm thu. Bổ sung hai góp ý tài liệu của Minh ở169: task113 trong matrix và handler phát event sau commit.

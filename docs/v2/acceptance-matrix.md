@@ -75,4 +75,8 @@ Các API ghi dưới là contract F01 hoặc họ API tương ứng, không ph�
 
 ## Mẫu ghi kết quả
 
+### Kiểm nhánh A07 ngày 02/12/2026
+
+PR170 source `ac0f23d`, base tích hợp #169/#154: SessionRevocation81 và RevocationUi38 PASS với PG16/TLS/JavaFX Windows, AccountUi52 PASS. Có no-op/unlock, commit rollback, login mới xen notification, guard mất event và bản nháp riêng theo tài khoản. Maven/Architecture2538 + negative PASS; CI run46905881496 đạt 2/2. Đây là chứng cứ nhánh A07; #154 còn draft, không chuyển các mục B1 hoặc toàn hệ thống sang Done. Chi tiết: [account-session-revocation.md](account-session-revocation.md).
+
 Với mỗi mã: `RC/head — môi trường — lệnh/thao tác — expected/actual — log/ảnh — người kiểm — ngày — pass/fail và lỗi`. Không chỉ ghi “đã xong”. Trạng thái Project theo nghiệm thu/merge thực, có PR chưa đủ Done. Kiểm tay keyboard/resize của Anh còn cần xác nhận riêng trên bản sẵn sàng chạy.

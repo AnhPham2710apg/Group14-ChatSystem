@@ -32,3 +32,7 @@ LiveAdminWorkspace nhận Connector để chạy cùng giao diện với server 
 ```
 
 Runner tạo PG16 tạm riêng và dừng trong finally; không dùng DB cá nhân. SQLState42501 là lỗi commit fixture chủ động tạo. AdminM1Check lọc DELETED theo trạng thái và sự hiện diện fixture, không giả định cả DB chỉ có một tài khoản đã xóa. AdminNetworkCheck dùng constructor transport hiện hành với queue có giới hạn.
+
+Kết quả 02/12/2026, source `ac0f23d`: Maven verify PASS (67 source), ArchitectureCheck 2538 cạnh + negative fixture PASS. Runner PG16/JavaFX Windows: JDBC23, Registration97, AdminM1 21, Authentication100, Lifecycle13, AccountNetwork171, Profile75, PasswordChange50, AdminNetwork6, SessionRevocation81, AccountUi52, RevocationUi38 — tất cả PASS. CI GitHub run46905881496 đạt Build và PostgreSQL16/network; CI không chạy UI native Windows.
+
+PR triển khai: [#170](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/170). Anh kiểm tay bằng tài khoản thử: mở Admin và hai User cùng tài khoản, thử khóa/mở/đặt mật khẩu/xóa mềm; dùng Tab/Shift+Tab, kiểm focus dialog và resize/DPI. Đổi sang tài khoản khác phải không thấy bản nháp của tài khoản trước. Không đánh Done chỉ từ nhánh riêng trước nghiệm thu tích hợp và merge.
