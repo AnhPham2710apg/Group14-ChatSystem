@@ -37,6 +37,7 @@ public class ServerMain {
         AccountHandlers.install(dispatcher, database);
         ProfileHandlers.install(dispatcher, database);
         PasswordHandlers.install(dispatcher, database);
+        com.group14.server.network.AdminHandlers.install(dispatcher, database);
         dispatcher.on("SYSTEM.PING", (connection, payload) -> {
             JsonObject result = new JsonObject();
             result.addProperty("serverTime", Instant.now().toString());
