@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$PostgresBin,
-    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'Conversation', 'Message')][string]$Check = 'JdbcFoundation',
+    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'Conversation', 'Message', 'R03')][string]$Check = 'JdbcFoundation',
     [string]$BCryptJar
 )
 $ErrorActionPreference = 'Stop'
@@ -13,7 +13,7 @@ if ((& $compiler -version 2>&1 | Out-String) -notmatch 'javac 21(?:\.|\s)') { th
 $driver = Join-Path $projectDir 'lib/postgresql-42.7.2.jar'
 if (-not (Test-Path -LiteralPath $driver)) { throw 'Missing PostgreSQL JDBC driver in lib/.' }
 $classPath = $driver
-if ($Check -ne 'JdbcFoundation') {
+if ($Check -notin @('JdbcFoundation', 'R03')) {
     if (-not $BCryptJar) {
         $BCryptJar = Join-Path $env:USERPROFILE '.m2/repository/org/mindrot/jbcrypt/0.4/jbcrypt-0.4.jar'
     }
@@ -28,7 +28,8 @@ $passwordFile = Join-Path $work 'password.tmp'
 $password = [guid]::NewGuid().ToString('N')
 [IO.File]::WriteAllText($passwordFile, $password, [Text.UTF8Encoding]::new($false))
 $previousEnvironment = @{}
-foreach ($name in @('PGPASSWORD', 'JDBC_CHECK_URL', 'JDBC_CHECK_USER', 'JDBC_CHECK_PASSWORD')) {
+foreach ($name in @('PGPASSWORD', 'PGHOST', 'PGPORT', 'PGUSER', 'PGDATABASE',
+        'JDBC_CHECK_URL', 'JDBC_CHECK_USER', 'JDBC_CHECK_PASSWORD')) {
     $previousEnvironment[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
 }
 $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
@@ -52,6 +53,16 @@ try {
     if ($start.ExitCode -ne 0) { throw 'PostgreSQL start failed; inspect pg-start.err.' }
     $env:PGPASSWORD = $password
     $psql = Join-Path $PostgresBin 'psql.exe'
+    if ($Check -eq 'R03') {
+        $env:PGHOST = '127.0.0.1'
+        $env:PGPORT = "$port"
+        $env:PGUSER = 'jdbc_check'
+        $env:PGDATABASE = 'postgres'
+        $pgDump = Join-Path $PostgresBin 'pg_dump.exe'
+        $pgRestore = Join-Path $PostgresBin 'pg_restore.exe'
+        & (Join-Path $PSScriptRoot 'verify-v2-release-db.ps1') -EvidenceDir $work -Psql $psql -PgDump $pgDump -PgRestore $pgRestore
+        return
+    }
     $connection = @('-X', '-w', '-h', '127.0.0.1', '-p', "$port", '-U', 'jdbc_check', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1')
     foreach ($file in @('script/01_create_database_postgres.sql', 'script/02_dummy_data_postgres.sql')) {
         & $psql @connection -f (Join-Path $projectDir $file)

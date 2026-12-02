@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   database:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       postgres:
@@ -36,49 +36,25 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - name: Create isolated databases
+      - name: Use PostgreSQL 16 client tools
         run: |
-          psql -X -v ON_ERROR_STOP=1 -d postgres -c 'CREATE DATABASE chat_v2_fresh_ci'
-          psql -X -v ON_ERROR_STOP=1 -d postgres -c 'CREATE DATABASE chat_v2_upgrade_ci'
-      - name: Fresh V2 with demo roles
+          pg16_bin=/usr/lib/postgresql/16/bin
+          if [[ ! -x "$pg16_bin/pg_dump" || ! -x "$pg16_bin/pg_restore" ]]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends postgresql-client-16
+          fi
+          "$pg16_bin/pg_dump" --version
+          "$pg16_bin/pg_restore" --version
+          printf '%s\n' "$pg16_bin" >> "$GITHUB_PATH"
+      - name: Verify R03 fresh install, upgrade, backup and rollback
         shell: pwsh
         env:
-          PGDATABASE: chat_v2_fresh_ci
-        run: |
-          ./scripts/v2-db.ps1 -Mode Fresh -Demo
-          psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v2-demo-check.sql
-          if ($LASTEXITCODE -ne 0) { throw 'Demo check failed' }
-          $rejected = $false
-          try { ./scripts/v2-db.ps1 -Mode Fresh -Demo }
-          catch {
-            if ($_.Exception.Message -notmatch 'Fresh requires an empty') { throw }
-            $rejected = $true
-          }
-          if (-not $rejected) { throw 'Fresh accepted a populated database' }
-      - name: V1 schema and seed before upgrade
-        env:
-          PGDATABASE: chat_v2_upgrade_ci
-        run: |
-          psql -X -v ON_ERROR_STOP=1 -f script/01_create_database_postgres.sql
-          psql -X -v ON_ERROR_STOP=1 -f script/02_dummy_data_postgres.sql
-          psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v1-schema-check.sql
-      - name: Upgrade populated V1 and verify rerun
-        shell: pwsh
-        env:
-          PGDATABASE: chat_v2_upgrade_ci
-        run: |
-          $before = psql -X -At -v ON_ERROR_STOP=1 -c 'SELECT count(*) FROM users;'
-          if ($LASTEXITCODE -ne 0) { throw 'V1 count failed' }
-          ./scripts/v2-db.ps1 -Mode Migrate
-          ./scripts/v2-db.ps1 -Mode Migrate
-          $after = psql -X -At -v ON_ERROR_STOP=1 -c 'SELECT count(*) FROM users;'
-          if ($LASTEXITCODE -ne 0 -or $before -ne $after) { throw 'Upgrade changed user count' }
-          psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v2-demo-check.sql
-          if ($LASTEXITCODE -ne 0) { throw 'Demo check failed' }
+          PGDATABASE: postgres
+        run: ./scripts/verify-v2-release-db.ps1 -DatabasePrefix chat_v2_r03_ci
       - name: Maven build and JDBC integration (requires F02)
         if: ${{ hashFiles('scripts/checks/JdbcFoundationCheck.java', 'src/main/java/com/group14/server/persistence/JdbcDatabase.java') != '' }}
         env:
-          JDBC_CHECK_URL: jdbc:postgresql://localhost:5432/chat_v2_upgrade_ci
+          JDBC_CHECK_URL: jdbc:postgresql://localhost:5432/chat_v2_r03_ci_upgrade
           JDBC_CHECK_USER: postgres
           JDBC_CHECK_PASSWORD: ci_only_password
         run: |

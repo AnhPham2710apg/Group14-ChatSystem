@@ -117,3 +117,8 @@ Quá trình trao đổi ghi nhận tôi dành thêm lượt để yêu cầu gi�
 
 - [ ] Đối chiếu giờ của các lượt đầu tháng và tên/phiên bản model nếu còn bản ghi gốc.
 - [x] Bổ sung tự đánh giá theo quá trình làm việc và sự xác nhận của Khoa ngày 20/11/2026.
+
+## Phiên V2 M3 — R03 ngày 02/12/2026
+
+- Khoa yêu cầu hoàn thiện và mở PR riêng cho R03 để các thành viên có thể review phần cài mới, nâng cấp và dữ liệu demo.
+- Codex viết và chạy bộ kiểm PostgreSQL 16, kiểm backup/restore và rollback, tách nhánh review, chạy lại biên dịch và hồi quy C02. [Minh chứng R03](../ai-evidence/member3_24127421/session-2026-12-02-r03.md)
