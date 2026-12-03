@@ -20,6 +20,7 @@
 | 2026-12-03 22:35 | (Minh dán lại 4 mục gấp trong danh sách Claude đưa: nhắc Anh re-review #149; review #171, #172; nhắc Anh review #153, #157, #158, #159, #163; đề nghị nhóm merge các PR đã approve) |
 | 2026-12-03 22:40 | giờ còn gì nữa |
 | 2026-12-03 22:41 | làm AI log |
+| 2026-12-03 22:48 | cho tôi điền bằng submit question và mở PR push nhánh |
 
 ## Câu trả lời Minh chọn (2026-12-03, khoảng 22:45)
 
@@ -28,5 +29,7 @@ Claude Code hỏi bằng câu hỏi trắc nghiệm có ô "Other" để Minh t�
 | Câu hỏi | Minh chọn |
 |---|---|
 | Phiên sáng 03/12 chưa ghi log, ghi luôn không? | Ghi #022 sáng, #023 tối |
+| #022: ngoài giao lệnh, Minh tự làm gì? (hỏi lúc khoảng 22:50) | Xem 4 ảnh R01; Đọc diff #170; Đọc review #170; Đọc thứ tự merge |
+| #022: kiến thức Minh giải thích lại được | Trigger BEFORE UPDATE; Thu hồi phiên cũ sau commit; R01 còn là UI V1; Chạy JAR với cấu hình ngoài |
 | #023: ngoài giao lệnh, Minh tự làm gì? | Chọn 4 việc ưu tiên; Đọc review #171/#172; Đọc diff #171/#172; Đọc 3 comment nhắc |
 | #023: kiến thức Minh giải thích lại được | tryLock không chờ khóa; Event REFRESH_REQUIRED; Cursor keyset; Chuỗi PR xếp chồng |

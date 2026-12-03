@@ -696,10 +696,17 @@
   - Review dưới tên Minh, theo yêu cầu ([bản sao](../ai-evidence/member2_24127079/reviews-prs-2026-12-03.md)): #170 APPROVE head `af285cb`. Trigger `bump_user_auth_version` là BEFORE UPDATE nên `RETURNING auth_version` trả version mới; `revokeOlderThan` giữ phiên đăng nhập chen giữa. Hai góp ý nhỏ: `lockUser` gọi thừa, cần retarget về `dev` trước khi merge.
 - **Nội dung sinh viên tự thực hiện & kiểm chứng:**
   - Minh yêu cầu chụp ảnh và review, đồng ý cho Claude dùng bàn phím/chuột thật để đăng nhập, hỏi khi nào đóng gói lại được, quyết định approve #170.
-  - [Minh tự điền: phần Minh tự đọc/kiểm trong phiên này]
+  - Theo Minh trả lời ngày 2026-12-03:
+    - Minh xem 4 ảnh R01 (đăng nhập User, dashboard Admin, sau khi bấm Đăng nhập, xem thử chat).
+    - Minh đọc diff #170 và đọc kết luận review trước khi cho approve.
+    - Minh đọc giải thích thứ tự merge chuỗi #139 → #147 cần xong trước khi đóng gói lại R01.
   - Đã kiểm chứng tự động (Claude chạy): `mvn --batch-mode --no-transfer-progress clean verify` trên head `af285cb`: BUILD SUCCESS. CI của PR 2/2 pass. Server R01 lắng nghe cổng 8814, `TLS: DANG BAT`.
   - Chưa kiểm chứng: chưa chạy `SessionRevocationCheck` trên máy (chỉ xem CI). Chưa có ảnh đăng nhập thật vì R01 còn là UI V1.
-- **Kiến thức và kỹ năng Minh tự xác nhận:** [Minh tự điền]
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-03 qua câu hỏi của Claude Code)
+  - Trigger `bump_user_auth_version` chạy BEFORE UPDATE nên `RETURNING auth_version` trả version đã tăng.
+  - `revokeOlderThan` chỉ thu hồi phiên có version cũ hơn mốc đã commit, giữ phiên đăng nhập mới chen giữa.
+  - JAR R01 đóng từ `dev` chưa có #147 nên còn là UI V1, chưa đăng nhập thật; phải chờ merge rồi đóng gói lại.
+  - Server, User, Admin đọc `config.properties` cạnh JAR, đổi cổng hoặc DB không cần build lại.
 - **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-03-prompts.md), [review #170](../ai-evidence/member2_24127079/reviews-prs-2026-12-03.md), [ảnh R01](../ai-evidence/member2_24127079/r01-screenshots/), PR [#170](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/170), [#163](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/163).
 
 ---
@@ -711,7 +718,7 @@
   - Tổng hợp tiến độ nhóm từ GitHub và lập danh sách việc của Minh.
   - Review phần Anh nhờ Minh ở #171 (S01) và #172 (S02).
   - Nhắc review các PR của Minh và đề nghị merge chuỗi PR nền.
-- **Câu prompt đã dùng:** 4 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-03-prompts.md).
+- **Câu prompt đã dùng:** 5 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-03-prompts.md).
 - **Nội dung do AI tạo ra:**
   - Tổng hợp tiến độ: M1 (hạn 01/12) còn 17 issue mở, M2 hạn 05/12 còn 14. Issue mở: Minh 11, Anh 28, Khoa 26. Các PR nền #139, #140, #141, #161, #166, #170 đã approve nhưng chưa merge. Ghi vào `progress.md`.
   - Review dưới tên Minh, theo yêu cầu ([bản sao](../ai-evidence/member2_24127079/reviews-prs-2026-12-03.md)):
