@@ -682,6 +682,60 @@
 
 ---
 
+### Phiên làm việc #022: chụp ảnh bản JAR R01, review và approve #170
+- **Thời gian truy cập:** 2026-12-03 08:25 đến 2026-12-03 08:35 (giờ Việt Nam). Giờ lấy từ transcript.
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5, chạy CLI trong Orca trên Windows, có dùng `gh` CLI, Maven 3.9 + JDK 21, Docker (`postgres:16`) và `agent-desktop` (điều khiển và chụp cửa sổ app). Phiên này không giao việc cho worker Codex.
+- **Mục đích sử dụng:**
+  - Chụp ảnh ba JAR R01 (`1ceae99`) chạy từ thư mục `release/` làm bằng chứng cho #132.
+  - Review PR #170 của Anh (thu hồi phiên sau commit giữa Admin và User).
+- **Câu prompt đã dùng:** 5 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-03-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Dựng container PG16 tạm `r01-pg` ở cổng 5432, nạp `01_create_database_postgres.sql` và `02_dummy_data_postgres.sql`. Đặt mật khẩu demo `Demo@123` cho `admin`, `minh.demo`, `anh.demo`, chỉ trong container tạm, không đổi repo.
+  - Chạy `ChatServer.jar`, `run-user.bat`, `run-admin.bat` từ `release/`. Theo yêu cầu "bạn chụp đi", Claude chụp 4 ảnh và lưu log console server vào [r01-screenshots](../ai-evidence/member2_24127079/r01-screenshots/). Ảnh do AI chụp, không phải Minh tự chụp.
+  - Kết quả: JAR R01 vẫn đóng gói UI V1. Bấm Đăng nhập chỉ báo "Bản giao diện chưa thực hiện đăng nhập", Admin mở thẳng dashboard dữ liệu minh họa. Muốn đăng nhập thật phải chờ chuỗi #139 → #140 → #141 → #142 → #147 merge vào `dev` rồi đóng gói lại.
+  - Review dưới tên Minh, theo yêu cầu ([bản sao](../ai-evidence/member2_24127079/reviews-prs-2026-12-03.md)): #170 APPROVE head `af285cb`. Trigger `bump_user_auth_version` là BEFORE UPDATE nên `RETURNING auth_version` trả version mới; `revokeOlderThan` giữ phiên đăng nhập chen giữa. Hai góp ý nhỏ: `lockUser` gọi thừa, cần retarget về `dev` trước khi merge.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh yêu cầu chụp ảnh và review, đồng ý cho Claude dùng bàn phím/chuột thật để đăng nhập, hỏi khi nào đóng gói lại được, quyết định approve #170.
+  - [Minh tự điền: phần Minh tự đọc/kiểm trong phiên này]
+  - Đã kiểm chứng tự động (Claude chạy): `mvn --batch-mode --no-transfer-progress clean verify` trên head `af285cb`: BUILD SUCCESS. CI của PR 2/2 pass. Server R01 lắng nghe cổng 8814, `TLS: DANG BAT`.
+  - Chưa kiểm chứng: chưa chạy `SessionRevocationCheck` trên máy (chỉ xem CI). Chưa có ảnh đăng nhập thật vì R01 còn là UI V1.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** [Minh tự điền]
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-03-prompts.md), [review #170](../ai-evidence/member2_24127079/reviews-prs-2026-12-03.md), [ảnh R01](../ai-evidence/member2_24127079/r01-screenshots/), PR [#170](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/170), [#163](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/163).
+
+---
+
+### Phiên làm việc #023: tiến độ nhóm, approve #171/#172, nhắc review và merge
+- **Thời gian truy cập:** 2026-12-03 22:34 đến 2026-12-03 22:45 (giờ Việt Nam). Giờ của từng prompt lấy từ transcript. Giờ kết thúc lấy từ `date` lúc ghi log.
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5, chạy CLI trong Orca trên Windows, có dùng `gh` CLI. Phiên này không giao việc cho worker Codex và không chạy build hay PostgreSQL trên máy (máy thiếu RAM, Claude Code đã dừng tiến trình `ChatServer.jar` của phiên #022).
+- **Mục đích sử dụng:**
+  - Tổng hợp tiến độ nhóm từ GitHub và lập danh sách việc của Minh.
+  - Review phần Anh nhờ Minh ở #171 (S01) và #172 (S02).
+  - Nhắc review các PR của Minh và đề nghị merge chuỗi PR nền.
+- **Câu prompt đã dùng:** 4 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-03-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Tổng hợp tiến độ: M1 (hạn 01/12) còn 17 issue mở, M2 hạn 05/12 còn 14. Issue mở: Minh 11, Anh 28, Khoa 26. Các PR nền #139, #140, #141, #161, #166, #170 đã approve nhưng chưa merge. Ghi vào `progress.md`.
+  - Review dưới tên Minh, theo yêu cầu ([bản sao](../ai-evidence/member2_24127079/reviews-prs-2026-12-03.md)):
+    - #171 APPROVE head `91a857c`. Góp ý P3 để nhóm chốt: `USERS.SEARCH` trả `online` của cả người không phải bạn.
+    - #172 APPROVE head `6d4032e`. `ReadLock.tryLock()` không chờ khóa ghi của `AUTH.*`, `send` chỉ `offer` vào outbox. Ghi chú cho client: socket người thao tác nhận `FRIENDS.CHANGED` trước response. Nhỏ: phân biệt được ID lời mời có tồn tại qua `FORBIDDEN`/`NOT_FOUND`.
+  - Comment nhắc: #149 (re-review `11bd85b`), #153 (review #153, #157, #158, #159, #163), #147 (đề nghị merge #139 → #140 → #141, #161, #166, #170; nhờ Khoa re-review #147).
+  - Mục #022, #023, file lịch sử prompt, bản sao review, dòng README mục 4.2. Câu hỏi trắc nghiệm để Minh chọn phần tự làm và kiến thức.
+  - Claude ghi nhầm giờ "22:50" cho lượt approve vào `progress.md` (giờ thật trên GitHub là 22:37), đã sửa khi ghi log.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Theo Minh trả lời ngày 2026-12-03:
+    - Minh chọn 4 việc ưu tiên trong danh sách và dán lại để giao Claude làm.
+    - Minh đọc diff #171/#172 và đọc kết luận hai review.
+    - Minh đọc nội dung 3 comment nhắc ở #149, #153, #147.
+  - Đã kiểm chứng: Claude đọc mã nguồn trong diff #171/#172 và `Dispatcher`, `ClientConnection` ở head #172 (`dispatchLock`, `validSession`, `send`). CI của cả hai PR 2/2 pass (Build Java 21, PostgreSQL 16 + V2 checks).
+  - Chưa kiểm chứng: không chạy `SocialDirectoryCheck`, `FriendshipCheck` hay `mvn verify` trên máy cho #171/#172. Hai approve dựa trên đọc code và CI.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-03 qua câu hỏi của Claude Code)
+  - `ReadLock.tryLock()` không chờ: socket đang `AUTH.*` giữ khóa ghi thì bỏ qua event, socket đó tải lại sau khi login nên không sai trạng thái và không có vòng chờ.
+  - `FRIENDS.CHANGED` với `REFRESH_REQUIRED` chỉ báo client tải lại danh sách, không mang trạng thái, nên event đến lệch thứ tự cũng không áp sai.
+  - Cursor keyset gắn actor, bộ lọc và ID cuối; truy vấn lấy `pageSize + 1` dòng để biết `hasMore`.
+  - PR xếp chồng: C01 chưa merge thì C02–C06 kẹt; #147 chưa vào `dev` thì C03, C07 và R01 đóng gói lại đều phải chờ.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-03-prompts.md), [review và comment](../ai-evidence/member2_24127079/reviews-prs-2026-12-03.md), PR [#171](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/171), [#172](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/172), [#149](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/149), [#153](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/153), [#147](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/147).
+
+---
+
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
 1. **Kiến thức kỹ thuật mới đã lĩnh hội được:**
    - Cách FXML gắn với controller.
