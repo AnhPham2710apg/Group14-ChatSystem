@@ -1,6 +1,6 @@
 # G01 — Quyền nhóm, kế nhiệm OWNER và phạm vi mã hóa
 
-Refs #119, #87, #105, #120, #125. Bản đề xuất ngày 01/12/2026, **chờ Anh/Khoa/Minh duyệt**. Nền dev `04c2664`, contract F01 tại PR #139 (chưa merge). Quyết định nhóm ngày 15/11 được giữ nguyên; các lựa chọn bổ sung bên dưới chưa phải quyết định đã duyệt.
+Refs #119, #87, #105, #120, #125. Bản cập nhật phản hồi ngày 03/12/2026 trên nền thiết kế V1 ngày 15/11 và contract F01 PR #139. Minh đồng ý bổ sung đóng nhóm và đã đề xuất cách xử lý lịch sử, sự kiện và gửi tin. Anh đã xác nhận phạm vi mã hóa để Khoa triển khai. Bảng quyền và các điểm nối vẫn chờ review chung. [Phản hồi của Minh](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/151#issuecomment-7316002698) · [Phản hồi của Anh](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/151#issuecomment-7337504530)
 
 ## 1. Phân biệt quyền hệ thống và quyền trong nhóm
 
@@ -16,7 +16,7 @@ Mọi lệnh lấy actor từ phiên đã xác thực, kiểm tài khoản ACTIV
 | Gán/bỏ ADMIN của người khác | Không | Không | Có | Không |
 | Tự rời nhóm | Có | Có | Có, kèm kế nhiệm | Không |
 | Đóng nhóm chủ động, giữ lịch sử | Không | Không | Có (đề xuất) | Không |
-| Bật/tắt mã hóa cho tin mới | Không | Không | Có (đề xuất) | Không |
+| Bật/tắt mã hóa cho tin mới | Không | Không | Có | Không |
 | Khóa/xóa tài khoản ở cấp hệ thống | Không | Không | Không | Có; thực hiện kế nhiệm OWNER nếu cần |
 
 Đổi tên/thêm thành viên bởi MEMBER giữ đúng đề xuất B ở V1. Không dùng lệnh loại thành viên để tự rời. Không gán OWNER qua SET_ROLE; chỉ chuyển OWNER trong luồng kế nhiệm. Việc đóng nhóm không xóa dữ liệu; nhóm đã đóng không gửi tin, đổi tên, thay đổi thành viên hay bật/tắt mã hóa. Đề xuất này không thêm quyền đọc nội dung nhóm cho quản trị hệ thống.
@@ -41,6 +41,8 @@ Giữ envelope, kiểu ID, mã lỗi và action trong F01 PR #139. Không gửi 
 
 `VALIDATION_ERROR` cho payload không hợp lệ (bao gồm tự chọn chính mình làm kế nhiệm), `FORBIDDEN` cho thiếu quyền, `NOT_FOUND` khi tài nguyên không thấy được, `CONFLICT` cho nhóm đã đóng hoặc trạng thái đã thay đổi. Thao tác retry trả trạng thái cuối hợp lệ, không lặp side effect. Sau commit phát `GROUP.CHANGED` đúng người nhận; người bị loại chỉ nhận thông báo mất quyền. Không phát event nếu rollback.
 
+Theo phản hồi của Minh, `GROUPS.CLOSE` cần trả cùng `closedAt` khi OWNER gửi lại yêu cầu và chỉ phát `GROUP.CHANGED` ở lần đóng đầu tiên sau commit. Thành viên còn lại được đọc lịch sử theo quyền hiện có. `CONVERSATIONS.LIST` trả `closedAt` cho hội thoại nhóm để client khóa ô soạn. G05 kiểm `closed_at` trong cùng giao dịch lưu tin để lượt gửi chờ khóa bị từ chối nếu đóng nhóm đã commit trước. Cần phản ánh các trường này vào contract chat khi hai phần được ghép.
+
 ## 3. Kế nhiệm OWNER và lịch sử
 
 Theo quyết định 15/11:
@@ -55,9 +57,9 @@ Theo quyết định 15/11:
 
 - V2 bảo vệ nội dung tin nhóm theo mô hình end-to-end ở thiết bị; TLS vẫn bắt buộc cho transport. Chỉ OWNER ACTIVE có thể quyết định chế độ mã hóa cho **tin mới**, cần xác nhận UI trước khi thay đổi. Không tự giải mã hay viết lại tin cũ khi đổi trạng thái; chỉ hiển thị trạng thái per-message, cảnh báo trước khi gửi plaintext.
 - Server giữ ciphertext, keyVersion/metadata đã thống nhất, không giữ plaintext hoặc khóa giải mã nhóm. Tin mã hóa lưu `content IS NULL`, `ciphertext` khác NULL, `key_version` hợp lệ; tin thường không mang ciphertext. Admin hệ thống xem metadata, không có đặc quyền giải mã. Tin ciphertext không đưa vào tìm kiếm full-text phía server.
-- Phạm vi demo V2 đề xuất một thiết bị nhận khóa được đăng ký trên mỗi tài khoản (nhiều socket theo F01 không đồng nghĩa nhiều thiết bị giữ khóa). Khóa lưu phía thiết bị. Thay máy/mất dữ liệu khóa cần đăng ký thiết bị mới có xác nhận và cấp quyền từ thời điểm mới; không có chức năng server khôi phục plaintext/khóa cũ. Không hứa đọc lại lịch sử mã hóa khi không còn khóa. Đa thiết bị, backup khóa và tái phân phối lịch sử là ngoài phạm vi V2 trừ khi cả nhóm đồng ý mở rộng.
+- Phạm vi V2 là một thiết bị nhận khóa được đăng ký trên mỗi tài khoản. Thiết bị có thể mở nhiều socket. Kho khóa nằm ở client và có mật khẩu riêng. Mất khóa cần đăng ký và xác minh thiết bị mới. Chỉ cấp khóa các phiên bản tiếp theo và không có chức năng server khôi phục khóa cũ.
 - E01 phải chốt epoch/key envelope, tiêu chí thiết bị hợp lệ, đồng thời membership và epoch, cách bảo vệ lưu trữ thiết bị. Khi thành viên rời/bị loại hoặc tài khoản bị khóa/xóa, không cho họ nhận khóa mới; ngừng gửi ở epoch cũ sau điểm thay đổi. Không khẳng định thu hồi được bản plaintext hoặc khóa người đó đã nhận trước đây.
-- E02/E03/E04 phụ trách thực thi và kiểm thử mật mã, không triển khai tại G01. Nếu epoch chưa sẵn sàng, UI giữ bản nháp và báo trạng thái thay vì âm thầm gửi plaintext. Không tự gửi tin mã hóa/đã giải mã sang LLM; cần chấp thuận rõ ràng của user về nội dung gửi ra ngoài hoặc không gọi LLM.
+- E02/E03/E04 phụ trách thực thi và kiểm thử mật mã. Nếu epoch đang đổi hoặc client thiếu khóa, UI giữ bản nháp, báo trạng thái và chặn gửi. Chat E2EE tắt LLM trong V2. Chat thường giữ chức năng LLM.
 
 ## 5. Ca nghiệm thu dự kiến
 
@@ -79,6 +81,7 @@ Các ca trên là tiêu chí cho G02–G06/E01–E04, không phải kết quả 
 ## 6. Xác nhận trước khi bàn giao
 
 - [ ] Khoa xác nhận bảng quyền, đổi chế độ mã hóa, phạm vi một thiết bị và không khôi phục khóa.
-- [ ] Anh xác nhận tương thích F01 và B02 (#105), đặc biệt Admin khóa/xóa OWNER.
-- [ ] Minh xác nhận lịch sử, sự kiện, action/DTO và điểm đổi epoch ở send; E01 nhận các quyết định đã thống nhất.
+- [x] Anh xác nhận phạm vi mã hóa, thiết bị và khôi phục khóa để triển khai E01–E04.
+- [x] Minh phản hồi contract đóng nhóm, lịch sử, sự kiện và điểm kiểm tra trong G05.
+- [ ] Nhóm review bảng quyền, tích hợp F01/B02 và schema/API cho luồng mã hóa và lịch sử.
 - [ ] Reviewer cập nhật PR #139 nếu cần bổ sung action; G01 mở PR riêng vào dev sau khi F01 được chốt. Không coi issue Done trước khi review/merge và ghi evidence.
