@@ -33,10 +33,10 @@ Các API ghi dưới là contract F01 hoặc họ API tương ứng, không ph�
 | U4 | Đổi mật khẩu | #97 Anh | ACCOUNT.CHANGE_PASSWORD | P #166 | PasswordChangeCheck, AccountUiCheck; current/confirm/revoke |
 | U5 | Đăng nhập | #94/#95 Anh | AUTH.LOGIN/LOGOUT | P #142/#147 | Audit commit, rename race, timeout/retry, role/version |
 | U6a | Danh sách bạn/filter/online | #100/#103 Anh | FRIENDS.LIST / Social | P đọc #171; N UI/event | DB thật, filter/visibility/presence đúng quyền |
-| U6b | Tìm và gửi yêu cầu kết bạn | #100/#101 Anh | USERS.SEARCH, FRIEND_REQUESTS.SEND | P tìm #171; N gửi | Không thấy người block mình; send hai chiều đồng thời |
-| U6c | Hủy bạn | #101 Anh | FRIENDS.REMOVE | N | Actor là một đầu; retry không lặp side effect |
+| U6b | Tìm và gửi yêu cầu kết bạn | #100/#101 Anh | USERS.SEARCH, FRIEND_REQUESTS.SEND | P server #171/#172; N UI | Không thấy người block mình; send hai chiều đồng thời |
+| U6c | Hủy bạn | #101 Anh | FRIENDS.REMOVE | P server #172; N UI | Actor là một đầu; retry không lặp side effect |
 | U6d | Block và hủy bạn, chặn yêu cầu mới | #102 Anh | BLOCKS.ADD/REMOVE | N | Hai chiều độc lập; unblock không tự khôi phục |
-| U7 | Lời mời: filter, accept/reject | #100/#101/#103 Anh | FRIEND_REQUESTS.* | P đọc #171; N thay đổi/UI | Người ngoài không accept, accept/block đồng thời |
+| U7 | Lời mời: filter, accept/reject | #100/#101/#103 Anh | FRIEND_REQUESTS.* | P server #171/#172; N UI | Người ngoài không accept, accept/block đồng thời |
 | U8 | Bạn online/filter/chat/tạo nhóm | #103 Anh + #117 Minh/#120 Khoa | Social → DIRECT/GROUP | N | ID thật, event first/last socket, điều hướng đúng |
 | U9 | Tìm username/tên rồi chat/nhóm | #100/#103 Anh | USERS.SEARCH → open/create | P tìm #171; N UI | Block/deleted, lọc Unicode và actor phiên hiện tại |
 | U10 | Báo spam người đã chat tới mình | #110 Khoa | SPAM.SUBMIT / dialog | P #165 | Đã nhận DIRECT; không tự report; reason/detail |
@@ -74,6 +74,8 @@ Các API ghi dưới là contract F01 hoặc họ API tương ứng, không ph�
 | ZIP cuối/hash/biên nhận | Minh #138, Anh #135 | Cấu trúc src/release/script/git/report đúng đề; hash artifact đã nghiệm thu |
 
 ## Mẫu ghi kết quả
+
+S02, PR172 sourceb1fd12a, 03/12/2026: Friendship138/SocialDirectory162 và hồi quy PG16/TLS Windows PASS; CI run47095510164 đạt2/2, Maven73/Architecture2463 + negative. Kiểm barrier SEND/ACCEPT/REJECT/BLOCK, ID thay thế, rollback bốn API, event sau commit và đúng phiên. Không tính API block/UI/#102/#103 hoặc bản dev đã nghiệm thu. Chi tiết: [friendship-actions.md](friendship-actions.md).
 
 S01, PR171 code1417e37, 03/12/2026: PG16/TLS Windows SocialDirectoryCheck157 PASS; JDBC23/Registration97/Authentication100/Lifecycle13/AccountNetwork183/Profile75 PASS. CI run47051208304 đạt2/2. Đã kiểm quyền, visibility, cursor/keyset, snapshot online và race khóa actor; không tính UI social/#101–#103 hoặc bản dev đã đạt. Chi tiết: [social-directory.md](social-directory.md).
 

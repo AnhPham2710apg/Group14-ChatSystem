@@ -43,3 +43,11 @@ java scripts/checks/ArchitectureCheck.java target/classes --self-test
 Runner dùng PG16 tạm/TLS thật, chạy lại S01 và nền tài khoản. FriendshipCheck kiểm các luồng/retry/quyền, hai SEND ngược chiều, accept song song, accept/reject, block thắng SEND/ACCEPT, thay ID lúc chờ, target/actor mất hiệu lực. Barrier dựa pg_blocking_pids; không dùng sleep đoán thứ tự commit. Deferred trigger/advisory lock kiểm không ACK/event trước commit; lỗi commit từng INSERT/UPDATE/DELETE kiểm rollback và không có event. Fixture là TEST ONLY, không cài vào ServerMain/schema phát hành.
 
 S02 chưa thay giao diện. Không cần Anh nghiệm thu UI ở bước này; kiểm thao tác người dùng và nhiều cửa sổ ở #103. Evidence tự động là phần trợ lý chạy, không ghi thành Anh tự test tay. PR nền phải được review/tích hợp, retarget và kiểm trên dev trước khi đề nghị Anh cho phép merge.
+
+## Kết quả 03/12/2026
+
+Source `b1fd12a`, PG16/TLS Windows: JDBC23, Registration97, Authentication100, Lifecycle13, AccountNetwork183, Profile75, SocialDirectory162 và Friendship138 đều PASS. Maven verify cuối73 source, Architecture2463 cạnh và negative fixture trên Windows cũng PASS (process build heap256MB). Runner dừng PG tạm trong finally. SQLState42501 của bốn ca commit rollback và WARN notification là lỗi fixture có chủ đích; assertion kiểm DB/response/event tương ứng đều đạt.
+
+CI run47095510164 đạt2/2: Maven73 source, Architecture2463 cạnh + negative fixture; backend Friendship138/SocialDirectory162 và TLS11/ServerNetwork54/ClientTransport445 PASS. [PR172](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/172) dựa #171, không phải bản đã merge vào dev.
+
+Lượt local đầu dừng do native memory JVM, không tính PASS. Lượt chạy lại dùng JAVA_TOOL_OPTIONS ở process kiểm: heap128MB, code cache32MB, ActiveProcessorCount2; không thay cấu hình sản phẩm hoặc môi trường người dùng. CI đầu phát hiện barrier dùng pg_stat_activity không thấy đủ waiter; đổi sang đồ thị pg_locks hiện thời, giữ nguyên kiểm hai tác vụ phải thật sự chờ trước khi thả khóa. Không bỏ assertion hoặc chỉ tăng timeout để làm xanh.

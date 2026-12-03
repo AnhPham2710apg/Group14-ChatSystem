@@ -363,6 +363,7 @@ Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chi�
 - **Ngày/công cụ:** 03/12/2026, Codex/ChatGPT trong Codex Desktop; không suy metadata prompt từ commit.
 - **Yêu cầu:** rà task, lập kế hoạch S02 và “ok do it”.
 - **Hỗ trợ:** nhánh riêng từ #171, DAO/service/handler bốn thao tác, khóa cặp thống nhất, recheck ID/quyền, retry và event sau commit đúng phiên. Kiểm PG16/TLS, barrier đồng thời, rollback và notification. Không sửa UI hoặc merge dev/main.
+- **Kết quả:** sourceb1fd12a đạt Friendship138/SocialDirectory162 và hồi quy PG16/TLS Windows; CI2/2, Maven73/Architecture2463 + negative PASS. Lượt OOM local và barrier CI lỗi được ghi trong evidence, không tính là PASS.
 - **Phần Anh:** xác nhận triển khai; kiểm tự động là việc trợ lý, UI test tay khi nối #103. [Evidence](../ai-evidence/member1_24127014/session-2026-12-03-friendship-actions.md).
 
 ## Bàn giao nội dung V1 và kiểm tra gallery cuối
