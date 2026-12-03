@@ -73,6 +73,19 @@ public final class SessionRegistry {
         return byUser.containsKey(userId);
     }
 
+    /** Immutable proof snapshot for a directory query; the DAO rechecks DB state/version. */
+    public synchronized Map<Integer, Set<Long>> authenticatedVersions() {
+        Map<Integer, Set<Long>> result = new java.util.HashMap<>();
+        byUser.forEach((id, connections) -> {
+            Set<Long> versions = new java.util.HashSet<>();
+            for (var connection : connections) {
+                if (!connection.isClosed() && connection.authVersion() > 0) versions.add(connection.authVersion());
+            }
+            if (!versions.isEmpty()) result.put(id, Set.copyOf(versions));
+        });
+        return Map.copyOf(result);
+    }
+
     public List<ClientConnection> connectionsOf(int userId) {
         Set<ClientConnection> set = byUser.get(userId);
         return set == null ? List.of() : List.copyOf(set);

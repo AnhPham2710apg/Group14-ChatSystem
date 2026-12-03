@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$PostgresBin,
-    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password')][string]$Check = 'JdbcFoundation',
+    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory')][string]$Check = 'JdbcFoundation',
     [string]$BCryptJar,
     [switch]$WithUi,
     [string]$JavaFxModules,
@@ -76,7 +76,7 @@ try {
             (Join-Path $PSScriptRoot 'checks/RegistrationCheck.java')
         )
     }
-    if ($Check -in @('Authentication', 'AccountNetwork', 'Profile', 'Password')) {
+    if ($Check -in @('Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory')) {
         $sources += @(
             (Join-Path $projectDir 'src/main/java/com/group14/server/dao/LoginDao.java'),
             (Join-Path $projectDir 'src/main/java/com/group14/server/services/account/LoginRequest.java'),
@@ -85,7 +85,7 @@ try {
             (Join-Path $PSScriptRoot 'checks/AuthenticationCheck.java')
         )
     }
-    if ($Check -in @('AccountNetwork','Profile','Password')) {
+    if ($Check -in @('AccountNetwork','Profile','Password','SocialDirectory')) {
         $classPath += [IO.Path]::PathSeparator + (Join-Path $projectDir 'lib/gson-2.10.1.jar')
         $sources = @((Get-ChildItem (Join-Path $projectDir 'src/main/java/com/group14/server') -Filter *.java -Recurse).FullName) + @(
             (Join-Path $projectDir 'src/main/java/com/group14/common/config/AppConfig.java'),
@@ -100,13 +100,14 @@ try {
             (Join-Path $PSScriptRoot 'checks/AccountNetworkCheck.java')
             (Join-Path $PSScriptRoot 'checks/AccountClientLifecycleCheck.java')
             (Join-Path $PSScriptRoot 'checks/ProfileCheck.java'),
-            (Join-Path $PSScriptRoot 'checks/PasswordChangeCheck.java')
+            (Join-Path $PSScriptRoot 'checks/PasswordChangeCheck.java'),
+            (Join-Path $PSScriptRoot 'checks/SocialDirectoryCheck.java')
         )
     }
     $moduleArguments = @()
     if ($WithUi) {
-        if ($Check -notin @('AccountNetwork','Profile','Password') -or -not $JavaFxModules -or -not $JavaFxNative) {
-            throw 'WithUi requires AccountNetwork/Profile/Password, JavaFxModules and JavaFxNative.'
+        if ($Check -notin @('AccountNetwork','Profile','Password','SocialDirectory') -or -not $JavaFxModules -or -not $JavaFxNative) {
+            throw 'WithUi requires AccountNetwork/Profile/Password/SocialDirectory, JavaFxModules and JavaFxNative.'
         }
         $moduleArguments = @('--module-path', $JavaFxModules, '--add-modules', 'javafx.controls,javafx.fxml')
         $sources = @((Get-ChildItem (Join-Path $projectDir 'src/main/java') -Filter *.java -Recurse).FullName) + @(
@@ -117,6 +118,7 @@ try {
             (Join-Path $PSScriptRoot 'checks/AccountClientLifecycleCheck.java'),
             (Join-Path $PSScriptRoot 'checks/ProfileCheck.java'),
             (Join-Path $PSScriptRoot 'checks/PasswordChangeCheck.java'),
+            (Join-Path $PSScriptRoot 'checks/SocialDirectoryCheck.java'),
             (Join-Path $PSScriptRoot 'checks/AccountUiCheck.java')
         )
     }
@@ -131,23 +133,27 @@ try {
         & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) RegistrationCheck
         if ($LASTEXITCODE -ne 0) { throw 'Registration integration check failed.' }
     }
-    if ($Check -in @('Authentication', 'AccountNetwork', 'Profile', 'Password')) {
+    if ($Check -in @('Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory')) {
         & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) AuthenticationCheck
         if ($LASTEXITCODE -ne 0) { throw 'Authentication integration check failed.' }
     }
-    if ($Check -in @('AccountNetwork','Profile','Password')) {
+    if ($Check -in @('AccountNetwork','Profile','Password','SocialDirectory')) {
         & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) AccountClientLifecycleCheck
         if ($LASTEXITCODE -ne 0) { throw 'Account client lifecycle check failed.' }
         & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) AccountNetworkCheck
         if ($LASTEXITCODE -ne 0) { throw 'Account network integration check failed.' }
     }
-    if ($Check -in @('Profile','Password')) {
+    if ($Check -in @('Profile','Password','SocialDirectory')) {
         & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) ProfileCheck
         if ($LASTEXITCODE -ne 0) { throw 'Profile integration check failed.' }
     }
     if ($Check -eq 'Password') {
         & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) PasswordChangeCheck
         if ($LASTEXITCODE -ne 0) { throw 'Password integration check failed.' }
+    }
+    if ($Check -eq 'SocialDirectory') {
+        & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) SocialDirectoryCheck
+        if ($LASTEXITCODE -ne 0) { throw 'Social directory integration check failed.' }
     }
     if ($WithUi) {
         & $runtime "-Djava.library.path=$JavaFxNative" @moduleArguments -cp ($classes + [IO.Path]::PathSeparator + $classPath + [IO.Path]::PathSeparator + (Join-Path $projectDir 'src/main/resources')) AccountUiCheck

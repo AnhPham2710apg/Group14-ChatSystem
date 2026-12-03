@@ -352,5 +352,11 @@ Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chi�
 - **Hỗ trợ:** kế hoạch/ma trận theo đề, phân biệt bài cá nhân với Final Project; sửa service phụ thuộc ClientConnection, thêm kiểm bytecode và negative fixture. Maven/Architecture2198 đạt; kết quả hồi quy cập nhật ở evidence.
 - **Phần Anh:** xác nhận lựa chọn và triển khai; kiểm tự động do trợ lý chạy, không gán tự đánh giá. [Evidence](../ai-evidence/member1_24127014/session-2026-12-02-theory-readiness.md). Chưa merge dev/main.
 
+### Phiên #022 — Tìm người, danh sách bạn và lời mời từ DB
+- **Ngày/công cụ:** 03/12/2026, Codex/ChatGPT trong Codex Desktop; không suy giờ prompt/model từ commit.
+- **Yêu cầu:** rà task hiện tại, lập kế hoạch và “ok do it”.
+- **Hỗ trợ:** nhánh S01 riêng từ #169, ba API read-only, DAO/service/handler/DTO; scope quyền, block/deleted, keyset và online theo proof còn hợp lệ. Kiểm PG16/TLS và race khóa actor. Không merge dev/main; #021 ở PR170 là nhánh thu hồi phiên riêng.
+- **Phần Anh:** xác nhận triển khai; kiểm tự động do trợ lý, UI thủ công nghiệm thu ở #103. [Evidence](../ai-evidence/member1_24127014/session-2026-12-03-social-directory.md).
+
 ## Bàn giao nội dung V1 và kiểm tra gallery cuối
 Đặc tả miền A được đồng bộ schema tích hợp; nguồn báo cáo dùng data-contract-a.md. Bộ kiểm tra gallery mở rộng101 phát hiện/sửa metadata menu sau điều hướng nội bộ. Compile29, gallery101/shared32/composer21/appflow42/account16/spam7/AdminStats PASS. Nội dung báo cáo dùng câu mô tả V1, hướng dẫn review/phát hành lưu riêng trong tài liệu bàn giao.

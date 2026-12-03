@@ -7,6 +7,7 @@ import com.group14.server.network.ChatServer;
 import com.group14.server.network.AccountHandlers;
 import com.group14.server.network.ProfileHandlers;
 import com.group14.server.network.PasswordHandlers;
+import com.group14.server.network.SocialDirectoryHandlers;
 import com.group14.server.persistence.JdbcDatabase;
 import com.group14.server.network.Dispatcher;
 import com.group14.server.network.ProtocolException;
@@ -37,6 +38,7 @@ public class ServerMain {
         AccountHandlers.install(dispatcher, database);
         ProfileHandlers.install(dispatcher, database);
         PasswordHandlers.install(dispatcher, database);
+        SocialDirectoryHandlers.install(dispatcher, database);
         dispatcher.on("SYSTEM.PING", (connection, payload) -> {
             JsonObject result = new JsonObject();
             result.addProperty("serverTime", Instant.now().toString());

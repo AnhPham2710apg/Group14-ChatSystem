@@ -35,3 +35,5 @@ Sửa review xác thực ngày 02/12/2026: [session-2026-12-02-auth-review.md](s
 Đổi mật khẩu thật #97: [session-2026-12-02-password.md](session-2026-12-02-password.md).
 
 Phân tầng theo lý thuyết và kế hoạch toàn nhóm: [session-2026-12-02-theory-readiness.md](session-2026-12-02-theory-readiness.md).
+
+Danh bạ social từ DB #100: [session-2026-12-03-social-directory.md](session-2026-12-03-social-directory.md). Phiên #021 thu hồi phiên được bổ sung riêng tại PR170.
