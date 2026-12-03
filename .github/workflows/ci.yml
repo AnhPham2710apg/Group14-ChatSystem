@@ -6,7 +6,6 @@ on:
   push:
     branches: [main, dev]
   pull_request:
-    branches: [main, dev]
   workflow_dispatch:
 
 permissions:
@@ -31,6 +30,12 @@ jobs:
 
       - name: Build check (compile only, no tests yet)
         run: mvn --batch-mode --no-transfer-progress clean verify
+      - name: Verify E02 client encryption and device keystore
+        run: |
+          mvn --batch-mode --no-transfer-progress dependency:build-classpath -Dmdep.outputFile=target/e02-classpath
+          cp="target/classes:$(cat target/e02-classpath)"
+          java --class-path "$cp" scripts/checks/E02CipherCheck.java
+          java --class-path "$cp" scripts/checks/E02EnvelopeCheck.java
 
   database:
     name: PostgreSQL 16 schema and seed
