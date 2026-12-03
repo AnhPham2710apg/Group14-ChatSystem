@@ -88,7 +88,7 @@ jobs:
             src/main/java/com/group14/user/services/AccountClient.java \
             src/main/java/com/group14/user/services/ProfileClient.java \
             src/main/java/com/group14/user/services/PasswordClient.java \
-            scripts/checks/{JdbcFoundation,Registration,Authentication,AccountClientLifecycle,AccountNetwork,Profile,PasswordChange,SocialDirectory,Tls,ServerNetwork,ClientTransport}Check.java
-          for check in JdbcFoundation Registration Authentication AccountClientLifecycle AccountNetwork Profile PasswordChange SocialDirectory Tls ServerNetwork ClientTransport; do
+            scripts/checks/{JdbcFoundation,Registration,Authentication,AccountClientLifecycle,AccountNetwork,Profile,PasswordChange,SocialDirectory,Friendship,Tls,ServerNetwork,ClientTransport}Check.java
+          for check in JdbcFoundation Registration Authentication AccountClientLifecycle AccountNetwork Profile PasswordChange SocialDirectory Friendship Tls ServerNetwork ClientTransport; do
             java -cp 'target/backend-check:lib/*' "${check}Check"
           done

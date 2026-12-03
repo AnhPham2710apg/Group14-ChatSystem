@@ -161,13 +161,15 @@ Các trường liệt kê trong bảng là trường nghiệp vụ. Envelope, ac
 |---|---|---|
 | SESSION.REVOKED | reason, revokedAt | mọi phiên bị thu hồi |
 | PRESENCE.CHANGED | userId, online | người có quyền thấy trạng thái |
-| FRIENDS.CHANGED | peerUserId, relationState | hai đầu quan hệ hợp lệ |
+| FRIENDS.CHANGED | peerUserId, relationState=REFRESH_REQUIRED | hai đầu quan hệ; tải lại trạng thái được quyền thấy |
 | ACCOUNT.CHANGED | targetUserId | chính user và Admin được phép |
 | MESSAGE.CREATED | conversationId, message | participant còn quyền tại thứ tự commit |
 | MESSAGE.DELIVERY_CHANGED | conversationId, userId, delivered/read cursor | participant có quyền |
 | GROUP.CHANGED | groupId, changeType | thành viên có quyền, người bị loại nhận thông báo mất quyền |
 
 Event là tín hiệu cập nhật, client có thể tải lại trạng thái đã commit khi cần. Chỉ sự kiện MESSAGE.CREATED mang bản tin. Listener phải kiểm phiên/hội thoại hiện tại và hủy đăng ký khi view đóng. Nội dung event được giới hạn theo quyền người nhận, không broadcast toàn bộ dữ liệu tài khoản hoặc nhóm tới mọi kết nối.
+
+S02 phát FRIENDS.CHANGED sau commit và chỉ khi dữ liệu đổi. relationState=REFRESH_REQUIRED là tín hiệu bắt buộc tải lại S01, không phải trạng thái quan hệ để ghi thẳng vào cache; notification của các transaction đồng thời có thể đến khác thứ tự. Quy tắc retry và trường response cụ thể: [friendship-actions.md](friendship-actions.md).
 
 `SESSION.REVOKED.reason` là thông tin hiển thị/ghi log, không phải mã lỗi LOGIN hoặc bằng chứng quyền. Các giá trị gồm `PASSWORD_CHANGED`, `ACCOUNT_LOCKED`, `ACCOUNT_DELETED`, `ROLE_CHANGED`, `ACCOUNT_UNAVAILABLE`. Client luôn dọn phiên và về login cho event này, không rẽ nhánh xác thực/phân quyền theo reason. LOGIN bị từ chối trước khi hoàn tất gắn phiên hợp lệ chỉ trả lỗi request, không phát event thu hồi phiên.
 
