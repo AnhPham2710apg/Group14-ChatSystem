@@ -14,3 +14,7 @@ Kiểm quyền theo socket, actor/version trong transaction; loại self/deleted
 Anh duyệt kế hoạch và yêu cầu thực hiện. Kiểm tự động và source do trợ lý hỗ trợ trong lượt này; không ghi thành thao tác Anh tự chạy hoặc tự đánh giá cá nhân. S01 là backend đọc; #101/#102 thay đổi quan hệ và #103 nối UI/event là task riêng. Anh giữ quyền cho phép merge dev/main và nghiệm thu UI thủ công khi có bản nối đầy đủ.
 
 Tài liệu nguồn/cách chạy: [social-directory.md](../../v2/social-directory.md). Phiên021 thu hồi phiên nằm ở PR170; không kéo mã Admin chỉ để đồng bộ nhánh nhật ký.
+
+## Kết quả thực chạy
+
+Code1417e37: runner PG16/TLS Windows đạt JDBC23/Registration97/Authentication100/Lifecycle13/AccountNetwork183/Profile75/SocialDirectory157; DB tạm dừng bình thường. Maven verify68 source, ArchitectureCheck2356 cạnh và negative fixture đạt; CI run47051208304 Build và PostgreSQL16/network đạt2/2. Không có UI mới trong S01 nên không nhận đã test UI social. Log kiểm nằm dưới target hoặc *.log bị ignore; không commit cụm DB tạm.

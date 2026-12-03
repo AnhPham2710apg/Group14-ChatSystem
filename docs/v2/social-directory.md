@@ -38,3 +38,9 @@ java scripts/checks/ArchitectureCheck.java target/classes --self-test
 Runner dùng PG16 tạm và TLS thật, nạp schema/seed + migration001 hai lần, dừng trong finally. SocialDirectoryCheck kiểm scope, block cả hai chiều, quan hệ/pending, LOCKED/deleted, literal/Unicode, cursor/keyset, wire DTO, payload giả quyền, phiên cũ, nhiều socket và race khóa actor. CI bổ sung check vào job backend không có JavaFX.
 
 Không cần Anh test UI ở bước S01. Khi #103 nối UI, Anh kiểm tìm/lọc/phân trang, Tab/focus/resize và trạng thái cập nhật giữa nhiều cửa sổ. Test tự động do trợ lý thực hiện không thay cho nghiệm thu thủ công đó.
+
+## Kết quả 03/12/2026
+
+Code `1417e37`, JDK21/PostgreSQL16 Windows: JDBC23, Registration97, Authentication100, Lifecycle13, AccountNetwork183, Profile75 và SocialDirectory157 đều PASS; PG tạm dừng bình thường. Maven verify68 source, ArchitectureCheck2356 cạnh và negative fixture đều PASS trên source cuối.
+
+PR [#171](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/171), CI run47051208304 đạt Build và PostgreSQL16/network (2/2). Đây là nghiệm thu backend S01 trên nhánh riêng; không nhận #101–#103 hoặc toàn V2 đã hoàn thành. Retarget và kiểm tích hợp sau khi nền #169 vào dev; hỏi Anh trước merge.

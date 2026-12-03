@@ -356,6 +356,7 @@ Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chi�
 - **Ngày/công cụ:** 03/12/2026, Codex/ChatGPT trong Codex Desktop; không suy giờ prompt/model từ commit.
 - **Yêu cầu:** rà task hiện tại, lập kế hoạch và “ok do it”.
 - **Hỗ trợ:** nhánh S01 riêng từ #169, ba API read-only, DAO/service/handler/DTO; scope quyền, block/deleted, keyset và online theo proof còn hợp lệ. Kiểm PG16/TLS và race khóa actor. Không merge dev/main; #021 ở PR170 là nhánh thu hồi phiên riêng.
+- **Kết quả:** SocialDirectory157 và hồi quy PG16/TLS PASS; Maven68/Architecture2356 + negative PASS, CI2/2 PASS trên code1417e37. PR171 request review riêng.
 - **Phần Anh:** xác nhận triển khai; kiểm tự động do trợ lý, UI thủ công nghiệm thu ở #103. [Evidence](../ai-evidence/member1_24127014/session-2026-12-03-social-directory.md).
 
 ## Bàn giao nội dung V1 và kiểm tra gallery cuối

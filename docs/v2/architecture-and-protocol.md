@@ -104,7 +104,7 @@ Các trường liệt kê trong bảng là trường nghiệp vụ. Envelope, ac
 | ACCOUNT.GET | rỗng | user public profile | actor / Anh |
 | ACCOUNT.UPDATE | fullName, email, address?, dob?, gender | user public profile | actor / Anh |
 | ACCOUNT.CHANGE_PASSWORD | currentPassword, newPassword | changed=true | actor / Anh |
-| USERS.SEARCH | query, cursor?, pageSize? | paged public user summaries | session, predicate block / Anh |
+| USERS.SEARCH | query?, cursor?, pageSize? | paged public user summaries | session, predicate block / Anh |
 | FRIENDS.LIST | query?, onlineOnly?, cursor?, pageSize? | paged user summaries + online | actor / Anh |
 | FRIEND_REQUESTS.LIST | query?, cursor?, pageSize? | paged incoming requests | người nhận / Anh |
 | FRIEND_REQUESTS.SEND | targetUserId | trạng thái quan hệ | actor / Anh |
