@@ -32,7 +32,7 @@ Môi trường local Windows, JDK21, JavaFX21.0.2, PostgreSQL16 tạm; kiểm t�
 Chạy lại trên checkout đã resolve dependency:
 
 ```powershell
-mvn --batch-mode --no-transfer-progress verify dependency:copy-dependencies -DexcludeGroupIds=org.openjfx -DoutputDirectory=target/dependency
+mvn --batch-mode --no-transfer-progress verify dependency:copy-dependencies '-DexcludeGroupIds=org.openjfx' '-DoutputDirectory=target/dependency'
 java scripts/checks/ArchitectureCheck.java target/classes --self-test
 ./scripts/verify-jdbc.ps1 -PostgresBin 'C:/path/to/PostgreSQL/16/bin' -Check Completion
 ./scripts/verify-jdbc.ps1 -PostgresBin 'C:/path/to/PostgreSQL/16/bin' -Check Completion -WithUi -UiOnly -JavaFxModules 'C:/path/to/javafx/lib' -JavaFxNative 'C:/path/to/javafx/bin'
