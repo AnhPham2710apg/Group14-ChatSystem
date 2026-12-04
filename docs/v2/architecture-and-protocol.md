@@ -113,6 +113,7 @@ Các trường liệt kê trong bảng là trường nghiệp vụ. Envelope, ac
 | FRIENDS.REMOVE | targetUserId | removed=true | một đầu quan hệ / Anh |
 | BLOCKS.ADD | targetUserId | blocked=true | actor / Anh |
 | BLOCKS.REMOVE | targetUserId | blocked=false | actor / Anh |
+| BLOCKS.LIST | query?, cursor?, pageSize? | paged userId/username/fullName của các mục do actor chặn | actor; không liệt kê người chặn mình / Anh |
 | CONVERSATIONS.LIST | cursor?, pageSize? | paged hội thoại và cursor cá nhân | participant có quyền / Minh |
 | CONVERSATIONS.OPEN_DIRECT | targetUserId | conversationId | session, trạng thái/block / Minh |
 | MESSAGES.SEND | conversationId, clientMessageId, content hoặc encryptedContent | message và trạng thái lưu | sender hợp lệ / Minh |

@@ -1,7 +1,6 @@
 package com.group14.server.network;
 
 import com.google.gson.JsonObject;
-import com.group14.common.protocol.Protocol;
 import com.group14.server.models.FriendshipChange;
 import com.group14.server.persistence.JdbcDatabase;
 import com.group14.server.services.social.*;
@@ -33,7 +32,7 @@ public final class FriendshipHandlers {
             try{
                 var change=operation.run(actor,connection.authVersion(),id); // Already committed.
                 if(change.changed()){
-                    notify(dispatcher,actor,change.peerUserId());notify(dispatcher,change.peerUserId(),actor);
+                    SocialNotifications.changed(dispatcher,actor,change.peerUserId());
                 }
                 var result=new JsonObject();
                 if(removal)result.addProperty("removed",true);
@@ -44,24 +43,6 @@ public final class FriendshipHandlers {
                 throw new ProtocolException(e.code().name(),e.getMessage());
             }
         });
-    }
-    private static void notify(Dispatcher dispatcher,int user,int peer){
-        var event=new JsonObject();event.addProperty("peerUserId",peer);
-        // Refresh signal, not an ordering-sensitive cached relationship value.
-        event.addProperty("relationState","REFRESH_REQUIRED");
-        for(var connection:dispatcher.registry().connectionsOf(user)){
-            // Do not wait for another socket's AUTH writer while holding this handler's read lock.
-            // A login/logout in progress will reload its view; delivery is best effort after commit.
-            var lock=connection.dispatchLock(false);
-            if(!lock.tryLock())continue;
-            try{
-                if(!connection.isClosed()&&Integer.valueOf(user).equals(connection.userId())&&dispatcher.validSession(connection))
-                    connection.send(Protocol.event("FRIENDS.CHANGED",event));
-            }catch(Exception failure){
-                // A committed mutation must not become a false failed write due to notification I/O.
-                System.err.println("[WARN] FRIENDS.CHANGED notification skipped; next read will refresh.");
-            }finally{lock.unlock();}
-        }
     }
     private static ProtocolException invalid(){return new ProtocolException("VALIDATION_ERROR","Mã người dùng/lời mời hoặc trường dữ liệu không hợp lệ.");}
 }

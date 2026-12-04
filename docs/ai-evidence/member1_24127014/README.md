@@ -42,3 +42,5 @@ Lời mời và hủy kết bạn #101: [session-2026-12-03-friendship-actions.m
 Sửa review gate phân tầng #169: [session-2026-12-04-architecture-review.md](session-2026-12-04-architecture-review.md).
 
 Chốt online chỉ bạn bè #171: [session-2026-12-04-presence-privacy.md](session-2026-12-04-presence-privacy.md).
+
+Block/unblock #102 và review chat: [session-2026-12-04-blocking.md](session-2026-12-04-blocking.md).

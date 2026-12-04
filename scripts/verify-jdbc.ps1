@@ -1,10 +1,11 @@
 param(
     [Parameter(Mandatory = $true)][string]$PostgresBin,
-    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship')][string]$Check = 'JdbcFoundation',
+    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat')][string]$Check = 'JdbcFoundation',
     [string]$BCryptJar,
     [switch]$WithUi,
     [string]$JavaFxModules,
-    [string]$JavaFxNative
+    [string]$JavaFxNative,
+    [string]$ChatSource
 )
 $ErrorActionPreference = 'Stop'
 $projectDir = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -55,8 +56,16 @@ try {
     $env:PGPASSWORD = $password
     $psql = Join-Path $PostgresBin 'psql.exe'
     $connection = @('-X', '-w', '-h', '127.0.0.1', '-p', "$port", '-U', 'jdbc_check', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1')
-    foreach ($file in @('script/01_create_database_postgres.sql', 'script/02_dummy_data_postgres.sql', 'script/v2-migrations/001_auth_version.sql', 'script/v2-migrations/001_auth_version.sql')) {
-        & $psql @connection -f (Join-Path $projectDir $file)
+    $schemaFiles=@('script/01_create_database_postgres.sql', 'script/02_dummy_data_postgres.sql', 'script/v2-migrations/001_auth_version.sql', 'script/v2-migrations/001_auth_version.sql')
+    if($Check -eq 'BlockChat'){
+        if(-not $ChatSource){throw 'BlockChat requires a pinned ChatSource; use verify-block-chat.ps1.'}
+        $migration='script/v2-migrations/002_message_client_id.sql'
+        if(-not (Test-Path -LiteralPath (Join-Path $projectDir $migration))){$migration=Join-Path $ChatSource $migration}
+        $schemaFiles+=@($migration,$migration)
+    }
+    foreach ($file in $schemaFiles) {
+        $schemaPath=if([IO.Path]::IsPathRooted($file)){$file}else{Join-Path $projectDir $file}
+        & $psql @connection -f $schemaPath
         if ($LASTEXITCODE -ne 0) { throw "Schema/seed failed: $file" }
     }
     $classes = Join-Path $work 'classes'
@@ -76,7 +85,7 @@ try {
             (Join-Path $PSScriptRoot 'checks/RegistrationCheck.java')
         )
     }
-    if ($Check -in @('Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship')) {
+    if ($Check -in @('Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat')) {
         $sources += @(
             (Join-Path $projectDir 'src/main/java/com/group14/server/dao/LoginDao.java'),
             (Join-Path $projectDir 'src/main/java/com/group14/server/services/account/LoginRequest.java'),
@@ -85,7 +94,7 @@ try {
             (Join-Path $PSScriptRoot 'checks/AuthenticationCheck.java')
         )
     }
-    if ($Check -in @('AccountNetwork','Profile','Password','SocialDirectory','Friendship')) {
+    if ($Check -in @('AccountNetwork','Profile','Password','SocialDirectory','Friendship','Block','BlockChat')) {
         $classPath += [IO.Path]::PathSeparator + (Join-Path $projectDir 'lib/gson-2.10.1.jar')
         $sources = @((Get-ChildItem (Join-Path $projectDir 'src/main/java/com/group14/server') -Filter *.java -Recurse).FullName) + @(
             (Join-Path $projectDir 'src/main/java/com/group14/common/config/AppConfig.java'),
@@ -102,13 +111,15 @@ try {
             (Join-Path $PSScriptRoot 'checks/ProfileCheck.java'),
             (Join-Path $PSScriptRoot 'checks/PasswordChangeCheck.java'),
             (Join-Path $PSScriptRoot 'checks/SocialDirectoryCheck.java'),
-            (Join-Path $PSScriptRoot 'checks/FriendshipCheck.java')
+            (Join-Path $PSScriptRoot 'checks/FriendshipCheck.java'),
+            (Join-Path $PSScriptRoot 'checks/DatabaseBarriers.java'),
+            (Join-Path $PSScriptRoot 'checks/BlockCheck.java')
         )
     }
     $moduleArguments = @()
     if ($WithUi) {
-        if ($Check -notin @('AccountNetwork','Profile','Password','SocialDirectory','Friendship') -or -not $JavaFxModules -or -not $JavaFxNative) {
-            throw 'WithUi requires AccountNetwork/Profile/Password/SocialDirectory/Friendship, JavaFxModules and JavaFxNative.'
+        if ($Check -notin @('AccountNetwork','Profile','Password','SocialDirectory','Friendship','Block','BlockChat') -or -not $JavaFxModules -or -not $JavaFxNative) {
+            throw 'WithUi requires AccountNetwork/Profile/Password/SocialDirectory/Friendship/Block, JavaFxModules and JavaFxNative.'
         }
         $moduleArguments = @('--module-path', $JavaFxModules, '--add-modules', 'javafx.controls,javafx.fxml')
         $sources = @((Get-ChildItem (Join-Path $projectDir 'src/main/java') -Filter *.java -Recurse).FullName) + @(
@@ -121,8 +132,16 @@ try {
             (Join-Path $PSScriptRoot 'checks/PasswordChangeCheck.java'),
             (Join-Path $PSScriptRoot 'checks/SocialDirectoryCheck.java'),
             (Join-Path $PSScriptRoot 'checks/FriendshipCheck.java'),
+            (Join-Path $PSScriptRoot 'checks/DatabaseBarriers.java'),
+            (Join-Path $PSScriptRoot 'checks/BlockCheck.java'),
             (Join-Path $PSScriptRoot 'checks/AccountUiCheck.java')
         )
+    }
+    if($Check -eq 'BlockChat'){
+        foreach($relative in (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'checks/chat-integration-files.txt'))){
+            if($relative.EndsWith('.java') -and -not (Test-Path -LiteralPath (Join-Path $projectDir $relative))){$sources+=Join-Path $ChatSource $relative}
+        }
+        $sources+=Join-Path $PSScriptRoot 'checks/BlockChatCheck.java'
     }
     & $compiler --release 21 -encoding UTF-8 @moduleArguments -cp $classPath -d $classes @sources
     if ($LASTEXITCODE -ne 0) { throw 'JDBC source/check compilation failed.' }
@@ -131,35 +150,45 @@ try {
     $env:JDBC_CHECK_PASSWORD = $password
     & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) JdbcFoundationCheck
     if ($LASTEXITCODE -ne 0) { throw 'JDBC integration check failed.' }
-    if ($Check -ne 'JdbcFoundation') {
-        & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) RegistrationCheck
-        if ($LASTEXITCODE -ne 0) { throw 'Registration integration check failed.' }
+    if($Check -ne 'BlockChat'){
+        if ($Check -ne 'JdbcFoundation') {
+            & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) RegistrationCheck
+            if ($LASTEXITCODE -ne 0) { throw 'Registration integration check failed.' }
+        }
+        if ($Check -in @('Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat')) {
+            & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) AuthenticationCheck
+            if ($LASTEXITCODE -ne 0) { throw 'Authentication integration check failed.' }
+        }
+        if ($Check -in @('AccountNetwork','Profile','Password','SocialDirectory','Friendship','Block','BlockChat')) {
+            & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) AccountClientLifecycleCheck
+            if ($LASTEXITCODE -ne 0) { throw 'Account client lifecycle check failed.' }
+            & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) AccountNetworkCheck
+            if ($LASTEXITCODE -ne 0) { throw 'Account network integration check failed.' }
+        }
+        if ($Check -in @('Profile','Password','SocialDirectory','Friendship','Block','BlockChat')) {
+            & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) ProfileCheck
+            if ($LASTEXITCODE -ne 0) { throw 'Profile integration check failed.' }
+        }
+        if ($Check -eq 'Password') {
+            & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) PasswordChangeCheck
+            if ($LASTEXITCODE -ne 0) { throw 'Password integration check failed.' }
+        }
+        if ($Check -in @('SocialDirectory','Friendship','Block','BlockChat')) {
+            & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) SocialDirectoryCheck
+            if ($LASTEXITCODE -ne 0) { throw 'Social directory integration check failed.' }
+        }
+        if ($Check -in @('Friendship','Block','BlockChat')) {
+            & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) FriendshipCheck
+            if ($LASTEXITCODE -ne 0) { throw 'Friendship integration check failed.' }
+        }
+        if ($Check -eq 'Block') {
+            & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) BlockCheck
+            if ($LASTEXITCODE -ne 0) { throw 'Block integration check failed.' }
+        }
     }
-    if ($Check -in @('Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship')) {
-        & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) AuthenticationCheck
-        if ($LASTEXITCODE -ne 0) { throw 'Authentication integration check failed.' }
-    }
-    if ($Check -in @('AccountNetwork','Profile','Password','SocialDirectory','Friendship')) {
-        & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) AccountClientLifecycleCheck
-        if ($LASTEXITCODE -ne 0) { throw 'Account client lifecycle check failed.' }
-        & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) AccountNetworkCheck
-        if ($LASTEXITCODE -ne 0) { throw 'Account network integration check failed.' }
-    }
-    if ($Check -in @('Profile','Password','SocialDirectory','Friendship')) {
-        & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) ProfileCheck
-        if ($LASTEXITCODE -ne 0) { throw 'Profile integration check failed.' }
-    }
-    if ($Check -eq 'Password') {
-        & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) PasswordChangeCheck
-        if ($LASTEXITCODE -ne 0) { throw 'Password integration check failed.' }
-    }
-    if ($Check -in @('SocialDirectory','Friendship')) {
-        & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) SocialDirectoryCheck
-        if ($LASTEXITCODE -ne 0) { throw 'Social directory integration check failed.' }
-    }
-    if ($Check -eq 'Friendship') {
-        & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) FriendshipCheck
-        if ($LASTEXITCODE -ne 0) { throw 'Friendship integration check failed.' }
+    if($Check -eq 'BlockChat'){
+        & $runtime -cp ($classes + [IO.Path]::PathSeparator + $classPath) BlockChatCheck
+        if($LASTEXITCODE -ne 0){throw 'Block/chat integration check failed.'}
     }
     if ($WithUi) {
         & $runtime "-Djava.library.path=$JavaFxNative" @moduleArguments -cp ($classes + [IO.Path]::PathSeparator + $classPath + [IO.Path]::PathSeparator + (Join-Path $projectDir 'src/main/resources')) AccountUiCheck

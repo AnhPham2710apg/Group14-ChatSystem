@@ -26,10 +26,7 @@ public final class FriendshipDao {
         }
     }
     public boolean blocked(Connection c,int actor,int peer) throws SQLException {
-        try(var s=c.prepareStatement("SELECT 1 FROM public.user_blocks WHERE (blocker_id=? AND blocked_id=?) OR (blocker_id=? AND blocked_id=?)")) {
-            s.setInt(1,actor);s.setInt(2,peer);s.setInt(3,peer);s.setInt(4,actor);
-            try(var rows=s.executeQuery()){return rows.next();}
-        }
+        return new BlockDao().blockedEitherWay(c,actor,peer);
     }
     public Relation create(Connection c,int actor,int peer) throws SQLException {
         try(var s=c.prepareStatement("INSERT INTO public.friendships(user_id1,user_id2,requested_by,status) VALUES(?,?,?,'PENDING') RETURNING id,user_id1,user_id2,requested_by,status")) {

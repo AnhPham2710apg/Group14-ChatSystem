@@ -72,18 +72,10 @@ public final class FriendshipCheck {
         check(service.remove(b,1,a).changed(),"Can remove a soft-deleted peer");failure("FORBIDDEN",()->service.send(b,1,a));
     }
     private static void lock(Connection c,int a,int b)throws Exception{
-        c.setAutoCommit(false);
-        try(var s=c.prepareStatement("SELECT user_id FROM users WHERE user_id IN(?,?) ORDER BY user_id FOR UPDATE")){s.setInt(1,a);s.setInt(2,b);try(var r=s.executeQuery()){while(r.next()){} }}
+        DatabaseBarriers.lockUsers(c,a,b);
     }
     private static void waiters(Connection blocker,int count)throws Exception{
-        long until=System.nanoTime()+TimeUnit.SECONDS.toNanos(10);int actual=0;
-        while(System.nanoTime()<until){
-            // Row-lock waiters can queue behind each other, not directly behind the owner.
-            // pg_locks is live; pg_stat_activity may retain a transaction snapshot missing new backends.
-            try(var s=blocker.createStatement();var r=s.executeQuery("WITH RECURSIVE waiting(pid) AS (SELECT DISTINCT pid FROM pg_locks WHERE NOT granted AND pid<>pg_backend_pid() AND pg_backend_pid()=ANY(pg_blocking_pids(pid)) UNION SELECT l.pid FROM pg_locks l JOIN waiting w ON w.pid=ANY(pg_blocking_pids(l.pid)) WHERE NOT l.granted) SELECT count(*) FROM waiting")){r.next();actual=r.getInt(1);}
-            if(actual>=count)break;Thread.sleep(10);
-        }
-        check(actual>=count,"Operations reached exact DB lock barrier: "+count);
+        DatabaseBarriers.waiters(blocker,count);check(true,"Operations reached exact DB lock barrier: "+count);
     }
     private static void races()throws Exception{
         try(var executor=Executors.newVirtualThreadPerTaskExecutor()){
