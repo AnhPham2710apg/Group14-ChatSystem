@@ -1,6 +1,7 @@
 package com.group14.server.services.account;
 
 import com.group14.server.dao.LoginDao;
+import com.group14.server.dao.PasswordResetDao;
 import com.group14.server.dao.UserDao;
 import com.group14.server.models.AccountIdentity;
 import com.group14.server.persistence.JdbcDatabase;
@@ -20,9 +21,14 @@ public final class AuthenticationService {
     private final JdbcDatabase database;
     private final UserDao users = new UserDao();
     private final LoginDao logins = new LoginDao();
+    private final boolean resetEnabled;
+    private final PasswordResetDao resets = new PasswordResetDao();
 
     public AuthenticationService(JdbcDatabase database) {
-        this.database = Objects.requireNonNull(database);
+        this(database, false);
+    }
+    public AuthenticationService(JdbcDatabase database, boolean resetEnabled) {
+        this.database = Objects.requireNonNull(database); this.resetEnabled = resetEnabled;
     }
 
     /** remoteAddress comes from the accepted server socket, never the client JSON payload. */
@@ -32,27 +38,41 @@ public final class AuthenticationService {
     }
 
     /** Server-only proof read under the same lock as the committed successful login audit. */
-    public record VerifiedAccount(AccountIdentity identity, long authVersion) {}
+    public record VerifiedAccount(AccountIdentity identity, long authVersion, boolean resetActivated) {
+        public VerifiedAccount(AccountIdentity identity, long authVersion) { this(identity,authVersion,false); }
+    }
 
     public VerifiedAccount authenticateVerified(LoginRequest request, InetAddress remoteAddress)
             throws AuthenticationException, SQLException {
         String username = validate(request);
         UserDao.Credentials snapshot;
+        PasswordResetDao.Pending pending;
         try (var connection = database.openConnection()) {
             snapshot = users.findByUsername(connection, username).orElse(null);
+            pending = resetEnabled && snapshot != null ? resets.find(connection,snapshot.identity().userId()) : null;
         }
         // BCrypt runs after the read connection closes and before taking the account row lock.
         boolean passwordMatches = matchesPassword(request.password(), snapshot == null ? DUMMY_HASH : snapshot.passwordHash());
+        boolean pendingMatches = resetEnabled && matchesPassword(request.password(), pending == null ? DUMMY_HASH : pending.hash());
         VerifiedAccount identity = database.inTransaction(connection -> {
             UserDao.Credentials current = snapshot == null ? null
-                    : users.findForAuthentication(connection, snapshot.identity().userId()).orElse(null);
-            boolean success = current != null && passwordMatches
+                    : (resetEnabled ? users.findForPasswordChange(connection,snapshot.identity().userId(),true)
+                        : users.findForAuthentication(connection, snapshot.identity().userId())).orElse(null);
+            var latest = resetEnabled && current != null ? resets.find(connection,current.identity().userId()) : null;
+            boolean activate = pendingMatches && latest != null && pending != null
+                    && latest.requestId().equals(pending.requestId()) && latest.delivered()
+                    && latest.expiresAt().isAfter(java.time.Instant.now()) && current.authVersion()==latest.version();
+            boolean success = current != null && (passwordMatches || activate)
                     && users.matchesUsername(connection, current.identity().userId(), username)
                     && current.passwordHash().equals(snapshot.passwordHash())
                     && !current.deleted() && "ACTIVE".equals(current.identity().status());
+            if(success && activate) {
+                users.updatePassword(connection,current.identity().userId(),latest.hash());
+                current=users.findForPasswordChange(connection,current.identity().userId(),true).orElseThrow();
+            }
             Integer userId = current == null ? null : current.identity().userId();
             logins.insert(connection, userId, username, remoteAddress, success);
-            return success ? new VerifiedAccount(current.identity(), current.authVersion()) : null;
+            return success ? new VerifiedAccount(current.identity(), current.authVersion(),activate) : null;
         });
         if (identity == null) {
             throw new AuthenticationException(AuthenticationException.Code.INVALID_CREDENTIALS,

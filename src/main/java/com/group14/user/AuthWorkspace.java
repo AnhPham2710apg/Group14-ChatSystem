@@ -56,14 +56,12 @@ public final class AuthWorkspace extends BorderPane {
             if (client != null) {
                 AccountFormController.LoadedForm[] holder = new AccountFormController.LoadedForm[1];
                 holder[0] = AccountFormController.loadConnected(page, status, this::showPage, submission -> {
-                    if (page == PreviewPage.RESET_PASSWORD) {
-                        status.accept("Đặt lại mật khẩu qua email chưa khả dụng.");
-                        return;
-                    }
                     var data = submission.profile();
                     com.google.gson.JsonObject payload = new com.google.gson.JsonObject();
                     payload.addProperty("username", data.username());
                     payload.addProperty("password", submission.password());
+                    boolean reset = page == PreviewPage.RESET_PASSWORD;
+                    if(reset) { payload.remove("password"); payload.addProperty("email",data.email()); }
                     boolean register = page == PreviewPage.REGISTER;
                     if (register) {
                         payload.addProperty("fullName", data.fullName()); payload.addProperty("email", data.email());
@@ -71,13 +69,14 @@ public final class AuthWorkspace extends BorderPane {
                         payload.addProperty("dob", data.dateOfBirth() == null ? null : data.dateOfBirth().toString());
                     }
                     holder[0].root().setDisable(true);
-                    status.accept(register ? "Đang tạo tài khoản…" : "Đang đăng nhập…");
-                    client.request(register ? "AUTH.REGISTER" : "AUTH.LOGIN", payload).whenCompleteAsync((response, error) -> {
+                    status.accept(reset ? "Đang gửi yêu cầu…" : register ? "Đang tạo tài khoản…" : "Đang đăng nhập…");
+                    client.request(reset ? "AUTH.RESET_PASSWORD" : register ? "AUTH.REGISTER" : "AUTH.LOGIN", payload).whenCompleteAsync((response, error) -> {
                         if (current != revision || getScene() == null) return;
                         holder[0].root().setDisable(false);
                         if (error == null) {
                             holder[0].controller().clearPasswords();
-                            if (register) { showPage(PreviewPage.LOGIN); showNotice("Tạo tài khoản thành công. Bạn có thể đăng nhập."); }
+                            if (reset) { showPage(PreviewPage.LOGIN); showNotice("Nếu thông tin khớp, email sẽ được gửi. Mật khẩu hiện tại vẫn dùng được; mật khẩu email có 10 phút để kích hoạt."); }
+                            else if (register) { showPage(PreviewPage.LOGIN); showNotice("Tạo tài khoản thành công. Bạn có thể đăng nhập."); }
                             else { revision++; loggedIn.accept(response.getAsJsonObject("user")); }
                         } else {
                             Throwable cause = error;

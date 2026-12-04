@@ -15,11 +15,22 @@ public final class AccountHandlers {
     private AccountHandlers() {}
 
     public static Dispatcher install(Dispatcher dispatcher, JdbcDatabase database) {
+        return install(dispatcher,database,null);
+    }
+    public static Dispatcher install(Dispatcher dispatcher, JdbcDatabase database, PasswordResetService reset) {
         var registration = new RegistrationService(database);
-        var authentication = new AuthenticationService(database);
+        var authentication = new AuthenticationService(database,reset != null);
         var access = new AccountAccessService(database);
         var limiter = new AuthRateLimiter();
         dispatcher.withSessionCheck(c -> access.isValid(c.userId(), c.role(), c.authVersion()));
+        if(reset != null) dispatcher.on("AUTH.RESET_PASSWORD",(connection,payload) -> {
+            limiter.acquire(connection.socket().getInetAddress());
+            rejectExtra(payload,Set.of("username","email"));
+            try { reset.request(text(payload,"username"),text(payload,"email")); }
+            catch(IllegalArgumentException e) { throw new ProtocolException("VALIDATION_ERROR","Vui lòng kiểm tra tên đăng nhập và email."); }
+            catch(SQLException e) { throw unavailable(); }
+            var result=new JsonObject(); result.addProperty("accepted",true); return result;
+        });
         dispatcher.on("AUTH.REGISTER", (connection, payload) -> {
             limiter.acquire(connection.socket().getInetAddress());
             rejectExtra(payload, Set.of("username", "password", "fullName", "email", "address", "dob", "gender"));
@@ -49,6 +60,7 @@ public final class AccountHandlers {
                 var verified = authentication.authenticateVerified(new LoginRequest(text(payload, "username"),
                         text(payload, "password")), connection.socket().getInetAddress());
                 var identity = verified.identity();
+                if(verified.resetActivated()) dispatcher.registry().revokeOlder(identity.userId(),verified.authVersion(),"PASSWORD_CHANGED");
                 if (!dispatcher.registry().bind(identity.userId(), identity.role(), verified.authVersion(), connection)) {
                     throw new ProtocolException("CONFLICT", "Không thể gắn phiên đăng nhập.");
                 }
