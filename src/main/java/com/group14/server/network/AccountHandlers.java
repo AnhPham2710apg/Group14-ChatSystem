@@ -60,7 +60,7 @@ public final class AccountHandlers {
                 var verified = authentication.authenticateVerified(new LoginRequest(text(payload, "username"),
                         text(payload, "password")), connection.socket().getInetAddress());
                 var identity = verified.identity();
-                if(verified.resetActivated()) dispatcher.registry().revokeOlder(identity.userId(),verified.authVersion(),"PASSWORD_CHANGED");
+                if(verified.resetActivated()) dispatcher.registry().revokeOlderThan(identity.userId(),verified.authVersion(),"PASSWORD_CHANGED");
                 if (!dispatcher.registry().bind(identity.userId(), identity.role(), verified.authVersion(), connection)) {
                     throw new ProtocolException("CONFLICT", "Không thể gắn phiên đăng nhập.");
                 }

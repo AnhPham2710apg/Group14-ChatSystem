@@ -13,7 +13,7 @@ JavaFX `PasswordPane`/`AccountFormController` gọi `PasswordClient`, rồi `Acc
 - Mật khẩu không trim, không rỗng/toàn khoảng trắng, tối đa 72 byte UTF-8, không chứa NUL hoặc surrogate lẻ; cùng giới hạn BCrypt với đăng ký. Mật khẩu mới phải khác mật khẩu hiện tại.
 - Kiểm BCrypt trên snapshot sau khi đóng connection đọc. Sinh BCrypt cost12 trước khi giữ khóa hàng. Trong transaction cuối: FOR UPDATE tài khoản, kiểm ACTIVE/chưa xóa/authVersion và hash vẫn khớp snapshot, rồi UPDATE.
 - Migration 001 hiện có tăng auth_version khi hash thay đổi. Không cần migration mới; không sửa schema/seed V1.
-- Chỉ gọi revokeAll `PASSWORD_CHANGED` sau khi transaction commit. Mật khẩu cũ hết hiệu lực; guard DB/version từ chối cả phiên bỏ lỡ sự kiện. Đổi mật khẩu song song từ cùng version chỉ có một lần thành công.
+- Chỉ gọi revokeOlderThan `PASSWORD_CHANGED` sau khi transaction commit, với authVersion do UPDATE trả về. Các bằng chứng cũ hết hiệu lực; phiên mới đăng nhập sau commit được giữ. Guard DB/version từ chối cả phiên bỏ lỡ sự kiện. Đổi mật khẩu song song từ cùng version chỉ có một lần thành công.
 - Sai mật khẩu hiện tại trả INVALID_CREDENTIALS và fieldErrors.currentPassword; validation trả lỗi trường, phiên hết hạn trả SESSION_REVOKED. Lỗi DB trả DEPENDENCY_UNAVAILABLE, không lộ câu SQL hoặc hash.
 - Có rate limiter theo IP trước BCrypt. Không log/persist mật khẩu ở client; record Submission/PasswordChangeRequest có toString che nội dung. Form xóa cả ba ô mật khẩu sau submit.
 

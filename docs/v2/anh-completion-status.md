@@ -50,7 +50,7 @@ java scripts/checks/ArchitectureCheck.java target/classes --self-test
 
 ## Cửa còn chờ trước release
 
-1. Khoa re-review các blocker account/readiness đã có bản sửa; reviewer độc lập đọc contract004/LLM và source mới. Không tự approve hoặc thay quyết định reviewer.
+1. GitHub04/12 đã xác nhận #142/#147/#169 APPROVED; chúng không còn blocker review cũ. Reviewer độc lập vẫn cần đọc #176/#177 và contract004/LLM. #170 kế thừa #154 draft nên bản ghép thử không tự biến Admin thành approved. Không tự approve hoặc thay quyết định reviewer.
 2. Minh nối C07 với social chat callback và setLiveConversation; Khoa/Minh tích hợp group/E2EE và schema canonical002/003. Acceptance40 không chứng nhận luồng chat thật hoặc crypto.
 3. Anh chốt test inbox và model; cấu hình secrets ngoài Git. Nhận email thật, kích hoạt password nhận được, thử SMTP lỗi có kiểm soát; gọi provider thật bằng dữ liệu giả và kiểm lỗi.
 4. Sau khi tích hợp, nghiệm thu Admin+nhiều User, offline/retry, DB fresh/upgrade/rerun/backup/restore và Server/User/Admin từ ZIP cùng RC. Chốt ảnh, hash, báo cáo và xác nhận đóng góp theo RC đó.

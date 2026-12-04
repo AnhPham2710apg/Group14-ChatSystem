@@ -56,6 +56,6 @@ SMTP/LLM spike bắt đầu từ đợt 0; không đợi đợt 4 mới kiểm c
 
 Mỗi PR cần: head chính xác, lệnh/kết quả kiểm thực, quyền và transaction phù hợp, UI loading/error/cancel, callback/session cũ, shutdown và evidence AI. Chạy lại check chịu ảnh hưởng; mở rộng khi có lỗi/rủi ro mới. Kiểm tay bàn phím/resize và hai cửa sổ do Anh xác nhận, không gán test tự động của trợ lý cho cá nhân.
 
-Chuỗi account #139 → #140 → #141 → #142 → #147 → #161 → #166. #142/#147 vẫn cần Khoa re-review; #166 chưa có review khi khởi động kế hoạch. Approved cũ không thay kết luận cho head mới. Không merge dev/main trước xác nhận của Anh.
+Chuỗi account #139 → #140 → #141 → #142 → #147 → #161 → #166 → #169. Cập nhật GitHub04/12: #142/#147/#169 đã APPROVED, cùng các PR account/foundation còn lại; không tiếp tục ghi chúng là blocker review cũ. Approved không đồng nghĩa đã merge hoặc bản ghép đã nghiệm thu. #170 approved nhưng kế thừa Admin #154 draft; chỉ ghép thử ở nhánh tích hợp riêng cho tới khi dependency được duyệt. Không merge dev/main trước xác nhận của Anh.
 
 Mục tiêu issue đang ghi 12/12/2026, nhóm đối chiếu hạn chính thức. Không tự sửa deadline để che dependency; kiểm lại lịch sau đợt tích hợp đầu. Báo cáo dùng code/ảnh/evidence cùng release candidate, tự đánh giá do từng người xác nhận.

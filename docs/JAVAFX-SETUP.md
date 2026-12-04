@@ -42,7 +42,7 @@ Có thể gọi trực tiếp:
 
 JavaFxSdk là **thư mục SDK**, không phải thư mục lib. Nếu không truyền, script đọc JAVAFX_HOME (nếu có), rồi mới dùng lib/javafx-sdk-21.0.2 trong repo. Không tự sửa biến môi trường toàn máy; JAVA_HOME chỉ được dùng nếu đã có, hoặc tìm javac trong PATH.
 
-SDK mode đọc lib/ và target/dependency/. Với code SMTP V2, resolve dependency trước bằng `mvn dependency:copy-dependencies -DexcludeGroupIds=org.openjfx -DoutputDirectory=target/dependency`. Helper báo lỗi rõ nếu chưa có Jakarta Mail; không chép thủ công JAR khác phiên bản. Server script cũng đọc target/dependency/.
+SDK mode đọc lib/ và target/dependency/. Với code SMTP V2, resolve dependency trước bằng `mvn dependency:copy-dependencies '-DexcludeGroupIds=org.openjfx' '-DoutputDirectory=target/dependency'`. Dùng dấu nháy cho tham số -D khi chạy Maven .cmd qua PowerShell. Helper báo lỗi rõ nếu chưa có Jakarta Mail; không chép thủ công JAR khác phiên bản. Server script cũng đọc target/dependency/.
 
 ## Cách 2: Maven
 

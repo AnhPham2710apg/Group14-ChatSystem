@@ -6,6 +6,8 @@ Các API ghi dưới là contract F01 hoặc họ API tương ứng, không ph�
 
 Cập nhật 04/12: **L = có code và một phần kiểm local trên nhánh anh-completion; chưa nghiệm thu bản tích hợp, chưa tương đương Done.** Chi tiết phạm vi/kết quả và phần chờ ở [anh-completion-status.md](anh-completion-status.md).
 
+Nhánh ghép thử #170/#177: [integration-acceptance.md](integration-acceptance.md). Giữ riêng kết quả bản ghép với log từng PR; các task chưa được đánh Done chỉ từ việc tạo nhánh này.
+
 ## Admin — đề trang 2
 
 | Mã | Yêu cầu | Issue / chủ trì | API / màn hình | Mức hiện tại | Ca nghiệm thu tối thiểu |
@@ -80,5 +82,9 @@ Cập nhật 04/12: **L = có code và một phần kiểm local trên nhánh an
 S02, PR172 sourceb1fd12a, 03/12/2026: Friendship138/SocialDirectory162 và hồi quy PG16/TLS Windows PASS; CI run47095510164 đạt2/2, Maven73/Architecture2463 + negative. Kiểm barrier SEND/ACCEPT/REJECT/BLOCK, ID thay thế, rollback bốn API, event sau commit và đúng phiên. Không tính API block/UI/#102/#103 hoặc bản dev đã nghiệm thu. Chi tiết: [friendship-actions.md](friendship-actions.md).
 
 S01, PR171 code1417e37, 03/12/2026: PG16/TLS Windows SocialDirectoryCheck157 PASS; JDBC23/Registration97/Authentication100/Lifecycle13/AccountNetwork183/Profile75 PASS. CI run47051208304 đạt2/2. Đã kiểm quyền, visibility, cursor/keyset, snapshot online và race khóa actor; không tính UI social/#101–#103 hoặc bản dev đã đạt. Chi tiết: [social-directory.md](social-directory.md).
+
+### Kiểm nhánh A07 ngày 02/12/2026
+
+PR170 source `ac0f23d`, base tích hợp #169/#154: SessionRevocation81 và RevocationUi38 PASS với PG16/TLS/JavaFX Windows, AccountUi52 PASS. Có no-op/unlock, commit rollback, login mới xen notification, guard mất event và bản nháp riêng theo tài khoản. Maven/Architecture2538 + negative PASS; CI run46905881496 đạt 2/2. Đây là chứng cứ nhánh A07; #154 còn draft, không chuyển các mục B1 hoặc toàn hệ thống sang Done. Chi tiết: [account-session-revocation.md](account-session-revocation.md).
 
 Với mỗi mã: `RC/head — môi trường — lệnh/thao tác — expected/actual — log/ảnh — người kiểm — ngày — pass/fail và lỗi`. Không chỉ ghi “đã xong”. Trạng thái Project theo nghiệm thu/merge thực, có PR chưa đủ Done. Kiểm tay keyboard/resize của Anh còn cần xác nhận riêng trên bản sẵn sàng chạy.

@@ -352,6 +352,12 @@ Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chi�
 - **Hỗ trợ:** kế hoạch/ma trận theo đề, phân biệt bài cá nhân với Final Project; sửa service phụ thuộc ClientConnection, thêm kiểm bytecode và negative fixture. Maven/Architecture2198 đạt; kết quả hồi quy cập nhật ở evidence.
 - **Phần Anh:** xác nhận lựa chọn và triển khai; kiểm tự động do trợ lý chạy, không gán tự đánh giá. [Evidence](../ai-evidence/member1_24127014/session-2026-12-02-theory-readiness.md). Chưa merge dev/main.
 
+### Phiên #021 — Thu hồi phiên liên phân hệ
+- **Ngày/công cụ:** 02/12/2026, Codex/ChatGPT trong Codex Desktop; không suy giờ prompt/model từ commit.
+- **Yêu cầu:** “Please implement the plan.” và “tiếp tục”, trong kế hoạch V2 theo lý thuyết Java.
+- **Hỗ trợ:** nhánh tích hợp riêng account/Admin M1, thu hồi phiên cũ sau commit theo authVersion; giữ đăng nhập mới xen notification, kiểm no-op/rollback/mất event và UI nhiều cửa sổ. Không sửa nhánh Khoa hoặc merge dev/main.
+- **Phần Anh:** xác nhận triển khai, nghiệm thu thủ công và quyết định merge riêng; không gán kiểm tự động thành thao tác Anh tự làm. [Evidence](../ai-evidence/member1_24127014/session-2026-12-02-session-revocation.md).
+
 ### Phiên #022 — Tìm người, danh sách bạn và lời mời từ DB
 - **Ngày/công cụ:** 03/12/2026, Codex/ChatGPT trong Codex Desktop; không suy giờ prompt/model từ commit.
 - **Yêu cầu:** rà task hiện tại, lập kế hoạch và “ok do it”.
@@ -385,6 +391,12 @@ Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chi�
 - **Hỗ trợ:** bảo toàn worktree, PR176 blocking; social UI/presence thật, SMTP pending reset, LLM adapter/quyền/consent/composer, runner và tài liệu. Completion79, UI40, BlockChat25, SDK95 và Architecture3153 + negative PASS local; mail/provider double, không nhận live SMTP/Gemini hoặc RC đã đạt.
 - **Lỗi/giới hạn:** fixture sai và race group đã có ca fail trước sửa; UI runner/native crash được ghi, không tính PASS. Chat C07, provider thật, review/tích hợp và release còn chờ.
 - **Phần Anh:** xác nhận phạm vi và tiếp tục; test tự động do trợ lý. Tự đánh giá và thao tác tay cần Anh xác nhận. [Evidence](../ai-evidence/member1_24127014/session-2026-12-04-anh-completion.md), [trạng thái](../v2/anh-completion-status.md).
+
+### Phiên #028 — Tích hợp và kiểm tương tác liên phân hệ
+- **Ngày/công cụ:** 04/12/2026, Codex; Anh yêu cầu thực hiện kế hoạch sau khi rà repo/Project/review mới.
+- **Hỗ trợ:** worktree riêng ghép #170/#177 (Admin #154 vẫn draft), xử lý6 conflict, factory dispatcher, một quy tắc revoke version, runner Acceptance và CI hai phía. Maven/SDK99, Architecture3493 + negative, Acceptance18, Revocation81/Ui38 và Completion79/Ui40 PASS local. Mail/provider double, chưa RC.
+- **Project:** #102 In Review; #98/#103/#129–#131 In progress; không Done. Docs phản ánh #142/#147/#169 đã approved. Không merge dev/main, không post review hoặc tự approve.
+- **Phần Anh:** xác nhận triển khai; kiểm tự động do trợ lý. [Evidence](../ai-evidence/member1_24127014/session-2026-12-04-integration-acceptance.md), [phạm vi/kết quả](../v2/integration-acceptance.md). Kiểm tay/đóng góp/tự đánh giá còn cần Anh xác nhận.
 
 ## Bàn giao nội dung V1 và kiểm tra gallery cuối
 Đặc tả miền A được đồng bộ schema tích hợp; nguồn báo cáo dùng data-contract-a.md. Bộ kiểm tra gallery mở rộng101 phát hiện/sửa metadata menu sau điều hướng nội bộ. Compile29, gallery101/shared32/composer21/appflow42/account16/spam7/AdminStats PASS. Nội dung báo cáo dùng câu mô tả V1, hướng dẫn review/phát hành lưu riêng trong tài liệu bàn giao.

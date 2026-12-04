@@ -12,7 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Anh xa userId toi cac ket noi da xac thuc (contract muc 4: mot tai khoan nhieu socket).
  * Thu tu ghep voi xac thuc/khoa tai khoan: bind sau commit roi kiem lai trang thai;
- * ben khoa/doi mat khau commit truoc roi moi goi revokeAll.
+ * ben khoa/doi mat khau commit truoc roi moi goi revokeOlderThan voi version da commit.
  * Moi thay doi (bind/unbind/revoke) tuan tu hoa tren registry: tap ket noi cua mot user khong bi
  * go giua luc bind lay ra va them vao.
  * ponytail: mot khoa chung cho moi user; tach khoa theo userId neu dang nhap/dang xuat thanh nut that.
@@ -72,6 +72,20 @@ public final class SessionRegistry {
         return set.size();
     }
 
+    /** Revoke proofs older than a committed DB version; preserve fresh logins racing notification. */
+    public synchronized int revokeOlderThan(int userId, long committedVersion, String reason) {
+        if (committedVersion < 1) throw new IllegalArgumentException("Committed auth version is required.");
+        Set<ClientConnection> set = byUser.get(userId);
+        if (set == null) return 0;
+        int count = 0;
+        for (ClientConnection connection : List.copyOf(set)) {
+            if (connection.authVersion() < committedVersion) {
+                revoke(connection, reason); count++;
+            }
+        }
+        return count;
+    }
+
     public synchronized void revoke(ClientConnection connection, String reason) {
         unbind(connection);
         JsonObject payload = new JsonObject();
@@ -82,9 +96,7 @@ public final class SessionRegistry {
 
     /** Retain sessions bound with the newly committed version, including concurrent reset logins. */
     public synchronized void revokeOlder(int userId,long version,String reason) {
-        for(var connection:connectionsOf(userId)) {
-            if(connection.authVersion()<version) revoke(connection,reason);
-        }
+        revokeOlderThan(userId,version,reason);
     }
 
     public boolean isOnline(int userId) {

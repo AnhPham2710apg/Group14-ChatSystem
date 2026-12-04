@@ -44,3 +44,9 @@ Sửa review gate phân tầng #169: [session-2026-12-04-architecture-review.md]
 Chốt online chỉ bạn bè #171: [session-2026-12-04-presence-privacy.md](session-2026-12-04-presence-privacy.md).
 
 Block/unblock #102 và review chat: [session-2026-12-04-blocking.md](session-2026-12-04-blocking.md).
+
+Thu hồi phiên liên phân hệ #99: [session-2026-12-02-session-revocation.md](session-2026-12-02-session-revocation.md).
+
+Completion #177: [session-2026-12-04-anh-completion.md](session-2026-12-04-anh-completion.md).
+
+Ghép thử Admin/revocation/completion: [session-2026-12-04-integration-acceptance.md](session-2026-12-04-integration-acceptance.md).

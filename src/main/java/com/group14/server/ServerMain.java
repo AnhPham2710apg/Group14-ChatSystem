@@ -22,6 +22,26 @@ import java.time.Instant;
  * Nhom 14 - Lop 24KTPM2
  */
 public class ServerMain {
+    /** Shared production assembly; tests replace external dependencies, never authorization. */
+    public static Dispatcher createDispatcher(JdbcDatabase database, SessionRegistry registry,
+            com.group14.server.services.account.ResetMailer mailer,
+            com.group14.server.services.llm.LlmProvider provider) {
+        Dispatcher dispatcher = new Dispatcher(registry, userId -> {
+            throw new ProtocolException("DEPENDENCY_UNAVAILABLE", "Máy chủ chưa sẵn sàng kiểm tra tài khoản.");
+        });
+        AccountHandlers.install(dispatcher, database,new com.group14.server.services.account.PasswordResetService(database,mailer));
+        ProfileHandlers.install(dispatcher,database);
+        PasswordHandlers.install(dispatcher,database);
+        com.group14.server.network.AdminHandlers.install(dispatcher,database);
+        SocialDirectoryHandlers.install(dispatcher,database);
+        FriendshipHandlers.install(dispatcher,database);
+        BlockHandlers.install(dispatcher,database);
+        com.group14.server.network.LlmHandlers.install(dispatcher,new com.group14.server.services.llm.LlmService(database,provider));
+        dispatcher.on("SYSTEM.PING",(connection,payload)->{
+            var result=new JsonObject();result.addProperty("serverTime",Instant.now().toString());return result;
+        });
+        return dispatcher;
+    }
     public static void main(String[] args) throws Exception {
         int port = AppConfig.getServerPort();
         boolean tls = AppConfig.isTlsEnabled();
@@ -32,25 +52,9 @@ public class ServerMain {
 
         ServerSocket listener = tls ? TLSUtil.createSSLServerSocket(port) : new ServerSocket(port);
         SessionRegistry registry = new SessionRegistry();
-        // AccountHandlers installs the authoritative DB/version guard for authenticated actions.
-        Dispatcher dispatcher = new Dispatcher(registry, userId -> {
-            throw new ProtocolException("DEPENDENCY_UNAVAILABLE", "Máy chủ chưa sẵn sàng kiểm tra tài khoản.");
-        });
         JdbcDatabase database=JdbcDatabase.fromConfig();
-        AccountHandlers.install(dispatcher, database,new com.group14.server.services.account.PasswordResetService(
-            database,new com.group14.server.services.account.SmtpResetMailer()));
-        ProfileHandlers.install(dispatcher, database);
-        PasswordHandlers.install(dispatcher, database);
-        SocialDirectoryHandlers.install(dispatcher, database);
-        FriendshipHandlers.install(dispatcher, database);
-        BlockHandlers.install(dispatcher, database);
-        com.group14.server.network.LlmHandlers.install(dispatcher,new com.group14.server.services.llm.LlmService(
-            database,com.group14.server.services.llm.GeminiProvider.fromConfig()));
-        dispatcher.on("SYSTEM.PING", (connection, payload) -> {
-            JsonObject result = new JsonObject();
-            result.addProperty("serverTime", Instant.now().toString());
-            return result;
-        });
+        Dispatcher dispatcher=createDispatcher(database,registry,new com.group14.server.services.account.SmtpResetMailer(),
+            com.group14.server.services.llm.GeminiProvider.fromConfig());
 
         ChatServer server = new ChatServer(listener, dispatcher, ChatServer.Settings.fromConfig());
         var presence=new com.group14.server.network.PresencePublisher(dispatcher,database);
