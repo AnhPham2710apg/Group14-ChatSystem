@@ -56,6 +56,18 @@ public final class AccountClient implements AutoCloseable {
         return requestAfter(action, payload, CompletableFuture.completedFuture(null));
     }
 
+    /** Listener belongs to the connection generation captured now; never reconnect on subscription. */
+    public AutoCloseable subscribe(String event, Consumer<JsonObject> listener) {
+        ClientTransport current;
+        long expected;
+        synchronized (this) { current = transport; expected = generation; }
+        if (current == null) return () -> {};
+        return current.subscribe(event, payload -> {
+            synchronized (this) { if (generation != expected || transport != current) return; }
+            listener.accept(payload);
+        });
+    }
+
     /** Capture this session now, even when a profile operation must wait for an earlier save. */
     CompletableFuture<JsonObject> requestAfter(String action, JsonObject payload, CompletableFuture<?> before) {
         long expected;
