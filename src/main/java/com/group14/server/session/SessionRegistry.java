@@ -19,6 +19,12 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class SessionRegistry {
     private final Map<Integer, Set<ClientConnection>> byUser = new ConcurrentHashMap<>();
+    private java.util.function.IntConsumer membershipChanged = ignored -> {};
+
+    /** Hook must only enqueue work: registry locks must never wait for SQL or network I/O. */
+    public synchronized void onMembershipChange(java.util.function.IntConsumer listener) {
+        membershipChanged = java.util.Objects.requireNonNull(listener);
+    }
 
     /** Gan actor cho ket noi. false neu ket noi da co actor (handler LOGIN tra CONFLICT). */
     public synchronized boolean bind(int userId, String role, ClientConnection connection) {
@@ -30,7 +36,9 @@ public final class SessionRegistry {
         if (!connection.attach(userId, role, authVersion)) {
             return false;
         }
+        boolean first = !byUser.containsKey(userId);
         byUser.computeIfAbsent(userId, id -> ConcurrentHashMap.newKeySet()).add(connection);
+        if(first) membershipChanged.accept(userId);
         return true;
     }
 
@@ -38,7 +46,9 @@ public final class SessionRegistry {
     public synchronized void unbind(ClientConnection connection) {
         Integer userId = connection.detach();
         if (userId != null) {
+            boolean existed = byUser.containsKey(userId);
             remove(userId, connection);
+            if(existed && !byUser.containsKey(userId)) membershipChanged.accept(userId);
         }
     }
 
@@ -58,6 +68,7 @@ public final class SessionRegistry {
         for (ClientConnection connection : set) {
             revoke(connection, reason);
         }
+        membershipChanged.accept(userId);
         return set.size();
     }
 
@@ -67,6 +78,13 @@ public final class SessionRegistry {
         payload.addProperty("reason", reason);
         payload.addProperty("revokedAt", Instant.now().toString());
         connection.send(Protocol.event("SESSION.REVOKED", payload));
+    }
+
+    /** Retain sessions bound with the newly committed version, including concurrent reset logins. */
+    public synchronized void revokeOlder(int userId,long version,String reason) {
+        for(var connection:connectionsOf(userId)) {
+            if(connection.authVersion()<version) revoke(connection,reason);
+        }
     }
 
     public boolean isOnline(int userId) {
