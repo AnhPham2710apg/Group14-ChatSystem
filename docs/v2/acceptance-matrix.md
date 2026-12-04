@@ -40,7 +40,7 @@ Các API ghi dưới là contract F01 hoặc họ API tương ứng, không ph�
 | U8 | Bạn online/filter/chat/tạo nhóm | #103 Anh + #117 Minh/#120 Khoa | Social → DIRECT/GROUP | N | ID thật, event first/last socket, điều hướng đúng |
 | U9 | Tìm username/tên rồi chat/nhóm | #100/#103 Anh | USERS.SEARCH → open/create | N | Block/deleted, lọc Unicode và actor phiên hiện tại |
 | U10 | Báo spam người đã chat tới mình | #110 Khoa | SPAM.SUBMIT / dialog | P #165 | Đã nhận DIRECT; không tự report; reason/detail |
-| U11a | Chat online thời gian thực | #112/#117/#118 Minh | MESSAGES.SEND / event | P server #153 | Hai client nhận sau commit, không duplicate |
+| U11a | Chat online thời gian thực | #112/#113/#117/#118 Minh | MESSAGES.SEND / event | P server #153 | Hai client nhận sau commit, reconnect/retry giữ clientMessageId, trạng thái gửi đúng, không duplicate |
 | U11b | Offline xem sau | #114/#117 Minh | LIST/ACK | P server #157 | Restart/login lại, không mất tin, cursor đơn điệu |
 | U11c | Xem lịch sử | #114/#117 Minh | MESSAGES.LIST | P server #157 | Keyset, visibility, thứ tự ID |
 | U11d | Xóa toàn bộ lịch sử của mình | #115/#117 Minh | MESSAGES.CLEAR | P server #158 | Không xóa phía peer; giữ hội thoại từng có tin |
