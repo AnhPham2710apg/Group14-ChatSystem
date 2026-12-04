@@ -4,6 +4,8 @@
 
 Các API ghi dưới là contract F01 hoặc họ API tương ứng, không phải khẳng định mọi handler đã có trên dev. Ca kiểm trong cột cuối là tiêu chí; tên runner chỉ ghi khi đã có file. Kết quả lịch sử theo PR, không tự nhận đã chạy lại trong lượt matrix.
 
+Cập nhật 04/12: **L = có code và một phần kiểm local trên nhánh anh-completion; chưa nghiệm thu bản tích hợp, chưa tương đương Done.** Chi tiết phạm vi/kết quả và phần chờ ở [anh-completion-status.md](anh-completion-status.md).
+
 ## Admin — đề trang 2
 
 | Mã | Yêu cầu | Issue / chủ trì | API / màn hình | Mức hiện tại | Ca nghiệm thu tối thiểu |
@@ -29,14 +31,14 @@ Các API ghi dưới là contract F01 hoặc họ API tương ứng, không ph�
 |---|---|---|---|---|---|
 | U1 | Đăng ký | #93/#95 Anh | AUTH.REGISTER / Register | P #141/#147 | RegistrationCheck, AccountUiCheck; lưu thật/validation |
 | U2 | Cập nhật hồ sơ | #96 Anh | ACCOUNT.GET/UPDATE / Profile | P #161 | ProfileCheck; lỗi/rollback; save/reopen; không sửa role |
-| U3 | Random mật khẩu gửi email | #98 Anh | AUTH.RESET_PASSWORD + LOGIN | N | Email thật; pending10phút; A hoạt động tới kích hoạt B |
+| U3 | Random mật khẩu gửi email | #98 Anh | AUTH.RESET_PASSWORD + LOGIN | L pending/server/UI; chưa có email thật | Email thật; pending10phút; A hoạt động tới kích hoạt B |
 | U4 | Đổi mật khẩu | #97 Anh | ACCOUNT.CHANGE_PASSWORD | P #166 | PasswordChangeCheck, AccountUiCheck; current/confirm/revoke |
 | U5 | Đăng nhập | #94/#95 Anh | AUTH.LOGIN/LOGOUT | P #142/#147 | Audit commit, rename race, timeout/retry, role/version |
-| U6a | Danh sách bạn/filter/online | #100/#103 Anh | FRIENDS.LIST / Social | P đọc #171; N UI/event | DB thật, filter/visibility/presence đúng quyền |
-| U6b | Tìm và gửi yêu cầu kết bạn | #100/#101 Anh | USERS.SEARCH, FRIEND_REQUESTS.SEND | P server #171/#172; N UI | Không thấy người block mình; send hai chiều đồng thời |
-| U6c | Hủy bạn | #101 Anh | FRIENDS.REMOVE | P server #172; N UI | Actor là một đầu; retry không lặp side effect |
-| U6d | Block và hủy bạn, chặn yêu cầu mới | #102 Anh | BLOCKS.ADD/REMOVE | N | Hai chiều độc lập; unblock không tự khôi phục |
-| U7 | Lời mời: filter, accept/reject | #100/#101/#103 Anh | FRIEND_REQUESTS.* | P server #171/#172; N UI | Người ngoài không accept, accept/block đồng thời |
+| U6a | Danh sách bạn/filter/online | #100/#103 Anh | FRIENDS.LIST / Social | P đọc #171; L UI/event, chờ nghiệm thu presence | DB thật, filter/visibility/presence đúng quyền |
+| U6b | Tìm và gửi yêu cầu kết bạn | #100/#101 Anh | USERS.SEARCH, FRIEND_REQUESTS.SEND | P server #171/#172; L UI tìm/gửi đã có check | Không thấy người block mình; send hai chiều đồng thời |
+| U6c | Hủy bạn | #101 Anh | FRIENDS.REMOVE | P server #172; L UI, chờ kiểm thao tác đầy đủ | Actor là một đầu; retry không lặp side effect |
+| U6d | Block và hủy bạn, chặn yêu cầu mới | #102 Anh | BLOCKS.ADD/REMOVE/LIST | L S03 Block110/BlockChat25; chưa tích hợp dev | Hai chiều độc lập; unblock không tự khôi phục |
+| U7 | Lời mời: filter, accept/reject | #100/#101/#103 Anh | FRIEND_REQUESTS.* | P server #171/#172; L UI, chờ kiểm accept/reject đầy đủ | Người ngoài không accept, accept/block đồng thời |
 | U8 | Bạn online/filter/chat/tạo nhóm | #103 Anh + #117 Minh/#120 Khoa | Social → DIRECT/GROUP | N | ID thật, event first/last socket, điều hướng đúng |
 | U9 | Tìm username/tên rồi chat/nhóm | #100/#103 Anh | USERS.SEARCH → open/create | P tìm #171; N UI | Block/deleted, lọc Unicode và actor phiên hiện tại |
 | U10 | Báo spam người đã chat tới mình | #110 Khoa | SPAM.SUBMIT / dialog | P #165 | Đã nhận DIRECT; không tự report; reason/detail |
@@ -47,7 +49,7 @@ Các API ghi dưới là contract F01 hoặc họ API tương ứng, không ph�
 | U11e | Xóa một/vài dòng của mình | #115/#117 Minh | MESSAGES.HIDE | P server #158 | Max100 ID, nguyên tử, quyền, retry |
 | U11f | Tìm trong hội thoại và định vị | #116/#117 Minh | SEARCH/AROUND | P server #159 | Đúng message/conversation; không thấy tin ẩn |
 | U11g | Tìm toàn bộ và định vị | #116/#117 Minh | SEARCH/AROUND | P server #159 | Không vượt visibility, Unicode/wildcard/cursor |
-| U11h | LLM sửa/gợi ý chat | #129–#131 Anh | LLM.REWRITE/SUGGEST / composer | N | Provider thật; timeout/quota; giữ draft; E2EE bị tắt |
+| U11h | LLM sửa/gợi ý chat | #129–#131 Anh | LLM.CONTEXT/REWRITE/SUGGEST / composer | L backend/composer; chờ provider thật và C07 | Provider thật; timeout/quota; giữ draft; E2EE bị tắt |
 | U12a | Tạo nhóm tối thiểu một người khác | #120 Khoa | GROUPS.CREATE | P #155 | Nhóm/member/participant nguyên tử |
 | U12b | Đổi tên | #120 Khoa | GROUPS.RENAME | P #155 | Quyền, tên hợp lệ, event sau commit |
 | U12c | Thêm thành viên | #121 Khoa | GROUPS.ADD_MEMBERS | P #165 | Không trùng, ACTIVE, biên lịch sử khi vào lại |

@@ -27,6 +27,11 @@ $outputDir = Join-Path $projectDir 'bin'
 New-Item -ItemType Directory -Force -Path $outputDir | Out-Null
 $sourceFiles = @(Get-ChildItem -Recurse -LiteralPath (Join-Path $projectDir 'src/main/java') -Filter '*.java' | ForEach-Object FullName)
 $localJars = @(Get-ChildItem -LiteralPath (Join-Path $projectDir 'lib') -Filter '*.jar' | ForEach-Object FullName)
+$dependencyDir = Join-Path $projectDir 'target/dependency'
+if (-not (Test-Path (Join-Path $dependencyDir 'jakarta.mail-2.0.1.jar'))) {
+    throw 'Resolve runtime dependencies first: mvn dependency:copy-dependencies -DexcludeGroupIds=org.openjfx -DoutputDirectory=target/dependency'
+}
+$localJars += @(Get-ChildItem -LiteralPath $dependencyDir -Filter '*.jar' | ForEach-Object FullName)
 $classPath = (@($outputDir, (Join-Path $projectDir 'src/main/resources')) + $localJars) -join ';'
 # Maven resolves additional dependencies; SDK mode uses the local lib jars.
 & $javacExe --release 21 --module-path $moduleDir --add-modules javafx.controls,javafx.fxml -encoding UTF-8 -cp $classPath -d $outputDir @sourceFiles

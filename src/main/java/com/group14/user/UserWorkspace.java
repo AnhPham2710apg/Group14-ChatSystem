@@ -12,6 +12,10 @@ public final class UserWorkspace {
  private final Parent social;
  private final MainChatController controller;
  private final Runnable logout;
+ private com.group14.user.services.SocialClient socialClient;
+ private SocialPane liveSocial;
+ private LlmComposer llmComposer;
+ private java.util.function.Consumer<com.group14.user.services.SocialClient.Person> openLiveChat;
  private boolean authenticatedProfile;
  private com.group14.user.services.ProfileClient profileClient;
  private com.group14.user.services.PasswordClient passwordClient;
@@ -29,7 +33,7 @@ public final class UserWorkspace {
   FXMLLoader friends=new FXMLLoader(getClass().getResource("/com/group14/user/views/social-view.fxml"));social=friends.load();
   SocialPreviewController sc=friends.getController();
   sc.setNavigation((id,name)->{showChat();controller.openPreviewPerson(id,name);},(id,name)->{showChat();controller.createPreviewGroup(id,name);});
-  controller.setNavigation(()->{currentAccountPage=null;showContent(social,"Bạn bè");},()->showAccount(PreviewPage.PROFILE),this::showChat);
+  controller.setNavigation(this::showSocial,()->showAccount(PreviewPage.PROFILE),this::showChat);
   root.widthProperty().addListener((o,old,width)->{
    if(root.getCenter()==chat)controller.fitPreviewWidth(width.doubleValue());
   });
@@ -37,11 +41,29 @@ public final class UserWorkspace {
  public void setAuthenticatedProfile(AccountFormController.FormData profile){account=profile;authenticatedProfile=true;}
  public void connectProfile(com.group14.user.services.ProfileClient client,java.util.function.Consumer<com.group14.user.services.ProfileClient.Profile> changed){profileClient=client;profileChanged=changed;}
  public void connectPassword(com.group14.user.services.PasswordClient client,Runnable changed){passwordClient=client;passwordChanged=changed;}
+ public void connectSocial(com.group14.user.services.SocialClient client,java.util.function.Consumer<com.group14.user.services.SocialClient.Person> openChat){socialClient=client;openLiveChat=openChat;}
+ public void showSocial(){
+  currentAccountPage=null;
+  if(socialClient==null){showContent(social,"Bạn bè");return;}
+  closeSocial();
+  liveSocial=new SocialPane(socialClient,openLiveChat);
+  showContent(liveSocial,"Bạn bè");
+ }
+ private void closeSocial(){if(liveSocial!=null){liveSocial.close();liveSocial=null;}}
+ public void connectLlm(com.group14.user.services.LlmClient client){
+  if(llmComposer!=null)llmComposer.close();
+  llmComposer=new LlmComposer(client,(TextField)chat.lookup("#messageInput"));root.setBottom(llmComposer);
+ }
+ /** Integration hook for C07: never feed preview names or IDs to the live AI API. */
+ public void setLiveConversation(long conversationId,boolean encrypted){if(llmComposer!=null)llmComposer.conversation(conversationId,encrypted);}
+ public void close(){closeSocial();if(llmComposer!=null)llmComposer.close();}
  public Parent root(){return root;}
  public String draft(){var input=(TextField)chat.lookup("#messageInput");return input==null?"":input.getText();}
  private void showContent(Node page,String title){
+  if(llmComposer!=null)llmComposer.conversation(0,false);
+  if(page!=liveSocial)closeSocial();
   sidebar.setVisible(false);sidebar.setManaged(false);root.setRight(null);
-  setRailActive(page==social ? "Bạn bè" : "");
+  setRailActive(page==social || page==liveSocial ? "Bạn bè" : "");
   Button back=new Button("← Quay lại trò chuyện");back.setOnAction(e->showChat());
   back.setAccessibleText("Quay lại trò chuyện từ " + title);
   HBox bar=new HBox(16,back);bar.setAlignment(javafx.geometry.Pos.CENTER_LEFT);bar.getStyleClass().add("workspace-toolbar");
@@ -55,7 +77,7 @@ public final class UserWorkspace {
  private void setRailActive(String destination){
   root.lookupAll(".rail-button").forEach(node->{node.getStyleClass().remove("rail-active");if(destination.equals(node.getAccessibleText()))node.getStyleClass().add("rail-active");});
  }
- public void showChat(){currentAccountPage=null;setRailActive("Tin nhắn");sidebar.setVisible(true);sidebar.setManaged(true);root.setCenter(chat);root.setRight(details);controller.fitPreviewWidth(root.getWidth());}
+ public void showChat(){closeSocial();currentAccountPage=null;setRailActive("Tin nhắn");sidebar.setVisible(true);sidebar.setManaged(true);root.setCenter(chat);root.setRight(details);controller.fitPreviewWidth(root.getWidth());}
  /** Opens the shared account view from navigation or the design gallery. */
  public void showAccount(PreviewPage page){
   if(page!=PreviewPage.PROFILE && page!=PreviewPage.CHANGE_PASSWORD) throw new IllegalArgumentException("Not a user account page");

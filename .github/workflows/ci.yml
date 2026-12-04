@@ -69,10 +69,14 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v1-schema-check.sql
           psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/001_auth_version.sql
           psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/001_auth_version.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/004_password_reset_pending.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/004_password_reset_pending.sql
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
+      - name: Resolve backend dependencies without JavaFX
+        run: mvn --batch-mode --no-transfer-progress dependency:copy-dependencies -DexcludeGroupIds=org.openjfx -DoutputDirectory=target/dependency
       - name: Compile and run V2 backend regressions
         env:
           JDBC_CHECK_URL: jdbc:postgresql://localhost:5432/chat_v1_ci
@@ -80,7 +84,7 @@ jobs:
           JDBC_CHECK_PASSWORD: ci_only_password
         run: |
           mkdir -p target/backend-check
-          javac --release 21 -encoding UTF-8 -cp 'lib/*' -d target/backend-check \
+          javac --release 21 -encoding UTF-8 -cp 'lib/*:target/dependency/*' -d target/backend-check \
             $(find src/main/java/com/group14/server src/main/java/com/group14/common/protocol -name '*.java') \
             src/main/java/com/group14/common/config/AppConfig.java \
             src/main/java/com/group14/common/security/TLSUtil.java \
@@ -88,9 +92,11 @@ jobs:
             src/main/java/com/group14/user/services/AccountClient.java \
             src/main/java/com/group14/user/services/ProfileClient.java \
             src/main/java/com/group14/user/services/PasswordClient.java \
-            scripts/checks/DatabaseBarriers.java scripts/checks/{JdbcFoundation,Registration,Authentication,AccountClientLifecycle,AccountNetwork,Profile,PasswordChange,SocialDirectory,Friendship,Block,Tls,ServerNetwork,ClientTransport}Check.java
-          for check in JdbcFoundation Registration Authentication AccountClientLifecycle AccountNetwork Profile PasswordChange SocialDirectory Friendship Block Tls ServerNetwork ClientTransport; do
-            java -cp 'target/backend-check:lib/*' "${check}Check"
+            src/main/java/com/group14/user/services/SocialClient.java \
+            src/main/java/com/group14/user/services/LlmClient.java \
+            scripts/checks/DatabaseBarriers.java scripts/checks/{JdbcFoundation,Registration,Authentication,AccountClientLifecycle,AccountNetwork,Profile,PasswordChange,SocialDirectory,Friendship,Block,Tls,ServerNetwork,ClientTransport,Completion}Check.java
+          for check in JdbcFoundation Registration Authentication AccountClientLifecycle AccountNetwork Profile PasswordChange SocialDirectory Friendship Block Tls ServerNetwork ClientTransport Completion; do
+            java -cp 'target/backend-check:lib/*:target/dependency/*' "${check}Check"
           done
       - name: Verify block and pinned C01 C02 integration
         env:
@@ -116,6 +122,6 @@ jobs:
           [[ -f "$migration" ]] || migration="target/block-chat-source/$migration"
           psql -X -v ON_ERROR_STOP=1 -f "$migration"
           psql -X -v ON_ERROR_STOP=1 -f "$migration"
-          javac --release 21 -encoding UTF-8 -cp 'target/backend-check:lib/*' -d target/block-chat-check \
+          javac --release 21 -encoding UTF-8 -cp 'target/backend-check:lib/*:target/dependency/*' -d target/block-chat-check \
             "${extras[@]}" scripts/checks/BlockChatCheck.java
-          java -cp 'target/block-chat-check:target/backend-check:lib/*' BlockChatCheck
+          java -cp 'target/block-chat-check:target/backend-check:lib/*:target/dependency/*' BlockChatCheck

@@ -24,6 +24,7 @@ public class UserApp extends Application {
             if (activeWorkspace != null && activeUser != null) {
                 drafts.put(activeUser, activeWorkspace.draft());
             }
+            if (activeWorkspace != null) activeWorkspace.close();
             activeWorkspace = null; activeUser = null;
             showAuthentication(window);
             ((AuthWorkspace) window.getScene().getRoot()).showNotice(reason);
@@ -42,6 +43,8 @@ public class UserApp extends Application {
         try {
             UserWorkspace workspace = new UserWorkspace();
             activeWorkspace = workspace; activeUser = text(user,"userId");
+            workspace.connectSocial(new com.group14.user.services.SocialClient(client), null);
+            workspace.connectLlm(new com.group14.user.services.LlmClient(client));
             var composer = (javafx.scene.control.TextField)workspace.root().lookup("#messageInput");
             if (composer != null) composer.setText(drafts.getOrDefault(activeUser,""));
             workspace.setAuthenticatedProfile(new com.group14.preview.anh.AccountFormController.FormData(
@@ -58,14 +61,16 @@ public class UserApp extends Application {
             workspace.connectPassword(new com.group14.user.services.PasswordClient(client), () -> {
                 if(activeWorkspace!=workspace)return;
                 if(activeUser!=null)drafts.put(activeUser,workspace.draft());
-                activeWorkspace=null;activeUser=null;client.reset();showAuthentication(stage);
+                workspace.close();activeWorkspace=null;activeUser=null;client.reset();showAuthentication(stage);
                 ((AuthWorkspace)stage.getScene().getRoot()).showNotice("Đã đổi mật khẩu. Vui lòng đăng nhập lại.");
             });
             javafx.scene.control.Button logout = new javafx.scene.control.Button("Đăng xuất");
             logout.setOnAction(e -> {
                 logout.setDisable(true);
                 client.logout().whenCompleteAsync((r, error) -> {
+                    if (activeWorkspace != workspace) return;
                     if (activeUser != null) drafts.remove(activeUser);
+                    workspace.close();
                     activeWorkspace = null; activeUser = null;
                     client.reset(); showAuthentication(stage);
                 }, javafx.application.Platform::runLater);
@@ -82,7 +87,7 @@ public class UserApp extends Application {
         } catch (java.io.IOException ex) { throw new IllegalStateException("Cannot open chat",ex); }
     }
 
-    @Override public void stop() { if (client != null) client.close(); }
+    @Override public void stop() { if (activeWorkspace != null) activeWorkspace.close(); if (client != null) client.close(); }
     private static String text(com.google.gson.JsonObject o, String key) {
         return o.has(key) && !o.get(key).isJsonNull() ? o.get(key).getAsString() : "";
     }

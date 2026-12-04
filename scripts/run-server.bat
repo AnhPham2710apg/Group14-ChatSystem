@@ -4,5 +4,5 @@ cd /d "%~dp0\.."
 echo =======================================================
 echo KHOI DONG SERVER SOCKET (PORT 8814 - TLS ENABLED)
 echo =======================================================
-java -cp "bin;src/main/resources;lib\*" com.group14.server.ServerMain
+java -cp "bin;src/main/resources;lib\*;target\dependency\*" com.group14.server.ServerMain
 pause

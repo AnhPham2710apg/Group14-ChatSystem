@@ -37,12 +37,15 @@ public class ServerMain {
             throw new ProtocolException("DEPENDENCY_UNAVAILABLE", "Máy chủ chưa sẵn sàng kiểm tra tài khoản.");
         });
         JdbcDatabase database=JdbcDatabase.fromConfig();
-        AccountHandlers.install(dispatcher, database);
+        AccountHandlers.install(dispatcher, database,new com.group14.server.services.account.PasswordResetService(
+            database,new com.group14.server.services.account.SmtpResetMailer()));
         ProfileHandlers.install(dispatcher, database);
         PasswordHandlers.install(dispatcher, database);
         SocialDirectoryHandlers.install(dispatcher, database);
         FriendshipHandlers.install(dispatcher, database);
         BlockHandlers.install(dispatcher, database);
+        com.group14.server.network.LlmHandlers.install(dispatcher,new com.group14.server.services.llm.LlmService(
+            database,com.group14.server.services.llm.GeminiProvider.fromConfig()));
         dispatcher.on("SYSTEM.PING", (connection, payload) -> {
             JsonObject result = new JsonObject();
             result.addProperty("serverTime", Instant.now().toString());
@@ -50,7 +53,8 @@ public class ServerMain {
         });
 
         ChatServer server = new ChatServer(listener, dispatcher, ChatServer.Settings.fromConfig());
-        Runtime.getRuntime().addShutdownHook(new Thread(server::close, "server-shutdown"));
+        var presence=new com.group14.server.network.PresencePublisher(dispatcher,database);
+        Runtime.getRuntime().addShutdownHook(new Thread(()->{presence.close();server.close();}, "server-shutdown"));
         server.start();
         System.out.println("[INFO] Server dang lang nghe ket noi tai cong " + server.port() + "...");
     }

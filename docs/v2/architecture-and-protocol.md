@@ -134,8 +134,9 @@ Các trường liệt kê trong bảng là trường nghiệp vụ. Envelope, ac
 | GROUPS.LEAVE | groupId, successorUserId? | trạng thái nhóm cuối | actor, kế nhiệm OWNER / Khoa |
 | SPAM.SUBMIT | targetUserId, reasonCode, reasonDetail? | reportId | actor, đã nhận DIRECT / Khoa |
 | APP.OPEN | launchId | recorded=true | actor, chống đếm trùng / Khoa |
-| LLM.REWRITE | conversationId, draft, style | rewrittenText | quyền + chấp thuận ngữ cảnh / Anh |
-| LLM.SUGGEST | conversationId | suggestions | quyền + chấp thuận ngữ cảnh / Anh |
+| LLM.CONTEXT | conversationId | tối đa10 messageId/senderId/text excerpt | visibility actor, không E2EE / Anh |
+| LLM.REWRITE | conversationId, draft, style, contextMessageIds=[], consent=true | rewrittenText | quyền + chấp thuận ngữ cảnh, không E2EE / Anh |
+| LLM.SUGGEST | conversationId, draft?, style?, contextMessageIds, consent=true | suggestions | quyền + chấp thuận ngữ cảnh, không E2EE / Anh |
 | ADMIN.USERS.LIST | query?, status?, sort?, cursor?, pageSize? | paged users | ADMIN / Khoa |
 | ADMIN.USERS.CREATE | dữ liệu đăng ký USER | user public profile | ADMIN / Khoa |
 | ADMIN.USERS.UPDATE | targetUserId, thông tin được phép đổi | user public profile | ADMIN / Khoa |
@@ -169,6 +170,8 @@ Các trường liệt kê trong bảng là trường nghiệp vụ. Envelope, ac
 | GROUP.CHANGED | groupId, changeType | thành viên có quyền, người bị loại nhận thông báo mất quyền |
 
 Event là tín hiệu cập nhật, client có thể tải lại trạng thái đã commit khi cần. Chỉ sự kiện MESSAGE.CREATED mang bản tin. Listener phải kiểm phiên/hội thoại hiện tại và hủy đăng ký khi view đóng. Nội dung event được giới hạn theo quyền người nhận, không broadcast toàn bộ dữ liệu tài khoản hoặc nhóm tới mọi kết nối.
+
+S04 dùng PresencePublisher nền với hàng đợi giới hạn, nhận tín hiệu socket đầu/cuối từ registry và dùng cùng predicate FRIENDS.LIST để gửi PRESENCE.CHANGED. Không chạy JDBC dưới khóa registry; người lạ/PENDING/cặp block không nhận event. Client tải lại danh sách thay vì ghi trực tiếp online từ event. LLM.CONTEXT và consent/contextMessageIds là bổ sung contract trong nhánh completion, còn cần review; chi tiết [llm-integration.md](llm-integration.md).
 
 S02 phát FRIENDS.CHANGED sau commit và chỉ khi dữ liệu đổi. relationState=REFRESH_REQUIRED là tín hiệu bắt buộc tải lại S01, không phải trạng thái quan hệ để ghi thẳng vào cache; notification của các transaction đồng thời có thể đến khác thứ tự. Quy tắc retry và trường response cụ thể: [friendship-actions.md](friendship-actions.md).
 

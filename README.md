@@ -1,4 +1,6 @@
 # ĐỒ ÁN CUỐI KỲ: HỆ THỐNG CHAT (CHAT SYSTEM) - NHÓM 14
+
+> Nhánh V2 Anh completion: xem [trạng thái kiểm chứng và phần còn chờ](docs/v2/anh-completion-status.md). Trước khi dùng script SDK/server, chạy `mvn dependency:copy-dependencies -DexcludeGroupIds=org.openjfx -DoutputDirectory=target/dependency`. Server reset-enabled cần schema V1 tích hợp và migration canonical `001_auth_version.sql`, `004_password_reset_pending.sql`; không chạy lại script tạo schema trên DB có dữ liệu. SMTP/Gemini thật và chat C07 chưa được nghiệm thu chỉ từ bản build này.
 > **Chạy bản ZIP V1:** dùng JDK 21 và `mvn clean verify`, rồi `mvn -Puser javafx:run` (hoặc `-Padmin`, `-Panh-preview`). SDK JAR trong `lib/` không bảo đảm có DLL Windows; nếu dùng `.bat`, đặt `JAVAFX_HOME` tới JavaFX Windows x64 SDK 21.0.2 đầy đủ. Xem [hướng dẫn JavaFX](docs/JAVAFX-SETUP.md). Ảnh commit trong ZIP nằm tại `git/<member>/`.
 
 **DB V1 tích hợp:** schema 12 bảng trong `script/01_create_database_postgres.sql`, seed trong `script/02_dummy_data_postgres.sql`; chỉ chạy trên DB mới rỗng. Xem [thiết kế/ERD/từ điển](docs/v1/database-v1.md), [quyết định nhóm 15/11](docs/v1/decisions-2026-11-15.md) và [kiểm chứng](docs/v1/db-verification-2026-11-15.md). Schema khung cũ không được nâng cấp tự động; Compose chỉ init trên volume mới. Backend Java chưa được nối vào schema này.

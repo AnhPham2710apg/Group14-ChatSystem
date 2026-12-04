@@ -24,6 +24,7 @@ public final class SocialPane extends VBox implements AutoCloseable {
     private long revision;
     private boolean closed, mutating;
     private String cursor;
+    private Alert confirmation;
 
     public SocialPane(SocialClient client, Consumer<Person> openChat) {
         super(12); this.client = client; this.openChat = openChat;
@@ -77,9 +78,12 @@ public final class SocialPane extends VBox implements AutoCloseable {
     private void reloadAfterConflict() { revision++; cursor = null; people.getItems().clear(); more.setDisable(true); }
     private Button action(String label, Runnable work) { var b = new Button(label); b.setOnAction(e -> work.run()); return b; }
     private void confirm(String action, int id) {
+        if(closed || mutating || confirmation!=null)return;
         var alert = new Alert(Alert.AlertType.CONFIRMATION,"Xác nhận thao tác với người dùng này?",ButtonType.CANCEL,ButtonType.OK);
+        alert.getDialogPane().setId("socialConsent");confirmation=alert;
         if (getScene() != null) alert.initOwner(getScene().getWindow());
-        if (alert.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) change(action,id);
+        alert.setOnHidden(e->{confirmation=null;if(!closed && alert.getResult()==ButtonType.OK)change(action,id);});
+        alert.show();
     }
     private final class PersonCell extends ListCell<Person> {
         @Override protected void updateItem(Person p, boolean empty) {
@@ -104,6 +108,7 @@ public final class SocialPane extends VBox implements AutoCloseable {
     }
     @Override public void close() {
         closed = true; revision++; debounce.stop(); people.getItems().clear();
+        if(confirmation!=null){confirmation.close();confirmation=null;}
         try { if (subscription != null) subscription.close(); } catch (Exception ignored) { }
     }
 }

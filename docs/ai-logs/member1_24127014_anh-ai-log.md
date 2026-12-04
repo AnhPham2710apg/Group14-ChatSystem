@@ -380,5 +380,11 @@ Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chi�
 - **Hỗ trợ:** S03 riêng từ S02 cập nhật, DAO/service/API và owned blocks list, khóa/cleanup nguyên tử, event sau commit. Block110/SocialDirectory169/Friendship138 PASS; BlockChat25 PASS với C02 pin/AUTH thật. Ranh giới authVersion của C01/C02 được đánh giá tĩnh; bản bàn giao không có probe hoặc khẳng định đã tái hiện request trái quyền. Phạm vi này theo evidence phiên #026 và docs/v2/blocking.md.
 - **Phần Anh:** duyệt triển khai, kiểm tự động do trợ lý; không nhận UI/tự đánh giá, chưa merge. [Evidence](../ai-evidence/member1_24127014/session-2026-12-04-blocking.md).
 
+### Phiên #027 — Triển khai và kiểm lại Anh V2
+- **Ngày/công cụ:** 04/12/2026, Codex/ChatGPT; Anh yêu cầu triển khai kế hoạch, dừng kiểm lại tránh khẳng định thiếu bằng chứng, rồi cho tiếp tục.
+- **Hỗ trợ:** bảo toàn worktree, PR176 blocking; social UI/presence thật, SMTP pending reset, LLM adapter/quyền/consent/composer, runner và tài liệu. Completion79, UI40, BlockChat25, SDK95 và Architecture3153 + negative PASS local; mail/provider double, không nhận live SMTP/Gemini hoặc RC đã đạt.
+- **Lỗi/giới hạn:** fixture sai và race group đã có ca fail trước sửa; UI runner/native crash được ghi, không tính PASS. Chat C07, provider thật, review/tích hợp và release còn chờ.
+- **Phần Anh:** xác nhận phạm vi và tiếp tục; test tự động do trợ lý. Tự đánh giá và thao tác tay cần Anh xác nhận. [Evidence](../ai-evidence/member1_24127014/session-2026-12-04-anh-completion.md), [trạng thái](../v2/anh-completion-status.md).
+
 ## Bàn giao nội dung V1 và kiểm tra gallery cuối
 Đặc tả miền A được đồng bộ schema tích hợp; nguồn báo cáo dùng data-contract-a.md. Bộ kiểm tra gallery mở rộng101 phát hiện/sửa metadata menu sau điều hướng nội bộ. Compile29, gallery101/shared32/composer21/appflow42/account16/spam7/AdminStats PASS. Nội dung báo cáo dùng câu mô tả V1, hướng dẫn review/phát hành lưu riêng trong tài liệu bàn giao.

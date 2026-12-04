@@ -21,6 +21,7 @@ public final class AccountClientLifecycleCheck {
             callbackLockOrder();
             offlineLogout();
             loginTimeout();
+            lateConnectionAfterReset();
             System.out.println("PASS AccountClientLifecycleCheck: " + checks + " checks");
         } catch(Throwable failure) { failure.printStackTrace(); System.exit(1); }
     }
@@ -151,6 +152,41 @@ public final class AccountClientLifecycleCheck {
         })) {
             check(account.logout().get(1,TimeUnit.SECONDS).get("loggedOut").getAsBoolean(), "Offline logout finishes immediately");
             check(attempts.get()==0,"Offline logout never opens a TLS socket");
+        }
+    }
+
+    /** A connector from a retired LOGIN finishes after a fresh generation is already in use. */
+    private static void lateConnectionAfterReset() throws Exception {
+        try(var listener=new ServerSocket(0,4,InetAddress.getLoopbackAddress())) {
+            var firstStarted=new CountDownLatch(1);var releaseFirst=new CountDownLatch(1);
+            var count=new AtomicInteger();var finished=new CompletableFuture<Void>();
+            Thread.ofVirtual().start(()->{
+                try(var fresh=listener.accept()) {
+                    fresh.setSoTimeout(5000);
+                    for(int i=0;i<2;i++) {
+                        var request=JsonParser.parseString(Frames.read(new DataInputStream(fresh.getInputStream()))).getAsJsonObject();
+                        Frames.write(new DataOutputStream(fresh.getOutputStream()),Protocol.GSON.toJson(
+                            Protocol.ok(request.get("requestId").getAsString(),request.get("action").getAsString(),null)));
+                    }
+                    try(var retired=listener.accept()) { retired.setSoTimeout(5000);check(Frames.read(new DataInputStream(retired.getInputStream()))==null,"Late connector is closed before LOGIN can be written"); }
+                    finished.complete(null);
+                }catch(Throwable e){finished.completeExceptionally(e);}
+            });
+            try(var account=new AccountClient(Runnable::run,ignored->{},callbacks->{
+                if(count.incrementAndGet()==1) {
+                    firstStarted.countDown();
+                    try { if(!releaseFirst.await(5,TimeUnit.SECONDS))throw new IOException("Connector barrier timeout"); }
+                    catch(InterruptedException e){Thread.currentThread().interrupt();throw new IOException(e);}
+                }
+                return new ClientTransport(new Socket(InetAddress.getLoopbackAddress(),listener.getLocalPort()),callbacks,3000,60000,64,64);
+            })) {
+                var old=account.request("AUTH.LOGIN",null);check(firstStarted.await(5,TimeUnit.SECONDS),"Old LOGIN is waiting to connect");
+                account.reset();check(account.request("AUTH.LOGIN",null).get(5,TimeUnit.SECONDS)!=null,"Fresh generation logs in");
+                releaseFirst.countDown();
+                try{old.get(5,TimeUnit.SECONDS);throw new AssertionError("Retired LOGIN succeeded");}catch(ExecutionException expected){check(true,"Retired LOGIN fails after fresh login");}
+                check(account.request("SYSTEM.PING",null).get(5,TimeUnit.SECONDS)!=null && count.get()==2,"Late failure does not reset the fresh connection");
+                finished.get(5,TimeUnit.SECONDS);
+            } finally {releaseFirst.countDown();}
         }
     }
 }
