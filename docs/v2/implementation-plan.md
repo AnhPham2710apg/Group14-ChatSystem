@@ -10,6 +10,7 @@ Anh đã duyệt triển khai kế hoạch cho cả ba thành viên trong hội 
 - UI → client service → transport → handler → business service → DAO/JDBC → PG16. DTO Java thuần, backend không phụ thuộc JavaFX/client. Chỉ DAO/persistence thực thi JDBC.
 - Giữ JDK21/JavaFX. Slide đa luồng có ExecutorService, CompletableFuture và virtual threads; không hạ công nghệ chỉ để giống ví dụ Thread cơ bản.
 - I/O/BCrypt/mail/LLM ngoài FX thread; cập nhật UI bằng Platform.runLater. Event listener có vòng đời và hủy khi rời view/đổi phiên; callback cũ không sửa actor mới.
+- Service trả kết quả nghiệp vụ/version sau transaction; handler phát event sau commit. Service không gọi SessionRegistry hoặc lớp network. Áp dụng cho thu hồi phiên, tin nhắn và broadcast nhóm.
 - Một reader/writer queue mỗi socket, executor/pending/queue có giới hạn. Correlation theo requestId, không lấy thứ tự response làm thứ tự transaction. Shutdown đóng tài nguyên thực, không chờ GC.
 - Transaction ở service, cùng connection tới DAO; PreparedStatement, NULL/date mapping, rollback và try-with-resources. Không giữ khóa hàng/transaction trong lúc chờ mail/LLM/BCrypt.
 - Dùng interface nơi có implementation thay thế hoặc cần thử lỗi (SMTP/LLM/connector), không tạo lớp cha/generic DAO hàng loạt.

@@ -358,6 +358,10 @@ Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chi�
 - **Hỗ trợ:** nhánh S01 riêng từ #169, ba API read-only, DAO/service/handler/DTO; scope quyền, block/deleted, keyset và online theo proof còn hợp lệ. Kiểm PG16/TLS và race khóa actor. Không merge dev/main; #021 ở PR170 là nhánh thu hồi phiên riêng.
 - **Kết quả:** SocialDirectory157 và hồi quy PG16/TLS PASS; Maven68/Architecture2356 + negative PASS, CI2/2 PASS trên code1417e37. PR171 request review riêng.
 - **Phần Anh:** xác nhận triển khai; kiểm tự động do trợ lý, UI thủ công nghiệm thu ở #103. [Evidence](../ai-evidence/member1_24127014/session-2026-12-03-social-directory.md).
+### Phiên #024 — Sửa review gate phân tầng
+- **Ngày/công cụ:** 04/12/2026, Codex/ChatGPT; Anh yêu cầu “ok do it” sau kế hoạch review/online/#102.
+- **Hỗ trợ:** cấm DTO phụ thuộc persistence/session, thêm ba fixture sai tầng và một DTO thuần; giữ kiểm JDBC fully-qualified. Architecture2198 và self-test PASS, đối chiếu gate cũ/mới trên cùng bytecode. Bổ sung #113 và quy tắc event sau commit theo Minh.
+- **Phần Anh:** duyệt triển khai, không nhận kiểm tự động là tự test; chưa merge. [Evidence](../ai-evidence/member1_24127014/session-2026-12-04-architecture-review.md).
 
 ## Bàn giao nội dung V1 và kiểm tra gallery cuối
 Đặc tả miền A được đồng bộ schema tích hợp; nguồn báo cáo dùng data-contract-a.md. Bộ kiểm tra gallery mở rộng101 phát hiện/sửa metadata menu sau điều hướng nội bộ. Compile29, gallery101/shared32/composer21/appflow42/account16/spam7/AdminStats PASS. Nội dung báo cáo dùng câu mô tả V1, hướng dẫn review/phát hành lưu riêng trong tài liệu bàn giao.
