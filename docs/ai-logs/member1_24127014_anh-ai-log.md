@@ -377,7 +377,7 @@ Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chi�
 
 ### Phiên #026 — Block/unblock và review chat
 - **Ngày/công cụ:** 04/12/2026, Codex/ChatGPT; Anh yêu cầu “ok do it” và “tiếp tục”.
-- **Hỗ trợ:** S03 riêng từ S02 cập nhật, DAO/service/API và owned blocks list, khóa/cleanup nguyên tử, event sau commit. Block110/SocialDirectory169/Friendship138 PASS; BlockChat25 PASS với C02 pin/AUTH thật. Probe riêng chứng minh C01/C02 nhận proof cũ sau version change, exit1; không tính PASS và request changes dependency.
+- **Hỗ trợ:** S03 riêng từ S02 cập nhật, DAO/service/API và owned blocks list, khóa/cleanup nguyên tử, event sau commit. Block110/SocialDirectory169/Friendship138 PASS; BlockChat25 PASS với C02 pin/AUTH thật. Ranh giới authVersion của C01/C02 được đánh giá tĩnh; bản bàn giao không có probe hoặc khẳng định đã tái hiện request trái quyền. Phạm vi này theo evidence phiên #026 và docs/v2/blocking.md.
 - **Phần Anh:** duyệt triển khai, kiểm tự động do trợ lý; không nhận UI/tự đánh giá, chưa merge. [Evidence](../ai-evidence/member1_24127014/session-2026-12-04-blocking.md).
 
 ## Bàn giao nội dung V1 và kiểm tra gallery cuối
