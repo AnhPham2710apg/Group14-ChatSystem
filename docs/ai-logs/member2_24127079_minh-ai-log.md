@@ -743,6 +743,39 @@
 
 ---
 
+### Phiên làm việc #024: approve lại #169/#171/#172, chốt cách làm và spec G05 (#123)
+- **Thời gian truy cập:** 2026-12-04 12:29 đến 2026-12-04 12:49 (giờ Việt Nam). Giờ của từng prompt lấy từ transcript. Giờ kết thúc lấy từ `Get-Date` lúc ghi log.
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5, chạy CLI trong Orca trên Windows, có dùng `gh` CLI và `git`. Phiên này không giao việc cho worker Codex, không chạy build hay PostgreSQL trên máy.
+- **Mục đích sử dụng:**
+  - Xem việc hiện tại của Minh và các PR cần Minh review.
+  - Review lại #169, #171, #172 sau khi Anh đẩy bản sửa sáng 04/12.
+  - Chuẩn bị G05 (#123, gửi tin nhóm): chọn nhánh gốc, chọn cách khóa khi gửi, viết spec.
+- **Câu prompt đã dùng:** 5 prompt và 2 câu trả lời chọn, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-04-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Tổng hợp: #149 C01 vẫn CHANGES_REQUESTED, Anh chưa re-review `11bd85b`. Chuỗi #153/#157/#158/#159 và #163 chưa có review. Anh đẩy commit mới lên #169, #171, #172 và gửi lại yêu cầu review cho Minh.
+  - Đọc diff từ lần approve trước: #169 `8db8235..a97825a` (`ArchitectureCheck` cấm DTO phụ thuộc `server.persistence.`/`server.session.`, thêm fixture tự kiểm), #171 `91a857c..4c7ed8f` (`SocialDirectoryDao` chỉ trả `online` khi `friendships.status='ACCEPTED'`, thêm ca kiểm trong `SocialDirectoryCheck`), #172 `6d4032e..c1fd018` (chỉ merge hai bản sửa trên).
+  - Review dưới tên Minh, theo yêu cầu ([bản sao](../ai-evidence/member2_24127079/reviews-prs-2026-12-04.md)): APPROVE #169 `a97825a`, #171 `4c7ed8f`, #172 `c1fd018`.
+  - G05: đọc issue #123, PR #165 (G03 của Khoa, draft), `SendMessageService` (đang chặn GROUP), `MessageDao`, `GroupMembershipDao` (G03 khóa `users` → `chat_groups` → `conversations` FOR UPDATE), hàm DB `visible_messages`. Đưa 2 câu hỏi cho Minh chọn: nhánh gốc và cách khóa khi gửi tin nhóm.
+  - Viết spec [T7](../ai-evidence/member2_24127079/T7-task.md) theo lựa chọn của Minh: khóa `FOR SHARE` theo thứ tự G03, mã lỗi đề xuất, 10 ca kiểm (3 client, offline, loại/vào lại, nhóm đóng, gửi trùng, đồng thời, hồi quy DIRECT, 2 ca đột biến), lệnh kiểm qua `scripts/verify-jdbc.ps1`. Spec chưa giao worker, chưa có code.
+  - Claude đặt tên spec là T6 trước, sau đó thấy số T6 đã dùng cho việc kiểm PR #63 nên đổi sang T7.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh yêu cầu approve #169, #171, #172.
+  - Minh chọn chờ #165 merge rồi mới làm G05, không tạo nhánh từ PR draft của Khoa.
+  - Minh chọn cách khóa `FOR SHARE` theo thứ tự G03 cho phần cốt lõi G05.
+  - Theo Minh trả lời ngày 2026-12-04:
+    - Minh đọc diff #169, #171, #172 và kết luận trước khi cho approve.
+    - Minh đọc spec T7 (cách khóa, mã lỗi đề xuất, 10 ca kiểm).
+  - Đã kiểm chứng (Claude chạy): CI của #169, #171, #172 đều 2/2 pass (Build Java 21, PostgreSQL 16 + V2 checks). `git merge-base --is-ancestor` cho thấy nhánh `feature/v2-khoa-m2` đã có C01, C02, C04 nhưng chưa có C05, C06.
+  - Chưa kiểm chứng: không chạy `ArchitectureCheck --self-test`, `SocialDirectoryCheck` hay `mvn verify` trên máy cho ba PR. Ba approve dựa trên đọc diff và CI. Cách khóa của G05 mới là thiết kế, chưa có test chạy.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-04 qua câu hỏi của Claude Code)
+  - Nhiều người gửi tin cùng nhóm giữ `FOR SHARE` song song được; lệnh loại thành viên cần `FOR UPDATE` nên phải chờ tin đang gửi commit.
+  - Gửi tin và G03 cùng khóa `users` → `chat_groups` → `conversations` nên không có vòng chờ, không deadlock.
+  - `visible_messages` lọc theo `history_visible_from/through`, `cleared_before_message_id` và `message_hidden`, nên LIST/SEARCH/ACK của DIRECT dùng lại được cho nhóm.
+  - #171: `online` chỉ true khi quan hệ ACCEPTED và có phiên đúng `auth_version`; người lạ và lời mời PENDING luôn thấy `false`.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-04-prompts.md), [review](../ai-evidence/member2_24127079/reviews-prs-2026-12-04.md), [spec T7](../ai-evidence/member2_24127079/T7-task.md), PR [#169](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/169), [#171](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/171), [#172](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/172), issue [#123](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/123).
+
+---
+
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
 1. **Kiến thức kỹ thuật mới đã lĩnh hội được:**
    - Cách FXML gắn với controller.
