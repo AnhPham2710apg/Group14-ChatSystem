@@ -23,7 +23,7 @@ public final class ArchitectureCheck {
             String reason=null;
             if(server && ui)reason="Backend depends on presentation";
             else if(client && (jdbc || starts(target,ROOT+"server.","org.mindrot.jbcrypt.")))reason="Client depends on server/JDBC/credential hashing";
-            else if(pure && (ui || jdbc || starts(target,ROOT+"server.services.",ROOT+"server.dao.",ROOT+"server.network.")))reason="Data/protocol model depends on implementation";
+            else if(pure && (ui || jdbc || starts(target,ROOT+"server.services.",ROOT+"server.dao.",ROOT+"server.network.",ROOT+"server.persistence.",ROOT+"server.session.")))reason="Data/protocol model depends on implementation";
             else if(source.startsWith(ROOT+"server.services.") && starts(target,ROOT+"server.network.",ROOT+"server.session."))reason="Business service depends on network/session implementation";
             else if(source.startsWith(ROOT+"server.dao.") && starts(target,ROOT+"server.network.",ROOT+"server.session."))reason="DAO depends on network/session implementation";
             else if(starts(target,"java.sql.DriverManager","java.sql.Statement","java.sql.PreparedStatement","java.sql.CallableStatement","java.sql.ResultSet")
@@ -57,6 +57,29 @@ public final class ArchitectureCheck {
             throw new AssertionError("Architecture check missed fully qualified JDBC in client bytecode");
         System.out.println("PASS negative architecture fixture: fully qualified client JDBC rejected");
     }
+    private static void modelFixtures(Path evidence,Path projectClasses) throws Exception {
+        Path root=evidence.resolve("dto-fixture/src"), classes=evidence.resolve("dto-fixture/classes");
+        Files.createDirectories(classes);
+        Map<String,String> fixtures=Map.of(
+            "com/group14/common/protocol/ModelTouchesPersistence.java", "package com.group14.common.protocol; public record ModelTouchesPersistence(com.group14.server.persistence.JdbcDatabase database) {}",
+            "com/group14/common/models/ModelTouchesSession.java", "package com.group14.common.models; public record ModelTouchesSession(com.group14.server.session.SessionRegistry sessions) {}",
+            "com/group14/server/models/ServerModelTouchesPersistence.java", "package com.group14.server.models; public record ServerModelTouchesPersistence(com.group14.server.persistence.JdbcDatabase database) {}",
+            "com/group14/common/protocol/ValidModel.java", "package com.group14.common.protocol; public record ValidModel(int userId, String name) {}");
+        List<String> arguments=new ArrayList<>(List.of("--release","21","-classpath",projectClasses.toAbsolutePath().toString(),"-d",classes.toString()));
+        for(var fixture:fixtures.entrySet()) {
+            Path file=root.resolve(fixture.getKey());Files.createDirectories(file.getParent());
+            Files.writeString(file,fixture.getValue(),StandardCharsets.UTF_8);arguments.add(file.toString());
+        }
+        int result=javax.tools.ToolProvider.getSystemJavaCompiler().run(null,null,null,arguments.toArray(String[]::new));
+        if(result!=0)throw new AssertionError("DTO architecture fixtures did not compile against production classes");
+        var broken=violations(dependencies(classes,evidence.resolve("dto-fixture-jdeps.txt")));
+        for(String model:List.of("common.protocol.ModelTouchesPersistence","common.models.ModelTouchesSession","server.models.ServerModelTouchesPersistence"))
+            if(broken.stream().noneMatch(s->s.contains("Data/protocol model depends on implementation")&&s.contains(ROOT+model+" -> ")))
+                throw new AssertionError("Architecture check missed DTO dependency: "+model);
+        if(broken.stream().anyMatch(s->s.contains(ROOT+"common.protocol.ValidModel -> ")))
+            throw new AssertionError("Plain DTO was incorrectly rejected");
+        System.out.println("PASS DTO architecture fixtures: 3 implementation dependencies rejected; plain DTO allowed");
+    }
     public static void main(String[] args) throws Exception {
         if(args.length<1)throw new IllegalArgumentException("Usage: ArchitectureCheck <compiled-classes> [--self-test]");
         Path classes=Path.of(args[0]);
@@ -68,6 +91,6 @@ public final class ArchitectureCheck {
         var broken=violations(lines);
         if(!broken.isEmpty())throw new AssertionError("Architecture violations:\n"+String.join("\n",broken));
         System.out.println("PASS ArchitectureCheck: "+count+" project dependency edges");
-        if(Arrays.asList(args).contains("--self-test"))negativeFixture(evidence);
+        if(Arrays.asList(args).contains("--self-test")){negativeFixture(evidence);modelFixtures(evidence,classes);}
     }
 }

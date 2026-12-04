@@ -24,7 +24,7 @@ public final class SocialDirectoryDao {
                 CASE WHEN f.status='ACCEPTED' THEN 'FRIEND'
                      WHEN f.status='PENDING' AND f.requested_by=? THEN 'PENDING_OUT'
                      WHEN f.status='PENDING' THEN 'PENDING_IN' ELSE 'NONE' END AS relationship,
-                (u.status='ACTIVE' AND EXISTS(SELECT 1 FROM sessions s
+                (COALESCE(f.status='ACCEPTED',false) AND u.status='ACTIVE' AND EXISTS(SELECT 1 FROM sessions s
                   WHERE s.user_id=u.user_id AND s.auth_version=u.auth_version)) AS online
               FROM public.users u
               LEFT JOIN public.friendships f ON f.user_id1=LEAST(?,u.user_id)

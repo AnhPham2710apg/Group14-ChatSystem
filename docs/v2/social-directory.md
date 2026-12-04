@@ -25,7 +25,8 @@ Không nhận actorId/userId/targetUserId/role/authVersion trong payload. Trư�
 - Tìm theo substring username hoặc full_name, dùng `lower` của PostgreSQL và PreparedStatement. `%`/`_` là ký tự literal; không tự bỏ dấu. Query được strip, tối đa100 code point, không NUL/surrogate lẻ; null/rỗng là không lọc. Case folding theo collation của DB hiện hành.
 - Sort cố định `user_id ASC`, cursor keyset; mặc định50, tối đa100. Lấy thêm một dòng xác định hasMore, không COUNT toàn bộ. Predicate quyền/bộ lọc/online áp dụng trước LIMIT.
 - Cursor Base64URL mang version định dạng, actor, loại danh sách, query, onlineOnly và ID cuối. Sai scope/định dạng/độ dài bị từ chối. Cursor không phải token quyền và không ký mật mã: kể cả sửa được ID cuối, mọi request vẫn kiểm session và mọi dòng vẫn qua predicate quyền.
-- Online cần ít nhất một socket đang mở mang authVersion khớp DB và tài khoản ACTIVE. Nhiều socket không tạo dòng trùng; logout một socket vẫn online nếu socket khác còn hợp lệ. Registry không được dùng riêng để coi proof cũ là online sau khi role/password/state đã đổi.
+- Theo quyết định Anh ngày04/12/2026, chỉ quan hệ FRIEND/ACCEPTED được thấy online. Người lạ và lời mời PENDING_IN/PENDING_OUT luôn nhận online=false, kể cả đang có socket hợp lệ. Sau hủy bạn, presence bị ẩn ở lượt đọc tiếp theo.
+- Online còn cần ít nhất một socket đang mở mang authVersion khớp DB và tài khoản ACTIVE. Nhiều socket không tạo dòng trùng; logout một socket vẫn online nếu socket khác còn hợp lệ. Registry không được dùng riêng để coi proof cũ là online sau khi role/password/state đã đổi.
 - Kết quả là dữ liệu sống tại lượt đọc; presence có thể đổi ngay sau response. Khi đổi bộ lọc hoặc cần làm mới online, client bỏ cursor và tải từ đầu; không hứa một snapshot cố định xuyên nhiều request.
 
 ## Kiểm chứng

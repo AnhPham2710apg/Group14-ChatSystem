@@ -39,3 +39,6 @@ Phân tầng theo lý thuyết và kế hoạch toàn nhóm: [session-2026-12-02
 Danh bạ social từ DB #100: [session-2026-12-03-social-directory.md](session-2026-12-03-social-directory.md). Phiên #021 thu hồi phiên được bổ sung riêng tại PR170.
 
 Lời mời và hủy kết bạn #101: [session-2026-12-03-friendship-actions.md](session-2026-12-03-friendship-actions.md).
+Sửa review gate phân tầng #169: [session-2026-12-04-architecture-review.md](session-2026-12-04-architecture-review.md).
+
+Chốt online chỉ bạn bè #171: [session-2026-12-04-presence-privacy.md](session-2026-12-04-presence-privacy.md).
