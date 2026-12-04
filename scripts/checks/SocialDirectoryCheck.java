@@ -111,6 +111,12 @@ public final class SocialDirectoryCheck {
     private static Set<Integer> items(JsonObject page) {
         Set<Integer> result=new HashSet<>();for(var v:page.getAsJsonArray("items"))result.add(v.getAsJsonObject().get("userId").getAsInt());return result;
     }
+    private static boolean onlineOf(JsonObject page,int id) {
+        for(var value:page.getAsJsonArray("items")) {
+            var user=value.getAsJsonObject();if(user.get("userId").getAsInt()==id)return user.get("online").getAsBoolean();
+        }
+        throw new AssertionError("Missing expected visible user "+id);
+    }
     private static ClientTransport client(javax.net.ssl.SSLContext trust,int port)throws Exception {
         return new ClientTransport(TLSUtil.connect(trust,"localhost",port,5000),Runnable::run,12000,30000,64,64);
     }
@@ -125,6 +131,19 @@ public final class SocialDirectoryCheck {
             try(var actor=client(trust,server.port());var friend=client(trust,server.port());var second=client(trust,server.port());var stranger=client(trust,server.port());var stale=client(trust,server.port())) {
                 for(String action:List.of("USERS.SEARCH","FRIENDS.LIST","FRIEND_REQUESTS.LIST"))error(actor,action,null,"UNAUTHENTICATED");
                 login(actor,"actor");login(friend,"friend-online");login(second,"friend-online");login(stranger,"other");login(stale,"stale");
+                try(var incoming=client(trust,server.port());var outgoing=client(trust,server.port())) {
+                    login(incoming,"incoming");login(outgoing,"outgoing");
+                    var search=call(actor,"USERS.SEARCH",payload("query","social100."));
+                    check(onlineOf(search,id("friend-online")),"Accepted friend can see online");
+                    for(String hidden:List.of("other","incoming","outgoing"))
+                        check(!onlineOf(search,id(hidden)),"Live stranger/pending proof does not disclose online: "+hidden);
+                    check(!onlineOf(call(actor,"FRIEND_REQUESTS.LIST",null),id("incoming")),"Pending inbox never reveals live sender presence");
+                    execute("UPDATE friendships SET status='ACCEPTED' WHERE user_id1=? AND user_id2=?",Math.min(id("actor"),id("incoming")),Math.max(id("actor"),id("incoming")));
+                    check(onlineOf(call(actor,"USERS.SEARCH",payload("query","social100.incoming")),id("incoming")),"Presence becomes visible only after friendship accepted");
+                    execute("DELETE FROM friendships WHERE user_id1=? AND user_id2=?",Math.min(id("actor"),id("incoming")),Math.max(id("actor"),id("incoming")));
+                    check(!onlineOf(call(actor,"USERS.SEARCH",payload("query","social100.incoming")),id("incoming")),"Unfriend hides presence while peer remains logged in");
+                    relation("actor","incoming","PENDING","incoming");
+                }
                 for(String action:List.of("USERS.SEARCH","FRIENDS.LIST","FRIEND_REQUESTS.LIST")) {
                     for(String field:List.of("actorId","userId","targetUserId","role","authVersion"))error(actor,action,payload(field,1),"VALIDATION_ERROR");
                     error(actor,action,payload("query",2),"VALIDATION_ERROR");error(actor,action,payload("cursor",true),"VALIDATION_ERROR");

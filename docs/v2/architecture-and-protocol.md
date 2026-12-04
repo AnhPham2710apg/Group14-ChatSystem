@@ -160,7 +160,7 @@ Các trường liệt kê trong bảng là trường nghiệp vụ. Envelope, ac
 | Event | Payload | Người nhận |
 |---|---|---|
 | SESSION.REVOKED | reason, revokedAt | mọi phiên bị thu hồi |
-| PRESENCE.CHANGED | userId, online | người có quyền thấy trạng thái |
+| PRESENCE.CHANGED | userId, online | bạn bè ACCEPTED còn hợp lệ, không có block hai chiều |
 | FRIENDS.CHANGED | peerUserId, relationState | hai đầu quan hệ hợp lệ |
 | ACCOUNT.CHANGED | targetUserId | chính user và Admin được phép |
 | MESSAGE.CREATED | conversationId, message | participant còn quyền tại thứ tự commit |
@@ -168,6 +168,8 @@ Các trường liệt kê trong bảng là trường nghiệp vụ. Envelope, ac
 | GROUP.CHANGED | groupId, changeType | thành viên có quyền, người bị loại nhận thông báo mất quyền |
 
 Event là tín hiệu cập nhật, client có thể tải lại trạng thái đã commit khi cần. Chỉ sự kiện MESSAGE.CREATED mang bản tin. Listener phải kiểm phiên/hội thoại hiện tại và hủy đăng ký khi view đóng. Nội dung event được giới hạn theo quyền người nhận, không broadcast toàn bộ dữ liệu tài khoản hoặc nhóm tới mọi kết nối.
+
+Quyết định Anh04/12/2026: chỉ FRIEND được xem online; USERS.SEARCH và FRIEND_REQUESTS.LIST trả online=false cho người lạ/PENDING, kể cả có phiên hợp lệ. #103 và UI chat dùng cùng predicate cho presence, không suy online từ socket hoặc hội thoại nếu chưa là bạn. Xóa bạn/block làm tải lại danh sách và xóa cache presence không còn quyền thấy.
 
 `SESSION.REVOKED.reason` là thông tin hiển thị/ghi log, không phải mã lỗi LOGIN hoặc bằng chứng quyền. Các giá trị gồm `PASSWORD_CHANGED`, `ACCOUNT_LOCKED`, `ACCOUNT_DELETED`, `ROLE_CHANGED`, `ACCOUNT_UNAVAILABLE`. Client luôn dọn phiên và về login cho event này, không rẽ nhánh xác thực/phân quyền theo reason. LOGIN bị từ chối trước khi hoàn tất gắn phiên hợp lệ chỉ trả lỗi request, không phát event thu hồi phiên.
 

@@ -363,5 +363,10 @@ Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chi�
 - **Hỗ trợ:** cấm DTO phụ thuộc persistence/session, thêm ba fixture sai tầng và một DTO thuần; giữ kiểm JDBC fully-qualified. Architecture2198 và self-test PASS, đối chiếu gate cũ/mới trên cùng bytecode. Bổ sung #113 và quy tắc event sau commit theo Minh.
 - **Phần Anh:** duyệt triển khai, không nhận kiểm tự động là tự test; chưa merge. [Evidence](../ai-evidence/member1_24127014/session-2026-12-04-architecture-review.md).
 
+### Phiên #025 — Quyền online chỉ bạn bè
+- **Ngày/công cụ:** 04/12/2026, Codex/ChatGPT; Anh chốt “Chỉ bạn bè thấy online (khuyến nghị)” và “ok do it”.
+- **Hỗ trợ:** đưa gate169 mới vào171, DAO yêu cầu ACCEPTED trước khi trả online, contract event/UI thống nhất. Thêm kiểm TLS người lạ/PENDING đang login và đổi quan hệ khi peer vẫn online.
+- **Phần Anh:** chốt nghiệp vụ, kiểm tự động do trợ lý; request re-review head mới, chưa merge. [Evidence](../ai-evidence/member1_24127014/session-2026-12-04-presence-privacy.md).
+
 ## Bàn giao nội dung V1 và kiểm tra gallery cuối
 Đặc tả miền A được đồng bộ schema tích hợp; nguồn báo cáo dùng data-contract-a.md. Bộ kiểm tra gallery mở rộng101 phát hiện/sửa metadata menu sau điều hướng nội bộ. Compile29, gallery101/shared32/composer21/appflow42/account16/spam7/AdminStats PASS. Nội dung báo cáo dùng câu mô tả V1, hướng dẫn review/phát hành lưu riêng trong tài liệu bàn giao.
