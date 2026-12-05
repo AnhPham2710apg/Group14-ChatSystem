@@ -9,7 +9,7 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** TEST ONLY: compiled with pinned, unmodified C01/C02; production AUTH.LOGIN/TLS, no mock actor binding. */
+/** Integration behavior: production AUTH.LOGIN/TLS, using tracked chat source when available. */
 public final class BlockChatCheck {
     private static JdbcDatabase db;private static int checks;
     private static void check(boolean ok,String why){checks++;if(!ok)throw new AssertionError(why);}

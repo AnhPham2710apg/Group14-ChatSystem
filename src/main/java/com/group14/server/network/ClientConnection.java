@@ -210,6 +210,12 @@ public final class ClientConnection {
     }
 
     public synchronized long authVersion() { return authVersion; }
+    public record SessionProof(int userId,long authVersion) {}
+    /** One immutable snapshot: disconnect may detach while a handler is starting. */
+    public synchronized SessionProof requireSession() throws ProtocolException {
+        if(userId==null)throw new ProtocolException("UNAUTHENTICATED","Vui lòng đăng nhập lại.");
+        return new SessionProof(userId,authVersion);
+    }
 
     public String sessionId() {
         return sessionId;

@@ -17,12 +17,14 @@ public class UserApp extends Application {
     private UserWorkspace activeWorkspace;
     private String activeUser;
     private final java.util.Map<String,String> drafts = new java.util.HashMap<>();
+    private final java.util.Map<String,LiveDirectPane.Drafts> chatDrafts = new java.util.HashMap<>();
     @Override
     public void start(Stage stage) {
         window = stage;
         client = new com.group14.user.services.AccountClient(javafx.application.Platform::runLater, reason -> {
             if (activeWorkspace != null && activeUser != null) {
                 drafts.put(activeUser, activeWorkspace.draft());
+                chatDrafts.put(activeUser,activeWorkspace.chatDrafts());
             }
             if (activeWorkspace != null) activeWorkspace.close();
             activeWorkspace = null; activeUser = null;
@@ -43,24 +45,23 @@ public class UserApp extends Application {
         try {
             UserWorkspace workspace = new UserWorkspace();
             activeWorkspace = workspace; activeUser = text(user,"userId");
-            workspace.connectSocial(new com.group14.user.services.SocialClient(client), null);
+            workspace.connectDirect(new com.group14.user.services.ChatClient(client),user.get("userId").getAsInt(),chatDrafts.getOrDefault(activeUser,LiveDirectPane.Drafts.empty()));
+            workspace.connectSocial(new com.group14.user.services.SocialClient(client), workspace::openDirect);
             workspace.connectLlm(new com.group14.user.services.LlmClient(client));
-            var composer = (javafx.scene.control.TextField)workspace.root().lookup("#messageInput");
-            if (composer != null) composer.setText(drafts.getOrDefault(activeUser,""));
             workspace.setAuthenticatedProfile(new com.group14.preview.anh.AccountFormController.FormData(
                     text(user,"username"), text(user,"fullName"), text(user,"email"), text(user,"address"),
                     user.get("dob").isJsonNull() ? null : java.time.LocalDate.parse(text(user,"dob")),
                     switch(text(user,"gender")){case "MALE" -> "Nam";case "FEMALE" -> "Nữ";default -> "Khác / không cung cấp";}));
             javafx.scene.control.Label identity = new javafx.scene.control.Label("Đã đăng nhập · " + user.get("fullName").getAsString()
-                    + " · Trò chuyện minh họa");
+                    + " · Trò chuyện trực tiếp");
             workspace.connectProfile(new com.group14.user.services.ProfileClient(client), profile -> {
                 if(activeWorkspace==workspace && Integer.toString(profile.userId()).equals(activeUser)) {
-                    identity.setText("Đã đăng nhập · "+profile.fullName()+" · Trò chuyện minh họa");
+                    identity.setText("Đã đăng nhập · "+profile.fullName()+" · Trò chuyện trực tiếp");
                 }
             });
             workspace.connectPassword(new com.group14.user.services.PasswordClient(client), () -> {
                 if(activeWorkspace!=workspace)return;
-                if(activeUser!=null)drafts.put(activeUser,workspace.draft());
+                if(activeUser!=null){drafts.put(activeUser,workspace.draft());chatDrafts.put(activeUser,workspace.chatDrafts());}
                 workspace.close();activeWorkspace=null;activeUser=null;client.reset();showAuthentication(stage);
                 ((AuthWorkspace)stage.getScene().getRoot()).showNotice("Đã đổi mật khẩu. Vui lòng đăng nhập lại.");
             });
@@ -70,6 +71,7 @@ public class UserApp extends Application {
                 client.logout().whenCompleteAsync((r, error) -> {
                     if (activeWorkspace != workspace) return;
                     if (activeUser != null) drafts.remove(activeUser);
+                    if (activeUser != null) chatDrafts.remove(activeUser);
                     workspace.close();
                     activeWorkspace = null; activeUser = null;
                     client.reset(); showAuthentication(stage);
@@ -77,7 +79,7 @@ public class UserApp extends Application {
             });
             javafx.scene.layout.HBox bar = new javafx.scene.layout.HBox(16, identity, logout);
             bar.setPadding(new javafx.geometry.Insets(12));
-            // Other V1 account/social editors stay in the gallery until their real adapters land.
+            // The separate gallery retains V1 previews; authenticated chat uses live adapters.
             javafx.scene.layout.BorderPane content = new javafx.scene.layout.BorderPane(workspace.root());
             content.getStylesheets().add(getClass().getResource("/com/group14/common/styles/application.css").toExternalForm());
             content.setTop(bar);

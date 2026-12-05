@@ -2,6 +2,8 @@
 
 Ngày đối chiếu: 05/12/2026. Tài liệu phục vụ #136, chưa phải báo cáo nghiệm thu cuối hoặc tự đánh giá của sinh viên.
 
+Cập nhật nhánh tích hợp DIRECT: [luồng C07 và kiểm thực tế](live-direct-integration.md) thay phần chat preview trong UserApp authenticated. Đây là nhánh draft riêng, chưa merge dev/main hoặc chứng nhận group/E2EE. Ảnh preflight cũ bên dưới vẫn phản ánh đúng bản trước ghép chat; ảnh DIRECT mới nằm trong evidence được dẫn ở tài liệu tích hợp.
+
 ## Kiến trúc và phạm vi đã ghép
 
 User/Admin dùng AccountClient trên TLS tới dispatcher production của Server; session identity và quyền do server xác định. Dispatcher ghép account, pending reset, Admin, friendship/block, presence và LLM. JdbcDatabase/PostgreSQL lưu dữ liệu và migration ledger; session registry đẩy revocation theo auth version. UI giữ request/subscription lifecycle; social chuyển callback người dùng sang điểm nối chat thật. Composer yêu cầu consent/context và không cho LLM trên hội thoại E2EE.

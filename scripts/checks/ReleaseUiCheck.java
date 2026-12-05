@@ -47,13 +47,13 @@ public final class ReleaseUiCheck {
                     check(root().lookup("#adminUsersTable")!=null,"Packaged Admin loads database-backed table");
                 }else{
                     waitFor(()->!(root() instanceof AuthWorkspace));
-                    check(root().lookup("#messageInput")!=null,"Packaged User loads workspace/FXML");
+                    check(root().lookup("#messageInput")!=null,"Packaged User loads workspace");
                     var friends=root().lookupAll(".rail-button").stream().filter(n->"Bạn bè".equals(n.getAccessibleText())).findFirst().orElseThrow();
                     ((Button)friends).fire();waitFor(()->root().lookup("#socialPeople") instanceof ListView<?> list&&!list.getItems().isEmpty());
                     check(root().lookup("#liveSocial")!=null,"Packaged social adapter uses real account session");
                 }
                 snapshot(args[1]);
-                System.out.println("PASS ReleaseUiCheck "+args[0]+": "+checks+" (packaged components; chat preview is not live chat acceptance)");
+                System.out.println("PASS ReleaseUiCheck "+args[0]+": "+checks+" (login/social or admin smoke; chat has its own acceptance runner)");
             }catch(Throwable e){failure.set(e);e.printStackTrace();}
             finally{try{if(workspace!=null)workspace.close();if(app!=null)app.stop();if(window!=null)window.close();}catch(Exception e){failure.compareAndSet(null,e);}Platform.exit();done.countDown();}
         }));

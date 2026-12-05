@@ -5,7 +5,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
-/** V1 navigation preserves the loaded chat tree, composer and social mock state. */
+/** Shared navigation: standalone gallery keeps previews, authenticated UserApp installs live chat. */
 public final class UserWorkspace {
  private final BorderPane root;
  private final Node chat, details, sidebar;
@@ -15,6 +15,7 @@ public final class UserWorkspace {
  private com.group14.user.services.SocialClient socialClient;
  private SocialPane liveSocial;
  private LlmComposer llmComposer;
+ private LiveDirectPane liveDirect;
  private java.util.function.Consumer<com.group14.user.services.SocialClient.Person> openLiveChat;
  private boolean authenticatedProfile;
  private com.group14.user.services.ProfileClient profileClient;
@@ -42,6 +43,12 @@ public final class UserWorkspace {
  public void connectProfile(com.group14.user.services.ProfileClient client,java.util.function.Consumer<com.group14.user.services.ProfileClient.Profile> changed){profileClient=client;profileChanged=changed;}
  public void connectPassword(com.group14.user.services.PasswordClient client,Runnable changed){passwordClient=client;passwordChanged=changed;}
  public void connectSocial(com.group14.user.services.SocialClient client,java.util.function.Consumer<com.group14.user.services.SocialClient.Person> openChat){socialClient=client;openLiveChat=openChat;}
+ public void connectDirect(com.group14.user.services.ChatClient client,int actor,LiveDirectPane.Drafts drafts){
+  if(liveDirect!=null)liveDirect.close();
+  liveDirect=new LiveDirectPane(client,actor,this::setLiveConversation,drafts);showChat();
+ }
+ public void openDirect(com.group14.user.services.SocialClient.Person person){if(liveDirect!=null){showChat();liveDirect.open(person.userId(),person.fullName());}}
+ public LiveDirectPane.Drafts chatDrafts(){return liveDirect==null?LiveDirectPane.Drafts.empty():liveDirect.snapshot();}
  public void showSocial(){
   currentAccountPage=null;
   if(socialClient==null){showContent(social,"Bạn bè");return;}
@@ -52,14 +59,15 @@ public final class UserWorkspace {
  private void closeSocial(){if(liveSocial!=null){liveSocial.close();liveSocial=null;}}
  public void connectLlm(com.group14.user.services.LlmClient client){
   if(llmComposer!=null)llmComposer.close();
-  llmComposer=new LlmComposer(client,(TextField)chat.lookup("#messageInput"));root.setBottom(llmComposer);
+  llmComposer=new LlmComposer(client,liveDirect==null?(TextField)chat.lookup("#messageInput"):liveDirect.input());root.setBottom(llmComposer);
  }
  /** Integration hook for C07: never feed preview names or IDs to the live AI API. */
  public void setLiveConversation(long conversationId,boolean encrypted){if(llmComposer!=null)llmComposer.conversation(conversationId,encrypted);}
- public void close(){closeSocial();if(llmComposer!=null)llmComposer.close();}
+ public void close(){closeSocial();if(liveDirect!=null)liveDirect.close();if(llmComposer!=null)llmComposer.close();}
  public Parent root(){return root;}
- public String draft(){var input=(TextField)chat.lookup("#messageInput");return input==null?"":input.getText();}
+ public String draft(){var input=liveDirect==null?(TextField)chat.lookup("#messageInput"):liveDirect.input();return input==null?"":input.getText();}
  private void showContent(Node page,String title){
+  if(liveDirect!=null)liveDirect.activate(false);
   if(llmComposer!=null)llmComposer.conversation(0,false);
   if(page!=liveSocial)closeSocial();
   sidebar.setVisible(false);sidebar.setManaged(false);root.setRight(null);
@@ -77,7 +85,7 @@ public final class UserWorkspace {
  private void setRailActive(String destination){
   root.lookupAll(".rail-button").forEach(node->{node.getStyleClass().remove("rail-active");if(destination.equals(node.getAccessibleText()))node.getStyleClass().add("rail-active");});
  }
- public void showChat(){closeSocial();currentAccountPage=null;setRailActive("Tin nhắn");sidebar.setVisible(true);sidebar.setManaged(true);root.setCenter(chat);root.setRight(details);controller.fitPreviewWidth(root.getWidth());}
+ public void showChat(){closeSocial();currentAccountPage=null;setRailActive("Tin nhắn");sidebar.setVisible(liveDirect==null);sidebar.setManaged(liveDirect==null);root.setCenter(liveDirect==null?chat:liveDirect);root.setRight(liveDirect==null?details:null);if(liveDirect!=null)liveDirect.activate(true);else controller.fitPreviewWidth(root.getWidth());}
  /** Opens the shared account view from navigation or the design gallery. */
  public void showAccount(PreviewPage page){
   if(page!=PreviewPage.PROFILE && page!=PreviewPage.CHANGE_PASSWORD) throw new IllegalArgumentException("Not a user account page");

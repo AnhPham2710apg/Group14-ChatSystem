@@ -16,5 +16,5 @@ $archive=Join-Path $sources 'source.tar'
 if($LASTEXITCODE -ne 0){throw 'Cannot archive pinned chat sources.'}
 & tar -xf $archive -C $sources
 if($LASTEXITCODE -ne 0){throw 'Cannot extract pinned chat sources.'}
-Write-Output "TEST ONLY chat dependency $ChatRef, exported under $sources; tracked source unchanged."
+Write-Output "TEST ONLY chat dependency $ChatRef, exported under $sources; tracked source takes precedence; export supplies only missing files."
 & (Join-Path $PSScriptRoot 'verify-jdbc.ps1') -PostgresBin $PostgresBin -Check BlockChat -ChatSource $sources

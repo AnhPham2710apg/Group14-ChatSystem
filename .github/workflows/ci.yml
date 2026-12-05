@@ -101,11 +101,12 @@ jobs:
             src/main/java/com/group14/user/services/PasswordClient.java \
             src/main/java/com/group14/user/services/SocialClient.java \
             src/main/java/com/group14/user/services/LlmClient.java \
-            scripts/checks/DatabaseBarriers.java scripts/checks/{JdbcFoundation,Registration,Authentication,AccountClientLifecycle,AccountNetwork,Profile,PasswordChange,AdminM1,AdminNetwork,SessionRevocation,SocialDirectory,Friendship,Block,Tls,ServerNetwork,ClientTransport,Completion,Acceptance}Check.java
-          for check in JdbcFoundation Registration Authentication AccountClientLifecycle AccountNetwork Profile PasswordChange AdminM1 AdminNetwork SessionRevocation SocialDirectory Friendship Block Tls ServerNetwork ClientTransport Completion Acceptance; do
+            src/main/java/com/group14/user/services/ChatClient.java \
+            scripts/checks/DatabaseBarriers.java scripts/checks/{JdbcFoundation,Registration,Authentication,AccountClientLifecycle,AccountNetwork,Profile,PasswordChange,AdminM1,AdminNetwork,SessionRevocation,SocialDirectory,Friendship,Block,Tls,ServerNetwork,ClientTransport,Completion,Acceptance,DirectChat}Check.java
+          for check in JdbcFoundation Registration Authentication AccountClientLifecycle AccountNetwork Profile PasswordChange AdminM1 AdminNetwork SessionRevocation SocialDirectory Friendship Block Tls ServerNetwork ClientTransport Completion Acceptance DirectChat; do
             java -cp 'target/backend-check:lib/*:target/dependency/*' "${check}Check"
           done
-      - name: Verify block and pinned C01 C02 integration
+      - name: Verify block and tracked chat integration
         env:
           JDBC_CHECK_URL: jdbc:postgresql://localhost:5432/chat_v1_ci
           JDBC_CHECK_USER: postgres

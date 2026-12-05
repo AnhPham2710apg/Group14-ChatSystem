@@ -405,5 +405,13 @@ Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chi�
 - **Project/review:** #135/#136 In progress; #176 đã request hai reviewer, không approve thay người khác. #177/#178/preflight vẫn draft; không merge dev/main. [Nháp báo cáo](../v2/report-v2-draft.md) không tự điền đóng góp/tự đánh giá.
 - **Phần Anh:** xác nhận triển khai; kiểm tự động và nội dung nháp do trợ lý. Live credentials/model/inbox, nghiệm thu chat nhiều client, review độc lập và tự đánh giá chưa được xác nhận.
 
+### Phiên #030 — Nối DIRECT thật và kiểm C07
+- **Ngày/công cụ:** 05/12/2026, Codex; Anh yêu cầu thực hiện sau rà repo/task/kế hoạch.
+- **Hỗ trợ:** nhánh riêng từ #179, lấy7 file chat tại34ebec7; ghép dispatcher production, proof user/version trong transaction và snapshot khi disconnect. Adapter ChatClient, pane DIRECT, social callback, draft/nonce theo account/conversation, event/history/ACK/search/hide/clear và manual retry. Không sửa branch của Minh, không post approve/đổi review #149.
+- **Kiểm:** DirectChatCheck32 (AUTH/TLS/PG16 thật), DirectChatUiCheck34 (hai UserApp window cùng JVM), AccountUi52 hồi quy sau giữ draft chưa chọn hội thoại. Không probe phiên cũ. Mail/provider không được gọi. [Phạm vi/lệnh/lỗi/evidence](../v2/live-direct-integration.md).
+- **Lỗi đã sửa/ghi:** UI31 đầu còn NPE shutdown nên không tính sạch; snapshot phiên sửa và UI34 sạch. Clean chạy trước khi PG/UI dừng thất bại; chạy lại tuần tự. Lệnh release có cờ exclude JavaFX bị jdeps bắt; build lại đúng profile. Không gộp các lần này vào PASS.
+- **Đóng gói source cuối:** wrapper exit0: sender6/peer3 trong hai JVM client độc lập từ User.jar/lib, account API12, User5/Admin3, fresh/upgrade/rollback/restore/rerun và đổi DB/port không build lại đều PASS. Hash/log source cuối được lưu riêng; full RC vẫn chưa hoàn tất.
+- **Phần Anh:** duyệt thực hiện; code/test tự động do trợ lý, chưa phải xác nhận thao tác tay của thành viên hoặc đóng góp của Minh. Group/E2EE, live inbox/model, độc lập review, full RC và tự đánh giá còn chờ.
+
 ## Bàn giao nội dung V1 và kiểm tra gallery cuối
 Đặc tả miền A được đồng bộ schema tích hợp; nguồn báo cáo dùng data-contract-a.md. Bộ kiểm tra gallery mở rộng101 phát hiện/sửa metadata menu sau điều hướng nội bộ. Compile29, gallery101/shared32/composer21/appflow42/account16/spam7/AdminStats PASS. Nội dung báo cáo dùng câu mô tả V1, hướng dẫn review/phát hành lưu riêng trong tài liệu bàn giao.
