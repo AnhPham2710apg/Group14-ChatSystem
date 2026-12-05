@@ -398,5 +398,12 @@ Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chi�
 - **Project:** #102 In Review; #98/#103/#129–#131 In progress; không Done. Docs phản ánh #142/#147/#169 đã approved. Không merge dev/main, không post review hoặc tự approve.
 - **Phần Anh:** xác nhận triển khai; kiểm tự động do trợ lý. [Evidence](../ai-evidence/member1_24127014/session-2026-12-04-integration-acceptance.md), [phạm vi/kết quả](../v2/integration-acceptance.md). Kiểm tay/đóng góp/tự đánh giá còn cần Anh xác nhận.
 
+### Phiên #029 — Release preflight từ ZIP và nháp báo cáo
+- **Ngày/công cụ:** 05/12/2026, Codex; Anh yêu cầu thực hiện kế hoạch, kiểm chứng kỹ trước kết luận.
+- **Hỗ trợ:** nhánh riêng từ #178, ghép R01 #163 và lấy chọn lọc tài sản DB R03 #168; sửa server role filter, helper packaging, runner ZIP/API/UI/DB và CI release. Maven release PASS, jdeps/role boundary PASS; R03 fresh/upgrade/rollback/restore PASS; ledger001–004 PASS3 DB; API12, UserUI5, AdminUI3, restored3 PASS. Đổi DB/port bằng config ngoài JAR, hash3 JAR giữ nguyên. Không live SMTP/Gemini/C07.
+- **Lỗi và xác minh:** runner ban đầu sai mảng PowerShell, lần kế nhầm selector Admin; cả hai không được tính PASS. Sửa rồi lần cuối exit0, đã mở ảnh kiểm trực quan. [Log/ảnh/hash](../ai-evidence/member1_24127014/release-preflight-2026-12-05/), [phạm vi](../v2/release-preflight.md).
+- **Project/review:** #135/#136 In progress; #176 đã request hai reviewer, không approve thay người khác. #177/#178/preflight vẫn draft; không merge dev/main. [Nháp báo cáo](../v2/report-v2-draft.md) không tự điền đóng góp/tự đánh giá.
+- **Phần Anh:** xác nhận triển khai; kiểm tự động và nội dung nháp do trợ lý. Live credentials/model/inbox, nghiệm thu chat nhiều client, review độc lập và tự đánh giá chưa được xác nhận.
+
 ## Bàn giao nội dung V1 và kiểm tra gallery cuối
 Đặc tả miền A được đồng bộ schema tích hợp; nguồn báo cáo dùng data-contract-a.md. Bộ kiểm tra gallery mở rộng101 phát hiện/sửa metadata menu sau điều hướng nội bộ. Compile29, gallery101/shared32/composer21/appflow42/account16/spam7/AdminStats PASS. Nội dung báo cáo dùng câu mô tả V1, hướng dẫn review/phát hành lưu riêng trong tài liệu bàn giao.

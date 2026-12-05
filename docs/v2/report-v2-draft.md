@@ -1,0 +1,34 @@
+# Báo cáo V2 — bản nháp kỹ thuật
+
+Ngày đối chiếu: 05/12/2026. Tài liệu phục vụ #136, chưa phải báo cáo nghiệm thu cuối hoặc tự đánh giá của sinh viên.
+
+## Kiến trúc và phạm vi đã ghép
+
+User/Admin dùng AccountClient trên TLS tới dispatcher production của Server; session identity và quyền do server xác định. Dispatcher ghép account, pending reset, Admin, friendship/block, presence và LLM. JdbcDatabase/PostgreSQL lưu dữ liệu và migration ledger; session registry đẩy revocation theo auth version. UI giữ request/subscription lifecycle; social chuyển callback người dùng sang điểm nối chat thật. Composer yêu cầu consent/context và không cho LLM trên hội thoại E2EE.
+
+[Integration acceptance](integration-acceptance.md) ghi chính xác source, xung đột, factory và kết quả local trước preflight. [Release preflight](release-preflight.md) mô tả đóng gói, DB, API/UI từ ZIP và giới hạn của kiểm tự động. [Completion](anh-completion-status.md) ghi riêng phần reset/social/LLM. Các kết quả double mail/provider không phải nghiệm thu dịch vụ thật.
+
+## Hướng dẫn chạy bản preflight
+
+1. Build/kiểm bằng lệnh trong release-preflight.md. Chọn ZIP đúng Server, User hoặc Admin; giữ lib và certs cùng JAR.
+2. Server cần PostgreSQL và schema/migration001–004 theo [release database](release-database.md); sửa config.properties ngoài JAR cho DB/host/port. Chạy run-server.bat bằng JDK21.
+3. User/Admin sửa host/port và truststore ngoài JAR để trỏ cùng Server; chạy batch tương ứng. Không đưa cấu hình DB/khóa riêng server vào client.
+4. Trong thử nghiệm tự động, User đăng nhập và mở danh sách bạn bè thật; Admin đăng nhập và tải users từ DB. Các tài khoản ví dụ trong runner chỉ thuộc DB tạm, không phải tài khoản triển khai.
+
+## Ảnh preflight tự động
+
+Ảnh dưới lấy từ JAR/lib đã giải nén; không phải RC cuối hoặc thao tác tay của thành viên. Log và giới hạn xem release-preflight.md.
+
+![User đăng nhập và danh sách bạn thật](../ai-evidence/member1_24127014/release-preflight-2026-12-05/User.png)
+
+![Admin đăng nhập và bảng user từ DB](../ai-evidence/member1_24127014/release-preflight-2026-12-05/Admin.png)
+
+## Nội dung cần hoàn thành trước nộp
+
+- Gắn ảnh theo RC đã chốt, ghi rõ nguồn là kiểm tự động hay thao tác tay.
+- C07 và group/E2EE cần tích hợp/kiểm trên đúng dependency đã review; chưa mô tả chat preview là chức năng nhắn tin thật.
+- Chốt inbox/model và cấu hình local trước live SMTP/Gemini; không đưa credentials vào báo cáo.
+- Review độc lập và acceptance nhiều client trên cùng RC; #135 chưa hoàn tất.
+- Mỗi thành viên tự xác nhận đóng góp, tỷ lệ, phần học được và hạn chế; trợ lý không tự điền thay.
+
+#136 đang là bản nháp In progress, không Done. Tên tác giả, phần tự đánh giá và kết luận nghiệm thu cuối còn chờ người thực hiện xác nhận bằng bằng chứng.

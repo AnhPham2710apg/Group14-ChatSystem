@@ -69,8 +69,15 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v1-schema-check.sql
           psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/001_auth_version.sql
           psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/001_auth_version.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/002_message_client_id.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/003_group_key_epochs.sql
           psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/004_password_reset_pending.sql
           psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/004_password_reset_pending.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v2-schema-check.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v2-demo-check.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/checks/group-key-schema-check.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/checks/r03-release-check.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/checks/release-migration-check.sql
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -125,3 +132,25 @@ jobs:
           javac --release 21 -encoding UTF-8 -cp 'target/backend-check:lib/*:target/dependency/*' -d target/block-chat-check \
             "${extras[@]}" scripts/checks/BlockChatCheck.java
           java -cp 'target/block-chat-check:target/backend-check:lib/*:target/dependency/*' BlockChatCheck
+
+  release:
+    name: Release JAR boundaries and dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build Windows release classifiers
+        run: mvn --batch-mode --no-transfer-progress -Prelease -Djavafx.platform=win clean package
+      - name: Check role JARs and entrypoints
+        run: |
+          java scripts/checks/ReleaseArtifactCheck.java target/release
+          for role in Server User Admin; do
+            classifier=$(printf '%s' "$role" | tr '[:upper:]' '[:lower:]')
+            jdeps --multi-release 21 --missing-deps --class-path 'target/release/lib/*' "target/release/Chat${role}-${classifier}.jar" > "target/jdeps-${role}.log"
+            test ! -s "target/jdeps-${role}.log"
+          done

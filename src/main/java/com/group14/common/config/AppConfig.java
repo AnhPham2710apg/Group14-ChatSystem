@@ -19,6 +19,10 @@ public class AppConfig {
             try (InputStream is = AppConfig.class.getClassLoader().getResourceAsStream("config.properties")) {
                 if (is != null) {
                     properties.load(is);
+                } else {
+                    // JAR phat hanh khong nhung config: chay tu thu muc release (run-*.bat) de doc file canh JAR.
+                    System.err.println("[WARN] Khong thay config.properties trong " + System.getProperty("user.dir")
+                            + ", dung gia tri mac dinh.");
                 }
             } catch (IOException ex) {
                 System.err.println("[WARN] Khong the doc config.properties: " + ex.getMessage());
