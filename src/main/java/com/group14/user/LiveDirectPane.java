@@ -29,12 +29,15 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
     private final Map<Long,String> drafts=new HashMap<>();
     private final Map<Long,Pending> pending=new HashMap<>();
     private final TreeMap<Long,Message> rows=new TreeMap<>();
+    private final Map<Long,Integer> peers=new HashMap<>();
+    private com.group14.user.services.SpamClient spam;
+    private final Button report=new Button("Báo cáo spam");
     private AutoCloseable subscription;
-    private Alert confirmation;
+    private Dialog<?> confirmation;
     private long conversation,selectionRevision,listRevision,historyRevision,searchRevision,openRevision;
     private String listCursor,historyCursor,searchCursor,searchQuery;
     private Long searchConversation;
-    private boolean closed,visible=true,sending,updatingList;
+    private boolean closed,visible=true,sending,updatingList,reporting;
     public LiveDirectPane(ChatClient client,int actor,BiConsumer<Long,Boolean> selected,Drafts saved){
         this.client=client;this.actor=actor;this.selected=selected;drafts.putAll(saved.text());saved.pending().forEach(p->pending.put(p.conversation(),p));
         setId("liveDirectChat");setPadding(new Insets(12));
@@ -51,7 +54,8 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
         var tools=new HBox(8,query,find,all);HBox.setHgrow(query,Priority.ALWAYS);
         var discard=new Button("Bỏ lần gửi");discard.setOnAction(e->{if(sending||!pending.containsKey(conversation))return;confirm("Tin có thể đã tới máy chủ. Bỏ lần gửi đang chờ và tải lại trước khi soạn tin mới?",()->{pending.remove(conversation);loadHistory(false);updateButtons();});});
         var compose=new HBox(8,draft,send,retry,discard);HBox.setHgrow(draft,Priority.ALWAYS);
-        var body=new VBox(10,title,tools,results,searchMore,older,messages,new HBox(8,hide,clear),compose,notice);VBox.setVgrow(messages,Priority.ALWAYS);setCenter(body);
+        report.setId("reportSpam");report.setOnAction(e->reportSpam());
+        var body=new VBox(10,title,tools,results,searchMore,older,messages,new HBox(8,hide,clear,report),compose,notice);VBox.setVgrow(messages,Priority.ALWAYS);setCenter(body);
         messages.setCellFactory(v->new ListCell<>(){@Override protected void updateItem(Message m,boolean empty){super.updateItem(m,empty);setGraphic(null);setText(null);if(!empty&&m!=null){var label=new Label((m.sender()==actor?"Bạn": "Người gửi #"+m.sender())+"\n"+(m.encrypted()?"Tin mã hóa chưa được hỗ trợ ở màn DIRECT này.":m.content()));label.setWrapText(true);label.maxWidthProperty().bind(v.widthProperty().subtract(45));setGraphic(label);}}});
         conversations.getSelectionModel().selectedItemProperty().addListener((o,a,b)->{if(!updatingList&&b!=null)choose(b.id(),b.title(),b.type());});
         draft.textProperty().addListener((o,a,b)->updateButtons());send.setOnAction(e->send());draft.setOnAction(e->send());retry.setOnAction(e->retry());
@@ -59,22 +63,23 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
         draft.setText(drafts.getOrDefault(0L,""));refreshConversations(false);updateButtons();
     }
     public TextField input(){return draft;}
+    public void connectSpam(com.group14.user.services.SpamClient spam){this.spam=spam;updateButtons();}
     public long conversation(){return conversation;}
     public Drafts snapshot(){saveDraft();return new Drafts(drafts,new ArrayList<>(pending.values()));}
     public void activate(boolean active){visible=active;if(!active){dismiss();openRevision++;searchRevision++;selected.accept(0L,false);}else{selected.accept(conversation,false);if(conversation>0)loadHistory(false);}}
     public void open(int userId,String name){
         long expected=++openRevision;notice.setText("Đang mở cuộc trò chuyện…");
-        client.openDirect(userId).whenCompleteAsync((id,error)->{if(closed||!visible||expected!=openRevision)return;if(error!=null){failed(error);return;}choose(id,name,"DIRECT");refreshConversations(false);},Platform::runLater);
+        client.openDirect(userId).whenCompleteAsync((id,error)->{if(closed||!visible||expected!=openRevision)return;if(error!=null){failed(error);return;}peers.put(id,userId);choose(id,name,"DIRECT");refreshConversations(false);},Platform::runLater);
     }
     private void saveDraft(){drafts.put(conversation,draft.getText());}
     private void choose(long id,String name,String type){
         if(!"DIRECT".equals(type)){
-            dismiss();saveDraft();selectionRevision++;historyRevision++;searchRevision++;openRevision++;conversation=0;sending=false;
+            dismiss();saveDraft();selectionRevision++;historyRevision++;searchRevision++;openRevision++;conversation=0;sending=false;reporting=false;
             rows.clear();messages.getItems().clear();draft.clear();title.setText(name);selected.accept(0L,false);
             notice.setText("Chat nhóm sẽ khả dụng sau khi hoàn tất tích hợp nhóm.");updateButtons();return;
         }
         if(id==conversation)return;
-        dismiss();saveDraft();selectionRevision++;historyRevision++;searchRevision++;openRevision++;conversation=id;sending=false;rows.clear();messages.getItems().clear();historyCursor=null;
+        dismiss();saveDraft();selectionRevision++;historyRevision++;searchRevision++;openRevision++;conversation=id;sending=false;reporting=false;rows.clear();messages.getItems().clear();historyCursor=null;
         results.getItems().clear();results.setVisible(false);results.setManaged(false);searchMore.setVisible(false);searchMore.setManaged(false);
         title.setText(name);draft.setText(drafts.getOrDefault(id,""));notice.setText(pending.containsKey(id)?"Có tin chưa xác nhận. Dùng Thử gửi lại để giữ nguyên mã gửi.":"Đang tải lịch sử…");
         selected.accept(visible?id:0L,false);updateButtons();loadHistory(false);
@@ -84,10 +89,11 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
         client.conversations(append?listCursor:null).whenCompleteAsync((page,error)->{
             if(closed||expected!=listRevision)return;if(error!=null){failed(error);return;}
             var values=new LinkedHashMap<Long,Conversation>();if(append)conversations.getItems().forEach(c->values.put(c.id(),c));page.items().forEach(c->values.put(c.id(),c));
+            page.items().forEach(c->{if(c.peerUserId()!=null)peers.put(c.id(),c.peerUserId());});
             updatingList=true;
             try{conversations.getItems().setAll(values.values());conversations.getSelectionModel().clearSelection();values.values().stream().filter(c->c.id()==conversation).findFirst().ifPresent(c->conversations.getSelectionModel().select(c));}
             finally{updatingList=false;}
-            listCursor=page.cursor();more.setDisable(listCursor==null);
+            listCursor=page.cursor();more.setDisable(listCursor==null);updateButtons();
         },Platform::runLater);
     }
     private void loadHistory(boolean append){
@@ -117,7 +123,19 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
             updateButtons();
         },Platform::runLater);
     }
-    private void updateButtons(){send.setDisable(closed||conversation<=0||sending||draft.getText().isBlank()||pending.containsKey(conversation));retry.setDisable(closed||sending||!pending.containsKey(conversation));}
+    private void updateButtons(){send.setDisable(closed||conversation<=0||sending||draft.getText().isBlank()||pending.containsKey(conversation));retry.setDisable(closed||sending||!pending.containsKey(conversation));report.setDisable(closed||reporting||spam==null||conversation<=0||!peers.containsKey(conversation));}
+    private record Report(String reason,String detail){}
+    private void reportSpam(){
+        Integer peer=peers.get(conversation);if(closed||reporting||spam==null||peer==null||conversation<=0)return;
+        dismiss();long id=conversation,view=selectionRevision;var dialog=new Dialog<Report>();dialog.setTitle("Báo cáo spam");dialog.initOwner(getScene().getWindow());dialog.getDialogPane().setId("spamReportDialog");
+        var reason=new ComboBox<String>();reason.getItems().setAll("SPAM","HARASSMENT","SCAM","OTHER");reason.setValue("SPAM");reason.setId("spamReason");
+        reason.setConverter(new javafx.util.StringConverter<>(){public String toString(String v){return v==null?"":switch(v){case "SPAM"->"Tin rác";case "HARASSMENT"->"Quấy rối";case "SCAM"->"Lừa đảo";default->"Khác";};}public String fromString(String v){throw new UnsupportedOperationException();}});
+        var detail=new TextArea();detail.setPromptText("Mô tả tối đa 500 ký tự");detail.setPrefRowCount(3);detail.setId("spamDetail");var validation=new Label();validation.setWrapText(true);
+        dialog.getDialogPane().setContent(new VBox(8,new Label("Báo cáo người đang trò chuyện"),reason,detail,validation));var submit=new ButtonType("Gửi báo cáo",ButtonBar.ButtonData.OK_DONE);dialog.getDialogPane().getButtonTypes().setAll(submit,ButtonType.CANCEL);
+        dialog.getDialogPane().lookupButton(submit).addEventFilter(javafx.event.ActionEvent.ACTION,e->{if(detail.getText().codePointCount(0,detail.getText().length())>500||"OTHER".equals(reason.getValue())&&detail.getText().isBlank()){validation.setText("Vui lòng nhập mô tả hợp lệ, tối đa 500 ký tự.");e.consume();}});
+        dialog.setResultConverter(b->b==submit?new Report(reason.getValue(),detail.getText()):null);confirmation=dialog;
+        dialog.setOnHidden(e->{if(confirmation!=dialog)return;confirmation=null;var value=dialog.getResult();if(value==null||stale(id,view))return;reporting=true;updateButtons();spam.report(peer,value.reason(),value.detail()).whenCompleteAsync((reportId,error)->{if(stale(id,view))return;reporting=false;updateButtons();if(error!=null)failed(error);else notice.setText("Đã gửi báo cáo #"+reportId+". Quản trị viên sẽ xem xét.");},Platform::runLater);});dialog.show();
+    }
     private void mutate(CompletableFuture<Void> action,String success){long id=conversation,view=selectionRevision;action.whenCompleteAsync((v,e)->{if(stale(id,view))return;if(e!=null){failed(e);return;}notice.setText(success);loadHistory(false);refreshConversations(false);},Platform::runLater);}
     private void confirmClear(){
         if(rows.isEmpty())return;long id=conversation,view=selectionRevision,through=rows.lastKey();

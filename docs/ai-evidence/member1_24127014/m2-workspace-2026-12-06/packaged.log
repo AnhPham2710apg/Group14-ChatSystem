@@ -1,0 +1,23 @@
+PASS package boundaries, jdeps, role-only ZIP extraction and hashes
+DO
+psql:C:/Users/admin/Downloads/LTUDJ/anh-v2-m2-workspace/scripts/checks/release-migration-check.sql:14: NOTICE:  PASS release migration001-004 and reset invalidation structure
+DO
+psql:C:/Users/admin/Downloads/LTUDJ/anh-v2-m2-workspace/scripts/checks/release-migration-check.sql:14: NOTICE:  PASS release migration001-004 and reset invalidation structure
+DO
+psql:C:/Users/admin/Downloads/LTUDJ/anh-v2-m2-workspace/scripts/checks/release-migration-check.sql:14: NOTICE:  PASS release migration001-004 and reset invalidation structure
+PASS R03 fresh/demo/upgrade/V1-backup-restore/rollback/rerun with migrations001-004
+PASS ReleaseApiCheck ping: 2
+PASS ReleaseApiCheck full: 12 (actual Server.jar/client.jar over TLS; no live mail/provider)
+PASS ReleaseDirectCheck sender: 6 (separate client JVM, extracted User.jar/lib only)
+PASS ReleaseDirectCheck peer: 3 (separate client JVM, extracted User.jar/lib only)
+PASS ReleaseM2Check full: 10 (extracted client JARs; real groups/activity/spam, no group send/crypto claim)
+PASS ReleaseUiCheck User: 5 (login/social or admin smoke; chat has its own acceptance runner)
+PASS ReleaseUiCheck Admin: 3 (login/social or admin smoke; chat has its own acceptance runner)
+CREATE DATABASE
+PASS ReleaseApiCheck ping: 2
+PASS ReleaseApiCheck restored: 3
+PASS ReleaseM2Check restored: 4 (extracted client JARs; real groups/activity/spam, no group send/crypto claim)
+PASS V2 backup/restore/fingerprint/rerun and external DB/port change without JAR rebuild
+PASS release preflight; evidence C:\Users\admin\Downloads\LTUDJ\anh-v2-m2-workspace\dist\preflight-14366eef4d594439a8fe1bba8c2816c4
+waiting for server to shut down............ done
+server stopped

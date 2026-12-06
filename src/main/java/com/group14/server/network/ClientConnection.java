@@ -40,6 +40,9 @@ public final class ClientConnection {
     private Integer userId;
     private String role;
 
+    private final java.time.OffsetDateTime acceptedAt=java.time.OffsetDateTime.now();
+    public java.time.OffsetDateTime acceptedAt(){return acceptedAt;}
+
     ClientConnection(Socket socket, ChatServer server) {
         this.socket = socket;
         this.server = server;

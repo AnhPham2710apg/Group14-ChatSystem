@@ -36,6 +36,8 @@ public class ServerMain {
         SocialDirectoryHandlers.install(dispatcher,database);
         FriendshipHandlers.install(dispatcher,database);
         BlockHandlers.install(dispatcher,database);
+        com.group14.server.network.GroupHandlers.install(dispatcher,database);
+        com.group14.server.network.ActivitySpamHandlers.install(dispatcher,database);
         com.group14.server.network.ConversationHandlers.install(dispatcher,database);
         com.group14.server.network.MessageHandlers.install(dispatcher,database);
         com.group14.server.network.LlmHandlers.install(dispatcher,new com.group14.server.services.llm.LlmService(database,provider));

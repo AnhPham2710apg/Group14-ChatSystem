@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$PostgresBin,
-    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat', 'Completion', 'Revocation', 'Acceptance', 'DirectChat', 'AccountUi', 'DirectFailure')][string]$Check = 'JdbcFoundation',
+    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat', 'Completion', 'Revocation', 'Acceptance', 'DirectChat', 'AccountUi', 'DirectFailure', 'M2')][string]$Check = 'JdbcFoundation',
     [string]$BCryptJar,
     [switch]$WithUi,
     [string]$JavaFxModules,
@@ -9,7 +9,7 @@ param(
     [switch]$UiOnly
 )
 $ErrorActionPreference = 'Stop'
-if($UiOnly -and (-not $WithUi -or $Check -notin @('Completion','Revocation','Acceptance','DirectChat','AccountUi','DirectFailure'))){throw 'UiOnly requires -Check Completion/Revocation/Acceptance/DirectChat/AccountUi/DirectFailure -WithUi.'}
+if($UiOnly -and (-not $WithUi -or $Check -notin @('Completion','Revocation','Acceptance','DirectChat','AccountUi','DirectFailure','M2'))){throw 'UiOnly requires -Check Completion/Revocation/Acceptance/DirectChat/AccountUi/DirectFailure/M2 -WithUi.'}
 $projectDir = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $version = (& (Join-Path $PostgresBin 'postgres.exe') --version | Out-String).Trim()
 if ($version -notmatch 'PostgreSQL\) 16\.') { throw 'PostgreSQL server 16 is required.' }
@@ -64,8 +64,8 @@ try {
     $psql = Join-Path $PostgresBin 'psql.exe'
     $connection = @('-X', '-w', '-h', '127.0.0.1', '-p', "$port", '-U', 'jdbc_check', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1')
     $schemaFiles=@('script/01_create_database_postgres.sql', 'script/02_dummy_data_postgres.sql', 'script/v2-migrations/001_auth_version.sql', 'script/v2-migrations/001_auth_version.sql')
-    if($Check -in @('Completion','Revocation','Acceptance','DirectChat','AccountUi','DirectFailure')){$schemaFiles+=@('script/v2-migrations/004_password_reset_pending.sql','script/v2-migrations/004_password_reset_pending.sql')}
-    if($Check -in @('DirectChat','DirectFailure')){$schemaFiles+=@('script/v2-migrations/002_message_client_id.sql','script/v2-migrations/003_group_key_epochs.sql')}
+    if($Check -in @('Completion','Revocation','Acceptance','DirectChat','AccountUi','DirectFailure','M2')){$schemaFiles+=@('script/v2-migrations/004_password_reset_pending.sql','script/v2-migrations/004_password_reset_pending.sql')}
+    if($Check -in @('DirectChat','DirectFailure','M2')){$schemaFiles+=@('script/v2-migrations/002_message_client_id.sql','script/v2-migrations/003_group_key_epochs.sql')}
     if($Check -eq 'BlockChat'){
         if(-not $ChatSource){throw 'BlockChat requires a pinned ChatSource; use verify-block-chat.ps1.'}
         $migration='script/v2-migrations/002_message_client_id.sql'
@@ -85,6 +85,7 @@ try {
     $revocationRuns=$profileRuns+@('PasswordChange','AdminM1','AdminNetwork','SessionRevocation')
     $runs=switch($Check){
         'AccountUi' {@('JdbcFoundation')}
+        'M2' {@('JdbcFoundation','M2Network')}
         'DirectFailure' {@('JdbcFoundation','DirectFailure')}
         'DirectChat' {@('JdbcFoundation','DirectChat')}
         'JdbcFoundation' {@('JdbcFoundation')}
@@ -108,6 +109,7 @@ try {
         $moduleArguments=@('--module-path',$JavaFxModules,'--add-modules','javafx.controls,javafx.fxml')
         if(-not $UiOnly -or $Check -eq 'AccountUi'){$uiRuns+=@('AccountUi')}
         if($Check -in @('Revocation','Acceptance')){$uiRuns+=@('RevocationUi')}
+        if($Check -eq 'M2'){$uiRuns+=@('M2Ui','M2WorkspaceUi')}
         if($Check -eq 'DirectFailure'){$uiRuns+=@('DirectFailureUi')}
         if($Check -eq 'DirectChat'){$uiRuns+=@('DirectChatUi')}
         if($Check -in @('Completion','Acceptance')){$uiRuns+=@('CompletionUi')}
@@ -147,7 +149,8 @@ try {
         if($LASTEXITCODE -ne 0){throw ($name+' integration check failed.')}
     }
     foreach($name in $uiRuns){
-        & $runtime "-Djava.library.path=$JavaFxNative" @moduleArguments -cp ($runtimeClassPath+[IO.Path]::PathSeparator+(Join-Path $projectDir 'src/main/resources')) ($name+'Check')
+        $uiMain=if($name -eq 'M2Ui'){'com.group14.user.M2UiCheck'}else{$name+'Check'}
+        & $runtime "-Djava.library.path=$JavaFxNative" @moduleArguments -cp ($runtimeClassPath+[IO.Path]::PathSeparator+(Join-Path $projectDir 'src/main/resources')) $uiMain
         if($LASTEXITCODE -ne 0){throw ($name+' UI integration check failed.')}
     }
     Write-Output "PASS fresh PostgreSQL 16 JDBC verification; evidence $work"

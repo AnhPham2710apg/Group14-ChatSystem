@@ -420,5 +420,12 @@ Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chi�
 - **Phối hợp:** mapping source M2 tại4c2d6c8 về một workspace, typed group/spam adapter, ID/event/session/lifecycle; chưa merge hoặc nghiệm thu group/crypto. Không sửa branch Minh/Khoa, không post review/approve hoặc đổi Project thay owner.
 - **Phần Anh:** duyệt thực hiện; kiểm tự động do trợ lý, chưa thay nghiệm thu tay/đóng góp cá nhân. [Evidence/phạm vi](../v2/direct-failure-acceptance.md), [contract M2](../v2/m2-integration-contract.md). Live SMTP/Gemini và full RC còn chờ.
 
+### Phiên #032 — Ghép M2 vào một workspace
+- **Ngày/công cụ:** 06/12/2026, Codex; Anh yêu cầu thực hiện đợt M2 sau kế hoạch cập nhật.
+- **Hỗ trợ:** worktree riêng từ #181, lấy chọn lọc source M2 Khoa tại4c2d6c8 và three-way Admin diff từ8b658a1; hòa giải2 conflict, giữ revoke theo version, thêm GroupEvents/ActivitySpam vào factory production. Tách GroupClient/SpamClient, MemberPicker theo tên; ghép nhóm và Admin M2, report theo peer thật; đóng dialog/subscription khi rời view/session. Không lấy code này làm đóng góp tự xác nhận của Anh hoặc Khoa.
+- **Kiểm local:** M2Network52, componentUI16, UserApp workspaceUI34; hồi quy DIRECT32/Ui34, AccountUi54, faultUI37. Build release125 source, architecture4999 + negative fixtures; packaged M2 full10/restored4, API12/restored3, DIRECT sender6/peer3 và User5/Admin3, DB fresh/upgrade/rollback/restore/rerun/hash PASS. Ảnh cuối đã mở kiểm trực quan. Không claim group SEND/crypto; lịch sử GROUP trong runner backend có fixture SQL.
+- **Lượt không đạt/không tính:** compile cũ được dừng khi có source mới; lượt backend trước dependency copy dừng do thiếu mail runtime. Sau dependency/build đúng thứ tự mới tính kết quả chạy lại. WorkspaceUI30 trước kiểm Admin confirmation không cộng vào34 cuối.
+- **Phần còn chờ:** reviewer độc lập/source dependencies draft, G05/G06/E2EE, live SMTP/Gemini, kiểm tay và full RC; không merge dev/main, không đóng task/đổi Project thay owner. [Bằng chứng/phạm vi](../v2/m2-workspace-integration.md).
+
 ## Bàn giao nội dung V1 và kiểm tra gallery cuối
 Đặc tả miền A được đồng bộ schema tích hợp; nguồn báo cáo dùng data-contract-a.md. Bộ kiểm tra gallery mở rộng101 phát hiện/sửa metadata menu sau điều hướng nội bộ. Compile29, gallery101/shared32/composer21/appflow42/account16/spam7/AdminStats PASS. Nội dung báo cáo dùng câu mô tả V1, hướng dẫn review/phát hành lưu riêng trong tài liệu bàn giao.

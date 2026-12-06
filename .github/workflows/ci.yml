@@ -102,8 +102,10 @@ jobs:
             src/main/java/com/group14/user/services/SocialClient.java \
             src/main/java/com/group14/user/services/LlmClient.java \
             src/main/java/com/group14/user/services/ChatClient.java \
-            scripts/checks/DatabaseBarriers.java scripts/checks/TlsFaultRelay.java scripts/checks/{JdbcFoundation,Registration,Authentication,AccountClientLifecycle,AccountNetwork,Profile,PasswordChange,AdminM1,AdminNetwork,SessionRevocation,SocialDirectory,Friendship,Block,Tls,ServerNetwork,ClientTransport,Completion,Acceptance,DirectChat,DirectFailure}Check.java
-          for check in JdbcFoundation Registration Authentication AccountClientLifecycle AccountNetwork Profile PasswordChange AdminM1 AdminNetwork SessionRevocation SocialDirectory Friendship Block Tls ServerNetwork ClientTransport Completion Acceptance DirectChat DirectFailure; do
+            src/main/java/com/group14/user/services/GroupClient.java \
+            src/main/java/com/group14/user/services/SpamClient.java \
+            scripts/checks/DatabaseBarriers.java scripts/checks/TlsFaultRelay.java scripts/checks/{JdbcFoundation,Registration,Authentication,AccountClientLifecycle,AccountNetwork,Profile,PasswordChange,AdminM1,AdminNetwork,SessionRevocation,SocialDirectory,Friendship,Block,Tls,ServerNetwork,ClientTransport,Completion,Acceptance,DirectChat,DirectFailure,M2Network}Check.java
+          for check in JdbcFoundation Registration Authentication AccountClientLifecycle AccountNetwork Profile PasswordChange AdminM1 AdminNetwork SessionRevocation SocialDirectory Friendship Block Tls ServerNetwork ClientTransport Completion Acceptance DirectChat DirectFailure M2Network; do
             java -cp 'target/backend-check:lib/*:target/dependency/*' "${check}Check"
           done
       - name: Verify block and tracked chat integration

@@ -16,12 +16,17 @@ public class UserApp extends Application {
     public UserApp(com.group14.user.services.AccountClient.Connector connector) { this.connector=connector; }
     private UserWorkspace activeWorkspace;
     private String activeUser;
+    private final java.util.UUID launchId=java.util.UUID.randomUUID();
+    private final java.util.Set<String> recordedLaunches=new java.util.HashSet<>();
+    private javafx.animation.PauseTransition launchRetry;
+    private void cancelLaunchRetry(){if(launchRetry!=null){launchRetry.stop();launchRetry=null;}}
     private final java.util.Map<String,String> drafts = new java.util.HashMap<>();
     private final java.util.Map<String,LiveDirectPane.Drafts> chatDrafts = new java.util.HashMap<>();
     @Override
     public void start(Stage stage) {
         window = stage;
         client = new com.group14.user.services.AccountClient(javafx.application.Platform::runLater, reason -> {
+            cancelLaunchRetry();
             if (activeWorkspace != null && activeUser != null) {
                 drafts.put(activeUser, activeWorkspace.draft());
                 chatDrafts.put(activeUser,activeWorkspace.chatDrafts());
@@ -46,6 +51,8 @@ public class UserApp extends Application {
             UserWorkspace workspace = new UserWorkspace();
             activeWorkspace = workspace; activeUser = text(user,"userId");
             workspace.connectDirect(new com.group14.user.services.ChatClient(client),user.get("userId").getAsInt(),chatDrafts.getOrDefault(activeUser,LiveDirectPane.Drafts.empty()));
+            workspace.connectGroups(client,user.get("userId").getAsInt());
+            workspace.connectSpam(new com.group14.user.services.SpamClient(client));
             workspace.connectSocial(new com.group14.user.services.SocialClient(client), workspace::openDirect);
             workspace.connectLlm(new com.group14.user.services.LlmClient(client));
             workspace.setAuthenticatedProfile(new com.group14.preview.anh.AccountFormController.FormData(
@@ -71,6 +78,7 @@ public class UserApp extends Application {
                 logout.setDisable(true);
                 client.logout().whenCompleteAsync((r, error) -> {
                     if (activeWorkspace != workspace) return;
+                    cancelLaunchRetry();
                     if (activeUser != null) drafts.remove(activeUser);
                     if (activeUser != null) chatDrafts.remove(activeUser);
                     workspace.close();
@@ -78,7 +86,8 @@ public class UserApp extends Application {
                     client.reset(); showAuthentication(stage);
                 }, javafx.application.Platform::runLater);
             });
-            javafx.scene.layout.HBox bar = new javafx.scene.layout.HBox(16, identity, logout);
+            var groups=new javafx.scene.control.Button("Nhóm");groups.setId("openGroups");groups.setOnAction(e->workspace.showGroups());
+            javafx.scene.layout.HBox bar = new javafx.scene.layout.HBox(16, identity,groups, logout);
             bar.setPadding(new javafx.geometry.Insets(12));
             // The separate gallery retains V1 previews; authenticated chat uses live adapters.
             javafx.scene.layout.BorderPane content = new javafx.scene.layout.BorderPane(workspace.root());
@@ -86,11 +95,24 @@ public class UserApp extends Application {
             content.setTop(bar);
             stage.setScene(new Scene(content,1120,809));
             stage.setTitle("Chat System · " + user.get("username").getAsString());
+            recordLaunch(workspace,activeUser,1);
             com.group14.common.ui.WindowSizing.fit(stage,1120,Double.MAX_VALUE,960,600,.94);
         } catch (java.io.IOException ex) { throw new IllegalStateException("Cannot open chat",ex); }
     }
 
-    @Override public void stop() { if (activeWorkspace != null) activeWorkspace.close(); if (client != null) client.close(); }
+    private void recordLaunch(UserWorkspace workspace,String actor,int attempt){
+        if(activeWorkspace!=workspace||!actor.equals(activeUser)||recordedLaunches.contains(actor))return;
+        var p=new com.google.gson.JsonObject();p.addProperty("launchId",launchId.toString());
+        client.request("APP.OPEN",p).whenCompleteAsync((r,error)->{
+            if(activeWorkspace!=workspace||!actor.equals(activeUser))return;
+            if(error==null){recordedLaunches.add(actor);return;}
+            Throwable cause=error;while(cause instanceof java.util.concurrent.CompletionException&&cause.getCause()!=null)cause=cause.getCause();
+            boolean retry=cause instanceof java.util.concurrent.TimeoutException||cause instanceof com.group14.user.transport.ClientTransport.RemoteError remote&&"DEPENDENCY_UNAVAILABLE".equals(remote.code());
+            if(attempt<3&&retry){cancelLaunchRetry();launchRetry=new javafx.animation.PauseTransition(javafx.util.Duration.seconds(2));launchRetry.setOnFinished(e->recordLaunch(workspace,actor,attempt+1));launchRetry.play();}
+        },javafx.application.Platform::runLater);
+    }
+
+    @Override public void stop() {cancelLaunchRetry(); if (activeWorkspace != null) activeWorkspace.close(); if (client != null) client.close(); }
     private static String text(com.google.gson.JsonObject o, String key) {
         return o.has(key) && !o.get(key).isJsonNull() ? o.get(key).getAsString() : "";
     }

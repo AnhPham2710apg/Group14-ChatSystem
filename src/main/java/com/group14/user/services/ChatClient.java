@@ -7,7 +7,8 @@ import java.util.function.Consumer;
 
 /** Typed chat boundary, sharing the authenticated AccountClient and its generation. */
 public final class ChatClient {
-    public record Conversation(long id,String type,String title,int unread) {
+    public record Conversation(long id,String type,String title,int unread,Integer peerUserId) {
+        public Conversation(long id,String type,String title,int unread){this(id,type,title,unread,null);}
         @Override public String toString(){return title+(unread>0?" · "+unread:"");}
     }
     public record Message(long id,long conversation,int sender,String clientId,String content,boolean encrypted) {}
@@ -23,7 +24,7 @@ public final class ChatClient {
     private static Message message(JsonObject o){return new Message(o.get("messageId").getAsLong(),o.get("conversationId").getAsLong(),o.get("senderUserId").getAsInt(),text(o,"clientMessageId"),text(o,"content"),o.get("encrypted").getAsBoolean());}
     private static List<Message> messages(JsonObject o){var out=new ArrayList<Message>();for(var e:o.getAsJsonArray("items"))out.add(message(e.getAsJsonObject()));return out;}
     public CompletableFuture<Page<Conversation>> conversations(String cursor){
-        return account.request("CONVERSATIONS.LIST",p("cursor",cursor,"pageSize",50)).thenApply(o->{var out=new ArrayList<Conversation>();for(var e:o.getAsJsonArray("items")){var c=e.getAsJsonObject();out.add(new Conversation(c.get("conversationId").getAsLong(),text(c,"type"),text(c,"title"),c.get("unreadCount").getAsInt()));}return new Page<>(out,text(o,"nextCursor"));});
+        return account.request("CONVERSATIONS.LIST",p("cursor",cursor,"pageSize",50)).thenApply(o->{var out=new ArrayList<Conversation>();for(var e:o.getAsJsonArray("items")){var c=e.getAsJsonObject();out.add(new Conversation(c.get("conversationId").getAsLong(),text(c,"type"),text(c,"title"),c.get("unreadCount").getAsInt(),c.has("peer")&&!c.get("peer").isJsonNull()?c.getAsJsonObject("peer").get("userId").getAsInt():null));}return new Page<>(out,text(o,"nextCursor"));});
     }
     public CompletableFuture<Long> openDirect(int peer){return account.request("CONVERSATIONS.OPEN_DIRECT",p("targetUserId",peer)).thenApply(o->o.get("conversationId").getAsLong());}
     public CompletableFuture<Page<Message>> history(long id,String before){return account.request("MESSAGES.LIST",p("conversationId",Long.toString(id),"beforeMessageId",before,"pageSize",50)).thenApply(o->new Page<>(messages(o),text(o,"nextCursor")));}

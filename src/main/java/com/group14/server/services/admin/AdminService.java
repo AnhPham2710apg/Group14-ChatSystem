@@ -1,6 +1,7 @@
 package com.group14.server.services.admin;
 
 import com.group14.server.dao.AdminDao;
+import com.group14.server.dao.SpamDao;
 import com.group14.server.persistence.JdbcDatabase;
 import java.sql.*;
 import java.time.*;
@@ -11,6 +12,7 @@ import org.mindrot.jbcrypt.BCrypt;
 public final class AdminService {
     public record Actor(int userId,long authVersion) {}
     public record StateChange(AdminDao.UserRow user,boolean changed,long authVersion) {}
+    public record SpamResolution(SpamDao.Report report, boolean accountLocked,long authVersion) {}
     public static final class Failure extends RuntimeException {
         private final String code;
         public Failure(String code,String message){super(message);this.code=code;}
@@ -18,6 +20,7 @@ public final class AdminService {
     }
     private final JdbcDatabase database;
     private final AdminDao dao=new AdminDao();
+    private final SpamDao reports = new SpamDao();
     public AdminService(JdbcDatabase database){this.database=database;}
     private <T>T read(Actor actor,JdbcDatabase.SqlWork<T> work)throws SQLException{return database.inTransaction(c->{authorize(c,actor,false);return work.execute(c);});}
     private void authorize(Connection c,Actor actor,boolean write)throws SQLException{
@@ -62,4 +65,79 @@ public final class AdminService {
     public AdminDao.Page<AdminDao.UserRow> registrations(Actor a,LocalDate from,LocalDate until,String q,String sort,String cursor,int size)throws SQLException{if(from==null||until==null)throw new IllegalArgumentException("Thiếu mốc ngày.");ZoneId zone=ZoneId.of("Asia/Ho_Chi_Minh");return registrations(a,from.atStartOfDay(zone).toOffsetDateTime(),until.atStartOfDay(zone).toOffsetDateTime(),q,sort,cursor,size);}
     public AdminDao.Page<AdminDao.UserRow> registrations(Actor a,OffsetDateTime from,OffsetDateTime until,String q,String sort,String cursor,int size)throws SQLException{if(from==null||until==null||!from.isBefore(until))throw new IllegalArgumentException("Khoảng thời gian [from, until) không hợp lệ.");return read(a,c->dao.users(c,q,null,sort,cursor,size,from,until));}
     public java.util.List<AdminDao.MonthCount> monthly(Actor a,int year)throws SQLException{return read(a,c->dao.months(c,year));}
+
+    public java.util.List<AdminDao.MonthCount> monthly(Actor actor, int year, String type) throws SQLException {
+        return read(actor, connection -> dao.months(connection, year, type));
+    }
+
+    public AdminDao.Page<AdminDao.ActivityRow> activity(Actor actor, OffsetDateTime from, OffsetDateTime until,
+            String query, String comparator, Integer threshold, String sort, String cursor, int size)
+            throws SQLException {
+        if (from == null || until == null || !from.isBefore(until)) {
+            throw new IllegalArgumentException("Khoảng thời gian [from, until) không hợp lệ.");
+        }
+        return read(actor, connection -> dao.activity(connection, from, until, query, comparator, threshold,
+                sort, cursor, size));
+    }
+
+    public AdminDao.Page<SpamDao.Report> spam(Actor actor, OffsetDateTime from, OffsetDateTime until, String username,
+            String status, String sort, String cursor, int size) throws SQLException {
+        if (from != null && until != null && !from.isBefore(until)) {
+            throw new IllegalArgumentException("Khoảng thời gian [from, until) không hợp lệ.");
+        }
+        return read(actor, connection -> dao.spam(connection, from, until, username, status, sort, cursor, size));
+    }
+
+    public SpamResolution resolveSpam(Actor actor, int reportId, String resolution) throws SQLException {
+        boolean locksAccount = "PROCESSED".equals(resolution);
+        if (!locksAccount && !"DISMISSED".equals(resolution)) {
+            throw new IllegalArgumentException("Cách xử lý báo cáo không hợp lệ.");
+        }
+        Integer reportedId = read(actor, connection -> {
+            var report = reports.find(connection, reportId);
+            return report == null ? null : report.reportedId();
+        });
+        if (reportedId == null) {
+            throw new Failure("NOT_FOUND", "Không tìm thấy báo cáo.");
+        }
+        for (int attempt = 1; ; attempt++) {
+            try {
+                return database.inTransaction(connection -> {
+                    var ids = new java.util.TreeSet<>(java.util.List.of(actor.userId(), reportedId));
+                    AdminDao.AuthState admin = null;
+                    AdminDao.AuthState reported = null;
+                    for (int id : ids) {
+                        var locked = dao.lockUser(connection, id, true);
+                        if (id == actor.userId()) {
+                            admin = locked;
+                        }
+                        if (id == reportedId) {
+                            reported = locked;
+                        }
+                    }
+                    checkActor(admin, actor);
+                    var report = reports.find(connection, reportId);
+                    if (resolution.equals(report.status())) {
+                        return new SpamResolution(report, false,reported==null?0:reported.version());
+                    }
+                    if (!reports.currentPending(connection, reportId)) {
+                        throw new Failure("CONFLICT", "Báo cáo không còn chờ xử lý trong chu kỳ hiện tại.");
+                    }
+                    if (locksAccount) {
+                        if (reported == null || !"USER".equals(reported.role())) {
+                            throw new Failure("FORBIDDEN", "Chỉ được khóa tài khoản USER.");
+                        }
+                        dao.state(connection, reportedId, "LOCKED");
+                    } else {
+                        reports.dismiss(connection, reportId);
+                    }
+                    return new SpamResolution(reports.find(connection, reportId), locksAccount,dao.lockUser(connection,reportedId,true).version());
+                });
+            } catch (SQLException failure) {
+                if (attempt == 3 || !"40P01".equals(failure.getSQLState())) {
+                    throw failure;
+                }
+            }
+        }
+    }
 }

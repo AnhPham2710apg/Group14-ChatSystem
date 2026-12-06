@@ -16,6 +16,9 @@ public final class UserWorkspace {
  private SocialPane liveSocial;
  private LlmComposer llmComposer;
  private LiveDirectPane liveDirect;
+ private LiveGroupPane liveGroups;
+ private com.group14.user.services.AccountClient groupAccount;
+ private int groupActor;
  private java.util.function.Consumer<com.group14.user.services.SocialClient.Person> openLiveChat;
  private boolean authenticatedProfile;
  private com.group14.user.services.ProfileClient profileClient;
@@ -55,6 +58,10 @@ public final class UserWorkspace {
   if(liveDirect!=null)liveDirect.close();
   liveDirect=new LiveDirectPane(client,actor,this::setLiveConversation,drafts);showChat();
  }
+ public void connectGroups(com.group14.user.services.AccountClient account,int actor){groupAccount=account;groupActor=actor;}
+ public void connectSpam(com.group14.user.services.SpamClient spam){if(liveDirect!=null)liveDirect.connectSpam(spam);}
+ public void showGroups(){if(groupAccount==null)return;closeGroups();currentAccountPage=null;liveGroups=new LiveGroupPane(groupAccount,groupActor);showContent(liveGroups,"Nhóm");}
+ private void closeGroups(){if(liveGroups!=null){liveGroups.close();liveGroups=null;}}
  public void openDirect(com.group14.user.services.SocialClient.Person person){if(liveDirect!=null){showChat();liveDirect.open(person.userId(),person.fullName());}}
  public LiveDirectPane.Drafts chatDrafts(){return liveDirect==null?LiveDirectPane.Drafts.empty():liveDirect.snapshot();}
  public void showSocial(){
@@ -71,10 +78,11 @@ public final class UserWorkspace {
  }
  /** Integration hook for C07: never feed preview names or IDs to the live AI API. */
  public void setLiveConversation(long conversationId,boolean encrypted){if(llmComposer!=null)llmComposer.conversation(conversationId,encrypted);}
- public void close(){closeSocial();if(liveDirect!=null)liveDirect.close();if(llmComposer!=null)llmComposer.close();}
+ public void close(){closeSocial();closeGroups();if(liveDirect!=null)liveDirect.close();if(llmComposer!=null)llmComposer.close();}
  public Parent root(){return root;}
  public String draft(){var input=liveDirect==null?(TextField)chat.lookup("#messageInput"):liveDirect.input();return input==null?"":input.getText();}
  private void showContent(Node page,String title){
+  if(page!=liveGroups)closeGroups();
   if(liveDirect!=null)liveDirect.activate(false);
   if(llmComposer!=null)llmComposer.conversation(0,false);
   if(page!=liveSocial)closeSocial();
@@ -93,7 +101,7 @@ public final class UserWorkspace {
  private void setRailActive(String destination){
   root.lookupAll(".rail-button").forEach(node->{node.getStyleClass().remove("rail-active");if(destination.equals(node.getAccessibleText()))node.getStyleClass().add("rail-active");});
  }
- public void showChat(){closeSocial();currentAccountPage=null;setRailActive("Tin nhắn");sidebar.setVisible(liveDirect==null);sidebar.setManaged(liveDirect==null);root.setCenter(liveDirect==null?chat:liveDirect);root.setRight(liveDirect==null?details:null);if(liveDirect!=null)liveDirect.activate(true);else controller.fitPreviewWidth(root.getWidth());}
+ public void showChat(){closeSocial();closeGroups();currentAccountPage=null;setRailActive("Tin nhắn");sidebar.setVisible(liveDirect==null);sidebar.setManaged(liveDirect==null);root.setCenter(liveDirect==null?chat:liveDirect);root.setRight(liveDirect==null?details:null);if(liveDirect!=null)liveDirect.activate(true);else controller.fitPreviewWidth(root.getWidth());}
  /** Opens the shared account view from navigation or the design gallery. */
  public void showAccount(PreviewPage page){
   if(page!=PreviewPage.PROFILE && page!=PreviewPage.CHANGE_PASSWORD) throw new IllegalArgumentException("Not a user account page");
