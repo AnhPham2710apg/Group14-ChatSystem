@@ -57,6 +57,7 @@ public class UserApp extends Application {
             workspace.connectProfile(new com.group14.user.services.ProfileClient(client), profile -> {
                 if(activeWorkspace==workspace && Integer.toString(profile.userId()).equals(activeUser)) {
                     identity.setText("Đã đăng nhập · "+profile.fullName()+" · Trò chuyện trực tiếp");
+                    workspace.updateIdentity(profile.fullName());
                 }
             });
             workspace.connectPassword(new com.group14.user.services.PasswordClient(client), () -> {

@@ -39,7 +39,15 @@ public final class UserWorkspace {
    if(root.getCenter()==chat)controller.fitPreviewWidth(width.doubleValue());
   });
  }
- public void setAuthenticatedProfile(AccountFormController.FormData profile){account=profile;authenticatedProfile=true;}
+ public void setAuthenticatedProfile(AccountFormController.FormData profile){account=profile;authenticatedProfile=true;updateIdentity(profile.fullName());}
+ public void updateIdentity(String fullName){
+  if(root.lookup(".rail-avatar") instanceof Button avatar){
+   String name=fullName==null?"":fullName.strip();String[] words=name.isEmpty()?new String[0]:name.split("\\s+");
+   String initials=words.length==0?"?":new String(Character.toChars(words[0].codePointAt(0)));
+   if(words.length>1)initials+=new String(Character.toChars(words[words.length-1].codePointAt(0)));
+   avatar.setText(initials.toUpperCase(java.util.Locale.ROOT));avatar.setAccessibleText(name+" · Đang trực tuyến");avatar.setTooltip(new Tooltip(name+" · Đang trực tuyến"));
+  }
+ }
  public void connectProfile(com.group14.user.services.ProfileClient client,java.util.function.Consumer<com.group14.user.services.ProfileClient.Profile> changed){profileClient=client;profileChanged=changed;}
  public void connectPassword(com.group14.user.services.PasswordClient client,Runnable changed){passwordClient=client;passwordChanged=changed;}
  public void connectSocial(com.group14.user.services.SocialClient client,java.util.function.Consumer<com.group14.user.services.SocialClient.Person> openChat){socialClient=client;openLiveChat=openChat;}

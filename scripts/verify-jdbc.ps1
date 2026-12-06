@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$PostgresBin,
-    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat', 'Completion', 'Revocation', 'Acceptance', 'DirectChat', 'AccountUi')][string]$Check = 'JdbcFoundation',
+    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat', 'Completion', 'Revocation', 'Acceptance', 'DirectChat', 'AccountUi', 'DirectFailure')][string]$Check = 'JdbcFoundation',
     [string]$BCryptJar,
     [switch]$WithUi,
     [string]$JavaFxModules,
@@ -9,7 +9,7 @@ param(
     [switch]$UiOnly
 )
 $ErrorActionPreference = 'Stop'
-if($UiOnly -and (-not $WithUi -or $Check -notin @('Completion','Revocation','Acceptance','DirectChat','AccountUi'))){throw 'UiOnly requires -Check Completion/Revocation/Acceptance/DirectChat/AccountUi -WithUi.'}
+if($UiOnly -and (-not $WithUi -or $Check -notin @('Completion','Revocation','Acceptance','DirectChat','AccountUi','DirectFailure'))){throw 'UiOnly requires -Check Completion/Revocation/Acceptance/DirectChat/AccountUi/DirectFailure -WithUi.'}
 $projectDir = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $version = (& (Join-Path $PostgresBin 'postgres.exe') --version | Out-String).Trim()
 if ($version -notmatch 'PostgreSQL\) 16\.') { throw 'PostgreSQL server 16 is required.' }
@@ -64,8 +64,8 @@ try {
     $psql = Join-Path $PostgresBin 'psql.exe'
     $connection = @('-X', '-w', '-h', '127.0.0.1', '-p', "$port", '-U', 'jdbc_check', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1')
     $schemaFiles=@('script/01_create_database_postgres.sql', 'script/02_dummy_data_postgres.sql', 'script/v2-migrations/001_auth_version.sql', 'script/v2-migrations/001_auth_version.sql')
-    if($Check -in @('Completion','Revocation','Acceptance','DirectChat','AccountUi')){$schemaFiles+=@('script/v2-migrations/004_password_reset_pending.sql','script/v2-migrations/004_password_reset_pending.sql')}
-    if($Check -eq 'DirectChat'){$schemaFiles+=@('script/v2-migrations/002_message_client_id.sql','script/v2-migrations/003_group_key_epochs.sql')}
+    if($Check -in @('Completion','Revocation','Acceptance','DirectChat','AccountUi','DirectFailure')){$schemaFiles+=@('script/v2-migrations/004_password_reset_pending.sql','script/v2-migrations/004_password_reset_pending.sql')}
+    if($Check -in @('DirectChat','DirectFailure')){$schemaFiles+=@('script/v2-migrations/002_message_client_id.sql','script/v2-migrations/003_group_key_epochs.sql')}
     if($Check -eq 'BlockChat'){
         if(-not $ChatSource){throw 'BlockChat requires a pinned ChatSource; use verify-block-chat.ps1.'}
         $migration='script/v2-migrations/002_message_client_id.sql'
@@ -85,6 +85,7 @@ try {
     $revocationRuns=$profileRuns+@('PasswordChange','AdminM1','AdminNetwork','SessionRevocation')
     $runs=switch($Check){
         'AccountUi' {@('JdbcFoundation')}
+        'DirectFailure' {@('JdbcFoundation','DirectFailure')}
         'DirectChat' {@('JdbcFoundation','DirectChat')}
         'JdbcFoundation' {@('JdbcFoundation')}
         'Registration' {@('JdbcFoundation','Registration')}
@@ -107,6 +108,7 @@ try {
         $moduleArguments=@('--module-path',$JavaFxModules,'--add-modules','javafx.controls,javafx.fxml')
         if(-not $UiOnly -or $Check -eq 'AccountUi'){$uiRuns+=@('AccountUi')}
         if($Check -in @('Revocation','Acceptance')){$uiRuns+=@('RevocationUi')}
+        if($Check -eq 'DirectFailure'){$uiRuns+=@('DirectFailureUi')}
         if($Check -eq 'DirectChat'){$uiRuns+=@('DirectChatUi')}
         if($Check -in @('Completion','Acceptance')){$uiRuns+=@('CompletionUi')}
     }
@@ -131,6 +133,7 @@ try {
             if($relative.EndsWith('.java') -and -not (Test-Path -LiteralPath (Join-Path $projectDir $relative))){$sources+=Join-Path $ChatSource $relative}
         }
     }
+    if($Check -eq 'DirectFailure'){$sources+=Join-Path $PSScriptRoot 'checks/TlsFaultRelay.java'}
     $sources=@($sources|Select-Object -Unique)
     & $compiler --release 21 -encoding UTF-8 @moduleArguments -cp $classPath -d $classes @sources
     if($LASTEXITCODE -ne 0){throw 'JDBC source/check compilation failed.'}

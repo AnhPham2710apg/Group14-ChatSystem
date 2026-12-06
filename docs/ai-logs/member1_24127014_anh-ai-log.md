@@ -413,5 +413,12 @@ Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chi�
 - **Đóng gói source cuối:** wrapper exit0: sender6/peer3 trong hai JVM client độc lập từ User.jar/lib, account API12, User5/Admin3, fresh/upgrade/rollback/restore/rerun và đổi DB/port không build lại đều PASS. Hash/log source cuối được lưu riêng; full RC vẫn chưa hoàn tất.
 - **Phần Anh:** duyệt thực hiện; code/test tự động do trợ lý, chưa phải xác nhận thao tác tay của thành viên hoặc đóng góp của Minh. Group/E2EE, live inbox/model, độc lập review, full RC và tự đánh giá còn chờ.
 
+### Phiên #031 — Fault acceptance DIRECT và contract M2
+- **Ngày/công cụ:** 06/12/2026, Codex; Anh yêu cầu thực hiện kế hoạch sau rà repo/52 task.
+- **Hỗ trợ:** worktree riêng từ #180; TLS relay chỉ trong check, fault trước request/sau commit/hold response, backend và UI acceptance. Thêm CI backend, mode runner. Avatar authenticated lấy identity thật và đổi theo profile save; không còn accessibility tên mẫu V1.
+- **Kiểm:** DirectFailure18, UI37, Jdbc23 và AccountUi54 PASS local trên PG16/TLS thật. UI37 trước sửa avatar, Account54 sau sửa. Runner UI đầu NPE Scene chưa tạo đã sửa rồi chạy lại; không tính lượt đó là đạt. Không phát hiện lỗi mới trong logic retry của #180 ở các ca đã kiểm; không nhận đã viết lại retry hoặc đã xong C03/C08.
+- **Phối hợp:** mapping source M2 tại4c2d6c8 về một workspace, typed group/spam adapter, ID/event/session/lifecycle; chưa merge hoặc nghiệm thu group/crypto. Không sửa branch Minh/Khoa, không post review/approve hoặc đổi Project thay owner.
+- **Phần Anh:** duyệt thực hiện; kiểm tự động do trợ lý, chưa thay nghiệm thu tay/đóng góp cá nhân. [Evidence/phạm vi](../v2/direct-failure-acceptance.md), [contract M2](../v2/m2-integration-contract.md). Live SMTP/Gemini và full RC còn chờ.
+
 ## Bàn giao nội dung V1 và kiểm tra gallery cuối
 Đặc tả miền A được đồng bộ schema tích hợp; nguồn báo cáo dùng data-contract-a.md. Bộ kiểm tra gallery mở rộng101 phát hiện/sửa metadata menu sau điều hướng nội bộ. Compile29, gallery101/shared32/composer21/appflow42/account16/spam7/AdminStats PASS. Nội dung báo cáo dùng câu mô tả V1, hướng dẫn review/phát hành lưu riêng trong tài liệu bàn giao.

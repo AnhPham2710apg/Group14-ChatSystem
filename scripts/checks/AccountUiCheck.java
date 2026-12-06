@@ -81,6 +81,7 @@ public final class AccountUiCheck extends Application {
             waitFor(() -> !(root() instanceof AuthWorkspace));
             check(textShown("Đã đăng nhập · Người dùng UI thật"),"Actual DB identity in workspace");
             var composer = (TextField)root().lookup("#messageInput"); composer.setText("Bản nháp sau mất phiên");
+            check(root().lookup(".rail-avatar").getAccessibleText().contains("Người dùng UI thật"),"Authenticated avatar uses actual account instead of V1 seed identity");
             ((Button)root().lookup(".rail-avatar")).fire(); pulse();
             waitFor(()->root().lookup("#username")!=null);
             check(((TextField)root().lookup("#username")).getText().equals("ui.real.account"),"Profile never impersonates seed identity");
@@ -93,6 +94,7 @@ public final class AccountUiCheck extends Application {
             check(((TextField)root().lookup("#fullName")).getText().equals("Hồ sơ đã lưu"),"Saved form uses normalized server result");
             check(((DatePicker)root().lookup("#dateOfBirth")).getValue().equals(java.time.LocalDate.of(2005,6,15)),"Saved DOB displayed correctly");
             check(textShown("Đã đăng nhập · Hồ sơ đã lưu"),"Identity header refreshes after committed profile save");
+            check(root().lookup(".rail-avatar").getAccessibleText().contains("Hồ sơ đã lưu"),"Avatar identity refreshes after committed profile save");
             input("fullName","Không được ghi");input("email","UI.DUPLICATE@example.test");button("Lưu thông tin").fire();
             waitFor(()->textShown("Email đã được sử dụng"));
             check(!button("Lưu thông tin").isDisabled(),"Conflict re-enables editing");
