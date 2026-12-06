@@ -776,6 +776,41 @@
 
 ---
 
+### Phiên làm việc #025: tiến độ nhóm, review #176/#165, hỏi Anh về C07 và đề xuất lịch merge
+- **Thời gian truy cập:** 2026-12-06 23:26 đến 2026-12-06 23:47 (giờ Việt Nam). Giờ của từng prompt lấy từ transcript. Giờ kết thúc lấy từ `date` lúc ghi log.
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5, chạy CLI trong Orca trên Windows, có dùng `gh` CLI và `git`. Phiên này không giao việc cho worker Codex, không chạy build hay PostgreSQL trên máy.
+- **Mục đích sử dụng:**
+  - Tổng hợp tiến độ nhóm từ 03/12 và lập danh sách việc của Minh.
+  - Review #176 (S03 block/unblock của Anh) và phần G03 trong #165 (M2 của Khoa) mà G05 của Minh phụ thuộc.
+  - Hỏi Anh về C07 #117 và chuỗi C01–C06 của Minh sau khi Anh làm #180; đề xuất lịch merge.
+- **Câu prompt đã dùng:** 4 prompt và 2 câu trả lời chọn, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-06-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Tổng hợp: từ 03/12 không merge PR nào, không đóng issue nào. M1, M2 quá hạn. 12 PR đã approve chưa merge. Anh làm chuỗi integration draft #178–#182, trong đó #180 làm C07 (#117 của Minh) bằng code server C06 `34ebec7` của Minh, có sửa kiểm `auth_version` (`ChatAccess`). Ghi vào `progress.md`.
+  - Đối chiếu: chuỗi C01–C06 dựng trên #142 `d19c183`, chưa có cột `auth_version`, nên sửa trên chuỗi gốc phải rebase lên #147. Vì vậy mục "sửa authVersion" chưa làm, chờ Anh trả lời.
+  - Review dưới tên Minh, theo yêu cầu ([bản sao](../ai-evidence/member2_24127079/reviews-prs-2026-12-06.md)):
+    - #176 APPROVE head `6388c3a`: thứ tự khóa `users` tăng dần, `block_user` có `ON CONFLICT DO NOTHING`, bỏ chặn không khôi phục bạn bè, `BLOCKS.LIST` không lộ người chặn mình. Đồng ý với nhận xét của Anh về C01/C02 (chưa kiểm `auth_version`, trả tin trùng trước khi khóa users).
+    - #165 COMMENT head `4c2d6c8` (PR draft): G03 khóa `users → chat_groups → conversations`, retry `40001` khi tập thành viên đổi. P2 cần nhóm chốt: vào lại nhóm làm mất lịch sử cũ vì một hàng participant chỉ giữ một khoảng from/through.
+  - Comment #180: hỏi Anh ai giữ C07, chuỗi gốc còn merge không (đề xuất đóng, dùng nhánh integration), C03/C08 làm trên #181. Comment #139: đề xuất lịch merge 07/12 chuỗi nền, 08/12 integration, 09–10/12 M4, 11–12/12 M5.
+  - Sửa `tasks/T7.md` (spec G05): kiểm phiên và `auth_version` trước khi tra `clientMessageId`.
+  - Ghi bài học dùng lại ở vault SecondBrain (`dev/staging/2026-12-06-idempotency-after-auth.md`) theo hook.
+  - Mục #025 này, file lịch sử prompt, bản sao review/comment, dòng README mục 4.2. Câu hỏi trắc nghiệm để Minh chọn phần tự làm và kiến thức.
+  - Worktree tạm của log #022 đã bị dọn cùng scratchpad trước phiên này; nhánh đã push từ 03/12 nên không mất dữ liệu.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Theo Minh trả lời ngày 2026-12-06:
+    - Minh chọn 5 việc trong danh sách và dán lại để giao Claude làm.
+    - Minh đọc diff #176/#165 và đọc kết luận hai review.
+    - Minh đọc comment hỏi Anh ở #180 và đề xuất lịch merge ở #139.
+  - Đã kiểm chứng: Claude đọc mã nguồn diff #176 (`BlockService`, `BlockDao`, `BlockHandlers`, `SocialNotifications`), hàm `block_user` trong `01_create_database_postgres.sql`, `GroupMembershipService`/`GroupMembershipDao` của #165 và phần #180 sửa so với C06 `34ebec7`. CI #176 2/2 và #165 3/3 pass.
+  - Chưa kiểm chứng: không chạy `BlockCheck`, `M2NetworkCheck` hay `mvn verify` trên máy. Review dựa trên đọc code và CI.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-06 qua câu hỏi của Claude Code)
+  - Tra `clientMessageId` phải sau khi khóa actor và kiểm `auth_version`, nếu không phiên đã bị thu hồi vẫn đọc được tin qua request trùng.
+  - Chuỗi C01–C06 dựng trên #142 chưa có cột `auth_version`; muốn sửa phải rebase lên #147.
+  - Một hàng `conversation_participants` chỉ giữ một khoảng from/through, nên vào lại nhóm ghi đè khoảng cũ và mất lịch sử trước đó.
+  - Thứ tự khóa `users → chat_groups → conversations`: G05 khóa SHARE cùng thứ tự nên không deadlock với G03, và ranh giới lịch sử luôn tính sau tin đang gửi.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-06-prompts.md), [review và comment](../ai-evidence/member2_24127079/reviews-prs-2026-12-06.md), PR [#176](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/176), [#165](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/165), [#180](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/180), [#139](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/139).
+
+---
+
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
 1. **Kiến thức kỹ thuật mới đã lĩnh hội được:**
    - Cách FXML gắn với controller.
