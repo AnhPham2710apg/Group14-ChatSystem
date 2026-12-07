@@ -1,0 +1,21 @@
+2026-12-07 20:23:04.868 +07 [9500] LOG:  starting PostgreSQL 16.16, compiled by Visual C++ build 1944, 64-bit
+2026-12-07 20:23:04.869 +07 [9500] LOG:  listening on IPv4 address "127.0.0.1", port 63310
+2026-12-07 20:23:04.932 +07 [26036] LOG:  database system was shut down at 2026-12-07 20:23:04 +07
+2026-12-07 20:23:04.966 +07 [9500] LOG:  database system is ready to accept connections
+2026-12-07 20:23:14.244 +07 [12580] ERROR:  relation "group_key_envelopes" already exists
+2026-12-07 20:23:14.244 +07 [12580] STATEMENT:  CREATE TABLE public.group_key_envelopes (
+	   group_id integer NOT NULL, key_version integer NOT NULL, user_id integer NOT NULL, device_id uuid NOT NULL,
+	   suite_version smallint NOT NULL DEFAULT 1 CHECK(suite_version=1),
+	   encapsulated_key bytea NOT NULL CHECK(octet_length(encapsulated_key)=32),
+	   wrapped_key bytea NOT NULL CHECK(octet_length(wrapped_key)=48),
+	   signature bytea NOT NULL CHECK(octet_length(signature)=64),
+	   PRIMARY KEY(group_id,key_version,user_id),
+	   FOREIGN KEY(group_id,key_version,user_id,device_id) REFERENCES public.group_epoch_members(group_id,key_version,user_id,device_id) ON DELETE RESTRICT
+	 );
+2026-12-07 20:26:04.309 +07 [9500] LOG:  received fast shutdown request
+2026-12-07 20:26:04.311 +07 [9500] LOG:  aborting any active transactions
+2026-12-07 20:26:04.324 +07 [9500] LOG:  background worker "logical replication launcher" (PID 21728) exited with exit code 1
+2026-12-07 20:26:04.326 +07 [25864] LOG:  shutting down
+2026-12-07 20:26:04.328 +07 [25864] LOG:  checkpoint starting: shutdown immediate
+2026-12-07 20:26:11.253 +07 [25864] LOG:  checkpoint complete: wrote 5562 buffers (33.9%); 0 WAL file(s) added, 0 removed, 2 recycled; write=3.212 s, sync=3.649 s, total=6.927 s; sync files=1940, longest=0.036 s, average=0.002 s; distance=27800 kB, estimate=27800 kB; lsn=0/30B01B8, redo lsn=0/30B01B8
+2026-12-07 20:26:12.236 +07 [9500] LOG:  database system is shut down

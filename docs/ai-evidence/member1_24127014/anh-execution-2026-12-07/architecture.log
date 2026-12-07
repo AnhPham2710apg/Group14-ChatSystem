@@ -1,0 +1,3 @@
+PASS ArchitectureCheck: 5129 project dependency edges
+PASS negative architecture fixture: fully qualified client JDBC rejected
+PASS DTO architecture fixtures: 3 implementation dependencies rejected; plain DTO allowed

@@ -1,50 +1,73 @@
-# Báo cáo V2 — bản nháp kỹ thuật
+# Báo cáo V2 — bản nháp kỹ thuật cập nhật 07/12/2026
 
-Cập nhật giao diện07/12: [đồng bộ User/Admin V2 theo thiết kế V1](ui-unification.md), dùng lại token, nav rail, bubble và shell quản trị; các chức năng vẫn đi qua API thật. Ảnh và phạm vi kiểm tự động được ghi riêng, không thay nghiệm thu RC hoặc tự đánh giá thành viên.
+Phục vụ #136, theo [kế hoạch hoàn tất 08/12](v2-finish-plan-2026-12-08.md). Đây là tài liệu theo source tích hợp và kiểm tự động, chưa phải báo cáo nghiệm thu RC cuối hoặc tự đánh giá có xác nhận của sinh viên.
 
-Ngày đối chiếu: 05/12/2026. Tài liệu phục vụ #136, chưa phải báo cáo nghiệm thu cuối hoặc tự đánh giá của sinh viên.
+## Phạm vi và phiên bản
 
-Cập nhật07/12 trên nhánh tích hợp riêng: [GROUP thường và quyền lịch sử nhiều khoảng](group-send-and-history.md). Người dùng đã chọn giữ tin từng có quyền thấy, giấu tin trong thời gian vắng. Đây là source mới có migration005, chưa phải RC đã review hoặc nghiệm thu E2EE. Log hồi quy ghi rõ cả lượt faultUI timeout và lượt riêng đạt.
+Ứng dụng chat JavaFX có User/Admin và Server riêng, kết nối TLS tới PostgreSQL16 qua server. Baseline ứng dụng là PR185 `0e65f9a`; phần kiểm/setup mới của Anh tại `39677a7` và sửa fixture tại `515a5bc` không thay src/main/java hoặc pom.xml. dev/main chưa nhận toàn bộ chuỗi tích hợp. [Kết quả kiểm thực tế](anh-completion-status.md) ghi lệnh, log, mức đạt và phần chưa nghiệm thu.
 
-Cập nhật06/12: [M2 trong một workspace](m2-workspace-integration.md) đã ghép quản lý nhóm/activity/spam, kèm ảnh và kiểm từ JAR/restore. Bản này vẫn là nhánh draft riêng; không suy ra G05/G06 hoặc E2EE đã nghiệm thu.
+Chat DIRECT và GROUP thường, account/social, Admin và activity/spam đã có trong nhánh tích hợp. Không tiếp tục mô tả C07 là preview chưa nối server. Runtime E2EE chưa được ghép; SMTP/Gemini chưa có nghiệm thu dịch vụ thật được xác minh. Tồn tại code crypto/schema ở PR riêng không được tính thành khả năng gửi/đọc encrypted đầu cuối của bản này.
 
-Cập nhật nhánh tích hợp DIRECT: [luồng C07 và kiểm thực tế](live-direct-integration.md) thay phần chat preview trong UserApp authenticated. Đây là nhánh draft riêng, chưa merge dev/main hoặc chứng nhận group/E2EE. Ảnh preflight cũ bên dưới vẫn phản ánh đúng bản trước ghép chat; ảnh DIRECT mới nằm trong evidence được dẫn ở tài liệu tích hợp.
+## Kiến trúc, class và luồng thực thi
 
-## Kiến trúc và phạm vi đã ghép
+[Sơ đồ hệ thống hiện tại](system-design-current.md) gồm phân tầng, quan hệ lớp, sequence gửi tin, sequence LLM và quan hệ dữ liệu. [Kiến trúc/giao thức](architecture-and-protocol.md) mô tả request/response/event, action/DTO/lỗi, quyền và ranh giới sở hữu file.
 
-User/Admin dùng AccountClient trên TLS tới dispatcher production của Server; session identity và quyền do server xác định. Dispatcher ghép account, pending reset, Admin, friendship/block, presence và LLM. JdbcDatabase/PostgreSQL lưu dữ liệu và migration ledger; session registry đẩy revocation theo auth version. UI giữ request/subscription lifecycle; social chuyển callback người dùng sang điểm nối chat thật. Composer yêu cầu consent/context và không cho LLM trên hội thoại E2EE.
+- JavaFX gọi typed client services qua AccountClient/ClientTransport. I/O, JDBC, BCrypt, SMTP và HTTP provider ở ngoài JavaFX thread; callback UI được đưa về JavaFX thread.
+- ServerMain.createDispatcher ghép account, profile/password, Admin, social/block, nhóm, activity/spam, hội thoại/tin nhắn và LLM. Identity/quyền lấy từ session server; client không tự quyết role.
+- Service giữ transaction và gọi DAO với cùng Connection. JdbcDatabase commit/rollback; event chỉ phát sau commit. Khóa liên miền theo users → chat_groups → conversations → participants.
+- PostgreSQL có ledger migrations001–005. History/search/LLM context dùng predicate visible_messages. Nhiều khoảng group_history_intervals giữ tin từng được thấy và ẩn tin lúc vắng mặt khi rời/vào lại nhóm.
 
-[Integration acceptance](integration-acceptance.md) ghi chính xác source, xung đột, factory và kết quả local trước preflight. [Release preflight](release-preflight.md) mô tả đóng gói, DB, API/UI từ ZIP và giới hạn của kiểm tự động. [Completion](anh-completion-status.md) ghi riêng phần reset/social/LLM. Các kết quả double mail/provider không phải nghiệm thu dịch vụ thật.
+## Phần tài khoản, social và LLM của Anh
 
-## Hướng dẫn chạy bản preflight
+Đăng ký lưu BCrypt; đăng nhập ghi audit, bind session có authVersion. Đổi mật khẩu/khóa/xóa thu hồi phiên sau commit; no-op/unlock không khôi phục phiên cũ. UI dùng đăng nhập thật để vào workspace, có loading/lỗi/logout và giữ dữ liệu theo tài khoản.
 
-1. Build/kiểm bằng lệnh trong release-preflight.md. Chọn ZIP đúng Server, User hoặc Admin; giữ lib và certs cùng JAR.
-2. Server cần PostgreSQL và schema/migration001–004 theo [release database](release-database.md); sửa config.properties ngoài JAR cho DB/host/port. Chạy run-server.bat bằng JDK21.
-3. User/Admin sửa host/port và truststore ngoài JAR để trỏ cùng Server; chạy batch tương ứng. Không đưa cấu hình DB/khóa riêng server vào client.
-4. Trong thử nghiệm tự động, User đăng nhập và mở danh sách bạn bè thật; Admin đăng nhập và tải users từ DB. Các tài khoản ví dụ trong runner chỉ thuộc DB tạm, không phải tài khoản triển khai.
+Social đọc danh bạ và quan hệ từ DB, hỗ trợ lời mời/hủy bạn/block. Presence chỉ chia sẻ giữa bạn bè còn hợp lệ, theo socket đầu/cuối; dữ liệu directory vẫn là nguồn xác định khi event bị bỏ lỡ. Các thao tác dùng user_id thật, không gán online từ một nhãn UI giả.
 
-## Ảnh preflight tự động
+Reset dùng mật khẩu chờ B lưu hash có hạn 10 phút; A còn hiệu lực trước khi kích hoạt B. SMTP chạy ngoài transaction, lỗi gửi không thay A; tài khoản/email/password thay đổi làm vô hiệu pending tương ứng. Cần nhận thư thật và kích hoạt qua UI mới nghiệm thu #98; [setup và checklist live](live-services-setup.md) mô tả cách thực hiện.
 
-Ảnh dưới lấy từ JAR/lib đã giải nén; không phải RC cuối hoặc thao tác tay của thành viên. Log và giới hạn xem release-preflight.md.
+LLM có rewrite/suggest qua Gemini REST, giới hạn input/output, timeout/quota và mapping lỗi. Người dùng xem context và xác nhận trước khi gửi; server kiểm quyền/context trước và sau provider. UI không tự gửi tin và không áp callback cũ khi draft/view/session đổi. Chat encrypted bị chặn LLM ở UI/server. Các kiểm local dùng double không chứng nhận model/key/quota thật hoạt động.
 
-![User đăng nhập và danh sách bạn thật](../ai-evidence/member1_24127014/release-preflight-2026-12-05/User.png)
+## Phần nhóm, Admin và chat cần thành viên xác nhận
 
-![Admin đăng nhập và bảng user từ DB](../ai-evidence/member1_24127014/release-preflight-2026-12-05/Admin.png)
+Nguồn server chat C01–C06 của Minh, Admin/M2/GROUP và crypto/schema của Khoa được giữ provenance; phần ghép UI, GROUP send/rejoin mới và các runner do trợ lý thực hiện theo yêu cầu Anh được ghi riêng. Giao task tiếp tục cho Minh/Khoa không thay đổi tác giả phần đã viết trước đây.
 
-## Nội dung cần hoàn thành trước nộp
+Minh bổ sung/xác nhận mục mạng/chat/triển khai, Khoa bổ sung/xác nhận Admin/nhóm/mã hóa/DB theo bản cuối đã review. Chưa mô tả các khoảng thiếu B2, global search, CLEAR/AROUND hoặc E2EE là đã sửa. [Matrix](acceptance-matrix.md) ghi rõ owner, ca nghiệm thu và blocker.
 
-- Gắn ảnh theo RC đã chốt, ghi rõ nguồn là kiểm tự động hay thao tác tay.
-- C07 và group/E2EE cần tích hợp/kiểm trên đúng dependency đã review; chưa mô tả chat preview là chức năng nhắn tin thật.
-- Chốt inbox/model và cấu hình local trước live SMTP/Gemini; không đưa credentials vào báo cáo.
-- Review độc lập và acceptance nhiều client trên cùng RC; #135 chưa hoàn tất.
-- Mỗi thành viên tự xác nhận đóng góp, tỷ lệ, phần học được và hạn chế; trợ lý không tự điền thay.
+## Hướng dẫn chạy
 
-#136 đang là bản nháp In progress, không Done. Tên tác giả, phần tự đánh giá và kết luận nghiệm thu cuối còn chờ người thực hiện xác nhận bằng bằng chứng.
+1. Chuẩn bị JDK21, PostgreSQL16; dùng script DB theo [release-database.md](release-database.md), schema/seed và migrations001–005. Dùng DB thử riêng cho acceptance; không chạy runner vào DB đang sử dụng.
+2. Build release theo [release.md](release.md), chọn ZIP Server/User/Admin và giữ JAR/lib/certs/config cùng role. Dùng bộ artifact của cùng một SHA/hash.
+3. Sửa config.properties ngoài JAR: Server dùng DB và server host/port; client dùng host/port/truststore. Không chuyển cấu hình DB hoặc server private keystore cho client. Chạy run-server.bat trước rồi run-user.bat/run-admin.bat.
+4. Đăng ký/đăng nhập thật, cập nhật hồ sơ/đổi mật khẩu, bạn bè/lời mời/block; mở DIRECT từ người được chọn hoặc GROUP thường. Admin đăng nhập đúng role để quản lý và xem dữ liệu DB.
+5. Muốn thử reset/LLM thật, cấu hình local theo live-services-setup.md rồi khởi động lại Server với đúng environment. Không dùng email/model placeholder trong config làm bằng chứng hoạt động.
+6. Muốn tái lập kiểm tự động, dùng lệnh trong anh-completion-status.md. Preflight giải nén role ZIP, chạy Server và client từ các thư mục riêng, kiểm DB upgrade/restore và đổi cấu hình không rebuild.
 
-## Giao diện V2 sau đồng bộ theo V1 — kiểm source tự động
+## Ảnh và kết quả kiểm
 
-Ảnh sau dùng API thật với fixture/local TLS/PG16. Đây là ảnh source UI mới, khác ảnh packaged preflight cũ ở trên; chưa phải nghiệm thu RC hoặc thao tác tay. Xem [phạm vi và các lượt chưa đạt](ui-unification.md).
+Ảnh source UI theo thiết kế V1 trước lượt mới: [ui-unification.md](ui-unification.md). Các ảnh dưới đây được chụp trong preflight đạt trên User/Admin JAR giải nén, với AUTH/TLS/PG16 thật và dữ liệu thử. Đây là kiểm tự động do trợ lý, không phải xác nhận kiểm tay của thành viên hay toàn bộ RC.
 
-![User chat theo thiết kế V1](../ai-evidence/member1_24127014/ui-unification-2026-12-07/direct-chat-user-b.png)
+![DIRECT từ User JAR, hai UserApp/JVM trao đổi thật](../ai-evidence/member1_24127014/anh-execution-2026-12-07/pair-sender-chat.png)
 
-![Admin theo thiết kế V1](../ai-evidence/member1_24127014/ui-unification-2026-12-07/admin-users-unified.png)
+![Presence offline sau khi JVM của bạn đóng](../ai-evidence/member1_24127014/anh-execution-2026-12-07/pair-sender-social-offline.png)
+
+![Admin JAR tải danh sách user thật](../ai-evidence/member1_24127014/anh-execution-2026-12-07/Admin.png)
+
+Kết quả runner và hash chính xác xem anh-completion-status.md và thư mục docs/ai-evidence/member1_24127014/anh-execution-2026-12-07. Giữ cả lượt preflight thất bại do fixture đếm lượt mở app giả định baseline0; không chỉ chọn log xanh để báo cáo.
+
+## Phân công và đóng góp cần xác nhận
+
+| Thành viên | Phần trách nhiệm theo kế hoạch | Tỷ lệ đóng góp / xác nhận |
+|---|---|---|
+| AnhPham2710apg | Account/social/AI, điều phối tích hợp, matrix, acceptance, báo cáo | Chờ Anh xác nhận; chưa tự điền tỷ lệ |
+| NguyenTienMinh2510 | Mạng/chat, retry/search/CLEAR, đóng gói | Chờ Minh xác nhận; chưa tự điền tỷ lệ |
+| buikhoa130406 | Admin/GROUP/E2EE/DB, hồ sơ/video | Chờ Khoa xác nhận; chưa tự điền tỷ lệ |
+
+Tổng tỷ lệ cuối phải 100% sau khi cả ba xác nhận. Từng người cung cấp tự đánh giá/phần học được/hạn chế và Git/AI evidence có thật. Nhật ký AI ghi riêng phần trợ lý làm, nguồn code và kiểm tự động; không nhận là tự code hoặc tự kiểm tay.
+
+## Cửa cần đóng trước nộp
+
+- Các chức năng còn thiếu và E2EE phải có kiểm trên cùng bản tích hợp cuối; SMTP/Gemini có nghiệm thu thật.
+- Review độc lập và full RC #135 sau mọi dependency; ảnh/video/báo cáo theo đúng RC đó.
+- Link GitHub: [repo](https://github.com/AnhPham2710apg/Group14-ChatSystem), [Project](https://github.com/users/AnhPham2710apg/projects/2), [điều phối](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/186).
+- Link YouTube/video, bản tự đánh giá có xác nhận và biên nhận nộp: chưa xác minh đầy đủ; không tạo link hoặc kết luận giả.
+- #138 đóng ZIP/tag/hash sau khi cả ba đối chiếu; artifact preflight không tự trở thành bộ nộp cuối.

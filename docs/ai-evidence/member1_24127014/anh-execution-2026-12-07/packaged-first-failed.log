@@ -1,0 +1,22 @@
+PASS package boundaries, jdeps, role-only ZIP extraction and hashes
+psql:C:/Users/admin/.codex/worktrees/v2-anh-execution/Group14-ChatSystem/scripts/checks/release-migration-check.sql:15: NOTICE:  PASS release migration001-005 and reset invalidation structure
+DO
+psql:C:/Users/admin/.codex/worktrees/v2-anh-execution/Group14-ChatSystem/scripts/checks/group-history-interval-check.sql:13: NOTICE:  PASS group interval ledger/backfill and scope
+DO
+psql:C:/Users/admin/.codex/worktrees/v2-anh-execution/Group14-ChatSystem/scripts/checks/release-migration-check.sql:15: NOTICE:  PASS release migration001-005 and reset invalidation structure
+DO
+psql:C:/Users/admin/.codex/worktrees/v2-anh-execution/Group14-ChatSystem/scripts/checks/group-history-interval-check.sql:13: NOTICE:  PASS group interval ledger/backfill and scope
+DO
+psql:C:/Users/admin/.codex/worktrees/v2-anh-execution/Group14-ChatSystem/scripts/checks/release-migration-check.sql:15: NOTICE:  PASS release migration001-005 and reset invalidation structure
+DO
+psql:C:/Users/admin/.codex/worktrees/v2-anh-execution/Group14-ChatSystem/scripts/checks/group-history-interval-check.sql:13: NOTICE:  PASS group interval ledger/backfill and scope
+DO
+PASS R03 fresh/demo/upgrade/V1-backup-restore/rollback/rerun with migrations001-005
+PASS ReleaseApiCheck ping: 2
+PASS ReleaseApiCheck full: 12 (actual Server.jar/client.jar over TLS; no live mail/provider)
+PASS ReleaseDirectCheck sender: 6 (separate client JVM, extracted User.jar/lib only)
+PASS ReleaseDirectCheck peer: 3 (separate client JVM, extracted User.jar/lib only)
+PASS ReleasePairUiCheck sender: 11 (separate UserApp JVM; extracted User.jar/lib; real AUTH/TLS/PG16; no live SMTP/LLM)
+PASS ReleasePairUiCheck peer: 7 (separate UserApp JVM; extracted User.jar/lib; real AUTH/TLS/PG16; no live SMTP/LLM)
+waiting for server to shut down................ done
+server stopped

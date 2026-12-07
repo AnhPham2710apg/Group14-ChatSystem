@@ -1,58 +1,72 @@
-# Anh V2 — trạng thái triển khai và kiểm chứng 04/12/2026
+# Anh V2 — kết quả thực hiện và kiểm chứng 07/12/2026
 
-Nhánh `feature/v2-anh-completion`, stacked trên blocking #176 và chuỗi account/social hiện có. Đây là trạng thái code/check local, **không phải nghiệm thu V2 hoặc xác nhận đã tích hợp dev/main**.
+Phạm vi 19 task giao cho Anh trong [kế hoạch #186](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/186), mục tiêu 08/12. Thực hiện sớm ngày 07/12 theo yêu cầu chủ repo. Không có task nào được đóng hoặc coi toàn hệ thống đã nghiệm thu từ báo cáo này.
 
-## Đã triển khai
+## Source và cách kiểm
 
-| Issue | Đầu ra | Giới hạn nghiệm thu |
+- Base ứng dụng #185: `0e65f9ad4776b9d0e87ab671703fe2fb39290e1d`. Commit mở rộng kiểm/setup `39677a7f23406517e7521112eae88d9d4f614512`, sửa fixture preflight `515a5bc23d95f098b94d3916dfc15b56ec753f3a`, không thay `src/main/java` hay pom.xml. Các thay đổi sau đó về tài liệu/marker preflight được ghi trong PR; không suy ra đã chạy lại nghiệp vụ từ commit chỉ sửa tài liệu.
+- Windows, JDK21, JavaFX21, PostgreSQL16 tạm, AUTH/TLS production. Kiểm tự động do trợ lý theo yêu cầu Anh; không ghi là Anh đã kiểm tay hoặc reviewer độc lập.
+- Maven verify không có JUnit suite; các runner hành vi được gọi riêng. Runtime SMTP/LLM là double trong kiểm local. Script setup chỉ được kiểm cú pháp, chưa được trợ lý chạy tương tác hoặc xác minh dịch vụ thật.
+- Source UI chạy riêng Acceptance -WithUi -UiOnly (Revocation38/Completion40) và AccountUi -WithUi -UiOnly (Account54). Không nhận chế độ đầu là đã chạy AccountUi.
+- Preflight mở rộng chạy từ ZIP giải nén riêng, client classpath chỉ User.jar/lib/check runner, không dùng target/classes hay resources trong source. Hai UserApp có PID khác nhau. Không đồng nghĩa chạy nguyên bản `java -jar` với mọi thao tác tay; entrypoint JAR còn có smoke startup riêng.
+
+## Kết quả runner mới trong lượt này
+
+| Nguồn | Kết quả |
+|---|---|
+| [architecture.log](../ai-evidence/member1_24127014/anh-execution-2026-12-07/architecture.log) | PASS ArchitectureCheck: 5129 project dependency edges; PASS negative architecture fixture: fully qualified client JDBC rejected; PASS DTO architecture fixtures: 3 implementation dependencies rejected; plain DTO allowed |
+| [backend.log](../ai-evidence/member1_24127014/anh-execution-2026-12-07/backend.log) | PASS JdbcFoundationCheck: 23 checks; PASS RegistrationCheck: 97 checks; PASS AuthenticationCheck: 100 checks; PASS AccountClientLifecycleCheck: 18 checks; PASS AccountNetworkCheck: 171 checks; PASS ProfileCheck: 75 checks; PASS PasswordChangeCheck: 50 checks; PASS AdminM1Check: 21 checks; PASS AdminNetworkCheck: 6 checks; PASS SessionRevocationCheck: 81 checks; PASS SocialDirectoryCheck: 169 checks; PASS FriendshipCheck: 138 checks; PASS BlockCheck: 110 checks; PASS CompletionCheck: 79 checks (local dependencies; no live email/provider claim); PASS AcceptanceCheck: 18 checks (production assembly; external dependencies doubled) |
+| [account-ui.log](../ai-evidence/member1_24127014/anh-execution-2026-12-07/account-ui.log) | PASS JdbcFoundationCheck: 23 checks; PASS AccountUiCheck: 54 checks |
+| [source-ui.log](../ai-evidence/member1_24127014/anh-execution-2026-12-07/source-ui.log) | PASS JdbcFoundationCheck: 23 checks; PASS RevocationUiCheck: 38 checks; PASS CompletionUiCheck: 40 checks |
+| [packaged.log](../ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged.log) | PASS package boundaries, jdeps, role-only ZIP extraction and hashes; PASS R03 fresh/demo/upgrade/V1-backup-restore/rollback/rerun with migrations001-005; PASS ReleaseApiCheck ping: 2; PASS ReleaseApiCheck full: 12 (actual Server.jar/client.jar over TLS; no live mail/provider); PASS ReleaseDirectCheck sender: 6 (separate client JVM, extracted User.jar/lib only); PASS ReleaseDirectCheck peer: 3 (separate client JVM, extracted User.jar/lib only); PASS ReleasePairUiCheck sender: 11 (separate UserApp JVM; extracted User.jar/lib; real AUTH/TLS/PG16; no live SMTP/LLM); PASS ReleasePairUiCheck peer: 7 (separate UserApp JVM; extracted User.jar/lib; real AUTH/TLS/PG16; no live SMTP/LLM); PASS ReleaseM2Check full: 10 (extracted client JARs; real groups/activity/spam, no group send/crypto claim); PASS ReleaseGroupCheck full: 7 (extracted client JAR/lib, regular GROUP/rejoin; no crypto claim); PASS ReleaseUiCheck User: 5 (login/social or admin smoke; chat has its own acceptance runner); PASS ReleaseUiCheck Admin: 3 (login/social or admin smoke; chat has its own acceptance runner); PASS ReleaseApiCheck ping: 2; PASS ReleaseApiCheck restored: 3; PASS ReleaseM2Check restored: 4 (extracted client JARs; real groups/activity/spam, no group send/crypto claim); PASS ReleaseGroupCheck restored: 5 (extracted client JAR/lib, regular GROUP/rejoin; no crypto claim); PASS V2 backup/restore/fingerprint/rerun and external DB/port change without JAR rebuild |
+
+Build và release profile đều BUILD SUCCESS. Các log SQLState42501, FRIENDS.CHANGED skipped và Reset delivery unavailable là lỗi được chủ động tạo trong ca rollback/mất notification/SMTP double; runner phải kiểm trạng thái cuối đúng. Không xóa các dòng lỗi này khỏi evidence. Cuối Acceptance có WARN Presence refresh skipped; runner vẫn exit0, chưa quy kết nguyên nhân từ riêng dòng WARN. Không quan sát background exception bất ngờ trong các log thành công đã rà soát.
+
+## Trạng thái từng task
+
+| Task | Mức thực tế | Đầu ra / giới hạn |
 |---|---|---|
-| #102 | Blocking PR176, owned list, cleanup nguyên tử, hai chiều độc lập | Chờ reviewer; không merge |
-| #103 | SocialClient/SocialPane thật, search/paging/actions, private first/last-socket presence, vòng đời subscription/dialog | Điều hướng chat/tạo nhóm chờ C07/G02; không gọi preview là chat thật |
-| #98 | Pending reset, SMTP adapter, form, activation/audit/version revocation; migration004 | Chưa chốt inbox/credentials, chưa nhận email thật |
-| #129/#130 | Gemini REST, context preview/consent, quyền/session/E2EE guards, timeout/quota/response limits | Chưa chốt model/key; chưa gọi Gemini thật |
-| #131 | Composer loading/cancel/apply và bỏ callback cũ; đóng consent khi đổi view/session | Chờ C07 cung cấp conversationId/mode thật; AI vô hiệu trong chat preview |
-| #133 | Runner mới, regression lifecycle, cập nhật contract/matrix/evidence | Review độc lập và ma trận toàn nhóm còn chờ |
-| #135/#136 | Hướng dẫn chạy và dữ kiện/bằng chứng kỹ thuật cho báo cáo | Chưa có release candidate được nghiệm thu ZIP/DB backup-restore; không nhận tự đánh giá thay thành viên |
+| [#87](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/87) | Có bằng chứng local; chờ review tích hợp | Architecture5129 + fixture âm; protocol và #15 đã ghi ciphertext/key_version. Chưa xác nhận cả ba duyệt bản tích hợp. |
+| [#88](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/88) | Có bằng chứng local; chờ review tích hợp | Jdbc23, lỗi DB/rollback trong backend. Connection/transaction thật trên PG16; không đổi implementation. |
+| [#93](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/93) | Có bằng chứng local; chờ review tích hợp | Registration97 + AccountUi54; đăng ký BCrypt và validation thật. |
+| [#94](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/94) | Có bằng chứng local; chờ review tích hợp | Authentication100, Lifecycle18, Network171, Acceptance; AUTH/TLS/audit/session thật. |
+| [#95](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/95) | Có bằng chứng local; chờ review tích hợp | AccountUi54; thêm lượt hai UserApp/JVM từ ZIP, không qua demo. |
+| [#96](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/96) | Có bằng chứng local; chờ review tích hợp | Profile75, AccountUi54 và packaged API; save/reopen và hồ sơ được restore. |
+| [#97](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/97) | Có bằng chứng local; chờ review tích hợp | PasswordChange50, AccountUi54, packaged API; phiên cũ mất quyền, mật khẩu mới hợp lệ. |
+| [#98](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/98) | BLOCKED live SMTP | Reset/backend/UI double đạt; có setup local và hướng dẫn. Chưa có cấu hình/inbox được xác nhận, chưa nhận/kích hoạt email thật. |
+| [#99](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/99) | Có bằng chứng local; chờ review tích hợp | SessionRevocation81, RevocationUi38, Acceptance và packaged API; commit/rollback, no-op/unlock và hai phiên. |
+| [#100](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/100) | Có bằng chứng local; chờ review tích hợp | SocialDirectory169, CompletionUi40 và packaged pair UI; dữ liệu/quyền/presence thật. |
+| [#101](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/101) | Có bằng chứng local; chờ review tích hợp | Friendship138, CompletionUi40 và packaged API; thao tác/đồng thời/event/rollback. |
+| [#102](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/102) | Có bằng chứng local; chờ review tích hợp | Block110, CompletionUi40 và packaged API. Không chạy lại BlockChat pin riêng; không nhận kiểm server chat gốc thành code mới của Anh. |
+| [#103](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/103) | Có bằng chứng local; chờ review tích hợp | CompletionUi40 + hai UserApp/JVM trong ZIP: gửi/nhận, online→offline và draft. Điều hướng tạo nhóm có bằng chứng #185 trước đó, không chạy lại toàn bộ M2 UI trong lượt này. |
+| [#129](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/129) | BLOCKED live Gemini | Adapter lỗi/timeout/401/429/response limits có Completion79 với HTTP double. Chưa có key/model được xác nhận và chưa gọi generation thật. |
+| [#130](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/130) | BLOCKED live Gemini | Consent/context/quyền/race có Completion79/Acceptance; rewrite/suggest thật chưa chạy. |
+| [#131](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/131) | Một phần; chờ live và E04 | CompletionUi40 kiểm draft/cancel/callback; server/UI chặn LLM khi encrypted. Chưa có runtime E2EE để nghiệm thu nhánh E04. |
+| [#133](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/133) | Đã cập nhật matrix; chưa chốt RC | Matrix hiện tại có owner/API/UI/tiêu chí, mức local và blocker rõ; kèm snapshot 52 task. Còn phụ thuộc review và các ca E2EE/live chưa đạt. |
+| [#135](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/135) | Preflight mở rộng đạt; full RC còn chặn | ZIP role-only, Server JAR/PG16, hai UserApp/JVM, DIRECT/GROUP thường, DB/restore đạt. Chưa phải reviewer độc lập, full fault/G06/E2EE/live RC cuối. |
+| [#136](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/136) | Đã cập nhật bản nháp kỹ thuật; chưa chốt hồ sơ | Báo cáo/sơ đồ lớp-sequence-DB/hướng dẫn/ảnh packaged mới. Chờ #135 full RC, nội dung/xác nhận đóng góp Minh-Khoa, video và tự đánh giá thật. |
 
-## Kết quả kiểm đã ghi nhận
+## Artifact và lệnh tái lập
 
-Môi trường local Windows, JDK21, JavaFX21.0.2, PostgreSQL16 tạm; kiểm tự động do trợ lý. Các DB test được dừng sau lượt chạy. Maven verify không có test trong src/test; runner hành vi được gọi riêng.
-
-| Kiểm | Kết quả | Log local trong target/ |
-|---|---|---|
-| Maven verify, source cuối | BUILD SUCCESS; 95 source files | completion-build-final.log |
-| SDK helper sau sửa dependency | Compiled95 | sdk-compile-final.log |
-| Architecture bytecode + fixtures âm | PASS3153; client JDBC và DTO→implementation bị bắt | completion-architecture-final.log |
-| Completion backend | PASS79 + JDBC23, mail/provider doubles; TLS/PG16 thật | completion-presence-final.log |
-| Completion JavaFX mở rộng | PASS40 + JDBC23; reset/social/consent/draft, provider double | completion-ui-full.log |
-| Block/chat pin C01/C02 | PASS25 + JDBC23 | block-chat-final.log |
-| Hồi quy account/social/block local | Registration97, Authentication100, Lifecycle18, Network171, Profile75, Directory169, Friendship138, Block110 | regression-block-current.log |
-| UI account trước lượt UI mở rộng | PASS52; không nhận là Anh tự test tay | completion-ui-after.log |
-
-Chạy lại trên checkout đã resolve dependency:
+Preflight local: `C:\Users\admin\.codex\worktrees\v2-anh-execution\Group14-ChatSystem\dist\preflight-a977500297ba4550bc5497645c58d58f`. File SHA256SUMS.txt và JAR-SHA256SUMS.txt trong thư mục evidence ghi hash ZIP/JAR thực tế. Đây là artifact thử nghiệm, chưa phải ZIP nộp cuối.
 
 ```powershell
-mvn --batch-mode --no-transfer-progress verify dependency:copy-dependencies '-DexcludeGroupIds=org.openjfx' '-DoutputDirectory=target/dependency'
+mvn --batch-mode --no-transfer-progress verify dependency:copy-dependencies -DexcludeGroupIds=org.openjfx -DoutputDirectory=target/dependency
 java scripts/checks/ArchitectureCheck.java target/classes --self-test
-./scripts/verify-jdbc.ps1 -PostgresBin 'C:/path/to/PostgreSQL/16/bin' -Check Completion
-./scripts/verify-jdbc.ps1 -PostgresBin 'C:/path/to/PostgreSQL/16/bin' -Check Completion -WithUi -UiOnly -JavaFxModules 'C:/path/to/javafx/lib' -JavaFxNative 'C:/path/to/javafx/bin'
-./scripts/verify-block-chat.ps1 -PostgresBin 'C:/path/to/PostgreSQL/16/bin'
+./scripts/verify-jdbc.ps1 -PostgresBin <PG16/bin> -Check Acceptance
+./scripts/verify-jdbc.ps1 -PostgresBin <PG16/bin> -Check Acceptance -WithUi -UiOnly -JavaFxModules <FX/lib> -JavaFxNative <FX/native>
+./scripts/verify-jdbc.ps1 -PostgresBin <PG16/bin> -Check AccountUi -WithUi -UiOnly -JavaFxModules <FX/lib> -JavaFxNative <FX/native>
+mvn --batch-mode --no-transfer-progress -Prelease -Djavafx.platform=win package
+./scripts/verify-release-preflight.ps1 -PostgresBin <PG16/bin> -SkipBuild
 ```
 
-`UiOnly` chỉ chạy runner UI mới, không chứng nhận backend79. Không chạy song song các lượt UI trên cùng desktop. PR176 có CI2/2 xanh trên head6388c3a; CI của nhánh completion được ghi theo head PR riêng, không lấy kết quả PR176 thay thế.
+Không clean target khi runner đang dùng DB tạm nằm trong target. Preflight lượt đầu FAIL tại ReleaseM2Check vì assertion openCount==1 giả định chưa có lượt mở app; hai UserApp mới đã ghi APP.OPEN trước đó. Sửa kiểm đo baseline→baseline+1 sau hai request cùng launchId, không đổi sản phẩm. Giữ packaged-first-failed.log và m2-first-failed.err; lượt sau chạy lại toàn bộ preflight. Marker C07 pending cũng được sửa ở lượt sau. Không biến preflight thành RC cuối.
 
-## Lỗi đã quan sát và sửa
+## Các cửa chưa thể đóng
 
-- Fixture kiểm mới ban đầu thiếu history_visible_from_message_id và dùng created_by không có trong schema V2. Sửa fixture, không thay schema để làm test qua.
-- Ca group race trước sửa thất bại với `LLM must wait for concurrent encryption mutation before reading context`. DAO nay khóa group/conversation/participant trước kiểm quyền. Bộ cuối kiểm cả encryption/membership commit trước đọc và thay đổi mode trong provider call.
-- Runner UI ban đầu kẹt khi tự xác nhận modal; watchdog có lượt gây native glass.dll crash. Composer chuyển sang dialog bất đồng bộ, đóng khi invalidation; test chọn đúng dialog ID. Lượt mở rộng cuối PASS40. NPE lookup form sau đổi page cũng được sửa trong runner bằng applyCss/layout trước lookup.
-- Không tính những lượt thất bại trên là PASS. Lỗi native không được khái quát thành lỗi nghiệp vụ hay khẳng định nguyên nhân JDK ngoài bằng chứng đã có.
+1. SMTP inbox và Gemini key/model/quota chưa được cấu hình/xác nhận trong môi trường tại thời điểm kiểm. Xem [cách cấu hình và ca live](live-services-setup.md). Không yêu cầu gửi secret vào chat.
+2. E2EE #125–#128, các khoảng thiếu Admin/search/CLEAR và WIP G06 thuộc phần Minh/Khoa chưa được tích hợp vào base này. Chưa nghiệm thu full RC #135 khi phụ thuộc còn thiếu.
+3. Khoa/Minh phải review độc lập các delta và dependency trước merge. Lượt trợ lý chạy kiểm trong chat của Anh không thay xác nhận reviewer.
+4. Báo cáo cuối cần ảnh/video theo RC, phần nội dung và đóng góp/tự đánh giá từng người có xác nhận. Không tự điền tỷ lệ hoặc biên nhận nộp.
 
-## Cửa còn chờ trước release
-
-1. GitHub04/12 đã xác nhận #142/#147/#169 APPROVED; chúng không còn blocker review cũ. Reviewer độc lập vẫn cần đọc #176/#177 và contract004/LLM. #170 kế thừa #154 draft nên bản ghép thử không tự biến Admin thành approved. Không tự approve hoặc thay quyết định reviewer.
-2. Minh nối C07 với social chat callback và setLiveConversation; Khoa/Minh tích hợp group/E2EE và schema canonical002/003. Acceptance40 không chứng nhận luồng chat thật hoặc crypto.
-3. Anh chốt test inbox và model; cấu hình secrets ngoài Git. Nhận email thật, kích hoạt password nhận được, thử SMTP lỗi có kiểm soát; gọi provider thật bằng dữ liệu giả và kiểm lỗi.
-4. Sau khi tích hợp, nghiệm thu Admin+nhiều User, offline/retry, DB fresh/upgrade/rerun/backup/restore và Server/User/Admin từ ZIP cùng RC. Chốt ảnh, hash, báo cáo và xác nhận đóng góp theo RC đó.
-
-Không merge dev/main hoặc đánh task Done từ bảng này.
+Còn giữ nguyên dev/main và các PR gốc. [Báo cáo nháp](report-v2-draft.md), [thiết kế hiện tại](system-design-current.md), [ma trận nghiệm thu](acceptance-matrix.md).
