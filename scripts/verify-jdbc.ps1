@@ -1,14 +1,22 @@
 param(
     [Parameter(Mandatory = $true)][string]$PostgresBin,
-    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat', 'Completion', 'Revocation', 'Acceptance', 'DirectChat', 'AccountUi', 'DirectFailure', 'M2', 'GroupSend', 'UiUnification')][string]$Check = 'JdbcFoundation',
+    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat', 'Completion', 'Revocation', 'Acceptance', 'DirectChat', 'AccountUi', 'DirectFailure', 'M2', 'GroupSend', 'UiUnification', 'LiveServices')][string]$Check = 'JdbcFoundation',
     [string]$BCryptJar,
     [switch]$WithUi,
     [string]$JavaFxModules,
     [string]$JavaFxNative,
     [string]$ChatSource,
-    [switch]$UiOnly
+    [switch]$UiOnly,
+    [switch]$AllowLiveServices
 )
 $ErrorActionPreference = 'Stop'
+if($Check -eq 'LiveServices'){
+    if(-not $AllowLiveServices){throw 'LiveServices requires explicit -AllowLiveServices; sends one reset email and makes two generation requests.'}
+    if($WithUi -or $UiOnly){throw 'LiveServices is a backend live acceptance runner; UI acceptance is separate.'}
+    foreach($name in @('CHAT_SMTP_HOST','CHAT_SMTP_PORT','CHAT_SMTP_USER','CHAT_SMTP_PASSWORD','CHAT_TEST_INBOX','CHAT_LLM_KEY','CHAT_LLM_MODEL')){
+        if([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name,'Process'))){throw "Missing live setting: $name"}
+    }
+}
 if($UiOnly -and (-not $WithUi -or $Check -notin @('Completion','Revocation','Acceptance','DirectChat','AccountUi','DirectFailure','M2','GroupSend','UiUnification'))){throw 'UiOnly requires -Check Completion/Revocation/Acceptance/DirectChat/AccountUi/DirectFailure/M2/GroupSend/UiUnification -WithUi.'}
 $projectDir = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $version = (& (Join-Path $PostgresBin 'postgres.exe') --version | Out-String).Trim()
@@ -79,6 +87,7 @@ try {
     $socialRuns=$profileRuns+@('SocialDirectory')
     $revocationRuns=$profileRuns+@('PasswordChange','AdminM1','AdminNetwork','SessionRevocation')
     $runs=switch($Check){
+        'LiveServices' {@('JdbcFoundation','LiveServices')}
         'AccountUi' {@('JdbcFoundation')}
         'GroupSend' {@('JdbcFoundation','DirectChat','GroupSend','M2Network')}
         'UiUnification' {@('JdbcFoundation')}
