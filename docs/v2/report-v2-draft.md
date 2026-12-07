@@ -6,7 +6,7 @@ Phục vụ #136, theo [kế hoạch hoàn tất 08/12](v2-finish-plan-2026-12-0
 
 Ứng dụng chat JavaFX có User/Admin và Server riêng, kết nối TLS tới PostgreSQL16 qua server. Baseline ứng dụng là PR185 `0e65f9a`; phần kiểm/setup mới của Anh tại `39677a7` và sửa fixture tại `515a5bc` không thay src/main/java hoặc pom.xml. dev/main chưa nhận toàn bộ chuỗi tích hợp. [Kết quả kiểm thực tế](anh-completion-status.md) ghi lệnh, log, mức đạt và phần chưa nghiệm thu.
 
-Chat DIRECT và GROUP thường, account/social, Admin và activity/spam đã có trong nhánh tích hợp. Không tiếp tục mô tả C07 là preview chưa nối server. Runtime E2EE chưa được ghép; SMTP/Gemini chưa có nghiệm thu dịch vụ thật được xác minh. Tồn tại code crypto/schema ở PR riêng không được tính thành khả năng gửi/đọc encrypted đầu cuối của bản này.
+Chat DIRECT và GROUP thường, account/social, Admin và activity/spam đã có trong nhánh tích hợp. Không tiếp tục mô tả C07 là preview chưa nối server. Runtime E2EE chưa được ghép; Lượt live sau setup đã xác minh Gemini API thật và SMTP submission/backend reset; xác nhận inbox và full UI/RC vẫn còn chờ. Tồn tại code crypto/schema ở PR riêng không được tính thành khả năng gửi/đọc encrypted đầu cuối của bản này.
 
 ## Kiến trúc, class và luồng thực thi
 
@@ -23,9 +23,9 @@ Chat DIRECT và GROUP thường, account/social, Admin và activity/spam đã c�
 
 Social đọc danh bạ và quan hệ từ DB, hỗ trợ lời mời/hủy bạn/block. Presence chỉ chia sẻ giữa bạn bè còn hợp lệ, theo socket đầu/cuối; dữ liệu directory vẫn là nguồn xác định khi event bị bỏ lỡ. Các thao tác dùng user_id thật, không gán online từ một nhãn UI giả.
 
-Reset dùng mật khẩu chờ B lưu hash có hạn 10 phút; A còn hiệu lực trước khi kích hoạt B. SMTP chạy ngoài transaction, lỗi gửi không thay A; tài khoản/email/password thay đổi làm vô hiệu pending tương ứng. Cần nhận thư thật và kích hoạt qua UI mới nghiệm thu #98; [setup và checklist live](live-services-setup.md) mô tả cách thực hiện.
+Reset dùng mật khẩu chờ B lưu hash có hạn 10 phút; A còn hiệu lực trước khi kích hoạt B. SMTP chạy ngoài transaction, lỗi gửi không thay A; tài khoản/email/password thay đổi làm vô hiệu pending tương ứng. Lượt live đã kiểm gửi SMTP và kích hoạt qua API bằng B giữ trong RAM; còn cần xác nhận nhận thư và luồng UI trên RC để nghiệm thu trọn #98; [setup và checklist live](live-services-setup.md) mô tả cách thực hiện.
 
-LLM có rewrite/suggest qua Gemini REST, giới hạn input/output, timeout/quota và mapping lỗi. Người dùng xem context và xác nhận trước khi gửi; server kiểm quyền/context trước và sau provider. UI không tự gửi tin và không áp callback cũ khi draft/view/session đổi. Chat encrypted bị chặn LLM ở UI/server. Các kiểm local dùng double không chứng nhận model/key/quota thật hoạt động.
+LLM có rewrite/suggest qua Gemini REST, giới hạn input/output, timeout/quota và mapping lỗi. Người dùng xem context và xác nhận trước khi gửi; server kiểm quyền/context trước và sau provider. UI không tự gửi tin và không áp callback cũ khi draft/view/session đổi. Chat encrypted bị chặn LLM ở UI/server. Các kiểm double cũ không chứng nhận provider thật. [Lượt live mới](live-services-acceptance-2026-12-07.md) đã gọi rewrite/suggest thật với gemini-3.5-flash-lite; chưa coi là đã nghiệm thu mọi thao tác composer trên RC.
 
 ## Phần nhóm, Admin và chat cần thành viên xác nhận
 
@@ -66,7 +66,7 @@ Tổng tỷ lệ cuối phải 100% sau khi cả ba xác nhận. Từng người
 
 ## Cửa cần đóng trước nộp
 
-- Các chức năng còn thiếu và E2EE phải có kiểm trên cùng bản tích hợp cuối; SMTP/Gemini có nghiệm thu thật.
+- Các chức năng còn thiếu và E2EE phải có kiểm trên cùng bản tích hợp cuối; SMTP cần xác nhận inbox, LLM/composer cần nghiệm thu trên UI/RC cuối; Gemini API và SMTP submission/backend đã có bằng chứng live riêng.
 - Review độc lập và full RC #135 sau mọi dependency; ảnh/video/báo cáo theo đúng RC đó.
 - Link GitHub: [repo](https://github.com/AnhPham2710apg/Group14-ChatSystem), [Project](https://github.com/users/AnhPham2710apg/projects/2), [điều phối](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/186).
 - Link YouTube/video, bản tự đánh giá có xác nhận và biên nhận nộp: chưa xác minh đầy đủ; không tạo link hoặc kết luận giả.

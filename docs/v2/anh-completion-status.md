@@ -2,11 +2,15 @@
 
 Phạm vi 19 task giao cho Anh trong [kế hoạch #186](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/186), mục tiêu 08/12. Thực hiện sớm ngày 07/12 theo yêu cầu chủ repo. Không có task nào được đóng hoặc coi toàn hệ thống đã nghiệm thu từ báo cáo này.
 
+## Cập nhật live sau khi người dùng cấu hình
+
+Lượt opt-in tại runner `15752ea` đã đạt **10/10**, exit0: hai Gemini generation thật bằng `gemini-3.5-flash-lite`, SMTP submission thật và kích hoạt/thu hồi phiên qua AUTH/TLS/PG16. [Phạm vi và log live](live-services-acceptance-2026-12-07.md). Chưa có xác nhận nhận thư trong inbox; B được giữ trong RAM để kiểm kích hoạt, không đọc từ inbox. Bộ kiểm cũ bên dưới vẫn là double/preflight lịch sử, không được đổi nhãn thành live.
+
 ## Source và cách kiểm
 
 - Base ứng dụng #185: `0e65f9ad4776b9d0e87ab671703fe2fb39290e1d`. Commit mở rộng kiểm/setup `39677a7f23406517e7521112eae88d9d4f614512`, sửa fixture preflight `515a5bc23d95f098b94d3916dfc15b56ec753f3a`, không thay `src/main/java` hay pom.xml. Các thay đổi sau đó về tài liệu/marker preflight được ghi trong PR; không suy ra đã chạy lại nghiệp vụ từ commit chỉ sửa tài liệu.
 - Windows, JDK21, JavaFX21, PostgreSQL16 tạm, AUTH/TLS production. Kiểm tự động do trợ lý theo yêu cầu Anh; không ghi là Anh đã kiểm tay hoặc reviewer độc lập.
-- Maven verify không có JUnit suite; các runner hành vi được gọi riêng. Runtime SMTP/LLM là double trong kiểm local. Script setup chỉ được kiểm cú pháp, chưa được trợ lý chạy tương tác hoặc xác minh dịch vụ thật.
+- Maven verify không có JUnit suite; các runner hành vi được gọi riêng. Runtime SMTP/LLM là double trong bộ regression cũ. Người dùng đã chạy setup local; lượt LiveServices riêng mới dùng SMTP/Gemini thật, xem cập nhật ở trên.
 - Source UI chạy riêng Acceptance -WithUi -UiOnly (Revocation38/Completion40) và AccountUi -WithUi -UiOnly (Account54). Không nhận chế độ đầu là đã chạy AccountUi.
 - Preflight mở rộng chạy từ ZIP giải nén riêng, client classpath chỉ User.jar/lib/check runner, không dùng target/classes hay resources trong source. Hai UserApp có PID khác nhau. Không đồng nghĩa chạy nguyên bản `java -jar` với mọi thao tác tay; entrypoint JAR còn có smoke startup riêng.
 
@@ -33,15 +37,15 @@ Build và release profile đều BUILD SUCCESS. Các log SQLState42501, FRIENDS.
 | [#95](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/95) | Có bằng chứng local; chờ review tích hợp | AccountUi54; thêm lượt hai UserApp/JVM từ ZIP, không qua demo. |
 | [#96](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/96) | Có bằng chứng local; chờ review tích hợp | Profile75, AccountUi54 và packaged API; save/reopen và hồ sơ được restore. |
 | [#97](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/97) | Có bằng chứng local; chờ review tích hợp | PasswordChange50, AccountUi54, packaged API; phiên cũ mất quyền, mật khẩu mới hợp lệ. |
-| [#98](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/98) | BLOCKED live SMTP | Reset/backend/UI double đạt; có setup local và hướng dẫn. Chưa có cấu hình/inbox được xác nhận, chưa nhận/kích hoạt email thật. |
+| [#98](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/98) | SMTP/backend live đạt; chờ xác nhận inbox | SMTP chấp nhận gửi; A còn hợp lệ trước kích hoạt B, B kích hoạt và revoke phiên cũ qua API. Chưa xác nhận inbox; không nhận B từ email trong ca tự động. |
 | [#99](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/99) | Có bằng chứng local; chờ review tích hợp | SessionRevocation81, RevocationUi38, Acceptance và packaged API; commit/rollback, no-op/unlock và hai phiên. |
 | [#100](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/100) | Có bằng chứng local; chờ review tích hợp | SocialDirectory169, CompletionUi40 và packaged pair UI; dữ liệu/quyền/presence thật. |
 | [#101](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/101) | Có bằng chứng local; chờ review tích hợp | Friendship138, CompletionUi40 và packaged API; thao tác/đồng thời/event/rollback. |
 | [#102](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/102) | Có bằng chứng local; chờ review tích hợp | Block110, CompletionUi40 và packaged API. Không chạy lại BlockChat pin riêng; không nhận kiểm server chat gốc thành code mới của Anh. |
 | [#103](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/103) | Có bằng chứng local; chờ review tích hợp | CompletionUi40 + hai UserApp/JVM trong ZIP: gửi/nhận, online→offline và draft. Điều hướng tạo nhóm có bằng chứng #185 trước đó, không chạy lại toàn bộ M2 UI trong lượt này. |
-| [#129](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/129) | BLOCKED live Gemini | Adapter lỗi/timeout/401/429/response limits có Completion79 với HTTP double. Chưa có key/model được xác nhận và chưa gọi generation thật. |
-| [#130](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/130) | BLOCKED live Gemini | Consent/context/quyền/race có Completion79/Acceptance; rewrite/suggest thật chưa chạy. |
-| [#131](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/131) | Một phần; chờ live và E04 | CompletionUi40 kiểm draft/cancel/callback; server/UI chặn LLM khi encrypted. Chưa có runtime E2EE để nghiệm thu nhánh E04. |
+| [#129](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/129) | Live API đạt; chờ review/RC | Gemini gemini-3.5-flash-lite trả rewrite/suggest thật; input tổng hợp, không ghi key hoặc output text. Lỗi/timeout/quota có bằng chứng double riêng. |
+| [#130](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/130) | Live API đạt; chờ review/RC | LLM.REWRITE và LLM.SUGGEST có consent/context/quyền qua production factory/TLS/PG16 tới provider thật. Full packaged UI/RC còn chờ. |
+| [#131](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/131) | Backend live + composer local; chờ E04/RC | CompletionUi40 kiểm draft/cancel/callback; API có Gemini thật. Chưa nghiệm thu toàn bộ composer với provider thật hoặc runtime E2EE. |
 | [#133](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/133) | Đã cập nhật matrix; chưa chốt RC | Matrix hiện tại có owner/API/UI/tiêu chí, mức local và blocker rõ; kèm snapshot 52 task. Còn phụ thuộc review và các ca E2EE/live chưa đạt. |
 | [#135](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/135) | Preflight mở rộng đạt; full RC còn chặn | ZIP role-only, Server JAR/PG16, hai UserApp/JVM, DIRECT/GROUP thường, DB/restore đạt. Chưa phải reviewer độc lập, full fault/G06/E2EE/live RC cuối. |
 | [#136](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/136) | Đã cập nhật bản nháp kỹ thuật; chưa chốt hồ sơ | Báo cáo/sơ đồ lớp-sequence-DB/hướng dẫn/ảnh packaged mới. Chờ #135 full RC, nội dung/xác nhận đóng góp Minh-Khoa, video và tự đánh giá thật. |
@@ -64,7 +68,7 @@ Không clean target khi runner đang dùng DB tạm nằm trong target. Prefligh
 
 ## Các cửa chưa thể đóng
 
-1. SMTP inbox và Gemini key/model/quota chưa được cấu hình/xác nhận trong môi trường tại thời điểm kiểm. Xem [cách cấu hình và ca live](live-services-setup.md). Không yêu cầu gửi secret vào chat.
+1. Lượt kiểm trước setup chưa có cấu hình; lượt live mới đã có Gemini thật và SMTP submission thật. Còn chờ người dùng xác nhận inbox, review và full packaged UI/RC. Không yêu cầu gửi secret vào chat.
 2. E2EE #125–#128, các khoảng thiếu Admin/search/CLEAR và WIP G06 thuộc phần Minh/Khoa chưa được tích hợp vào base này. Chưa nghiệm thu full RC #135 khi phụ thuộc còn thiếu.
 3. Khoa/Minh phải review độc lập các delta và dependency trước merge. Lượt trợ lý chạy kiểm trong chat của Anh không thay xác nhận reviewer.
 4. Báo cáo cuối cần ảnh/video theo RC, phần nội dung và đóng góp/tự đánh giá từng người có xác nhận. Không tự điền tỷ lệ hoặc biên nhận nộp.

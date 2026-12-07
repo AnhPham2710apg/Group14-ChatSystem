@@ -4,14 +4,14 @@ Cập nhật 07/12/2026 trên base ứng dụng #185 `0e65f9a`, mở rộng acce
 
 **L = có code và bằng chứng kiểm cục bộ (mới hoặc được dẫn từ #185 trước đó); B = còn thiếu hành vi, ca nghiệm thu hoặc dịch vụ thật.** Không dùng L làm Done. Cột cuối là tiêu chí phải đạt, không phải toàn bộ đã chạy. Chi tiết lệnh/log/SHA/người kiểm và đủ 19 task Anh: [kết quả thực hiện](anh-completion-status.md). Snapshot đầy đủ 52 task: [audit](v2-completion-audit-2026-12-07.md). Phân công/hạn 08/12: [kế hoạch](v2-finish-plan-2026-12-08.md).
 
-Fresh run của Anh: backend account/social/reset/LLM với PG16/TLS; AccountUi54, RevocationUi38, CompletionUi40; release preflight bổ sung hai UserApp/JVM khác PID từ ZIP giải nén, gửi/nhận/presence/draft. SMTP/LLM trong các runner local là double hoặc không được gọi; không có nghiệm thu live. Các hàng Admin/GROUP khác tiếp tục dẫn bằng chứng code/#185 hoặc packaged, không nhận là vừa chạy lại mọi thao tác UI.
+Fresh run của Anh: backend account/social/reset/LLM với PG16/TLS; AccountUi54, RevocationUi38, CompletionUi40; release preflight bổ sung hai UserApp/JVM khác PID từ ZIP giải nén, gửi/nhận/presence/draft. SMTP/LLM trong các regression/preflight cũ là double hoặc không được gọi. Lượt live mới riêng tại `15752ea` đã đạt Gemini rewrite/suggest và SMTP submission/backend reset (10/10), còn chờ xác nhận inbox; xem [bằng chứng live](live-services-acceptance-2026-12-07.md). Các hàng Admin/GROUP khác tiếp tục dẫn bằng chứng code/#185 hoặc packaged, không nhận là vừa chạy lại mọi thao tác UI.
 
 ## Khoảng thiếu chặn full RC
 
 | Mức | Yêu cầu | Owner / task | Đầu ra cần bổ sung |
 |---|---|---|---|
 | P0 | E2EE và rotation | Khoa/Minh #125–#128 | Tích hợp hai client mã hóa/giải mã, epochs/membership, thiếu khóa fail-closed, LLM tắt |
-| P0 | SMTP/Gemini thật | Anh #98/#129/#130 | Inbox/model/key local và ca live thật, không dùng double thay thế |
+| P0 | Xác nhận inbox và live UI/RC | Anh #98/#129–#131 | Gemini API và SMTP submission/backend đã đạt; còn xác nhận thư tới inbox và nghiệm thu composer/full RC |
 | P0 | Login filter Admin | Khoa #106 | Khoảng thời gian/username/full name qua API/DAO/UI |
 | P0 | Search toàn bộ | Minh #116 | Mở hit ngoài danh sách hội thoại đang tải |
 | P0 | CLEAR phạm vi toàn bộ | Minh #115 | Xác minh AROUND/trang cũ đúng semantics; sửa nếu không đạt |
@@ -44,7 +44,7 @@ Fresh run của Anh: backend account/social/reset/LLM với PG16/TLS; AccountUi5
 |---|---|---|---|---|---|
 | U1 | Đăng ký | #93/#95 Anh | AUTH.REGISTER / Register | L: Registration97/AccountUi54 | RegistrationCheck, AccountUiCheck; lưu thật/validation |
 | U2 | Cập nhật hồ sơ | #96 Anh | ACCOUNT.GET/UPDATE / Profile | L: Profile75/AccountUi54/packaged | ProfileCheck; lỗi/rollback; save/reopen; không sửa role |
-| U3 | Random mật khẩu gửi email | #98 Anh | AUTH.RESET_PASSWORD + LOGIN | B: double đạt; chưa SMTP thật | Email thật; pending10phút; A hoạt động tới kích hoạt B |
+| U3 | Random mật khẩu gửi email | #98 Anh | AUTH.RESET_PASSWORD + LOGIN | L: SMTP/backend live đạt; chờ inbox | Email thật; pending10phút; A hoạt động tới kích hoạt B |
 | U4 | Đổi mật khẩu | #97 Anh | ACCOUNT.CHANGE_PASSWORD | L: Password50/AccountUi54/Revocation | PasswordChangeCheck, AccountUiCheck; current/confirm/revoke |
 | U5 | Đăng nhập | #94/#95 Anh | AUTH.LOGIN/LOGOUT | L: Auth100/Network171/AccountUi54 | Audit commit, rename race, timeout/retry, role/version |
 | U6a | Danh sách bạn/filter/online | #100/#103 Anh | FRIENDS.LIST / Social | L: Directory169/UI/pair-JVM presence | DB thật, filter/visibility/presence đúng quyền |
@@ -62,7 +62,7 @@ Fresh run của Anh: backend account/social/reset/LLM với PG16/TLS; AccountUi5
 | U11e | Xóa một/vài dòng của mình | #115/#117 Minh | MESSAGES.HIDE | L: HIDE có API/UI; chờ RC | Max100 ID, nguyên tử, quyền, retry |
 | U11f | Tìm trong hội thoại và định vị | #116/#117 Minh | SEARCH/AROUND | L: API/UI; chờ RC | Đúng message/conversation; không thấy tin ẩn |
 | U11g | Tìm toàn bộ và định vị | #116/#117 Minh | SEARCH/AROUND | B: hit ngoài danh sách chưa mở trực tiếp | Không vượt visibility, Unicode/wildcard/cursor |
-| U11h | LLM sửa/gợi ý chat | #129–#131 Anh | LLM.CONTEXT/REWRITE/SUGGEST / composer | B: local79/UI40; chưa Gemini thật/E04 | Provider thật; timeout/quota; giữ draft; E2EE bị tắt |
+| U11h | LLM sửa/gợi ý chat | #129–#131 Anh | LLM.CONTEXT/REWRITE/SUGGEST / composer | L: Gemini API thật + UI40 local; chờ E04/RC | Provider thật; timeout/quota; giữ draft; E2EE bị tắt |
 | U12a | Tạo nhóm tối thiểu một người khác | #120 Khoa | GROUPS.CREATE | L: code/kiểm local; chờ RC | Nhóm/member/participant nguyên tử |
 | U12b | Đổi tên | #120 Khoa | GROUPS.RENAME | L: code/kiểm local; chờ RC | Quyền, tên hợp lệ, event sau commit |
 | U12c | Thêm thành viên | #121 Khoa | GROUPS.ADD_MEMBERS | L: interval005/packaged; chờ RC | Không trùng, ACTIVE, biên lịch sử khi vào lại |

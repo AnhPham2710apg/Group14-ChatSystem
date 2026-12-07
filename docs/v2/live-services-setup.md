@@ -44,3 +44,7 @@ Không dùng giá trị model cũ trong config.properties làm bằng chứng mo
 - Phân biệt lỗi quota/quyền/model/network. Không lặp gọi provider vô hạn để tìm một lượt pass.
 
 Full RC vẫn phải chạy lại sau khi tích hợp các thay đổi còn thiếu của Minh/Khoa; script preflight tự động hiện không thay thế các bước live trên.
+
+## Kết quả đã chạy sau setup
+
+Ngày 07/12, người dùng đã chạy setup local và chọn gemini-3.5-flash-lite. [Lượt live backend](live-services-acceptance-2026-12-07.md) đạt 10/10 với SMTP/Gemini thật. Giữ các ca UI/RC chưa chạy và xác nhận inbox là phần còn chờ; không dùng kết quả backend thay toàn bộ checklist ở trên.
