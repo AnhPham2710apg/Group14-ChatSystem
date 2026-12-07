@@ -61,7 +61,7 @@ public final class LiveServicesCheck {
                 login(a,user,original);login(old,user,original);login(b,peer,original);
                 var open=new JsonObject();open.addProperty("targetUserId",friend);
                 long conversation=await(a.request("CONVERSATIONS.OPEN_DIRECT",open)).get("conversationId").getAsLong();
-                var send=new JsonObject();send.addProperty("conversationId",conversation);send.addProperty("clientMessageId",UUID.randomUUID().toString());send.addProperty("content","Can we review the synthetic test draft tomorrow?");
+                var send=new JsonObject();send.addProperty("conversationId",Long.toString(conversation));send.addProperty("clientMessageId",UUID.randomUUID().toString());send.addProperty("content","Can we review the synthetic test draft tomorrow?");
                 long message=await(a.request("MESSAGES.SEND",send)).getAsJsonObject("message").get("messageId").getAsLong();
                 generation(a,conversation,message,true);generation(b,conversation,message,false);
                 check(calls.get()==2,"LIVE_GEMINI two provider invocations through authorization/service path");
