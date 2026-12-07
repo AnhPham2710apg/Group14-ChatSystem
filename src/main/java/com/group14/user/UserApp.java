@@ -59,11 +59,8 @@ public class UserApp extends Application {
                     text(user,"username"), text(user,"fullName"), text(user,"email"), text(user,"address"),
                     user.get("dob").isJsonNull() ? null : java.time.LocalDate.parse(text(user,"dob")),
                     switch(text(user,"gender")){case "MALE" -> "Nam";case "FEMALE" -> "Nữ";default -> "Khác / không cung cấp";}));
-            javafx.scene.control.Label identity = new javafx.scene.control.Label("Đã đăng nhập · " + user.get("fullName").getAsString()
-                    + " · Trò chuyện trực tiếp");
             workspace.connectProfile(new com.group14.user.services.ProfileClient(client), profile -> {
                 if(activeWorkspace==workspace && Integer.toString(profile.userId()).equals(activeUser)) {
-                    identity.setText("Đã đăng nhập · "+profile.fullName()+" · Trò chuyện trực tiếp");
                     workspace.updateIdentity(profile.fullName());
                 }
             });
@@ -87,12 +84,10 @@ public class UserApp extends Application {
                 }, javafx.application.Platform::runLater);
             });
             var groups=new javafx.scene.control.Button("Nhóm");groups.setId("openGroups");groups.setOnAction(e->workspace.showGroups());
-            javafx.scene.layout.HBox bar = new javafx.scene.layout.HBox(16, identity,groups, logout);
-            bar.setPadding(new javafx.geometry.Insets(12));
             // The separate gallery retains V1 previews; authenticated chat uses live adapters.
             javafx.scene.layout.BorderPane content = new javafx.scene.layout.BorderPane(workspace.root());
             content.getStylesheets().add(getClass().getResource("/com/group14/common/styles/application.css").toExternalForm());
-            content.setTop(bar);
+            workspace.installSessionActions(groups,logout);
             stage.setScene(new Scene(content,1120,809));
             stage.setTitle("Chat System · " + user.get("username").getAsString());
             recordLaunch(workspace,activeUser,1);

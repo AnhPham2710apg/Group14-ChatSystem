@@ -50,3 +50,21 @@
 .admin-navigation { -fx-background-color: transparent; -fx-border-width: 0; }
 .admin-navigation .list-cell { -fx-background-color: transparent; -fx-text-fill: -text-on-brand; -fx-padding: 10 16; }
 .admin-navigation .list-cell:filled:selected { -fx-background-color: rgba(255,255,255,.16); -fx-background-radius: 10; }
+
+.live-admin { -fx-background-color: -surface-app; }
+.live-admin .admin-shell-rail { -fx-spacing: 5; }
+.live-admin .admin-brand { -fx-padding: 0 8; }
+.live-admin .admin-rail-subtitle { -fx-padding: 0 8 12 8; -fx-font-size: 12px; }
+.live-admin .admin-nav-button, .live-admin .admin-rail-action { -fx-background-color: transparent; -fx-border-color: transparent; -fx-text-fill: -text-on-brand; -fx-alignment: center-left; -fx-padding: 10 14; -fx-background-radius: 10; -fx-border-radius: 10; }
+.live-admin .admin-nav-button:hover, .live-admin .admin-nav-button:focused, .live-admin .admin-rail-action:hover { -fx-background-color: derive(-rail-background,18%); }
+.live-admin .admin-nav-button.active { -fx-background-color: rgba(255,255,255,.16); -fx-font-weight: bold; }
+.live-admin-page { -fx-padding: 24; -fx-spacing: 14; -fx-background-color: -surface-app; }
+.live-admin-filters { -fx-padding: 14; -fx-background-color: -surface-panel; -fx-background-radius: 12; -fx-border-color: -border-default; -fx-border-radius: 12; -fx-alignment: center-left; }
+.live-admin-actions { -fx-alignment: center-left; }
+.live-admin .table-view { -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-radius: 12; -fx-background-radius: 12; }
+.live-admin .table-view .column-header, .live-admin .table-view .filler { -fx-background-color: -surface-subtle; }
+.live-admin .table-row-cell { -fx-cell-size: 42; }
+.live-admin .table-row-cell:filled:selected { -fx-background-color: -selection-background; }
+.live-admin .table-row-cell:filled:selected .text { -fx-fill: -text-primary; }
+
+.live-admin .table-view .column-header .label { -fx-text-fill: -text-primary; -fx-alignment: center-left; }

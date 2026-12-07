@@ -56,6 +56,7 @@ final class LiveGroupPane extends SplitPane implements AutoCloseable {
         this.client = new GroupClient(account);
         this.people=new com.group14.user.services.SocialClient(account);
         this.actorId = actorId;
+        getStyleClass().add("live-groups");title.getStyleClass().add("section-heading");
         groups.setId("liveGroups");
         members.setId("liveGroupMembers");
         title.setId("liveGroupTitle");
@@ -87,7 +88,7 @@ final class LiveGroupPane extends SplitPane implements AutoCloseable {
         });
         members.getSelectionModel().selectedItemProperty().addListener((observable, oldMember, member) -> updateButtons());
         var left = new VBox(8, new HBox(8, create, refresh), groups, more);
-        var right = new VBox(8, title, members, new HBox(8, rename, add, remove, role, leave), status);
+        var right = new VBox(8, title, members, new javafx.scene.layout.FlowPane(8,8,rename,add,remove,role,leave), status);
         VBox.setVgrow(groups, javafx.scene.layout.Priority.ALWAYS);
         VBox.setVgrow(members, javafx.scene.layout.Priority.ALWAYS);
         left.setPadding(new Insets(12));

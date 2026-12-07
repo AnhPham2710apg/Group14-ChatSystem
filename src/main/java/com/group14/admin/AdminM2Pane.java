@@ -59,9 +59,11 @@ final class AdminM2Pane extends VBox implements AutoCloseable {
     private boolean resolving;
 
     AdminM2Pane(AccountClient client, View view) {
-        super(10);
+        super(14);getStyleClass().add("live-admin-page");
+        var heading=new Label(switch(view){case ACTIVITY->"Hoạt động";case MONTHLY_ACTIVITY->"Biểu đồ hoạt động";case SPAM->"Báo cáo spam";case GROUPS->"Nhóm chat";});heading.getStyleClass().add("application-page-title");getChildren().add(heading);
         this.client = client;
         this.view = view;
+        for(var box:java.util.List.of(sort,comparator,reportStatus))com.group14.common.ui.ChoiceLabels.apply(box);
         rows.setId("adminM2Rows");
         members.setId("adminGroupMembers");
         var now = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
@@ -79,7 +81,7 @@ final class AdminM2Pane extends VBox implements AutoCloseable {
             through.setValue(now);
         }
 
-        var controls = new FlowPane(8, 8);
+        var controls = new FlowPane(8, 8);controls.getStyleClass().add("live-admin-filters");
         Button refresh = new Button("Áp dụng");
         refresh.setOnAction(event -> load(null));
         next.setOnAction(event -> load(nextCursor));
@@ -263,7 +265,7 @@ final class AdminM2Pane extends VBox implements AutoCloseable {
         });
         chart.getData().add(series);
         setVgrow(chart, Priority.ALWAYS);
-        getChildren().add(1, chart);
+        getChildren().add(2, chart);
     }
 
     private void loadMembers(JsonObject group) {

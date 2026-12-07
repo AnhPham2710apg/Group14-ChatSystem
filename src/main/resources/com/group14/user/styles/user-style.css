@@ -98,3 +98,32 @@
 .button.detail-button.danger { -fx-background-color: transparent; -fx-text-fill: -state-danger; -fx-border-color: -state-danger; }
 .button.detail-button.danger:focused { -fx-border-color: -brand-accent; }
 .button.detail-button.danger:hover { -fx-background-color: -surface-app; }
+
+/* Authenticated chat reuses the V1 shell, tokens and message components. */
+.live-chat { -fx-background-color: -surface-app; }
+.live-chat .user-conversation-sidebar { -fx-padding: 20 12 12 12; }
+.live-chat .live-avatar { -fx-min-width: 38; -fx-min-height: 38; -fx-max-width: 38; -fx-max-height: 38; -fx-alignment: center; -fx-background-radius: 14; -fx-background-color: -avatar-background; -fx-text-fill: -brand-primary; -fx-font-weight: bold; }
+.live-segments { -fx-background-color: -surface-app; -fx-padding: 4; -fx-background-radius: 16; }
+.live-segments .toggle-button { -fx-background-color: transparent; -fx-border-color: transparent; -fx-background-radius: 12; -fx-border-radius: 12; -fx-padding: 7 8; -fx-font-size: 11px; -fx-text-fill: -text-secondary; }
+.live-segments .toggle-button:selected { -fx-background-color: -surface-panel; -fx-border-color: -border-control; -fx-text-fill: -brand-primary; -fx-font-weight: bold; }
+.live-history { -fx-padding: 8 10 0 10; }
+.live-search { -fx-padding: 6 4; -fx-alignment: center-left; }
+.live-message-list, .live-message-list .virtual-flow, .live-message-list .clipped-container, .live-message-list .list-cell { -fx-background-color: -surface-app; -fx-border-width: 0; }
+.live-message-list { -fx-padding: 0; }
+.live-message-list .list-cell { -fx-padding: 9 8; }
+.live-message-list .list-cell:filled:selected { -fx-background-color: -selection-background; -fx-background-radius: 12; }
+.live-message-list:focused .list-cell:filled:selected { -fx-border-color: -brand-primary; -fx-border-width: 1; -fx-border-radius: 12; }
+.live-message-list .list-cell:empty { -fx-border-width: 0; }
+.live-composer { -fx-padding: 8 18 14 18; -fx-background-color: -surface-app; }
+.live-send { -fx-background-color: transparent; -fx-border-color: transparent; -fx-background-radius: 18; -fx-border-radius: 18; -fx-padding: 6; -fx-min-width: 36; -fx-min-height: 36; }
+.live-send:hover { -fx-background-color: -surface-subtle; }
+.live-ai-tools { -fx-padding: 8 10; -fx-background-color: -surface-subtle; -fx-background-radius: 12; }
+.live-ai-tools .button, .live-ai-tools .combo-box { -fx-font-size: 11px; -fx-min-height: 28; }
+.live-ai-tools .label { -fx-font-size: 11px; -fx-text-fill: -text-secondary; }
+.live-chat .info-panel { -fx-padding: 24 14; }
+.live-chat .detail-danger { -fx-text-fill: -state-danger; }
+.live-social { -fx-background-color: -surface-app; }
+.live-social .list-view, .live-groups .list-view { -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-radius: 12; -fx-background-radius: 12; }
+.live-social .list-cell, .live-groups .list-cell { -fx-padding: 12; }
+
+.live-social .social-avatar { -fx-min-width: 42; -fx-min-height: 42; -fx-alignment: center; -fx-background-color: -avatar-background; -fx-text-fill: -brand-primary; -fx-background-radius: 16; -fx-font-weight: bold; }

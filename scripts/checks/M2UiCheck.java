@@ -86,13 +86,11 @@ public final class M2UiCheck extends Application {
                         .get(10, TimeUnit.SECONDS).groupId();
                 try (var ownerPane = new LiveGroupPane(owner, ownerId);
                      var memberPane = new LiveGroupPane(member, memberId)) {
-                    var content = new VBox(8, ownerPane, memberPane, admin);
-                    var scene = new Scene(content, 1180, 850);
-                    scene.getStylesheets().add(getClass().getResource(
-                            "/com/group14/common/styles/application.css").toExternalForm());
-                    stage.setScene(scene);
-                    stage.show();
-                    content.applyCss();
+                    var scene = new Scene(ownerPane, 1060, 650);
+                    scene.getStylesheets().add(getClass().getResource("/com/group14/common/styles/application.css").toExternalForm());
+                    stage.setScene(scene);stage.show();
+                    var memberStage=new Stage();var memberScene=new Scene(memberPane,1060,650);memberScene.getStylesheets().add(getClass().getResource("/com/group14/common/styles/application.css").toExternalForm());memberStage.setScene(memberScene);memberStage.show();
+                    var adminStage=new Stage();adminStage.setScene(new Scene(admin,1100,680));adminStage.show();admin.applyCss();admin.layout();
                     var fields = admin.lookupAll(".text-field").stream()
                             .filter(TextField.class::isInstance).map(TextField.class::cast).toList();
                     fields.stream().filter(field -> !(field instanceof PasswordField)).findFirst().orElseThrow()
@@ -100,6 +98,16 @@ public final class M2UiCheck extends Application {
                     fields.stream().filter(PasswordField.class::isInstance).findFirst().orElseThrow().setText(PASSWORD);
                     button(admin, "Đăng nhập").fire();
                     await(() -> button(admin, "Nhóm chat") != null, "administrator login");
+                    await(()->!table(admin,"#adminUsersTable").getItems().isEmpty(),"live Admin users load");
+                    ((TextField)admin.lookup("#adminUserQuery")).setText("m2.ui.member");button(admin,"Tải / lọc").fire();
+                    await(()->table(admin,"#adminUsersTable").getItems().size()==1&&table(admin,"#adminUsersTable").getItems().getFirst().get("userId").getAsInt()==memberId,"Admin filter reads real user from server");
+                    snapshot(admin,"admin-users-unified.png");
+                    ((TextField)admin.lookup("#adminUserQuery")).clear();button(admin,"Tải / lọc").fire();
+                    await(()->table(admin,"#adminUsersTable").getItems().size()>=4,"Admin clearing filter restores users");
+                    button(admin,"Lịch sử đăng nhập").fire();await(()->table(admin,"#adminUsersTable").getItems().stream().anyMatch(row->row.has("loginId")),"Admin login audit still loads");
+                    button(admin,"Thống kê bạn bè").fire();await(()->table(admin,"#adminUsersTable").getItems().stream().anyMatch(row->row.has("friendsWithTwoHops")),"Admin friend statistics still load");
+                    button(admin,"Biểu đồ đăng ký").fire();await(()->admin.lookup(".bar-chart") instanceof BarChart<?,?> chart&&!chart.getData().isEmpty()&&chart.getData().getFirst().getData().size()==12,"Admin registration chart keeps all twelve months");
+                    snapshot(admin,"admin-chart-unified.png");
                     button(admin, "Nhóm chat").fire();
 
                     await(() -> groupIn(ownerPane, groupId) && groupIn(memberPane, groupId)
@@ -133,14 +141,14 @@ public final class M2UiCheck extends Application {
                             "activity chart includes 12 months");
                     button(admin, "Báo cáo spam").fire();
                     check(table(admin, "#adminM2Rows") != null, "administrator opens the report table");
-                    reportFromConversation(owner, member, ownerId, content, admin);
+                    reportFromConversation(owner, member, ownerId, memberStage, admin);
                 }
             }
         }
     }
 
     private void reportFromConversation(AccountClient owner, AccountClient peer, int ownerId,
-            VBox content, Parent admin) throws Exception {
+            Stage content, Parent admin) throws Exception {
         var open = new JsonObject();
         open.addProperty("targetUserId", ownerId);
         String conversation = peer.request("CONVERSATIONS.OPEN_DIRECT", open).get(10, TimeUnit.SECONDS)
@@ -152,9 +160,7 @@ public final class M2UiCheck extends Application {
         peer.request("MESSAGES.SEND", message).get(10, TimeUnit.SECONDS);
         try (var chat = new LiveDirectPane(new com.group14.user.services.ChatClient(owner),ownerId,(id,encrypted)->{},LiveDirectPane.Drafts.empty())) {
             chat.connectSpam(new com.group14.user.services.SpamClient(owner));
-            content.getChildren().set(1, chat);
-            content.applyCss();
-            content.layout();
+            content.setScene(new Scene(chat,1060,650));chat.applyCss();chat.layout();
             var available = M2UiCheck.<com.group14.user.services.ChatClient.Conversation>list(chat, "#liveConversations");
             await(() -> available.getItems().stream().anyMatch(row -> row.id()==Long.parseLong(conversation)),
                     "live chat lists the received DIRECT conversation");
@@ -187,6 +193,9 @@ public final class M2UiCheck extends Application {
         client.request("AUTH.LOGIN", payload).get(10, TimeUnit.SECONDS);
     }
 
+    private static void snapshot(Parent pane,String file)throws Exception{
+        pane.applyCss();pane.layout();var img=pane.snapshot(null,null);var image=new java.awt.image.BufferedImage((int)img.getWidth(),(int)img.getHeight(),java.awt.image.BufferedImage.TYPE_INT_ARGB);for(int y=0;y<image.getHeight();y++)for(int x=0;x<image.getWidth();x++)image.setRGB(x,y,img.getPixelReader().getArgb(x,y));javax.imageio.ImageIO.write(image,"png",new java.io.File("target/"+file));
+    }
     @SuppressWarnings("unchecked")
     private static <T> ListView<T> list(Parent pane, String selector) {
         return (ListView<T>) pane.lookup(selector);

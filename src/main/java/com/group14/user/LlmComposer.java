@@ -19,9 +19,9 @@ public final class LlmComposer extends VBox implements AutoCloseable {
     private Alert confirmation;
     public LlmComposer(LlmClient client,TextInputControl draft){
         super(6);this.client=client;this.draft=draft;setId("llmComposer");
-        style.getItems().setAll("NEUTRAL","FRIENDLY","FORMAL");style.setValue("NEUTRAL");
+        com.group14.common.ui.ChoiceLabels.apply(style);style.getItems().setAll("NEUTRAL","FRIENDLY","FORMAL");style.setValue("NEUTRAL");
         result.setEditable(false);result.setWrapText(true);result.setPrefRowCount(2);result.setVisible(false);result.setManaged(false);
-        getChildren().setAll(new HBox(8,style,rewrite,suggest,cancel,use),status,result);
+        var tools=new FlowPane(8,6,style,rewrite,suggest,cancel,use);getStyleClass().add("live-ai-tools");getChildren().setAll(tools,status,result);
         rewrite.setOnAction(e->start(true));suggest.setOnAction(e->start(false));
         cancel.setOnAction(e->{invalidate();status.setText("Đã hủy. Bản nháp được giữ nguyên.");});
         use.setOnAction(e->{String selected=result.getText();invalidate();draft.setText(selected);});
@@ -61,7 +61,7 @@ public final class LlmComposer extends VBox implements AutoCloseable {
                 },Platform::runLater);
             });
             // No nested application event loop; view/session invalidation can dismiss the dialog.
-            alert.show();
+            com.group14.common.ui.AppDialogs.prepare(alert,getScene()==null?null:getScene().getWindow());alert.show();
         },Platform::runLater);
     }
     private boolean stale(long expected){return closed || revision!=expected;}

@@ -19,6 +19,7 @@ import java.util.function.BooleanSupplier;
 /** Native JavaFX controls against local TLS/PG16; provider is explicitly a deterministic test double. */
 public final class CompletionUiCheck extends Application {
     private int checks;
+    private static final AtomicReference<Throwable> backgroundFailure=new AtomicReference<>();
     private Stage stage;
     private ChatServer server;
     private AccountClient account;
@@ -138,11 +139,13 @@ public final class CompletionUiCheck extends Application {
                 button(freshComposer,"Dùng gợi ý").fire();check(freshDraft.getText().equals("Old suggestion"),"Apply explicitly replaces draft");
                 freshComposer.close();
             }
+            if(backgroundFailure.get()!=null)throw new AssertionError("Unexpected background exception",backgroundFailure.get());
             System.out.println("PASS CompletionUiCheck: "+checks+" checks");
         }catch(Throwable e){e.printStackTrace();System.exit(1);}
         finally{release.countDown();if(composer!=null)composer.close();if(social!=null)social.close();if(account!=null)account.close();if(presence!=null)presence.close();if(server!=null)server.close();Platform.exit();}
     });}
     public static void main(String[]args){
+        Thread.setDefaultUncaughtExceptionHandler((thread,error)->{backgroundFailure.compareAndSet(null,error);System.err.println("Completion UI background failure on "+thread.getName());error.printStackTrace();});
         Thread.ofPlatform().daemon().name("ui-check-watchdog").start(()->{
             try{Thread.sleep(90000);System.err.println("FAIL CompletionUiCheck: 90-second watchdog");System.exit(1);}
             catch(InterruptedException e){Thread.currentThread().interrupt();}

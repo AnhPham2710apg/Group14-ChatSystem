@@ -46,7 +46,19 @@ public final class DirectFailureUiCheck extends Application {
             peer=new AccountClient(Platform::runLater,s->{},cb->new ClientTransport(TLSUtil.createSSLSocket("localhost",server.port()),cb,10000,60000,64,64));await(peer.request("AUTH.LOGIN",credentials("failureui.b")));
             var peerEvents=new LinkedBlockingQueue<Message>();var peerSubscription=new ChatClient(peer).subscribe(peerEvents::add,()->{});
             try{
-                app=new UserApp(cb->new ClientTransport(TLSUtil.createSSLSocket("localhost",relay.port()),cb,3000,60000,64,64));app.start(stage);login("failureui.a");
+                app=new UserApp(cb->new ClientTransport(TLSUtil.createSSLSocket("localhost",relay.port()),cb,com.group14.common.config.AppConfig.getInt("client.request.timeout.ms",15000),60000,64,64));app.start(stage);
+                // A slow successful LOGIN is not the SEND fault being injected. Match the app's
+                // configured request budget; use the relay to control timeout faults explicitly.
+                var slowLogin=relay.arm(TlsFaultRelay.Mode.HOLD_RESPONSE,"AUTH.LOGIN");
+                var heldAt=new java.util.concurrent.atomic.AtomicLong();
+                var releaseLogin=CompletableFuture.runAsync(()->{try{slowLogin.await();heldAt.set(System.nanoTime());}catch(Exception e){throw new CompletionException(e);}})
+                        .thenRunAsync(slowLogin.release::countDown,CompletableFuture.delayedExecutor(3500,TimeUnit.MILLISECONDS));
+                ((TextField)root().lookup("#username")).setText("failureui.a");((TextField)root().lookup("#password")).setText(PASSWORD);button("Đăng nhập").fire();
+                waitFor(()->slowLogin.hit.getCount()==0);
+                check(stage.getScene().getRoot() instanceof AuthWorkspace&&button("Đăng nhập").isDisabled(),"Delayed real LOGIN keeps the form pending without duplicate submission");
+                waitFor(()->stage.getScene().getRoot().lookup("#liveDirectChat")!=null);
+                check(releaseLogin.isDone()&&System.nanoTime()-heldAt.get()>=TimeUnit.MILLISECONDS.toNanos(3500),"LOGIN delayed beyond the old harness budget succeeds under the unchanged production timeout");
+                System.out.println("PASS controlled AUTH.LOGIN response delay >=3500ms; request timeout="+com.group14.common.config.AppConfig.getInt("client.request.timeout.ms",15000)+"ms");
                 pane().open(peerId,"Failure UI B");waitFor(()->pane().conversation()>0);long conversation=pane().conversation();
                 var lost=relay.arm(TlsFaultRelay.Mode.CLOSE_AFTER_RESPONSE,"MESSAGES.SEND");send("stored but response lost");waitFor(()->lost.hit.getCount()==0);waitFor(()->stage.getScene().getRoot() instanceof AuthWorkspace);
                 UUID nonce=UUID.fromString(lost.frame.getAsJsonObject("payload").getAsJsonObject("message").get("clientMessageId").getAsString());check(nonceRows(nonce)==1,"Lost-response UI send is committed once");

@@ -67,6 +67,12 @@ public final class DirectChatUiCheck extends Application {
             var blocks=new BlockService(db);blocks.add(bId,1,aId);send(a,"kept on block");waitFor(()->!((Button)root(a).lookup("#retryMessage")).isDisabled());check(input(a).getText().equals("kept on block"),"Rejected send keeps text and pending nonce");
             blocks.remove(bId,1,aId);((Button)root(a).lookup("#retryMessage")).fire();waitFor(()->messages(b).getItems().stream().anyMatch(m->"kept on block".equals(m.content()))&&input(a).getText().isEmpty());
             check(messages(b).getItems().stream().filter(m->"kept on block".equals(m.content())).count()==1,"Manual retry renders one message");
+            input(a).setText("draft during local filtering");
+            var filter=(TextField)root(a).lookup("#conversationFilter");filter.setText("no matching conversation");
+            check(conversations(a).getItems().isEmpty()&&pane(a).conversation()==id&&input(a).getText().equals("draft during local filtering"),"Filtering the loaded list preserves active conversation and draft");
+            filter.clear();check(!conversations(a).getItems().isEmpty(),"Clearing filter restores loaded conversations");
+            var details=(Button)root(a).lookup("#toggleChatDetails");details.fire();details.fire();
+            check(input(a).getText().equals("draft during local filtering"),"Details toggle preserves draft");
             snapshot(a,"direct-chat-user-a.png");snapshot(b,"direct-chat-user-b.png");
             conversations(a).getItems().add(new Conversation(Long.MAX_VALUE,"GROUP","Unsupported group fixture",0));conversations(a).getSelectionModel().selectLast();
             check(pane(a).conversation()==0&&((Button)root(a).lookup("#sendMessage")).isDisabled(),"Unsupported group selection disables previous DIRECT instead of sending to wrong peer");

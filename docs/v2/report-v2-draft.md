@@ -1,5 +1,7 @@
 # Báo cáo V2 — bản nháp kỹ thuật
 
+Cập nhật giao diện07/12: [đồng bộ User/Admin V2 theo thiết kế V1](ui-unification.md), dùng lại token, nav rail, bubble và shell quản trị; các chức năng vẫn đi qua API thật. Ảnh và phạm vi kiểm tự động được ghi riêng, không thay nghiệm thu RC hoặc tự đánh giá thành viên.
+
 Ngày đối chiếu: 05/12/2026. Tài liệu phục vụ #136, chưa phải báo cáo nghiệm thu cuối hoặc tự đánh giá của sinh viên.
 
 Cập nhật07/12 trên nhánh tích hợp riêng: [GROUP thường và quyền lịch sử nhiều khoảng](group-send-and-history.md). Người dùng đã chọn giữ tin từng có quyền thấy, giấu tin trong thời gian vắng. Đây là source mới có migration005, chưa phải RC đã review hoặc nghiệm thu E2EE. Log hồi quy ghi rõ cả lượt faultUI timeout và lượt riêng đạt.
@@ -38,3 +40,11 @@ User/Admin dùng AccountClient trên TLS tới dispatcher production của Serve
 - Mỗi thành viên tự xác nhận đóng góp, tỷ lệ, phần học được và hạn chế; trợ lý không tự điền thay.
 
 #136 đang là bản nháp In progress, không Done. Tên tác giả, phần tự đánh giá và kết luận nghiệm thu cuối còn chờ người thực hiện xác nhận bằng bằng chứng.
+
+## Giao diện V2 sau đồng bộ theo V1 — kiểm source tự động
+
+Ảnh sau dùng API thật với fixture/local TLS/PG16. Đây là ảnh source UI mới, khác ảnh packaged preflight cũ ở trên; chưa phải nghiệm thu RC hoặc thao tác tay. Xem [phạm vi và các lượt chưa đạt](ui-unification.md).
+
+![User chat theo thiết kế V1](../ai-evidence/member1_24127014/ui-unification-2026-12-07/direct-chat-user-b.png)
+
+![Admin theo thiết kế V1](../ai-evidence/member1_24127014/ui-unification-2026-12-07/admin-users-unified.png)

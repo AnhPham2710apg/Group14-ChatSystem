@@ -28,7 +28,7 @@ public final class SocialPane extends VBox implements AutoCloseable {
 
     public SocialPane(SocialClient client, Consumer<Person> openChat) {
         super(12); this.client = client; this.openChat = openChat;
-        setId("liveSocial"); setPadding(new javafx.geometry.Insets(20));
+        setId("liveSocial");getStyleClass().add("live-social"); setPadding(new javafx.geometry.Insets(20));
         directory.getItems().setAll(Directory.values()); directory.setValue(Directory.FRIENDS);
         directory.setConverter(new javafx.util.StringConverter<>() {
             public String toString(Directory d) { return d == null ? "" : switch(d) {
@@ -40,7 +40,7 @@ public final class SocialPane extends VBox implements AutoCloseable {
         people.setCellFactory(ignored -> new PersonCell()); VBox.setVgrow(people, Priority.ALWAYS);
         Button refresh = new Button("Tải lại"); refresh.setOnAction(e -> reload());
         more.setDisable(true); more.setOnAction(e -> load(true));
-        getChildren().setAll(new Label("Bạn bè và lời mời"), new HBox(10, directory, refresh), query, online, people, more, feedback);
+        getChildren().setAll(heading(), new HBox(10, directory, refresh), query, online, people, more, feedback);
         debounce.setOnFinished(e -> load(false));
         query.textProperty().addListener((o,a,b) -> reload());
         directory.valueProperty().addListener((o,a,b) -> { online.setVisible(b == Directory.FRIENDS); online.setManaged(b == Directory.FRIENDS); reload(); });
@@ -48,6 +48,7 @@ public final class SocialPane extends VBox implements AutoCloseable {
         subscription = client.subscribe(() -> Platform.runLater(this::reload));
         reload();
     }
+    private static Label heading(){var label=new Label("Bạn bè và lời mời");label.getStyleClass().add("application-page-title");return label;}
     public void reload() {
         if (closed) return;
         revision++; cursor = null; people.getItems().clear(); more.setDisable(true);
@@ -83,7 +84,7 @@ public final class SocialPane extends VBox implements AutoCloseable {
         alert.getDialogPane().setId("socialConsent");confirmation=alert;
         if (getScene() != null) alert.initOwner(getScene().getWindow());
         alert.setOnHidden(e->{confirmation=null;if(!closed && alert.getResult()==ButtonType.OK)change(action,id);});
-        alert.show();
+        com.group14.common.ui.AppDialogs.prepare(alert,getScene()==null?null:getScene().getWindow());alert.show();
     }
     private final class PersonCell extends ListCell<Person> {
         @Override protected void updateItem(Person p, boolean empty) {
@@ -91,7 +92,7 @@ public final class SocialPane extends VBox implements AutoCloseable {
             if (empty || p == null) return;
             var name = new Label(p.fullName() + " · @" + p.username()
                 + ("FRIEND".equals(p.relationship()) ? (p.online() ? " · Trực tuyến" : " · Ngoại tuyến") : ""));
-            var buttons = new HBox(6);
+            var buttons = new javafx.scene.layout.FlowPane(6,6);name.setWrapText(true);name.maxWidthProperty().bind(getListView().widthProperty().subtract(100));
             if (directory.getValue() == Directory.BLOCKS) buttons.getChildren().add(action("Bỏ chặn",() -> change("BLOCKS.REMOVE",p.userId())));
             else {
                 if ("PENDING_IN".equals(p.relationship()) && p.friendshipId() != null) {
@@ -103,7 +104,7 @@ public final class SocialPane extends VBox implements AutoCloseable {
                 if (openChat != null) buttons.getChildren().add(action("Chat",() -> openChat.accept(p)));
                 buttons.getChildren().add(action("Chặn",() -> confirm("BLOCKS.ADD",p.userId())));
             }
-            setGraphic(new VBox(6,name,buttons));
+            var avatar=new Label(p.fullName().isBlank()?"?":new String(Character.toChars(p.fullName().codePointAt(0))).toUpperCase(java.util.Locale.ROOT));avatar.getStyleClass().add("social-avatar");setGraphic(new HBox(14,avatar,new VBox(8,name,buttons)));
         }
     }
     @Override public void close() {

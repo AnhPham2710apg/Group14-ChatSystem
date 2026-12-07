@@ -79,7 +79,7 @@ public final class AccountUiCheck extends Application {
             check(((TextField)root().lookup("#username")).getText().equals("ui.real.account"),"Error retains username");
             input("password","UiPassword!2026"); button("Đăng nhập").fire();
             waitFor(() -> !(root() instanceof AuthWorkspace));
-            check(textShown("Đã đăng nhập · Người dùng UI thật"),"Actual DB identity in workspace");
+            check(((Button)root().lookup(".rail-avatar")).getTooltip().getText().contains("Người dùng UI thật"),"V1 avatar tooltip exposes actual DB identity");
             var composer = (TextField)root().lookup("#messageInput"); composer.setText("Bản nháp sau mất phiên");
             check(root().lookup(".rail-avatar").getAccessibleText().contains("Người dùng UI thật"),"Authenticated avatar uses actual account instead of V1 seed identity");
             ((Button)root().lookup(".rail-avatar")).fire(); pulse();
@@ -93,7 +93,7 @@ public final class AccountUiCheck extends Application {
             waitFor(()->textShown("Đã lưu thông tin cá nhân"));
             check(((TextField)root().lookup("#fullName")).getText().equals("Hồ sơ đã lưu"),"Saved form uses normalized server result");
             check(((DatePicker)root().lookup("#dateOfBirth")).getValue().equals(java.time.LocalDate.of(2005,6,15)),"Saved DOB displayed correctly");
-            check(textShown("Đã đăng nhập · Hồ sơ đã lưu"),"Identity header refreshes after committed profile save");
+            check(((Button)root().lookup(".rail-avatar")).getTooltip().getText().contains("Hồ sơ đã lưu"),"V1 identity tooltip refreshes after committed profile save");
             check(root().lookup(".rail-avatar").getAccessibleText().contains("Hồ sơ đã lưu"),"Avatar identity refreshes after committed profile save");
             input("fullName","Không được ghi");input("email","UI.DUPLICATE@example.test");button("Lưu thông tin").fire();
             waitFor(()->textShown("Email đã được sử dụng"));
@@ -137,7 +137,7 @@ public final class AccountUiCheck extends Application {
             input("username","ui.real.account");input("password","UiPassword!2026");button("Đăng nhập").fire();
             waitFor(()->!button("Đăng nhập").isDisabled());check(textShown("Thông tin đăng nhập không hợp lệ"),"Old password rejected after live change");
             input("password","NewUiPassword!2026");button("Đăng nhập").fire();waitFor(()->!(root() instanceof AuthWorkspace));
-            check(textShown("Đã đăng nhập · Hồ sơ đã lưu"),"New password logs back into same real account");
+            check(((Button)root().lookup(".rail-avatar")).getTooltip().getText().contains("Hồ sơ đã lưu"),"New password logs back into same real account via V1 identity tooltip");
             server.close(); waitFor(() -> root() instanceof AuthWorkspace);
             check(textShown("Mất kết nối"),"Disconnect returns to login with explanation");
             System.out.println("PASS AccountUiCheck: " + checks + " checks");

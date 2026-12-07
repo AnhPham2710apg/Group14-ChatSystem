@@ -58,7 +58,7 @@ public final class UserWorkspace {
   if(liveDirect!=null)liveDirect.close();
   liveDirect=new LiveDirectPane(client,actor,this::setLiveConversation,drafts);showChat();
  }
- public void connectGroups(com.group14.user.services.AccountClient account,int actor){groupAccount=account;groupActor=actor;if(liveDirect!=null)liveDirect.connectGroups(new com.group14.user.services.GroupClient(account));}
+ public void connectGroups(com.group14.user.services.AccountClient account,int actor){groupAccount=account;groupActor=actor;if(liveDirect!=null){liveDirect.connectGroups(new com.group14.user.services.GroupClient(account));liveDirect.setGroupNavigation(this::showGroups);}}
  public void connectSpam(com.group14.user.services.SpamClient spam){if(liveDirect!=null)liveDirect.connectSpam(spam);}
  public void showGroups(){if(groupAccount==null)return;closeGroups();currentAccountPage=null;liveGroups=new LiveGroupPane(groupAccount,groupActor);showContent(liveGroups,"Nhóm");}
  private void closeGroups(){if(liveGroups!=null){liveGroups.close();liveGroups=null;}}
@@ -74,11 +74,19 @@ public final class UserWorkspace {
  private void closeSocial(){if(liveSocial!=null){liveSocial.close();liveSocial=null;}}
  public void connectLlm(com.group14.user.services.LlmClient client){
   if(llmComposer!=null)llmComposer.close();
-  llmComposer=new LlmComposer(client,liveDirect==null?(TextField)chat.lookup("#messageInput"):liveDirect.input());root.setBottom(llmComposer);
+  llmComposer=new LlmComposer(client,liveDirect==null?(TextField)chat.lookup("#messageInput"):liveDirect.input());if(liveDirect!=null)liveDirect.setAssistant(llmComposer);else root.setBottom(llmComposer);
  }
  /** Integration hook for C07: never feed preview names or IDs to the live AI API. */
  public void setLiveConversation(long conversationId,boolean encrypted){if(llmComposer!=null)llmComposer.conversation(conversationId,encrypted);}
  public void close(){closeSocial();closeGroups();if(liveDirect!=null)liveDirect.close();if(llmComposer!=null)llmComposer.close();}
+ public void installSessionActions(Button groups,Button logout){
+  if(root.lookup(".nav-rail") instanceof VBox rail){
+   String[] paths={"M4 5h16v14H4z M8 9h8 M8 13h8", "M9 4H4v16h5 M13 8l4 4-4 4 M8 12h13"};
+   Button[] actions={groups,logout};
+   for(int i=0;i<actions.length;i++){var button=actions[i];var icon=new javafx.scene.shape.SVGPath();icon.setContent(paths[i]);icon.getStyleClass().add("rail-icon");button.setGraphic(icon);button.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);button.setAccessibleText(button.getText());button.setTooltip(new Tooltip(button.getText()));button.getStyleClass().add("rail-button");}
+   groups.setOnAction(e->showGroups());rail.getChildren().add(4,groups);rail.getChildren().add(rail.getChildren().size()-1,logout);
+  }
+ }
  public Parent root(){return root;}
  public String draft(){var input=liveDirect==null?(TextField)chat.lookup("#messageInput"):liveDirect.input();return input==null?"":input.getText();}
  private void showContent(Node page,String title){
@@ -87,7 +95,7 @@ public final class UserWorkspace {
   if(llmComposer!=null)llmComposer.conversation(0,false);
   if(page!=liveSocial)closeSocial();
   sidebar.setVisible(false);sidebar.setManaged(false);root.setRight(null);
-  setRailActive(page==social || page==liveSocial ? "Bạn bè" : "");
+  setRailActive(page==social || page==liveSocial ? "Bạn bè" : page==liveGroups ? "Nhóm" : "");
   Button back=new Button("← Quay lại trò chuyện");back.setOnAction(e->showChat());
   back.setAccessibleText("Quay lại trò chuyện từ " + title);
   HBox bar=new HBox(16,back);bar.setAlignment(javafx.geometry.Pos.CENTER_LEFT);bar.getStyleClass().add("workspace-toolbar");
