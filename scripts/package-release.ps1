@@ -8,6 +8,11 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
+$root = [IO.Path]::GetFullPath($root)
+# OutDir tuong doi tinh theo goc repo; chan '.', '..' va duong dan ngoai repo vi buoc thay lib/ xoa de quy.
+$OutDir = [IO.Path]::GetFullPath($(if([IO.Path]::IsPathRooted($OutDir)){$OutDir}else{Join-Path $root $OutDir}))
+$rootPrefix = $root.TrimEnd([IO.Path]::DirectorySeparatorChar)+[IO.Path]::DirectorySeparatorChar
+if(-not $OutDir.StartsWith($rootPrefix,[StringComparison]::OrdinalIgnoreCase)){throw 'Package output must stay inside the project, below its root.'}
 Push-Location $root
 try {
     if (-not $SkipBuild) {
@@ -28,6 +33,8 @@ try {
         Copy-Item -LiteralPath (Join-Path $built "Chat$app-$($app.ToLower()).jar") -Destination (Join-Path $OutDir "Chat$app.jar") -Force
     }
     $lib = Join-Path $OutDir 'lib'
+    $lib = [IO.Path]::GetFullPath($lib)
+    if(-not $lib.StartsWith($OutDir.TrimEnd([IO.Path]::DirectorySeparatorChar)+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)){throw 'Library replacement escaped package output.'}
     if (Test-Path -LiteralPath $lib) { Remove-Item -LiteralPath $lib -Recurse -Force }
     Copy-Item -LiteralPath (Join-Path $built 'lib') -Destination $lib -Recurse
     # Chung chi dev (scripts/gen-dev-certs.ps1). May chi chay client chi can client-truststore.p12.
@@ -37,6 +44,7 @@ try {
     if (-not (Test-Path -LiteralPath (Join-Path $OutDir 'config.properties'))) {
         Copy-Item -LiteralPath 'config.properties' -Destination $OutDir
     }
+    foreach($app in 'server','user','admin'){Copy-Item -LiteralPath (Join-Path $root "release/run-$app.bat") -Destination $OutDir -Force}
     Write-Host "Da dong goi vao $((Resolve-Path $OutDir).Path): ChatServer.jar, ChatUser.jar, ChatAdmin.jar, lib/, certs/, config.properties"
 } finally {
     Pop-Location
