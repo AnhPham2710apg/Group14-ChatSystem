@@ -6,7 +6,7 @@ Người dùng chọn Gemini 3.5 Flash-Lite, tự tạo App Password và API key
 - Runner source tại 15752ea; dùng production factory, auth/session/chat/LLM/DAO, PG16 tạm và TLS thật. Chỉ wrapper quan sát count và mật khẩu pending trong RAM sau khi SMTP adapter thật gửi thành công; không thay provider/mailer bằng double.
 - Hai call Gemini thật: rewrite 105 ký tự, suggest27 ký tự; không lưu output text. Hai actor thử khác nhau giữ nguyên cooldown, không bypass quyền/consent. Một SMTP submission thật tới inbox đã cấu hình.
 - Live10/10, exit0: SMTP accepted, A còn hợp lệ trước kích hoạt, B kích hoạt AUTH.LOGIN, phiên cũ bị từ chối, A sai sau kích hoạt, B đăng nhập mới và pending consumed. Jdbc23 đạt. DB/server tạm dừng, không giữ server kiểm chạy nền.
-- B được quan sát trong RAM để kích hoạt tự động; chưa phải đọc B từ inbox hoặc người dùng nhập B qua UI. Đã hỏi người dùng xác nhận nhận thư (Inbox/Spam) bằng câu trả lời không chứa mật khẩu; đang chờ xác nhận.
+- B được quan sát trong RAM để kích hoạt tự động; chưa phải đọc B từ inbox hoặc người dùng nhập B qua UI. Đã hỏi người dùng xác nhận nhận thư (Inbox/Spam) bằng câu trả lời không chứa mật khẩu; sau đó người dùng đã trả lời “Đã nhận email”. Chỉ xác nhận nhận thư, không nhận là đã nhập B qua UI.
 - Model ví dụ config.properties đổi từ gemini-1.5-flash sang lựa chọn đã kiểm thật gemini-3.5-flash-lite. Không ghi key vào config hoặc Git. Java production giữ nguyên, không dùng lượt live này để nhận full packaged UI/RC/E2EE đã nghiệm thu.
 - Cập nhật kết quả hiện tại trong matrix/report/task, giữ snapshot và log double trước đó như lịch sử. Review độc lập và các phụ thuộc khác vẫn còn.
 

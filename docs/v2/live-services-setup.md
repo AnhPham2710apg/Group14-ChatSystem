@@ -47,4 +47,4 @@ Full RC vẫn phải chạy lại sau khi tích hợp các thay đổi còn thi�
 
 ## Kết quả đã chạy sau setup
 
-Ngày 07/12, người dùng đã chạy setup local và chọn gemini-3.5-flash-lite. [Lượt live backend](live-services-acceptance-2026-12-07.md) đạt 10/10 với SMTP/Gemini thật. Giữ các ca UI/RC chưa chạy và xác nhận inbox là phần còn chờ; không dùng kết quả backend thay toàn bộ checklist ở trên.
+Ngày 07/12, người dùng đã chạy setup local và chọn gemini-3.5-flash-lite. [Lượt live backend](live-services-acceptance-2026-12-07.md) đạt 10/10 với SMTP/Gemini thật. Người dùng đã xác nhận nhận email. Giữ các ca UI/RC chưa chạy là phần còn chờ; không dùng kết quả backend thay toàn bộ checklist ở trên.

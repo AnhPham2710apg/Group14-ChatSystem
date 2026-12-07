@@ -9,7 +9,9 @@
   "exit_code": 0,
   "generation_requests": 2,
   "smtp_submission": "accepted",
-  "human_inbox_receipt": "pending confirmation",
+  "human_inbox_receipt": "confirmed by user in this chat after live run",
   "activation": "automated AUTH.LOGIN using in-memory observation after actual SMTP send",
-  "scope": "source production assembly + real TLS/PG16; not packaged UI or full RC"
+  "scope": "source production assembly + real TLS/PG16; not packaged UI or full RC",
+  "human_confirmation": "Đã nhận email",
+  "human_confirmation_scope": "receipt only; automated activation used in-memory password, not a manual UI login"
 }

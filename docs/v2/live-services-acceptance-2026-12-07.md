@@ -26,7 +26,7 @@ Exit **0**. JdbcFoundation23 đạt; bộ live **10 kiểm tra đạt, 0 lỗi**
 | LLM.REWRITE qua AUTH/TLS/service tới Gemini thật | Có kết quả không rỗng, 105 ký tự |
 | LLM.SUGGEST với message đã commit/được quyền thấy | Có kết quả không rỗng, 27 ký tự |
 | Số lần gọi provider | Đúng hai lần, không retry vô hạn |
-| SMTP | Server SMTP chấp nhận gửi tới inbox thử đã chọn |
+| SMTP | Server SMTP chấp nhận gửi; người dùng xác nhận “Đã nhận email” trong chat sau lượt kiểm |
 | Password A trước kích hoạt | Đăng nhập được sau khi gửi reset |
 | Password B sau SMTP | Kích hoạt được qua AUTH.LOGIN |
 | Phiên xác thực cũ | ACCOUNT.GET bị từ chối sau kích hoạt |
@@ -38,7 +38,7 @@ Log chỉ ghi độ dài kết quả và trạng thái, không ghi key, email, m
 
 ## Giới hạn cần giữ nguyên
 
-1. **SMTP submission không phải bằng chứng thư đã vào inbox.** Đã yêu cầu người dùng xác nhận nhận thư, bao gồm kiểm Spam. Chưa có xác nhận tại thời điểm viết phần này.
+1. **SMTP submission không phải bằng chứng thư đã vào inbox.** Người dùng đã xác nhận “Đã nhận email” sau lượt kiểm. Đây là xác nhận nhận thư, không phải xác nhận nhập B qua UI. Dòng PENDING HUMAN trong raw log được giữ vì được in trước khi có câu trả lời của người dùng.
 2. B được quan sát trong RAM sau khi adapter SMTP thật gửi thành công rồi dùng để kiểm kích hoạt tự động; không đọc B từ inbox. Không nhận đây là thao tác người dùng nhập mật khẩu nhận qua email. Không cần gửi B hoặc key vào chat.
 3. Đây là source backend integration với factory production, không phải full packaged UI/RC. Composer/cancel/đổi draft và lỗi provider có bằng chứng double riêng; chưa nhận các thao tác đó đều vừa chạy với provider thật.
 4. Hai actor khác nhau thực hiện rewrite/suggest để giữ nguyên cooldown của sản phẩm. Không tắt rate limit, authVersion, membership hoặc consent guard để làm test qua.

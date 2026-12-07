@@ -4,7 +4,7 @@ Phạm vi 19 task giao cho Anh trong [kế hoạch #186](https://github.com/AnhP
 
 ## Cập nhật live sau khi người dùng cấu hình
 
-Lượt opt-in tại runner `15752ea` đã đạt **10/10**, exit0: hai Gemini generation thật bằng `gemini-3.5-flash-lite`, SMTP submission thật và kích hoạt/thu hồi phiên qua AUTH/TLS/PG16. [Phạm vi và log live](live-services-acceptance-2026-12-07.md). Chưa có xác nhận nhận thư trong inbox; B được giữ trong RAM để kiểm kích hoạt, không đọc từ inbox. Bộ kiểm cũ bên dưới vẫn là double/preflight lịch sử, không được đổi nhãn thành live.
+Lượt opt-in tại runner `15752ea` đã đạt **10/10**, exit0: hai Gemini generation thật bằng `gemini-3.5-flash-lite`, SMTP submission thật và kích hoạt/thu hồi phiên qua AUTH/TLS/PG16. [Phạm vi và log live](live-services-acceptance-2026-12-07.md). Người dùng đã xác nhận nhận email sau lượt kiểm; B được giữ trong RAM để kiểm kích hoạt, không đọc từ inbox. Bộ kiểm cũ bên dưới vẫn là double/preflight lịch sử, không được đổi nhãn thành live.
 
 ## Source và cách kiểm
 
@@ -37,7 +37,7 @@ Build và release profile đều BUILD SUCCESS. Các log SQLState42501, FRIENDS.
 | [#95](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/95) | Có bằng chứng local; chờ review tích hợp | AccountUi54; thêm lượt hai UserApp/JVM từ ZIP, không qua demo. |
 | [#96](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/96) | Có bằng chứng local; chờ review tích hợp | Profile75, AccountUi54 và packaged API; save/reopen và hồ sơ được restore. |
 | [#97](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/97) | Có bằng chứng local; chờ review tích hợp | PasswordChange50, AccountUi54, packaged API; phiên cũ mất quyền, mật khẩu mới hợp lệ. |
-| [#98](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/98) | SMTP/backend live đạt; chờ xác nhận inbox | SMTP chấp nhận gửi; A còn hợp lệ trước kích hoạt B, B kích hoạt và revoke phiên cũ qua API. Chưa xác nhận inbox; không nhận B từ email trong ca tự động. |
+| [#98](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/98) | SMTP/backend live + nhận thư đạt; chờ review/RC | SMTP chấp nhận gửi; A còn hợp lệ trước kích hoạt B, B kích hoạt và revoke phiên cũ qua API. Người dùng xác nhận nhận thư; B không được đọc từ email trong ca tự động. Còn kiểm UI/RC cuối. |
 | [#99](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/99) | Có bằng chứng local; chờ review tích hợp | SessionRevocation81, RevocationUi38, Acceptance và packaged API; commit/rollback, no-op/unlock và hai phiên. |
 | [#100](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/100) | Có bằng chứng local; chờ review tích hợp | SocialDirectory169, CompletionUi40 và packaged pair UI; dữ liệu/quyền/presence thật. |
 | [#101](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/101) | Có bằng chứng local; chờ review tích hợp | Friendship138, CompletionUi40 và packaged API; thao tác/đồng thời/event/rollback. |
@@ -68,7 +68,7 @@ Không clean target khi runner đang dùng DB tạm nằm trong target. Prefligh
 
 ## Các cửa chưa thể đóng
 
-1. Lượt kiểm trước setup chưa có cấu hình; lượt live mới đã có Gemini thật và SMTP submission thật. Còn chờ người dùng xác nhận inbox, review và full packaged UI/RC. Không yêu cầu gửi secret vào chat.
+1. Lượt kiểm trước setup chưa có cấu hình; lượt live mới đã có Gemini thật và SMTP submission thật. Người dùng đã xác nhận nhận email; còn review và full packaged UI/RC. Không yêu cầu gửi secret vào chat.
 2. E2EE #125–#128, các khoảng thiếu Admin/search/CLEAR và WIP G06 thuộc phần Minh/Khoa chưa được tích hợp vào base này. Chưa nghiệm thu full RC #135 khi phụ thuộc còn thiếu.
 3. Khoa/Minh phải review độc lập các delta và dependency trước merge. Lượt trợ lý chạy kiểm trong chat của Anh không thay xác nhận reviewer.
 4. Báo cáo cuối cần ảnh/video theo RC, phần nội dung và đóng góp/tự đánh giá từng người có xác nhận. Không tự điền tỷ lệ hoặc biên nhận nộp.
