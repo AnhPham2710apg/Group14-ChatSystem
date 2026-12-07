@@ -29,7 +29,7 @@ public final class DirectFailureUiCheck extends Application {
     private Button button(String label){return root().lookupAll(".button").stream().filter(n->n instanceof Button b&&label.equals(b.getText())).map(n->(Button)n).findFirst().orElseThrow(()->new AssertionError("Missing "+label));}
     private LiveDirectPane pane(){return (LiveDirectPane)root().lookup("#liveDirectChat");}
     private TextField draft(){return (TextField)root().lookup("#messageInput");}
-    private void login(String name){((TextField)root().lookup("#username")).setText(name);((TextField)root().lookup("#password")).setText(PASSWORD);button("Đăng nhập").fire();waitFor(()->stage.getScene().getRoot().lookup("#liveDirectChat")!=null);}
+    private void login(String name){((TextField)root().lookup("#username")).setText(name);((TextField)root().lookup("#password")).setText(PASSWORD);button("Đăng nhập").fire();try{waitFor(()->stage.getScene().getRoot().lookup("#liveDirectChat")!=null);}catch(AssertionError error){System.err.println("Fault UI login did not complete for fixture "+name+": "+root().lookupAll(".label").stream().filter(n->n instanceof Label).map(n->((Label)n).getText()).toList());throw error;}}
     private void send(String text){draft().setText(text);((Button)root().lookup("#sendMessage")).fire();}
     private void readyRetry(){waitFor(()->root().lookup("#retryMessage") instanceof Button b&&!b.isDisabled());}
     private long nonceRows(UUID nonce)throws Exception{try(var c=db.openConnection();var s=c.prepareStatement("SELECT count(*) FROM messages WHERE sender_id=? AND client_message_id=?")){s.setInt(1,actor);s.setObject(2,nonce);try(var r=s.executeQuery()){r.next();return r.getLong(1);}}}

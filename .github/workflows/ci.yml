@@ -73,6 +73,9 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/003_group_key_epochs.sql
           psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/004_password_reset_pending.sql
           psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/004_password_reset_pending.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/005_group_history_intervals.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/005_group_history_intervals.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/checks/group-history-interval-check.sql
           psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v2-schema-check.sql
           psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v2-demo-check.sql
           psql -X -v ON_ERROR_STOP=1 -f scripts/checks/group-key-schema-check.sql
@@ -104,8 +107,8 @@ jobs:
             src/main/java/com/group14/user/services/ChatClient.java \
             src/main/java/com/group14/user/services/GroupClient.java \
             src/main/java/com/group14/user/services/SpamClient.java \
-            scripts/checks/DatabaseBarriers.java scripts/checks/TlsFaultRelay.java scripts/checks/{JdbcFoundation,Registration,Authentication,AccountClientLifecycle,AccountNetwork,Profile,PasswordChange,AdminM1,AdminNetwork,SessionRevocation,SocialDirectory,Friendship,Block,Tls,ServerNetwork,ClientTransport,Completion,Acceptance,DirectChat,DirectFailure,M2Network}Check.java
-          for check in JdbcFoundation Registration Authentication AccountClientLifecycle AccountNetwork Profile PasswordChange AdminM1 AdminNetwork SessionRevocation SocialDirectory Friendship Block Tls ServerNetwork ClientTransport Completion Acceptance DirectChat DirectFailure M2Network; do
+            scripts/checks/DatabaseBarriers.java scripts/checks/TlsFaultRelay.java scripts/checks/{JdbcFoundation,Registration,Authentication,AccountClientLifecycle,AccountNetwork,Profile,PasswordChange,AdminM1,AdminNetwork,SessionRevocation,SocialDirectory,Friendship,Block,Tls,ServerNetwork,ClientTransport,Completion,Acceptance,DirectChat,DirectFailure,M2Network,GroupSend}Check.java
+          for check in JdbcFoundation Registration Authentication AccountClientLifecycle AccountNetwork Profile PasswordChange AdminM1 AdminNetwork SessionRevocation SocialDirectory Friendship Block Tls ServerNetwork ClientTransport Completion Acceptance DirectChat DirectFailure M2Network GroupSend; do
             java -cp 'target/backend-check:lib/*:target/dependency/*' "${check}Check"
           done
       - name: Verify block and tracked chat integration

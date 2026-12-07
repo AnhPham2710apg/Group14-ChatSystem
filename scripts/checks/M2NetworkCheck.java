@@ -153,8 +153,8 @@ public final class M2NetworkCheck {
             String resumed = fixtureGroupMessage(db, conversation, owner.id(), "After rejoin");
             call(moderatorClient, "GROUPS.ADD_MEMBERS", "groupId", groupId, "memberUserIds", List.of(member.id()));
             var newHistory = call(memberClient, "MESSAGES.LIST", "conversationId", conversation);
-            check(!hasMessage(newHistory, absent) && hasMessage(newHistory, resumed),
-                    "rejoin opens only the new history range and retry leaves it unchanged");
+            check(hasMessage(newHistory, prior) && !hasMessage(newHistory, absent) && hasMessage(newHistory, resumed),
+                    "rejoin preserves authorized intervals, excludes absence, retry leaves them unchanged");
             reject(ownerClient, "VALIDATION_ERROR", "GROUPS.LEAVE", "groupId", groupId, "successorUserId", owner.id());
             var left = call(ownerClient, "GROUPS.LEAVE", "groupId", groupId);
             check(left.get("ownerId").getAsInt() == moderator.id(), "active admin is the default successor");

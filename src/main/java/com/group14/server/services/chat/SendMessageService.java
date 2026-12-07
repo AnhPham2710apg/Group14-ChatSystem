@@ -24,6 +24,8 @@ public final class SendMessageService {
     private final JdbcDatabase database;
     private final ConversationDao conversations = new ConversationDao();
     private final MessageDao messages = new MessageDao();
+    private final com.group14.server.dao.GroupMessageDao groupMessages=new com.group14.server.dao.GroupMessageDao();
+    private final com.group14.server.dao.GroupDao groups=new com.group14.server.dao.GroupDao();
 
     public SendMessageService(JdbcDatabase database) {
         this.database = database;
@@ -37,12 +39,13 @@ public final class SendMessageService {
         if (content.codePointCount(0, content.length()) > MAX_CONTENT) {
             throw new ConversationException("VALIDATION_ERROR", "Tin nhắn dài quá " + MAX_CONTENT + " ký tự.");
         }
-        try {
+        for(int attempt=1;;attempt++)try {
             return database.inTransaction(c -> {
                 var target = messages.findTarget(c, conversationId, actor)
                         .orElseThrow(() -> fail("NOT_FOUND", "Không tìm thấy hội thoại."));
                 if (!"DIRECT".equals(target.type())) {
-                    throw fail("VALIDATION_ERROR", "Chưa hỗ trợ gửi tin nhóm.");
+                    if(!"GROUP".equals(target.type()))throw fail("VALIDATION_ERROR","Loại hội thoại không hợp lệ.");
+                    return groupSend(c,actor,version,conversationId,clientMessageId,content);
                 }
                 int peer = target.userLowId() == actor ? target.userHighId() : target.userLowId();
                 var accounts = conversations.lockPair(c, target.userLowId(), target.userHighId());
@@ -70,7 +73,24 @@ public final class SendMessageService {
             });
         } catch (Wrapped w) {
             throw w.failure;
+        } catch(SQLException e){
+            if(attempt>=3||!List.of("40001","40P01").contains(java.util.Objects.toString(e.getSQLState(),"")))throw e;
         }
+    }
+
+    private Sent groupSend(java.sql.Connection c,int actor,long version,long conversation,UUID nonce,String text)throws SQLException{
+        Integer group=groupMessages.groupId(c,conversation);if(group==null)throw fail("NOT_FOUND","Không tìm thấy nhóm.");
+        var ids=groupMessages.users(c,group,actor);var accounts=groups.lockAccounts(c,ids);
+        var self=accounts.get(actor);if(self==null||!self.available()||self.authVersion()!=version)throw new ChatAccess.Denied();
+        if(!groupMessages.lockGroup(c,group))throw fail("NOT_FOUND","Không tìm thấy nhóm.");
+        if(!ids.containsAll(groupMessages.users(c,group,actor)))throw new SQLException("Membership lock set changed","40001");
+        var state=groupMessages.lockConversation(c,conversation,group,actor);
+        if(state==null||!state.member()||!state.participant())throw fail("FORBIDDEN","Bạn không còn quyền gửi tin trong nhóm.");
+        if(state.closed()||!state.ownerActive())throw fail("FORBIDDEN","Nhóm đang đóng hoặc chủ nhóm không khả dụng.");
+        if(state.encrypted())throw fail("FORBIDDEN","Nhóm mã hóa cần client và khóa mã hóa phù hợp.");
+        var existing=messages.findByClientId(c,actor,nonce);if(existing.isPresent())return duplicate(existing.get(),conversation);
+        var inserted=messages.insert(c,conversation,actor,nonce,text);if(inserted.isPresent())return new Sent(inserted.get(),true);
+        return duplicate(messages.findByClientId(c,actor,nonce).orElseThrow(()->new SQLException("Committed retry disappeared")),conversation);
     }
 
     /** Doc sau commit: participant con thay tin, nhan MESSAGE.CREATED. */

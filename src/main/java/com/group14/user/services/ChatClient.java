@@ -7,8 +7,9 @@ import java.util.function.Consumer;
 
 /** Typed chat boundary, sharing the authenticated AccountClient and its generation. */
 public final class ChatClient {
-    public record Conversation(long id,String type,String title,int unread,Integer peerUserId) {
-        public Conversation(long id,String type,String title,int unread){this(id,type,title,unread,null);}
+    public record Conversation(long id,String type,String title,int unread,Integer peerUserId,Integer groupId) {
+        public Conversation(long id,String type,String title,int unread,Integer peerUserId){this(id,type,title,unread,peerUserId,null);}
+        public Conversation(long id,String type,String title,int unread){this(id,type,title,unread,null,null);}
         @Override public String toString(){return title+(unread>0?" · "+unread:"");}
     }
     public record Message(long id,long conversation,int sender,String clientId,String content,boolean encrypted) {}
@@ -24,7 +25,7 @@ public final class ChatClient {
     private static Message message(JsonObject o){return new Message(o.get("messageId").getAsLong(),o.get("conversationId").getAsLong(),o.get("senderUserId").getAsInt(),text(o,"clientMessageId"),text(o,"content"),o.get("encrypted").getAsBoolean());}
     private static List<Message> messages(JsonObject o){var out=new ArrayList<Message>();for(var e:o.getAsJsonArray("items"))out.add(message(e.getAsJsonObject()));return out;}
     public CompletableFuture<Page<Conversation>> conversations(String cursor){
-        return account.request("CONVERSATIONS.LIST",p("cursor",cursor,"pageSize",50)).thenApply(o->{var out=new ArrayList<Conversation>();for(var e:o.getAsJsonArray("items")){var c=e.getAsJsonObject();out.add(new Conversation(c.get("conversationId").getAsLong(),text(c,"type"),text(c,"title"),c.get("unreadCount").getAsInt(),c.has("peer")&&!c.get("peer").isJsonNull()?c.getAsJsonObject("peer").get("userId").getAsInt():null));}return new Page<>(out,text(o,"nextCursor"));});
+        return account.request("CONVERSATIONS.LIST",p("cursor",cursor,"pageSize",50)).thenApply(o->{var out=new ArrayList<Conversation>();for(var e:o.getAsJsonArray("items")){var c=e.getAsJsonObject();out.add(new Conversation(c.get("conversationId").getAsLong(),text(c,"type"),text(c,"title"),c.get("unreadCount").getAsInt(),c.has("peer")&&!c.get("peer").isJsonNull()?c.getAsJsonObject("peer").get("userId").getAsInt():null,c.has("groupId")&&!c.get("groupId").isJsonNull()?c.get("groupId").getAsInt():null));}return new Page<>(out,text(o,"nextCursor"));});
     }
     public CompletableFuture<Long> openDirect(int peer){return account.request("CONVERSATIONS.OPEN_DIRECT",p("targetUserId",peer)).thenApply(o->o.get("conversationId").getAsLong());}
     public CompletableFuture<Page<Message>> history(long id,String before){return account.request("MESSAGES.LIST",p("conversationId",Long.toString(id),"beforeMessageId",before,"pageSize",50)).thenApply(o->new Page<>(messages(o),text(o,"nextCursor")));}
@@ -34,6 +35,7 @@ public final class ChatClient {
     public CompletableFuture<Void> clear(long id,long through){return account.request("MESSAGES.CLEAR",p("conversationId",Long.toString(id),"throughMessageId",Long.toString(through))).thenApply(o->null);}
     public CompletableFuture<Page<Hit>> search(String query,Long id,String cursor){return account.request("MESSAGES.SEARCH",p("query",query,"conversationId",id==null?null:id.toString(),"cursor",cursor,"pageSize",50)).thenApply(o->{var out=new ArrayList<Hit>();for(var e:o.getAsJsonArray("items")){var h=e.getAsJsonObject();out.add(new Hit(h.get("conversationId").getAsLong(),h.get("messageId").getAsLong(),text(h,"snippet")));}return new Page<>(out,text(o,"nextCursor"));});}
     public CompletableFuture<List<Message>> around(long id,long message){return account.request("MESSAGES.AROUND",p("conversationId",Long.toString(id),"messageId",Long.toString(message),"pageSize",50)).thenApply(ChatClient::messages);}
+    public AutoCloseable subscribeGroups(java.util.function.Consumer<Integer> changed){return account.subscribe("GROUP.CHANGED",p->changed.accept(p.get("groupId").getAsInt()));}
     public AutoCloseable subscribe(Consumer<Message> created,Runnable changed){
         return subscribe(created,delivery->changed.run());
     }

@@ -76,6 +76,7 @@ SELECT concat_ws('|',
  COALESCE((SELECT md5(string_agg(to_jsonb(t)::text,',' ORDER BY user_id,message_id)) FROM message_hidden t),'empty'),
  COALESCE((SELECT md5(string_agg(to_jsonb(t)::text,',' ORDER BY group_id)) FROM chat_groups t),'empty'),
  COALESCE((SELECT md5(string_agg(to_jsonb(t)::text,',' ORDER BY group_id,user_id)) FROM group_members t),'empty'),
+ COALESCE((SELECT md5(string_agg(to_jsonb(t)::text,',' ORDER BY conversation_id,user_id,from_message_id)) FROM group_history_intervals t),'empty'),
  COALESCE((SELECT md5(string_agg(to_jsonb(t)::text,',' ORDER BY event_id)) FROM app_open_events t),'empty'),
  COALESCE((SELECT md5(string_agg(to_jsonb(t)::text,',' ORDER BY report_id)) FROM spam_reports t),'empty'),
  COALESCE((SELECT md5(string_agg(to_jsonb(t)::text,',' ORDER BY conversation_id,user_id)) FROM conversation_participants t),'empty'),
@@ -136,7 +137,7 @@ try {
     Write-Output 'PASS package boundaries, jdeps, role-only ZIP extraction and hashes'
     $checks=Join-Path $evidence 'checks';New-Item -ItemType Directory -Path $checks|Out-Null
     $clientClasspath=(Join-Path $extracted 'User/ChatUser.jar')+[IO.Path]::PathSeparator+(Join-Path $extracted 'User/lib/*')
-    & $javac --release 21 -encoding UTF-8 -cp $clientClasspath -d $checks (Join-Path $PSScriptRoot 'checks/ReleaseApiCheck.java') (Join-Path $PSScriptRoot 'checks/ReleaseUiCheck.java') (Join-Path $PSScriptRoot 'checks/ReleaseDirectCheck.java') (Join-Path $PSScriptRoot 'checks/ReleaseM2Check.java')
+    & $javac --release 21 -encoding UTF-8 -cp $clientClasspath -d $checks (Join-Path $PSScriptRoot 'checks/ReleaseApiCheck.java') (Join-Path $PSScriptRoot 'checks/ReleaseUiCheck.java') (Join-Path $PSScriptRoot 'checks/ReleaseDirectCheck.java') (Join-Path $PSScriptRoot 'checks/ReleaseM2Check.java') (Join-Path $PSScriptRoot 'checks/ReleaseGroupCheck.java')
     if($LASTEXITCODE -ne 0){throw 'Packaged-client-only check compilation failed.'}
     $password=[guid]::NewGuid().ToString('N');[IO.File]::WriteAllText($passwordFile,$password,[Text.UTF8Encoding]::new($false))
     & (Join-Path $PostgresBin ('initdb'+$suffix)) -D $data -U preflight --pwfile=$passwordFile --auth=scram-sha-256 --encoding=UTF8 --locale=C --no-sync *> (Join-Path $evidence 'initdb.log')
@@ -151,8 +152,9 @@ try {
     & (Join-Path $PSScriptRoot 'verify-v2-release-db.ps1') -DatabasePrefix $prefix -EvidenceDir (Join-Path $evidence 'database') -Psql $psql -PgDump $dump -PgRestore $restore *> (Join-Path $evidence 'database-r03.log')
     foreach($database in @("${prefix}_fresh","${prefix}_empty","${prefix}_upgrade")){
         Run-Psql -PgArguments @('-d',$database,'-f',(Join-Path $PSScriptRoot 'checks/release-migration-check.sql'))
+        Run-Psql -PgArguments @('-d',$database,'-f',(Join-Path $PSScriptRoot 'checks/group-history-interval-check.sql'))
     }
-    Write-Output 'PASS R03 fresh/demo/upgrade/V1-backup-restore/rollback/rerun with migrations001-004'
+    Write-Output 'PASS R03 fresh/demo/upgrade/V1-backup-restore/rollback/rerun with migrations001-005'
     $serverFolder=Join-Path $extracted 'Server';$database=$prefix+'_fresh';$port=Free-Port
     function Set-RuntimeConfig([int]$Port,[string]$Database){
         foreach($role in 'Server','User','Admin'){
@@ -173,6 +175,7 @@ try {
     Client-Check -Role User -Class ReleaseDirectCheck -CheckArguments @('sender',('"'+$sync+'"')) -Label 'direct-sender'
     Wait-Child -Process $peer -Seconds 45 -Label 'direct-peer';Get-Content (Join-Path $evidence 'direct-peer.out')
     Client-Check -Role User -Class ReleaseM2Check -CheckArguments @('full') -Label 'm2-full'
+    Client-Check -Role User -Class ReleaseGroupCheck -CheckArguments @('full') -Label 'group-full'
     if(-not $SkipUi){
         if(-not $windowsHost){throw 'Use SkipUi for a non-Windows classifier preflight.'}
         foreach($role in 'User','Admin'){
@@ -199,6 +202,7 @@ try {
     Client-Check -Role User -Class ReleaseApiCheck -CheckArguments @('ping') -Label 'api-new-port'
     Client-Check -Role User -Class ReleaseApiCheck -CheckArguments @('restored') -Label 'api-restored'
     Client-Check -Role User -Class ReleaseM2Check -CheckArguments @('restored') -Label 'm2-restored'
+    Client-Check -Role User -Class ReleaseGroupCheck -CheckArguments @('restored') -Label 'group-restored'
     foreach($role in 'Server','User','Admin'){if((Get-FileHash (Join-Path (Join-Path $extracted $role) "Chat$role.jar")).Hash -ne $jarHashes[$role]){throw 'Configuration test rebuilt or changed a JAR'}}
     Write-Output 'PASS V2 backup/restore/fingerprint/rerun and external DB/port change without JAR rebuild'
     Write-Output "PASS release preflight; evidence $evidence"

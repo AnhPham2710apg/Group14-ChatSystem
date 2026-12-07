@@ -2,6 +2,8 @@
 
 Ngày đối chiếu: 05/12/2026. Tài liệu phục vụ #136, chưa phải báo cáo nghiệm thu cuối hoặc tự đánh giá của sinh viên.
 
+Cập nhật07/12 trên nhánh tích hợp riêng: [GROUP thường và quyền lịch sử nhiều khoảng](group-send-and-history.md). Người dùng đã chọn giữ tin từng có quyền thấy, giấu tin trong thời gian vắng. Đây là source mới có migration005, chưa phải RC đã review hoặc nghiệm thu E2EE. Log hồi quy ghi rõ cả lượt faultUI timeout và lượt riêng đạt.
+
 Cập nhật06/12: [M2 trong một workspace](m2-workspace-integration.md) đã ghép quản lý nhóm/activity/spam, kèm ảnh và kiểm từ JAR/restore. Bản này vẫn là nhánh draft riêng; không suy ra G05/G06 hoặc E2EE đã nghiệm thu.
 
 Cập nhật nhánh tích hợp DIRECT: [luồng C07 và kiểm thực tế](live-direct-integration.md) thay phần chat preview trong UserApp authenticated. Đây là nhánh draft riêng, chưa merge dev/main hoặc chứng nhận group/E2EE. Ảnh preflight cũ bên dưới vẫn phản ánh đúng bản trước ghép chat; ảnh DIRECT mới nằm trong evidence được dẫn ở tài liệu tích hợp.

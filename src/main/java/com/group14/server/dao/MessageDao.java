@@ -70,7 +70,8 @@ public final class MessageDao {
     /** Participant con thay tin nay (cung predicate visible_messages): nguoi nhan event MESSAGE.CREATED. */
     public List<Integer> viewers(Connection c, long conversationId, long messageId) throws SQLException {
         String sql = "SELECT p.user_id FROM public.conversation_participants p "
-                + "WHERE p.conversation_id=? AND EXISTS (SELECT 1 FROM public.visible_messages(p.user_id, p.conversation_id) v "
+                + "JOIN public.conversations cv ON cv.conversation_id=p.conversation_id "
+                + "WHERE p.conversation_id=? AND (cv.type='DIRECT' OR EXISTS(SELECT 1 FROM public.group_members gm WHERE gm.group_id=cv.group_id AND gm.user_id=p.user_id)) AND EXISTS (SELECT 1 FROM public.visible_messages(p.user_id, p.conversation_id) v "
                 + "WHERE v.message_id=?) ORDER BY p.user_id";
         try (var s = c.prepareStatement(sql)) {
             s.setLong(1, conversationId);
@@ -200,8 +201,10 @@ public final class MessageDao {
                 SET cleared_before_message_id = GREATEST(COALESCE(p.cleared_before_message_id, 0), ?)
                 WHERE p.conversation_id = ? AND p.user_id = ?
                   AND EXISTS (SELECT 1 FROM public.messages m WHERE m.message_id = ? AND m.conversation_id = p.conversation_id
-                              AND m.message_id >= p.history_visible_from_message_id
-                              AND (p.history_visible_through_message_id IS NULL OR m.message_id <= p.history_visible_through_message_id))
+                              AND ((EXISTS(SELECT 1 FROM public.conversations cv WHERE cv.conversation_id=p.conversation_id AND cv.type='DIRECT')
+                                AND m.message_id>=p.history_visible_from_message_id AND (p.history_visible_through_message_id IS NULL OR m.message_id<=p.history_visible_through_message_id))
+                               OR EXISTS(SELECT 1 FROM public.group_history_intervals i WHERE i.conversation_id=p.conversation_id AND i.user_id=p.user_id
+                                 AND m.message_id>=i.from_message_id AND (i.through_message_id IS NULL OR m.message_id<=i.through_message_id))))
                 RETURNING p.cleared_before_message_id""";
         try (var s = c.prepareStatement(sql)) {
             s.setLong(1, throughMessageId);
@@ -246,8 +249,8 @@ public final class MessageDao {
 
     /** Participant con trong hoi thoai (chua bi chot ranh gioi): nhan MESSAGE.DELIVERY_CHANGED. */
     public List<Integer> currentParticipants(Connection c, long conversationId) throws SQLException {
-        String sql = "SELECT user_id FROM public.conversation_participants WHERE conversation_id=? "
-                + "AND history_visible_through_message_id IS NULL ORDER BY user_id";
+        String sql = "SELECT p.user_id FROM public.conversation_participants p JOIN public.conversations cv USING(conversation_id) JOIN public.users u ON u.user_id=p.user_id WHERE p.conversation_id=? "
+                + "AND u.status='ACTIVE' AND u.deleted_at IS NULL AND p.history_visible_through_message_id IS NULL AND (cv.type='DIRECT' OR EXISTS(SELECT 1 FROM public.group_members gm WHERE gm.group_id=cv.group_id AND gm.user_id=p.user_id)) ORDER BY p.user_id";
         try (var s = c.prepareStatement(sql)) {
             s.setLong(1, conversationId);
             List<Integer> result = new ArrayList<>();

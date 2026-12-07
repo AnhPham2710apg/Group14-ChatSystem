@@ -168,7 +168,7 @@ public final class MessageHandlers {
     private static void broadcast(Dispatcher dispatcher, List<Integer> users, JsonObject event) {
         for (int userId : users) {
             for (ClientConnection c : dispatcher.registry().connectionsOf(userId)) {
-                c.send(event);
+                try{if(dispatcher.validSession(c))c.send(event);}catch(Exception failure){System.err.println("[WARN] Message event session check failed; event skipped.");}
             }
         }
     }
