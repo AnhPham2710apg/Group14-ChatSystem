@@ -111,7 +111,7 @@ try {
         }
         Write-Config -Path (Join-Path $folder 'config.properties') -Values $configuration
         Copy-Item -LiteralPath (Join-Path $root ('release/run-'+$role.ToLower()+'.bat')) -Destination $folder
-        [IO.File]::WriteAllText((Join-Path $folder 'PREFLIGHT.txt'),'Preflight only. C07, live mail/provider, independent review and full RC acceptance remain pending.')
+        [IO.File]::WriteAllText((Join-Path $folder 'PREFLIGHT.txt'),'Preflight only. Regular DIRECT/GROUP chat is integrated. Live mail/provider, E2EE, independent review and full RC acceptance remain pending.')
         $jarPath=Join-Path $folder "Chat$role.jar"
         $zip=[IO.Compression.ZipFile]::OpenRead($jarPath)
         try{

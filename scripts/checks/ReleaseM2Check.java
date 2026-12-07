@@ -26,8 +26,10 @@ public final class ReleaseM2Check {
                 check(!reports(admin).isEmpty(),"Dismissed report survives restore");
                 check(!activity(admin).isEmpty()&&activity(admin).get(0).getAsJsonObject().get("openCount").getAsLong()>=1,"App-open data survives restore");
             }else{
+                var previousActivity=activity(admin);
+                long previousOpens=previousActivity.isEmpty()?0:previousActivity.get(0).getAsJsonObject().get("openCount").getAsLong();
                 var launch=UUID.randomUUID().toString();call(owner,"APP.OPEN","launchId",launch);call(owner,"APP.OPEN","launchId",launch);
-                check(activity(admin).get(0).getAsJsonObject().get("openCount").getAsLong()==1,"Packaged launch retry counts once");
+                check(activity(admin).get(0).getAsJsonObject().get("openCount").getAsLong()==previousOpens+1,"Packaged launch retry adds exactly one app open");
                 try(var third=new AccountClient(Runnable::run,s->{})){
                     int thirdId=call(third,"AUTH.REGISTER","username","package.m2.third","password","PackageThird!2026","fullName","Packaged third member","email","package.m2.third@example.test","address","","gender","OTHER").get("userId").getAsInt();
                     login(third,"package.m2.third","PackageThird!2026");var group=await(groups.createGroup("Packaged M2 group",List.of(memberId,thirdId)));
