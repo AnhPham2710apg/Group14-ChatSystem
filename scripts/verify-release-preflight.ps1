@@ -137,7 +137,7 @@ try {
     Write-Output 'PASS package boundaries, jdeps, role-only ZIP extraction and hashes'
     $checks=Join-Path $evidence 'checks';New-Item -ItemType Directory -Path $checks|Out-Null
     $clientClasspath=(Join-Path $extracted 'User/ChatUser.jar')+[IO.Path]::PathSeparator+(Join-Path $extracted 'User/lib/*')
-    & $javac --release 21 -encoding UTF-8 -cp $clientClasspath -d $checks (Join-Path $PSScriptRoot 'checks/ReleaseApiCheck.java') (Join-Path $PSScriptRoot 'checks/ReleaseUiCheck.java') (Join-Path $PSScriptRoot 'checks/ReleaseDirectCheck.java') (Join-Path $PSScriptRoot 'checks/ReleaseM2Check.java') (Join-Path $PSScriptRoot 'checks/ReleaseGroupCheck.java')
+    & $javac --release 21 -encoding UTF-8 -cp $clientClasspath -d $checks (Join-Path $PSScriptRoot 'checks/ReleaseApiCheck.java') (Join-Path $PSScriptRoot 'checks/ReleaseUiCheck.java') (Join-Path $PSScriptRoot 'checks/ReleaseDirectCheck.java') (Join-Path $PSScriptRoot 'checks/ReleaseM2Check.java') (Join-Path $PSScriptRoot 'checks/ReleaseGroupCheck.java') (Join-Path $PSScriptRoot 'checks/ReleasePairUiCheck.java')
     if($LASTEXITCODE -ne 0){throw 'Packaged-client-only check compilation failed.'}
     $password=[guid]::NewGuid().ToString('N');[IO.File]::WriteAllText($passwordFile,$password,[Text.UTF8Encoding]::new($false))
     & (Join-Path $PostgresBin ('initdb'+$suffix)) -D $data -U preflight --pwfile=$passwordFile --auth=scram-sha-256 --encoding=UTF8 --locale=C --no-sync *> (Join-Path $evidence 'initdb.log')
@@ -174,6 +174,13 @@ try {
     $peer=Start-Java -JavaArguments @('-cp',('"'+$directClasspath+'"'),'ReleaseDirectCheck','peer',('"'+$sync+'"')) -Directory $userFolder -Log (Join-Path $evidence 'direct-peer')
     Client-Check -Role User -Class ReleaseDirectCheck -CheckArguments @('sender',('"'+$sync+'"')) -Label 'direct-sender'
     Wait-Child -Process $peer -Seconds 45 -Label 'direct-peer';Get-Content (Join-Path $evidence 'direct-peer.out')
+    if(-not $SkipUi){
+        if(-not $windowsHost){throw 'Use SkipUi for a non-Windows classifier preflight.'}
+        $pairSync=Join-Path $evidence 'pair-ui-sync';New-Item -ItemType Directory -Path $pairSync|Out-Null
+        $uiPeer=Start-Java -JavaArguments @('-cp',('"'+$directClasspath+'"'),'ReleasePairUiCheck','peer',('"'+$pairSync+'"')) -Directory $userFolder -Log (Join-Path $evidence 'pair-ui-peer')
+        Client-Check -Role User -Class ReleasePairUiCheck -CheckArguments @('sender',('"'+$pairSync+'"')) -Label 'pair-ui-sender'
+        Wait-Child -Process $uiPeer -Seconds 45 -Label 'pair-ui-peer';Get-Content (Join-Path $evidence 'pair-ui-peer.out')
+    }
     Client-Check -Role User -Class ReleaseM2Check -CheckArguments @('full') -Label 'm2-full'
     Client-Check -Role User -Class ReleaseGroupCheck -CheckArguments @('full') -Label 'group-full'
     if(-not $SkipUi){
