@@ -1,3 +1,5 @@
+.gitattributes text eol=lf
+*.json -text -whitespace
 *.log -text -whitespace
 *.out -text -whitespace
 *.err -text -whitespace
