@@ -20,6 +20,13 @@ public final class AccountUiCheck extends Application {
     private SessionRegistry registry;
     private void check(boolean ok, String message) { checks++; if (!ok) throw new AssertionError(message); }
     private Parent root() { return stage.getScene().getRoot(); }
+    private void capture(String name)throws Exception {
+        Parent view=root();view.applyCss();view.layout();
+        var image=view.snapshot(null,null);var output=new java.awt.image.BufferedImage((int)image.getWidth(),(int)image.getHeight(),java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        for(int y=0;y<output.getHeight();y++)for(int x=0;x<output.getWidth();x++)output.setRGB(x,y,image.getPixelReader().getArgb(x,y));
+        javax.imageio.ImageIO.write(output,"png",new java.io.File("target/audit-"+name+".png"));
+    }
+
     private Button button(String text) {
         return root().lookupAll(".button").stream().filter(n -> n instanceof Button b && text.equals(b.getText()))
                 .map(n -> (Button)n).findFirst().orElseThrow(() -> new AssertionError("Missing " + text));
@@ -59,13 +66,14 @@ public final class AccountUiCheck extends Application {
             application = new UserApp(callbacks -> new ClientTransport(TLSUtil.connect(trust,"localhost",server.port(),5000),callbacks,8000,30000,64,64));
             application.start(stage); pulse();
             check(root() instanceof AuthWorkspace, "Normal app entry requires authentication");
+            capture("login");button("Quên mật khẩu").fire();pulse();capture("reset-password");button("Hủy").fire();pulse();
             Parent originalLogin=root();
             input("username","ui.reject.proof"); input("password","UiPassword!2026"); button("Đăng nhập").fire();
             waitFor(()->!button("Đăng nhập").isDisabled()); pulse();
             check(root()==originalLogin,"Post-bind login rejection keeps the existing form");
             check(((TextField)root().lookup("#username")).getText().equals("ui.reject.proof"),"Rejected proof retains entered username");
             check(textShown("Thông tin đăng nhập không hợp lệ"),"Rejected proof shows generic credential error, not session-ended notice");
-            button("Tạo tài khoản").fire(); pulse();
+            button("Tạo tài khoản").fire(); pulse();capture("register");
             input("username","ui.real.account"); input("fullName","Người dùng UI thật"); input("email","ui.real.account@example.test");
             input("password","UiPassword!2026"); input("confirmPassword","wrong"); button("Đăng ký").fire();
             check(root().lookup("#validation").isVisible(),"Confirm mismatch caught locally");
@@ -85,7 +93,7 @@ public final class AccountUiCheck extends Application {
             ((Button)root().lookup(".rail-avatar")).fire(); pulse();
             waitFor(()->root().lookup("#username")!=null);
             check(((TextField)root().lookup("#username")).getText().equals("ui.real.account"),"Profile never impersonates seed identity");
-            check(!button("Lưu thông tin").isDisabled(),"Profile editor enabled after loading DB");
+            check(!button("Lưu thông tin").isDisabled(),"Profile editor enabled after loading DB");capture("profile");
             input("fullName","  Hồ sơ đã lưu  ");input("email","ui.profile.saved@example.test");input("address","  Địa chỉ lưu thật  ");
             ((DatePicker)root().lookup("#dateOfBirth")).getEditor().setText("15/06/2005");
             ((ComboBox<?>)root().lookup("#gender")).getSelectionModel().select(2);
@@ -122,7 +130,7 @@ public final class AccountUiCheck extends Application {
             ((Button)root().lookup(".rail-avatar")).fire();waitFor(()->root().lookup("#username")!=null);
             check(((TextField)root().lookup("#email")).getText().equals("ui.profile.saved@example.test"),"Profile survives logout/login and reload");
             button("Đổi mật khẩu").fire();pulse();
-            check(root().lookup("#currentPassword")!=null,"Live profile opens password form");
+            check(root().lookup("#currentPassword")!=null,"Live profile opens password form");capture("change-password");
             button("Hủy").fire();waitFor(()->root().lookup("#fullName")!=null);
             button("Đổi mật khẩu").fire();pulse();
             input("currentPassword","UiPassword!2026");input("password","NewUiPassword!2026");input("confirmPassword","wrong");

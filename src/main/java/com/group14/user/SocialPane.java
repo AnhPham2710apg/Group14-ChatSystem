@@ -92,7 +92,7 @@ public final class SocialPane extends VBox implements AutoCloseable {
         }, Platform::runLater);
     }
     private void reloadAfterConflict() { revision++; cursor = null; people.getItems().clear(); more.setDisable(true); }
-    private Button action(String label, Runnable work) { var b = new Button(label); b.setOnAction(e -> {if(!closed&&!mutating)work.run();}); return b; }
+    private Button action(String label, Runnable work) { var b = new Button(label); if("Chat".equals(label)||"Đồng ý".equals(label)||"Kết bạn".equals(label))b.getStyleClass().add("primary"); if("Chặn".equals(label)||"Hủy kết bạn".equals(label))b.getStyleClass().add("danger-outline"); b.setOnAction(e -> {if(!closed&&!mutating)work.run();}); return b; }
     private void confirm(String action, int id) {
         if(closed || mutating || confirmation!=null)return;
         var alert = new Alert(Alert.AlertType.CONFIRMATION,"Xác nhận thao tác với người dùng này?",ButtonType.CANCEL,ButtonType.OK);

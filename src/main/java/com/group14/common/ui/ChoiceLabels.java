@@ -18,6 +18,9 @@ public final class ChoiceLabels {
             case "USER" -> "Người dùng";
             case "OWNER" -> "Chủ nhóm";
             case "MEMBER" -> "Thành viên";
+            case "MALE" -> "Nam";
+            case "FEMALE" -> "Nữ";
+            case "OTHER" -> "Khác / không cung cấp";
             case "PENDING" -> "Chờ xử lý";
             case "PROCESSED" -> "Đã xử lý";
             case "DISMISSED" -> "Đã bỏ qua";

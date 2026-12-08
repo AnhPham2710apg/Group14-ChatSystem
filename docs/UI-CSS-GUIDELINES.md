@@ -46,3 +46,9 @@ Nút hành động chính dùng class `primary`. Trạng thái dữ liệu nên 
 - `WindowSizing.fit` giới hạn cửa sổ theo visual bounds; giữ size desktop khi màn hình đủ chỗ, giảm minimum nếu màn hình nhỏ hơn để không vượt work area. Các bảng lớn có scrollbar riêng; form dài cuộn dọc.
 - Kiểm chứng/recreate ảnh: `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify-shared-ui.ps1 -JavaFxSdk <SDK21.0.2>`. Script compile và chạy check rồi tái tạo ảnh, có sửa file ảnh đang track. Không phải test backend hoặc kiểm tra native DPI tự động.
 - Ảnh giao diện hiện tại bổ sung tại docs/v1/screenshots/shared/; xem docs/v1/shared-ui-handoff.md trước dùng ảnh cũ của Minh trong báo cáo.
+
+## Tinh chỉnh control theo phản hồi 08/12/2026
+
+Lượt rà bổ sung cùng ngày: nút phụ dùng nền trắng `-surface-panel`, hover `-surface-app`; giữ primary teal và danger outline đỏ. Admin dùng chung viewport dọc, bảng tối thiểu 180px và cuộn ngang riêng; các trang dùng padding 24px. Nhãn enum được dịch ở lớp trình bày, không đổi payload. [Báo cáo rà bổ sung](v2/ui-consistency-followup-2026-12-08.md).
+
+Yêu cầu mới của người dùng bổ sung phân biệt control: secondary button nền nhạt/viền teal, primary teal đặc, danger outline đỏ; input trắng/viền trung tính; dropdown có vùng mũi tên riêng. Giữ token/shell V1, focus/disabled rõ. Đây là lựa chọn thiết kế nhóm theo phản hồi mới, không phải điều khoản của Thầy. Bảng live dùng TableSizing để giữ cột đọc được và tự cuộn ngang; AI chỉ mở panel khi bấm icon, vẫn yêu cầu consent trước generate. Chi tiết rules và kiểm: [UI usability](v2/ui-usability-2026-12-08.md).

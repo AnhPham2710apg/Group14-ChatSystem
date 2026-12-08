@@ -8,7 +8,6 @@ import java.util.concurrent.CompletionException;
 import java.util.function.Consumer;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
-import javafx.geometry.Insets;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.NumberAxis;
@@ -23,7 +22,6 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.FlowPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
@@ -64,6 +62,7 @@ final class AdminM2Pane extends VBox implements AutoCloseable {
         this.client = client;
         this.view = view;
         for(var box:java.util.List.of(sort,comparator,reportStatus))com.group14.common.ui.ChoiceLabels.apply(box);
+        com.group14.common.ui.TableSizing.install(rows);com.group14.common.ui.TableSizing.install(members);
         rows.setId("adminM2Rows");rows.setPlaceholder(new Label("Không có dữ liệu phù hợp."));
         members.setId("adminGroupMembers");members.setPlaceholder(new Label("Chọn một nhóm để xem thành viên."));
         var now = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
@@ -83,12 +82,13 @@ final class AdminM2Pane extends VBox implements AutoCloseable {
 
         var controls = new FlowPane(8, 8);controls.getStyleClass().add("live-admin-filters");
         Button refresh = new Button("Áp dụng");
+        refresh.getStyleClass().add("primary");
+        lock.getStyleClass().add("danger-outline");
         refresh.setOnAction(event -> load(null));
         next.setOnAction(event -> load(nextCursor));
         next.setDisable(true);
         status.setWrapText(true);
         getChildren().add(controls);
-        setPadding(new Insets(10));
 
         switch (view) {
             case ACTIVITY -> {
@@ -135,7 +135,7 @@ final class AdminM2Pane extends VBox implements AutoCloseable {
                 encryption.setCellValueFactory(row -> new ReadOnlyStringWrapper(
                         row.getValue().get("encrypted").getAsBoolean() ? "Đã bật" : "Chưa bật"));
                 encryption.setSortable(false);
-                rows.getColumns().add(encryption);
+                com.group14.common.ui.TableSizing.column(encryption,"encrypted");rows.getColumns().add(encryption);
                 column(members, "ID", "userId");
                 column(members, "Tên đăng nhập", "username");
                 column(members, "Họ tên", "fullName");
@@ -159,7 +159,7 @@ final class AdminM2Pane extends VBox implements AutoCloseable {
             dismiss.setOnAction(event -> resolve("DISMISSED"));
             rows.getSelectionModel().selectedItemProperty().addListener((observable, oldReport, newReport) ->
                     updateReportButtons());
-            getChildren().add(new HBox(8, lock, dismiss));
+            getChildren().add(new FlowPane(8, 8, lock, dismiss));
             updateReportButtons();
         }
         getChildren().add(status);
@@ -341,8 +341,15 @@ final class AdminM2Pane extends VBox implements AutoCloseable {
 
     private static void column(TableView<JsonObject> view, String label, String key) {
         var column = new TableColumn<JsonObject, String>(label);
-        column.setCellValueFactory(row -> new ReadOnlyStringWrapper(value(row.getValue(), key)));
+        column.setCellValueFactory(row -> new ReadOnlyStringWrapper(
+                java.util.Set.of("role", "status").contains(key)
+                        ? com.group14.common.ui.ChoiceLabels.text(value(row.getValue(), key))
+                        : value(row.getValue(), key)));
         column.setSortable(false);
+        com.group14.common.ui.TableSizing.column(column,key);
+        column.setCellFactory(c->new javafx.scene.control.TableCell<>(){
+            @Override protected void updateItem(String text,boolean empty){super.updateItem(text,empty);setText(empty?null:text);setTooltip(empty||text==null||text.isBlank()?null:new javafx.scene.control.Tooltip(text));}
+        });
         view.getColumns().add(column);
     }
 
