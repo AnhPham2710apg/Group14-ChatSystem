@@ -183,6 +183,16 @@ public final class DirectChatUiCheck extends Application {
             check(messages(b).getItems().size()==peerMessages,"CLEAR from old AROUND preserves the peer's complete view");
             send(b,"after UI CLEAR");waitFor(()->messages(a).getItems().size()==1&&messages(b).getItems().size()==peerMessages+1);
             check(messages(a).getItems().getFirst().content().equals("after UI CLEAR"),"Only the newly sent message appears after CLEAR");
+            send(b,"bulk keep middle");waitFor(()->input(b).getText().isEmpty()&&messages(a).getItems().size()==2);
+            send(b,"bulk hide last");waitFor(()->input(b).getText().isEmpty()&&messages(a).getItems().size()==3);
+            waitFor(()->messages(b).getItems().stream().anyMatch(m->m.content().equals("bulk hide last")));
+            messages(a).getSelectionModel().clearSelection();messages(a).getSelectionModel().selectIndices(0,2);
+            check(messages(a).getSelectionModel().getSelectedItems().size()==2,"User can select two non-adjacent messages");
+            button(a,"Ẩn tin đã chọn").fire();waitFor(()->messages(a).getItems().size()==1);
+            check(messages(a).getItems().getFirst().content().equals("bulk keep middle"),"Bulk HIDE removes only the selected actor-local rows");
+            button(b,"Tải lại").fire();waitFor(()->messages(b).getItems().stream().anyMatch(m->m.content().equals("bulk hide last")));
+            check(messages(b).getItems().stream().map(Message::content).collect(java.util.stream.Collectors.toSet()).containsAll(List.of("after UI CLEAR","bulk keep middle","bulk hide last")),
+                    "Bulk HIDE preserves peer history and unselected content");
             snapshot(a,"t8-history-after-clear.png");
             snapshot(a,"direct-chat-user-a.png");snapshot(b,"direct-chat-user-b.png");
             conversations(a).getItems().add(new Conversation(Long.MAX_VALUE,"GROUP","Unsupported group fixture",0));conversations(a).getSelectionModel().selectLast();

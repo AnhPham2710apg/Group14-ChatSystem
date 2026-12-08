@@ -188,16 +188,45 @@ public final class GroupSendUiCheck extends Application {
             check(!rendered(reopened,"Tin được gửi khi thành viên vắng mặt"),
                     "A newly opened workspace reads previously authorized encrypted history and hides the gap");
 
+            // Reopen the same recipient after the old signer leaves: history still needs OOB trust.
+            await(groups.leaveGroup(encrypted.groupId(),ids.get(1)));
+            apps.removeLast().stop();
+            reopened.close(); windows.remove(reopened);
+            var recovered = new Stage();
+            openUser(recovered,"groupui.member",PASSWORD,connector);
+            waitFor(() -> conversations(recovered).getItems().stream().anyMatch(v -> v.id()==encryptedId));
+            choose(recovered,encryptedId);
+            check(openDevice(recovered).equals(memberFingerprint),"Creator-left recovery keeps the same active recipient device");
+            waitFor(() -> keyStatus(recovered).getText().contains("xác minh"));
+            check(!rendered(recovered,encryptedText),"Historical envelopes do not auto-trust the departed signer");
+            try (var historySession = new AccountClient(Platform::runLater, warning -> {}, connector)) {
+                await(historySession.request("AUTH.LOGIN",login("groupui.member")));
+                var historical = await(new KeyClient(historySession).mine(encrypted.groupId()));
+                check(historical.stream().anyMatch(item -> item.sender().userId()==ids.get(0)),
+                        "MINE supplies the historical signer only with an authorized envelope");
+            }
+            verifyPeer(recovered,ownerFingerprint,true);
+            waitFor(() -> rendered(recovered,encryptedText));
+            check(!rendered(recovered,"Tin được gửi khi thành viên vắng mặt"),
+                    "Historical signer verification does not reveal the rejoin gap");
+            check(button(recovered,"#sendMessage").isDisabled(),"A retired key does not enable sending before new-owner rotation");
+            waitFor(() -> !button(recovered,"#publishGroupKey").isDisabled());
+            button(recovered,"#publishGroupKey").fire();
+            waitFor(() -> keyStatus(recovered).getText().contains("Đã nhận khóa"));
+            send(recovered,"Tin sau khi người cấp khóa cũ rời nhóm");
+            waitFor(() -> rendered(recovered,"Tin sau khi người cấp khóa cũ rời nhóm"));
+            snapshot(recovered,"group-history-creator-left-recovered.png");
+
             try (var memberSession = new AccountClient(Platform::runLater, warning -> {}, connector)) {
                 await(memberSession.request("AUTH.LOGIN",login("groupui.member")));
                 var memberKeys = new KeyClient(memberSession);
                 var device = await(memberKeys.list(List.of(ids.get(1)))).getFirst();
                 await(memberKeys.revoke(device.deviceId()));
             }
-            input(reopened).setText("Bản nháp sau khi thu hồi thiết bị");
-            button(reopened,"#refreshChat").fire();
-            waitFor(() -> keyStatus(reopened).getText().contains("chủ nhóm cấp khóa"));
-            check(button(reopened,"#sendMessage").isDisabled() && input(reopened).getText().contains("thu hồi"),
+            input(recovered).setText("Bản nháp sau khi thu hồi thiết bị");
+            button(recovered,"#refreshChat").fire();
+            waitFor(() -> keyStatus(recovered).getText().contains("chưa có khóa khả dụng"));
+            check(button(recovered,"#sendMessage").isDisabled() && input(recovered).getText().contains("thu hồi"),
                     "Refreshing after device revocation disables encrypted send and preserves the draft");
 
             var demo=new Stage();

@@ -51,7 +51,8 @@ public final class ChatClient {
         return account.request("MESSAGES.SEND", payload).thenApply(o -> message(o.getAsJsonObject("message")));
     }
     public CompletableFuture<Void> ack(long id,long message,boolean read){return account.request(read?"MESSAGES.ACK_READ":"MESSAGES.ACK_DELIVERED",p("conversationId",Long.toString(id),"messageId",Long.toString(message))).thenApply(o->null);}
-    public CompletableFuture<Void> hide(long id,long message){var o=p("conversationId",Long.toString(id));var ids=new JsonArray();ids.add(Long.toString(message));o.add("messageIds",ids);return account.request("MESSAGES.HIDE",o).thenApply(r->null);}
+    public CompletableFuture<Void> hide(long id,long message){return hide(id,List.of(message));}
+    public CompletableFuture<Void> hide(long id,List<Long> messages){var o=p("conversationId",Long.toString(id));var ids=new JsonArray();List.copyOf(messages).forEach(message->ids.add(Long.toString(message)));o.add("messageIds",ids);return account.request("MESSAGES.HIDE",o).thenApply(r->null);}
     public CompletableFuture<Void> clear(long id,long through){return account.request("MESSAGES.CLEAR",p("conversationId",Long.toString(id),"throughMessageId",Long.toString(through))).thenApply(o->null);}
     public CompletableFuture<Void> clear(long id){return account.request("MESSAGES.CLEAR",p("conversationId",Long.toString(id))).thenApply(o->null);}
     public CompletableFuture<Page<Hit>> search(String query,Long id,String cursor){return account.request("MESSAGES.SEARCH",p("query",query,"conversationId",id==null?null:id.toString(),"cursor",cursor,"pageSize",50)).thenApply(o->{var out=new ArrayList<Hit>();for(var e:o.getAsJsonArray("items")){var h=e.getAsJsonObject();out.add(new Hit(h.get("conversationId").getAsLong(),h.get("messageId").getAsLong(),text(h,"snippet")));}return new Page<>(out,text(o,"nextCursor"));});}

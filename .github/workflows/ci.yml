@@ -115,13 +115,27 @@ jobs:
             src/main/java/com/group14/user/services/GroupClient.java \
             src/main/java/com/group14/user/services/KeyClient.java \
             src/main/java/com/group14/user/services/SpamClient.java \
-            scripts/checks/DatabaseBarriers.java scripts/checks/TlsFaultRelay.java scripts/checks/{JdbcFoundation,Registration,Authentication,AccountClientLifecycle,AccountNetwork,Profile,PasswordChange,AdminM1,AdminNetwork,AdminFinal,ProviderBoundary,SessionRevocation,SocialDirectory,Friendship,Block,Tls,ServerNetwork,ClientTransport,Completion,Acceptance,DirectChat,DirectFailure,M2Network,GroupSend,E2eeDevice,E2eeSend}Check.java
+            scripts/checks/DatabaseBarriers.java scripts/checks/TlsFaultRelay.java scripts/checks/{JdbcFoundation,Registration,Authentication,AccountClientLifecycle,AccountNetwork,Profile,PasswordChange,AdminM1,AdminNetwork,AdminFinal,ProviderBoundary,SessionRevocation,SocialDirectory,Friendship,Block,Tls,ServerNetwork,ClientTransport,Completion,Acceptance,DirectChat,DirectFailure,M2Network,GroupSend,E2eeDevice,E2eeSend,E03Epoch,G06Network,E2eeMembershipRace}Check.java
           for check in JdbcFoundation Registration Authentication AccountClientLifecycle AccountNetwork Profile PasswordChange AdminM1 AdminNetwork AdminFinal ProviderBoundary SessionRevocation SocialDirectory Friendship Block Tls ServerNetwork ClientTransport Completion Acceptance DirectChat DirectFailure M2Network GroupSend E2eeDevice E2eeSend; do
             java -cp 'target/backend-check:lib/*:target/dependency/*' "${check}Check"
           done
           retry_cp='target/classes:target/backend-check:lib/*:target/dependency/*'
           javac --release 21 -encoding UTF-8 -cp "$retry_cp" -d target/backend-check scripts/checks/RetryOfflineCheck.java
           java -cp "$retry_cp" RetryOfflineCheck
+      - name: Verify epoch and encrypted membership contention in a fresh database
+        env:
+          PGDATABASE: chat_v2_race_ci
+          JDBC_CHECK_URL: jdbc:postgresql://localhost:5432/chat_v2_race_ci
+          JDBC_CHECK_USER: postgres
+          JDBC_CHECK_PASSWORD: ci_only_password
+        run: |
+          createdb chat_v2_race_ci
+          psql -X -v ON_ERROR_STOP=1 -f script/01_create_database_postgres.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/02_dummy_data_postgres.sql
+          for migration in script/v2-migrations/*.sql; do psql -X -v ON_ERROR_STOP=1 -f "$migration"; done
+          for check in E03Epoch G06Network E2eeMembershipRace; do
+            java -cp 'target/backend-check:lib/*:target/dependency/*' "${check}Check"
+          done
       - name: Verify block and tracked chat integration
         env:
           JDBC_CHECK_URL: jdbc:postgresql://localhost:5432/chat_v1_ci

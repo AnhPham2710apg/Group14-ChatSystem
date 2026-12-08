@@ -103,7 +103,12 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
         var side=new VBox(14,heading,conversationFilter,segments,conversations,more);side.setPrefWidth(270);side.setMinWidth(220);side.setMaxWidth(300);side.getStyleClass().add("user-conversation-sidebar");VBox.setVgrow(conversations,Priority.ALWAYS);setLeft(side);
         more.setOnAction(e->refreshConversations(true));older.setOnAction(e->loadHistory(true));older.getStyleClass().add("text-button");
         var find=new Button("Tìm");var all=new CheckBox("Mọi hội thoại");find.setOnAction(e->search(all.isSelected(),false));query.setOnAction(e->find.fire());searchMore.setOnAction(e->search(all.isSelected(),true));
-        var hide=new Button("Ẩn tin đã chọn");hide.setOnAction(e->{var m=messages.getSelectionModel().getSelectedItem();if(m!=null)mutate(client.hide(conversation,m.id()),"Đã ẩn tin ở phía bạn.");});
+        messages.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+        var hide=new Button("Ẩn tin đã chọn");hide.setOnAction(e->{
+            var ids=messages.getSelectionModel().getSelectedItems().stream().map(Message::id).toList();
+            if(ids.size()>100){notice.setText("Chọn tối đa 100 tin nhắn mỗi lần.");return;}
+            if(!ids.isEmpty())mutate(client.hide(conversation,ids),"Đã ẩn các tin đã chọn ở phía bạn.");
+        });
         var clear=new Button("Xóa lịch sử phía tôi");clear.setOnAction(e->confirmClear());clear.getStyleClass().add("detail-danger");
         results.setId("chatSearchResults");results.setPrefHeight(125);results.setVisible(false);results.setManaged(false);searchMore.setVisible(false);searchMore.setManaged(false);
         results.getSelectionModel().selectedItemProperty().addListener((o,a,b)->{if(b!=null)around(b);});
@@ -352,19 +357,25 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
         if (closed || !groupWritable || groupCrypto == null) return;
         long id = conversation, view = selectionRevision, permission = permissionRevision;
         var ids = memberNames.keySet().stream().filter(user -> user != actor).sorted().toList();
-        if (ids.isEmpty()) {
-            notice.setText("Nhóm chưa có thiết bị khác để xác minh.");
-            return;
-        }
         if (ids.size() > 100) {
             notice.setText("Chỉ hỗ trợ xác minh thiết bị trong nhóm có tối đa 100 thành viên.");
             return;
         }
-        keyClient.list(ids).whenCompleteAsync((devices, error) -> {
+        // MINE returns only envelopes authorized for this actor's active device. A historical
+        // signer may have left the group; it must still be verified out of band, never auto-trusted.
+        var currentDevices = ids.isEmpty()
+                ? CompletableFuture.completedFuture(List.<Device>of()) : keyClient.list(ids);
+        currentDevices.thenCombine(keyClient.mine(groupIds.get(id)), (current, envelopes) -> {
+            var candidates = new LinkedHashMap<UUID, Device>();
+            current.forEach(device -> candidates.putIfAbsent(device.deviceId(), device));
+            envelopes.stream().map(item -> item.sender()).filter(device -> device.userId() != actor)
+                    .forEach(device -> candidates.putIfAbsent(device.deviceId(), device));
+            return List.copyOf(candidates.values());
+        }).whenCompleteAsync((devices, error) -> {
             if (stale(id, view) || permission != permissionRevision || !visible) return;
             if (error != null) { failed(error); return; }
             if (devices.isEmpty()) {
-                notice.setText("Các thành viên khác chưa đăng ký thiết bị.");
+                notice.setText("Chưa có thiết bị thành viên hoặc người cấp khóa lịch sử để xác minh.");
                 return;
             }
             var people = new ComboBox<Device>();
@@ -372,7 +383,7 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
             people.setId("verifyGroupDeviceChoice");
             people.setConverter(new javafx.util.StringConverter<>() {
                 @Override public String toString(Device device) {
-                    return device == null ? "" : memberNames.getOrDefault(device.userId(), "Thành viên #" + device.userId())
+                    return device == null ? "" : memberNames.getOrDefault(device.userId(), "Người cấp khóa lịch sử #" + device.userId())
                             + " · " + device.deviceId();
                 }
                 @Override public Device fromString(String value) { return null; }
@@ -381,7 +392,7 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
             var fingerprint = new TextField();
             fingerprint.setId("verifyGroupDeviceFingerprint");
             fingerprint.setPromptText("Dấu vân tay Base64");
-            var help = new Label("Nhập dấu vân tay do thành viên cung cấp qua kênh tin cậy.");
+            var help = new Label("Nhập dấu vân tay của thiết bị đã chọn qua kênh tin cậy, kể cả người cấp khóa lịch sử đã rời nhóm.");
             help.setWrapText(true);
             var dialog = new Dialog<Void>();
             dialog.setTitle("Xác minh thiết bị");
