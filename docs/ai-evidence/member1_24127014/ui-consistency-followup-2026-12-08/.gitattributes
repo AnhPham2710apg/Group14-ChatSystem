@@ -1,0 +1,6 @@
+.gitattributes text eol=lf
+*.md text eol=lf
+*.log -text -whitespace
+*.json -text -whitespace
+*.txt -text -whitespace
+*.png binary
