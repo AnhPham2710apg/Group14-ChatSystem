@@ -76,7 +76,10 @@ public final class E2eeDeviceCheck {
         var revoked = await(a.revoke(firstDevice.deviceId()));
         check(revoked.revokedAt() != null && revoked.equals(await(a.revoke(firstDevice.deviceId()))),
                 "REVOKE is idempotent");
-        check(revoked.equals(register(a, originalKeys)), "REGISTER retry never restores a revoked device");
+        var originalIdentity = originalKeys.identity();
+        expect("CONFLICT", null, a.register(originalIdentity.deviceId(),
+                originalIdentity.identityPublicKey().toByteArray(), originalIdentity.signingPublicKey().toByteArray()));
+        check(await(a.list(List.of(aId))).isEmpty(), "LIST excludes the revoked device after a rejected register retry");
         var deviceA = register(a, keysA);
         var deviceC = register(c, keysC);
         expect("CONFLICT", null, b.register(UUID.randomUUID(), identityA.identityPublicKey().toByteArray(),

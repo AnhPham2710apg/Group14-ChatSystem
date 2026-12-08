@@ -36,7 +36,8 @@ public final class KeyDeviceDao {
             }
         }
         var existing = find(connection, userId, deviceId);
-        return existing != null && existing.identityPublicKey().equals(encode(identity))
+        return existing != null && existing.revokedAt() == null
+                && existing.identityPublicKey().equals(encode(identity))
                 && existing.signingPublicKey().equals(encode(signing)) ? existing : null;
     }
 
