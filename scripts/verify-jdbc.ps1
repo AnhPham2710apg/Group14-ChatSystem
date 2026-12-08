@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$PostgresBin,
-    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat', 'Completion', 'Revocation', 'Acceptance', 'DirectChat', 'AccountUi', 'DirectFailure', 'M2', 'GroupSend', 'UiUnification', 'LiveServices', 'CodeA', 'E03Epoch', 'G06', 'E2eeDevice')][string]$Check = 'JdbcFoundation',
+    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat', 'Completion', 'Revocation', 'Acceptance', 'DirectChat', 'AccountUi', 'DirectFailure', 'M2', 'GroupSend', 'UiUnification', 'LiveServices', 'CodeA', 'E03Epoch', 'G06', 'E2eeDevice', 'E2eeSend')][string]$Check = 'JdbcFoundation',
     [string]$BCryptJar,
     [switch]$WithUi,
     [string]$JavaFxModules,
@@ -97,6 +97,7 @@ try {
         'E03Epoch' {@('JdbcFoundation','E03Epoch')}
         'G06' {@('JdbcFoundation','E03Epoch','G06Network')}
         'E2eeDevice' {@('JdbcFoundation','E2eeDevice')}
+        'E2eeSend' {@('JdbcFoundation','E2eeSend')}
         'UiUnification' {@('JdbcFoundation')}
         'M2' {@('JdbcFoundation','M2Network')}
         'DirectFailure' {@('JdbcFoundation','DirectFailure')}
@@ -143,10 +144,11 @@ try {
             (Get-ChildItem (Join-Path $projectDir 'src/main/java/com/group14/user/services') -Filter *.java).FullName
         )
     }
-    if($Check -eq 'E2eeDevice' -and -not $WithUi){
+    if($Check -in @('E2eeDevice','E2eeSend') -and -not $WithUi){
         $sources+=@((Get-ChildItem (Join-Path $projectDir 'src/main/java/com/group14/user/crypto') -Filter *.java -Recurse).FullName)
     }
     $compileChecks=@($runs)+@($uiRuns)
+    if($Check -eq 'E2eeSend'){$compileChecks+=@('E2eeDevice')}
     if($WithUi){$compileChecks+=@('AccountNetwork')}
     foreach($name in ($compileChecks|Select-Object -Unique)){$sources+=Join-Path $PSScriptRoot ('checks/'+$name+'Check.java')}
     if($Check -ne 'JdbcFoundation'){$sources+=Join-Path $PSScriptRoot 'checks/DatabaseBarriers.java'}

@@ -34,6 +34,7 @@ import javax.net.ssl.SSLContext;
 /** Runs the production key dispatcher over TLS, with real client crypto and PostgreSQL. */
 public final class E2eeDeviceCheck {
     private static int checks;
+    private static final String PASSWORD = "E2eeCheck!2026";
 
     public static void main(String[] args) throws Exception {
         var database = new JdbcDatabase(System.getenv("JDBC_CHECK_URL"), System.getenv("JDBC_CHECK_USER"),
@@ -173,7 +174,7 @@ public final class E2eeDeviceCheck {
         }
     }
 
-    private static Device register(KeyClient client, DeviceKeys keys) throws Exception {
+    static Device register(KeyClient client, DeviceKeys keys) throws Exception {
         var identity = keys.identity();
         var device = await(client.register(identity.deviceId(), identity.identityPublicKey().toByteArray(),
                 identity.signingPublicKey().toByteArray()));
@@ -182,7 +183,7 @@ public final class E2eeDeviceCheck {
         return device;
     }
 
-    private static List<PublishEnvelope> wrap(int group, DeviceKeys sender, Prepared prepared, SecretKey key,
+    static List<PublishEnvelope> wrap(int group, DeviceKeys sender, Prepared prepared, SecretKey key,
                                               DeviceKeys... trusted) throws Exception {
         var envelopes = new java.util.ArrayList<PublishEnvelope>();
         for (var recipient : prepared.recipients()) {
@@ -196,7 +197,7 @@ public final class E2eeDeviceCheck {
         return envelopes;
     }
 
-    private static DeviceKeys.Identity identity(Device device) {
+    static DeviceKeys.Identity identity(Device device) {
         return new DeviceKeys.Identity(device.userId(), device.deviceId(),
                 decode(device.identityPublicKey()), decode(device.signingPublicKey()));
     }
@@ -262,21 +263,24 @@ public final class E2eeDeviceCheck {
         }
     }
 
-    private static AccountClient account(SSLContext trust, int port) {
+    static AccountClient account(SSLContext trust, int port) {
         return new AccountClient(Runnable::run, reason -> {}, callbacks ->
                 new ClientTransport(TLSUtil.connect(trust, "localhost", port, 8000), callbacks,
                         10000, 30000, 32, 64));
     }
 
-    private static int registerAccount(AccountClient client, String username) throws Exception {
-        String password = "E2eeCheck!2026";
-        var result = await(client.request("AUTH.REGISTER", json(Map.of("username", username, "password", password,
+    static int registerAccount(AccountClient client, String username) throws Exception {
+        var result = await(client.request("AUTH.REGISTER", json(Map.of("username", username, "password", PASSWORD,
                 "fullName", "E2EE Device Check", "email", username + "@example.test", "gender", "OTHER"))));
-        await(client.request("AUTH.LOGIN", json(Map.of("username", username, "password", password))));
+        login(client, username);
         return result.get("userId").getAsInt();
     }
 
-    private static JsonObject json(Map<String, ?> fields) {
+    static void login(AccountClient client, String username) throws Exception {
+        await(client.request("AUTH.LOGIN", json(Map.of("username", username, "password", PASSWORD))));
+    }
+
+    static JsonObject json(Map<String, ?> fields) {
         return Protocol.GSON.toJsonTree(fields).getAsJsonObject();
     }
 
@@ -288,7 +292,7 @@ public final class E2eeDeviceCheck {
         return Bytes.copyFrom(Base64.getDecoder().decode(base64));
     }
 
-    private static <T> T await(CompletableFuture<T> result) throws Exception {
+    static <T> T await(CompletableFuture<T> result) throws Exception {
         return result.get(12, TimeUnit.SECONDS);
     }
 

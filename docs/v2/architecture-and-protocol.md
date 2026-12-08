@@ -116,7 +116,7 @@ Các trường liệt kê trong bảng là trường nghiệp vụ. Envelope, ac
 | BLOCKS.LIST | query?, cursor?, pageSize? | paged userId/username/fullName của các mục do actor chặn | actor; không liệt kê người chặn mình / Anh |
 | CONVERSATIONS.LIST | cursor?, pageSize? | paged hội thoại và cursor cá nhân | participant có quyền / Minh |
 | CONVERSATIONS.OPEN_DIRECT | targetUserId | conversationId | session, trạng thái/block / Minh |
-| MESSAGES.SEND | conversationId, clientMessageId, content hoặc encryptedContent | message và trạng thái lưu | sender hợp lệ / Minh |
+| MESSAGES.SEND | conversationId, clientMessageId, đúng một trong content hoặc encryptedContent | message, duplicate | sender hợp lệ / Minh |
 | MESSAGES.LIST | conversationId, beforeMessageId?, pageSize? | paged messages | visibility actor / Minh |
 | MESSAGES.AROUND | conversationId, messageId, pageSize? | đoạn chứa tin và cursor hai phía | visibility actor / Minh |
 | MESSAGES.ACK_DELIVERED | conversationId, messageId | lastDeliveredMessageId | actor / Minh |
@@ -164,7 +164,9 @@ Các trường liệt kê trong bảng là trường nghiệp vụ. Envelope, ac
 
 `device` gồm userId, deviceId, identityPublicKey, signingPublicKey, fingerprint, createdAt, revokedAt. Gói gửi vào `GROUP_KEYS.PUBLISH` gồm deviceId, encapsulatedKey, wrappedKey, signature. Các trường nhị phân dùng Base64 chuẩn có padding. Quy tắc phân phối khóa nằm trong [contract E2EE](e2ee-server-contract.md).
 
-`encryptedContent` có ciphertext Base64, keyVersion và senderDeviceId. DB lưu các trường này trong `ciphertext`, `key_version` và `sender_device_id` cùng với `content NULL`. Theo lựa chọn của Anh ngày 02/12/2026, V2 tắt LLM trong chat E2EE. Chi tiết nằm trong [kế hoạch tích hợp](implementation-plan.md).
+`encryptedContent` gồm `ciphertext` (Base64 chuẩn có padding), `keyVersion` (số nguyên dương) và `senderDeviceId` (UUID). Khung bản mã dài 29–16.029 byte và bắt đầu bằng byte phiên bản 1. DIRECT gửi `encryptedContent` nhận `VALIDATION_ERROR`. Nhóm thường gửi bản mã hoặc nhóm mã hóa gửi `content` nhận `CONFLICT`. Nhóm mã hóa chỉ nhận tin từ thiết bị còn hiệu lực trong epoch ACTIVE hiện tại. Mỗi epoch lưu tối đa 4.294.967.296 tin. Gửi lại cùng `clientMessageId` trong hội thoại trả tin đã lưu với `duplicate = true` và giữ nguyên bộ đếm.
+
+`Message` dùng chung trong SEND, LIST, AROUND và `MESSAGE.CREATED`. Tin nhóm mã hóa có `encrypted = true`, `content = null` và `encryptedContent`. Dữ liệu V1 có thể thiếu `senderDeviceId`. Tìm kiếm bỏ qua tin mã hóa và các action `LLM.*` trả `FORBIDDEN` trong hội thoại mã hóa. Quy tắc lưu và gửi lại nằm trong [contract E2EE](e2ee-server-contract.md).
 
 ## 7. Event
 

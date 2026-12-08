@@ -198,4 +198,15 @@ public final class GroupEpochDao {
             }
         }
     }
+
+    public boolean countMessage(Connection connection, int groupId, int keyVersion) throws SQLException {
+        try (var statement = connection.prepareStatement("""
+                UPDATE public.group_key_epochs SET messages_sent=messages_sent+1
+                WHERE group_id=? AND key_version=? AND state='ACTIVE' AND messages_sent<4294967296
+                """)) {
+            statement.setInt(1, groupId);
+            statement.setInt(2, keyVersion);
+            return statement.executeUpdate() == 1;
+        }
+    }
 }
