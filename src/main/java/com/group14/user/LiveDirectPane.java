@@ -2,6 +2,7 @@ package com.group14.user;
 
 import com.group14.user.services.ChatClient;
 import com.group14.user.services.ChatClient.*;
+import com.group14.user.services.GroupClient.GroupDetail;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -46,6 +47,7 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
     private boolean closed,visible=true,sending,updatingList,reporting;
     private final List<Conversation> loadedConversations=new ArrayList<>();
     private final TextField conversationFilter=new TextField();
+    private final ToggleButton allConversations=new ToggleButton("Tất cả");
     private String conversationType="ALL";
     private Runnable groupNavigation=()->{};
     private javafx.scene.Node assistant;
@@ -58,10 +60,14 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
     private static Button iconButton(String name,String path){var b=new Button();var icon=new javafx.scene.shape.SVGPath();icon.setContent(path);icon.getStyleClass().add("action-icon");b.setGraphic(icon);b.setAccessibleText(name);b.setTooltip(new Tooltip(name));b.getStyleClass().add("ghost-icon-button");return b;}
     public void setGroupNavigation(Runnable action){groupNavigation=action;}
     public void setAssistant(javafx.scene.Node next){if(assistant!=null)composer.getChildren().remove(assistant);assistant=next;composer.getChildren().add(0,next);}
+    private boolean matchesFilter(Conversation c,String needle){
+        return ("ALL".equals(conversationType)||conversationType.equals(c.type()))
+                &&(c.title()==null?"":c.title()).toLowerCase(Locale.ROOT).contains(needle);
+    }
     private void filterConversations(){
         var needle=conversationFilter.getText().strip().toLowerCase(Locale.ROOT);
         updatingList=true;
-        try{conversations.getItems().setAll(loadedConversations.stream().filter(c->("ALL".equals(conversationType)||conversationType.equals(c.type()))&&(c.title()==null?"":c.title()).toLowerCase(Locale.ROOT).contains(needle)).toList());conversations.getItems().stream().filter(c->c.id()==conversation).findFirst().ifPresent(c->conversations.getSelectionModel().select(c));}finally{updatingList=false;}
+        try{conversations.getItems().setAll(loadedConversations.stream().filter(c->matchesFilter(c,needle)).toList());conversations.getItems().stream().filter(c->c.id()==conversation).findFirst().ifPresent(c->conversations.getSelectionModel().select(c));}finally{updatingList=false;}
     }
     public LiveDirectPane(ChatClient client,int actor,BiConsumer<Long,Boolean> selected,Drafts saved){
         this.client=client;this.actor=actor;this.selected=selected;drafts.putAll(saved.text());saved.pending().forEach(p->pending.put(p.conversation(),p));
@@ -74,7 +80,7 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
         var heading=new HBox(6,sideTitle,gap,refresh,create);heading.setAlignment(Pos.CENTER_LEFT);
         conversationFilter.setPromptText("Lọc hội thoại đã tải");conversationFilter.setId("conversationFilter");conversationFilter.textProperty().addListener((o,a,b)->filterConversations());
         var segments=new HBox(4);segments.getStyleClass().add("live-segments");var toggleGroup=new ToggleGroup();
-        for(String[] filter:new String[][]{{"Tất cả","ALL"},{"Cá nhân","DIRECT"},{"Nhóm","GROUP"}}){var button=new ToggleButton(filter[0]);button.setToggleGroup(toggleGroup);button.setSelected("ALL".equals(filter[1]));button.setMaxWidth(Double.MAX_VALUE);HBox.setHgrow(button,Priority.ALWAYS);button.setOnAction(e->{if(!button.isSelected())button.setSelected(true);conversationType=filter[1];filterConversations();});segments.getChildren().add(button);}
+        for(String[] filter:new String[][]{{"Tất cả","ALL"},{"Cá nhân","DIRECT"},{"Nhóm","GROUP"}}){var button="ALL".equals(filter[1])?allConversations:new ToggleButton(filter[0]);button.setToggleGroup(toggleGroup);button.setSelected(button==allConversations);button.setMaxWidth(Double.MAX_VALUE);HBox.setHgrow(button,Priority.ALWAYS);button.setOnAction(e->{if(!button.isSelected())button.setSelected(true);conversationType=filter[1];filterConversations();});segments.getChildren().add(button);}
         conversations.setPlaceholder(new Label("Chưa có hội thoại phù hợp."));
         var side=new VBox(14,heading,conversationFilter,segments,conversations,more);side.setPrefWidth(270);side.setMinWidth(220);side.setMaxWidth(300);side.getStyleClass().add("user-conversation-sidebar");VBox.setVgrow(conversations,Priority.ALWAYS);setLeft(side);
         more.setOnAction(e->refreshConversations(true));older.setOnAction(e->loadHistory(true));older.getStyleClass().add("text-button");
@@ -129,6 +135,9 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
     }
     private void saveDraft(){drafts.put(conversation,draft.getText());}
     private void choose(long id,String name,String type){
+        choose(id,name,type,null,true);
+    }
+    private void choose(long id,String name,String type,GroupDetail detail,boolean loadLatest){
         if(!"DIRECT".equals(type)&&(!"GROUP".equals(type)||groups==null||!groupIds.containsKey(id))){
             dismiss();saveDraft();selectionRevision++;historyRevision++;searchRevision++;openRevision++;conversation=0;sending=false;reporting=false;canSend=false;groupSelected=false;
             rows.clear();messages.getItems().clear();draft.clear();title.setText(name);selected.accept(0L,false);
@@ -138,7 +147,12 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
         dismiss();saveDraft();selectionRevision++;historyRevision++;searchRevision++;openRevision++;conversation=id;sending=false;reporting=false;groupSelected="GROUP".equals(type);canSend=!groupSelected;encrypted=false;memberNames.clear();rows.clear();messages.getItems().clear();historyCursor=null;
         results.getItems().clear();results.setVisible(false);results.setManaged(false);searchMore.setVisible(false);searchMore.setManaged(false);
         title.setText(name);headerAvatar.setText(initials(name));detailName.setText(name);detailType.setText(groupSelected?"Cuộc trò chuyện nhóm":"Tin nhắn cá nhân");detailMembers.setText(groupSelected?"Đang tải thành viên…":"Tin nhắn và thao tác lịch sử chỉ áp dụng theo quyền của bạn.");draft.setText(drafts.getOrDefault(id,""));notice.setText(pending.containsKey(id)?"Có tin chưa xác nhận. Dùng Thử gửi lại để giữ nguyên mã gửi.":"Đang tải lịch sử…");
-        selected.accept(visible&&!groupSelected?id:0L,false);updateButtons();if(groupSelected)refreshGroupPermission();else loadHistory(false);
+        selected.accept(visible&&!groupSelected?id:0L,false);updateButtons();
+        if(groupSelected){
+            if(detail==null)refreshGroupPermission();
+            else applyGroupPermission(id,detail);
+        }
+        if(loadLatest&&!groupSelected)loadHistory(false);
     }
     private void refreshConversations(boolean append){
         if(closed || append&&listCursor==null)return;long expected=++listRevision;
@@ -158,11 +172,17 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
         groups.group(group).whenCompleteAsync((detail,error)->{
             if(stale(id,view)||request!=permissionRevision)return;
             if(error!=null){memberNames.clear();detailMembers.setText("Không thể tải thông tin nhóm. Hãy kiểm tra quyền và thử lại.");canSend=false;historyRevision++;searchRevision++;rows.clear();messages.getItems().clear();results.getItems().clear();dismiss();notice.setText("Quyền nhóm đã thay đổi. Chọn lại nhóm sau khi kiểm tra quyền.");selected.accept(0L,false);updateButtons();return;}
-            memberNames.clear();detail.members().forEach(m->memberNames.put(m.userId(),m.fullName()));messages.refresh();
-            detailMembers.setText(detail.members().stream().map(m->m.fullName()+" · "+switch(m.role()){case "OWNER"->"Chủ nhóm";case "ADMIN"->"Quản trị viên";default->"Thành viên";}).collect(java.util.stream.Collectors.joining("\n\n")));
-            encrypted=detail.group().encrypted();canSend=!encrypted&&detail.group().closedAt()==null&&detail.members().stream().anyMatch(m->m.userId()==actor&&m.active());
-            selected.accept(visible&&canSend?id:0L,encrypted);updateButtons();if(encrypted){historyRevision++;rows.clear();messages.getItems().clear();notice.setText("Nhóm mã hóa cần chức năng khóa chưa được tích hợp; không gửi plaintext.");}else{loadHistory(false);if(!canSend)notice.setText("Nhóm đã đóng hoặc không còn quyền gửi.");}
+            applyGroupPermission(id,detail);
+            if(!encrypted)loadHistory(false);
         },Platform::runLater);
+    }
+    private void applyGroupPermission(long id,GroupDetail detail){
+        memberNames.clear();detail.members().forEach(m->memberNames.put(m.userId(),m.fullName()));messages.refresh();
+        detailMembers.setText(detail.members().stream().map(m->m.fullName()+" · "+switch(m.role()){case "OWNER"->"Chủ nhóm";case "ADMIN"->"Quản trị viên";default->"Thành viên";}).collect(java.util.stream.Collectors.joining("\n\n")));
+        encrypted=detail.group().encrypted();canSend=!encrypted&&detail.group().closedAt()==null&&detail.members().stream().anyMatch(m->m.userId()==actor&&m.active());
+        selected.accept(visible&&canSend?id:0L,encrypted);updateButtons();
+        if(encrypted){historyRevision++;rows.clear();messages.getItems().clear();notice.setText("Nhóm mã hóa cần chức năng khóa chưa được tích hợp; không gửi plaintext.");}
+        else if(!canSend)notice.setText("Nhóm đã đóng hoặc không còn quyền gửi.");
     }
     private void loadHistory(boolean append){
         if(closed||conversation<=0||encrypted||append&&historyCursor==null)return;
@@ -223,13 +243,53 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
         },Platform::runLater);
     }
     private void around(Hit hit){
-        if(hit.conversation()!=conversation){
-            var target=conversations.getItems().stream().filter(c->c.id()==hit.conversation()).findFirst().orElse(null);
-            if(target==null){notice.setText("Tải hội thoại từ danh sách trước khi mở kết quả này.");return;}
-            choose(target.id(),target.title(),target.type());if(conversation!=hit.conversation())return;
-        }
-        long id=conversation,view=selectionRevision,request=++historyRevision;
-        client.around(id,hit.message()).whenCompleteAsync((items,error)->{if(stale(id,view)||request!=historyRevision)return;if(error!=null){failed(error);return;}rows.clear();items.forEach(m->rows.put(m.id(),m));messages.getItems().setAll(rows.values());historyCursor=rows.isEmpty()?null:Long.toString(rows.firstKey());older.setDisable(historyCursor==null);for(var m:items)if(m.id()==hit.message()){messages.getSelectionModel().select(m);messages.scrollTo(m);break;}},Platform::runLater);
+        long request=++openRevision,search=searchRevision;
+        var target=loadedConversations.stream().filter(c->c.id()==hit.conversation()).findFirst().orElse(null);
+        if(target!=null||hit.conversation()==conversation){openHit(hit,target,request,search);return;}
+        findHitConversation(hit,null,request,search);
+    }
+    private boolean staleHit(long request,long search){return closed||!visible||request!=openRevision||search!=searchRevision;}
+    private void findHitConversation(Hit hit,String cursor,long request,long search){
+        client.conversations(cursor).whenCompleteAsync((page,error)->{
+            if(staleHit(request,search))return;
+            if(error!=null){failed(error);return;}
+            var target=page.items().stream().filter(c->c.id()==hit.conversation()).findFirst().orElse(null);
+            if(target!=null)openHit(hit,target,request,search);
+            else if(page.cursor()!=null)findHitConversation(hit,page.cursor(),request,search);
+            else notice.setText("Không tìm thấy hội thoại hoặc bạn không còn quyền truy cập.");
+        },Platform::runLater);
+    }
+    private void openHit(Hit hit,Conversation target,long request,long search){
+        boolean switching=hit.conversation()!=conversation;
+        boolean group=switching&&target!=null&&"GROUP".equals(target.type());
+        if(group&&(groups==null||target.groupId()==null)){notice.setText("Không thể mở hội thoại nhóm này.");return;}
+        CompletableFuture<GroupDetail> permission=group?groups.group(target.groupId()):CompletableFuture.completedFuture(null);
+        long history=switching?historyRevision:++historyRevision;
+        permission.whenCompleteAsync((detail,permissionError)->{
+            if(staleHit(request,search))return;
+            if(permissionError!=null){failed(permissionError);return;}
+            if(detail!=null&&detail.group().encrypted()){notice.setText("Nhóm mã hóa cần chức năng khóa chưa được tích hợp.");return;}
+            client.around(hit.conversation(),hit.message()).whenCompleteAsync((items,error)->{
+                if(staleHit(request,search)||!switching&&history!=historyRevision)return;
+                if(error!=null){failed(error);return;}
+                if(target!=null){
+                    if(loadedConversations.stream().noneMatch(c->c.id()==target.id()))loadedConversations.add(target);
+                    if(target.peerUserId()!=null)peers.put(target.id(),target.peerUserId());
+                    if(group)groupIds.put(target.id(),target.groupId());
+                    if(!matchesFilter(target,conversationFilter.getText().strip().toLowerCase(Locale.ROOT))){
+                        conversationType="ALL";
+                        allConversations.getToggleGroup().selectToggle(allConversations);
+                        conversationFilter.clear();
+                    }
+                    choose(target.id(),target.title(),target.type(),detail,false);
+                    filterConversations();
+                }
+                rows.clear();items.forEach(m->rows.put(m.id(),m));messages.getItems().setAll(rows.values());
+                historyCursor=rows.isEmpty()?null:Long.toString(rows.firstKey());older.setDisable(historyCursor==null);
+                for(var m:items)if(m.id()==hit.message()){messages.getSelectionModel().select(m);messages.scrollTo(m);break;}
+                if(!groupSelected||canSend)notice.setText("Đã mở đoạn tin nhắn.");
+            },Platform::runLater);
+        },Platform::runLater);
     }
     private void failed(Throwable error){while(error.getCause()!=null)error=error.getCause();notice.setText(error.getMessage()==null?"Không thể kết nối. Vui lòng đăng nhập lại.":error.getMessage());}
     @Override public void close(){if(closed)return;dismiss();saveDraft();closed=true;selectionRevision++;openRevision++;selected.accept(0L,false);if(subscription!=null)try{subscription.close();}catch(Exception ignored){}if(groupSubscription!=null)try{groupSubscription.close();}catch(Exception ignored){}updateButtons();}
