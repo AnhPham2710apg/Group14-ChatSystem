@@ -27,6 +27,7 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
     private final ListView<Hit> results=new ListView<>();
     private final TextField draft=new TextField(),query=new TextField();
     private final Label title=new Label("Chọn một cuộc trò chuyện"),notice=new Label("Mở Bạn bè để bắt đầu trò chuyện.");
+    private final Label groupKeyStatus = new Label();
     private final Button send=new Button("Gửi"),retry=new Button("Thử gửi lại"),older=new Button("Tin cũ hơn"),more=new Button("Thêm hội thoại"),searchMore=new Button("Thêm kết quả");
     private final Map<Long,String> drafts=new HashMap<>();
     private final Map<Long,Pending> pending=new HashMap<>();
@@ -38,7 +39,7 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
     private AutoCloseable subscription,groupSubscription;
     private com.group14.user.services.GroupClient groups;
     private final Map<Long,Integer> groupIds=new HashMap<>();
-    private boolean groupSelected,canSend=true,encrypted;
+    private boolean groupSelected,canReadGroupHistory,canSend=true,encrypted;
     private long permissionRevision;
     private Dialog<?> confirmation;
     private long conversation,selectionRevision,listRevision,historyRevision,searchRevision,openRevision;
@@ -74,7 +75,9 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
         setId("liveDirectChat");getStyleClass().add("live-chat");getStylesheets().add(getClass().getResource("/com/group14/user/styles/user-style.css").toExternalForm());
         conversations.setId("liveConversations");messages.setId("liveMessages");draft.setId("messageInput");query.setId("chatSearch");notice.setId("chatNotice");send.setId("sendMessage");retry.setId("retryMessage");
         title.getStyleClass().add("section-heading");draft.setPromptText("Nhập tin nhắn…");query.setPromptText("Tìm trong cuộc trò chuyện");
-        var refresh=iconButton("Tải lại","M20 7v5h-5 M4 17v-5h5 M6 7a7 7 0 0 1 12-1l2 3 M18 17a7 7 0 0 1-12 1l-2-3");refresh.setOnAction(e->{refreshConversations(false);if(conversation>0)loadHistory(false);});
+        var refresh=iconButton("Tải lại","M20 7v5h-5 M4 17v-5h5 M6 7a7 7 0 0 1 12-1l2 3 M18 17a7 7 0 0 1-12 1l-2-3");
+        refresh.setId("refreshChat");
+        refresh.setOnAction(e->{refreshConversations(false);if(groupSelected)refreshGroupPermission();else if(conversation>0)loadHistory(false);});
         var create=iconButton("Quản lý nhóm","M12 5v14 M5 12h14");create.setOnAction(e->groupNavigation.run());
         var sideTitle=new Label("Tin nhắn");sideTitle.getStyleClass().add("section-heading");var gap=new Region();HBox.setHgrow(gap,Priority.ALWAYS);
         var heading=new HBox(6,sideTitle,gap,refresh,create);heading.setAlignment(Pos.CENTER_LEFT);
@@ -93,7 +96,11 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
         var discard=new Button("Bỏ lần gửi");discard.setOnAction(e->{if(sending||!pending.containsKey(conversation))return;confirm("Tin có thể đã tới máy chủ. Bỏ lần gửi đang chờ và tải lại trước khi soạn tin mới?",()->{pending.remove(conversation);loadHistory(false);updateButtons();});});
         var compose=new HBox(8,draft,send);compose.setAlignment(Pos.CENTER_LEFT);compose.getStyleClass().add("composer-box");HBox.setHgrow(draft,Priority.ALWAYS);draft.getStyleClass().add("message-input");send.getStyleClass().add("live-send");send.setAccessibleText("Gửi tin nhắn (Enter)");var sendIcon=new javafx.scene.shape.SVGPath();sendIcon.setContent("M3 3.5l18 8.5-18 8.5 2.8-8.5z");sendIcon.getStyleClass().add("send-icon");send.setGraphic(sendIcon);send.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
         retryActions.getChildren().add(new HBox(8,retry,discard));retryActions.getStyleClass().add("context-bar");
-        composer.getChildren().addAll(retryActions,compose,notice);composer.getStyleClass().add("live-composer");notice.setWrapText(true);notice.getStyleClass().add("muted");
+        groupKeyStatus.setId("groupKeyStatus");
+        groupKeyStatus.setWrapText(true);
+        groupKeyStatus.getStyleClass().add("muted");
+        showGroupKeyStatus(null);
+        composer.getChildren().addAll(retryActions,groupKeyStatus,compose,notice);composer.getStyleClass().add("live-composer");notice.setWrapText(true);notice.getStyleClass().add("muted");
         report.setId("reportSpam");report.setOnAction(e->reportSpam());
         title.getStyleClass().setAll("target-title");headerAvatar.getStyleClass().add("avatar");headerAvatar.getStyleClass().add("live-avatar");
         var subtitle=new Label("Lịch sử và tin nhắn được đồng bộ từ máy chủ");subtitle.getStyleClass().add("muted");var headerText=new VBox(3,title,subtitle);headerText.setMinWidth(0);title.setMinWidth(0);title.setMaxWidth(Double.MAX_VALUE);HBox.setHgrow(headerText,Priority.ALWAYS);
@@ -111,7 +118,9 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
         widthProperty().addListener((o,a,b)->{boolean show=b.doubleValue()>=1000;detailsScroll.setVisible(show);detailsScroll.setManaged(show);});
         messages.getStyleClass().add("live-message-list");messages.setPlaceholder(new Label("Chọn hội thoại để bắt đầu."));
         messages.setCellFactory(v->new ListCell<>(){@Override protected void updateItem(Message m,boolean empty){super.updateItem(m,empty);setGraphic(null);setText(null);if(empty||m==null)return;boolean mine=m.sender()==actor;
-            var bubble=new Label(m.encrypted()?"Tin mã hóa cần khóa giải mã phù hợp.":m.content());bubble.setWrapText(true);bubble.maxWidthProperty().bind(v.widthProperty().multiply(.74));bubble.getStyleClass().add(mine?"bubble-sent":"bubble-received");
+            var bubble=new Label(m.encrypted()?"Tin mã hóa · Thiết bị này chưa có khóa để đọc.":m.content());
+            if(m.encrypted())bubble.getStyleClass().add("encrypted-message-placeholder");
+            bubble.setWrapText(true);bubble.maxWidthProperty().bind(v.widthProperty().multiply(.74));bubble.getStyleClass().add(mine?"bubble-sent":"bubble-received");
             var name=new Label(mine?"Bạn":groupSelected?memberNames.getOrDefault(m.sender(),"Thành viên #"+m.sender()):title.getText());name.getStyleClass().add("sender-name");var text=new VBox(4,name,bubble);text.setAlignment(mine?Pos.CENTER_RIGHT:Pos.CENTER_LEFT);
             var row=new HBox(text);row.setAlignment(mine?Pos.CENTER_RIGHT:Pos.CENTER_LEFT);row.getStyleClass().add("message-row");row.prefWidthProperty().bind(v.widthProperty().subtract(32));setGraphic(row);
         }});
@@ -138,13 +147,14 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
         choose(id,name,type,null,true);
     }
     private void choose(long id,String name,String type,GroupDetail detail,boolean loadLatest){
+        if(id==conversation)return;
+        showGroupKeyStatus(null);
         if(!"DIRECT".equals(type)&&(!"GROUP".equals(type)||groups==null||!groupIds.containsKey(id))){
-            dismiss();saveDraft();selectionRevision++;historyRevision++;searchRevision++;openRevision++;conversation=0;sending=false;reporting=false;canSend=false;groupSelected=false;
+            dismiss();saveDraft();selectionRevision++;historyRevision++;searchRevision++;openRevision++;conversation=0;sending=false;reporting=false;canSend=false;groupSelected=false;canReadGroupHistory=false;encrypted=false;
             rows.clear();messages.getItems().clear();draft.clear();title.setText(name);selected.accept(0L,false);
             notice.setText("Chat nhóm sẽ khả dụng sau khi hoàn tất tích hợp nhóm.");updateButtons();return;
         }
-        if(id==conversation)return;
-        dismiss();saveDraft();selectionRevision++;historyRevision++;searchRevision++;openRevision++;conversation=id;sending=false;reporting=false;groupSelected="GROUP".equals(type);canSend=!groupSelected;encrypted=false;memberNames.clear();rows.clear();messages.getItems().clear();historyCursor=null;
+        dismiss();saveDraft();selectionRevision++;historyRevision++;searchRevision++;openRevision++;conversation=id;sending=false;reporting=false;groupSelected="GROUP".equals(type);canSend=!groupSelected;canReadGroupHistory=false;encrypted=false;memberNames.clear();rows.clear();messages.getItems().clear();historyCursor=null;
         results.getItems().clear();results.setVisible(false);results.setManaged(false);searchMore.setVisible(false);searchMore.setManaged(false);
         title.setText(name);headerAvatar.setText(initials(name));detailName.setText(name);detailType.setText(groupSelected?"Cuộc trò chuyện nhóm":"Tin nhắn cá nhân");detailMembers.setText(groupSelected?"Đang tải thành viên…":"Tin nhắn và thao tác lịch sử chỉ áp dụng theo quyền của bạn.");draft.setText(drafts.getOrDefault(id,""));notice.setText(pending.containsKey(id)?"Có tin chưa xác nhận. Dùng Thử gửi lại để giữ nguyên mã gửi.":"Đang tải lịch sử…");
         selected.accept(visible&&!groupSelected?id:0L,false);updateButtons();
@@ -168,29 +178,55 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
     }
     private void refreshGroupPermission(){
         if(closed||!groupSelected||groups==null)return;long id=conversation,view=selectionRevision,request=++permissionRevision;Integer group=groupIds.get(id);if(group==null)return;
-        canSend=false;selected.accept(0L,false);updateButtons();
+        canSend=false;canReadGroupHistory=false;historyRevision++;selected.accept(0L,encrypted);updateButtons();
+        if(encrypted)showGroupKeyStatus("Đang kiểm tra quyền và trạng thái khóa nhóm…");
         groups.group(group).whenCompleteAsync((detail,error)->{
             if(stale(id,view)||request!=permissionRevision)return;
-            if(error!=null){memberNames.clear();detailMembers.setText("Không thể tải thông tin nhóm. Hãy kiểm tra quyền và thử lại.");canSend=false;historyRevision++;searchRevision++;rows.clear();messages.getItems().clear();results.getItems().clear();dismiss();notice.setText("Quyền nhóm đã thay đổi. Chọn lại nhóm sau khi kiểm tra quyền.");selected.accept(0L,false);updateButtons();return;}
+            if(error!=null){memberNames.clear();detailMembers.setText("Không thể tải thông tin nhóm. Hãy kiểm tra quyền và thử lại.");canSend=false;historyRevision++;searchRevision++;rows.clear();messages.getItems().clear();results.getItems().clear();dismiss();showGroupKeyStatus(null);notice.setText("Không tải được quyền nhóm. Dùng Tải lại để thử tiếp.");selected.accept(0L,encrypted);updateButtons();return;}
             applyGroupPermission(id,detail);
-            if(!encrypted)loadHistory(false);
+            loadHistory(false);
         },Platform::runLater);
     }
     private void applyGroupPermission(long id,GroupDetail detail){
         memberNames.clear();detail.members().forEach(m->memberNames.put(m.userId(),m.fullName()));messages.refresh();
         detailMembers.setText(detail.members().stream().map(m->m.fullName()+" · "+switch(m.role()){case "OWNER"->"Chủ nhóm";case "ADMIN"->"Quản trị viên";default->"Thành viên";}).collect(java.util.stream.Collectors.joining("\n\n")));
-        encrypted=detail.group().encrypted();canSend=!encrypted&&detail.group().closedAt()==null&&detail.members().stream().anyMatch(m->m.userId()==actor&&m.active());
+        encrypted=detail.group().encrypted();
+        canReadGroupHistory=true;
+        var activeMember = detail.members().stream().filter(m->m.userId()==actor&&m.active()).findFirst();
+        boolean writable = detail.group().closedAt()==null&&activeMember.isPresent();
+        canSend=!encrypted&&writable;
+        detailType.setText(encrypted ? "Cuộc trò chuyện nhóm · Mã hóa" : "Cuộc trò chuyện nhóm");
         selected.accept(visible&&canSend?id:0L,encrypted);updateButtons();
-        if(encrypted){historyRevision++;rows.clear();messages.getItems().clear();notice.setText("Nhóm mã hóa cần chức năng khóa chưa được tích hợp; không gửi plaintext.");}
-        else if(!canSend)notice.setText("Nhóm đã đóng hoặc không còn quyền gửi.");
+        if(encrypted && writable){
+            boolean owner = "OWNER".equals(activeMember.orElseThrow().role());
+            showGroupKeyStatus(owner
+                    ? "Nhóm mã hóa chưa có khóa khả dụng trên thiết bị này. Bản nháp được giữ trong phiên hiện tại."
+                    : "Nhóm mã hóa đang chờ chủ nhóm cấp khóa. Bản nháp được giữ trong phiên hiện tại.");
+        } else {
+            showGroupKeyStatus(null);
+        }
+        if(!writable)notice.setText("Nhóm đã đóng hoặc không còn quyền gửi.");
     }
+
+    private void showGroupKeyStatus(String status){
+        groupKeyStatus.setText(status == null ? "" : status);
+        groupKeyStatus.setVisible(status != null);
+        groupKeyStatus.setManaged(status != null);
+    }
+
     private void loadHistory(boolean append){
-        if(closed||conversation<=0||encrypted||append&&historyCursor==null)return;
+        if(closed||conversation<=0||groupSelected&&!canReadGroupHistory||append&&historyCursor==null)return;
         long id=conversation,view=selectionRevision,request=++historyRevision;
         client.history(id,append?historyCursor:null).whenCompleteAsync((page,error)->{
             if(stale(id,view)||request!=historyRevision)return;if(error!=null){failed(error);return;}
             if(!append)rows.clear();page.items().forEach(m->rows.put(m.id(),m));messages.getItems().setAll(rows.values());historyCursor=page.cursor();older.setDisable(historyCursor==null);
-            notice.setText(pending.containsKey(id)?"Có tin chưa xác nhận. Bạn có thể thử gửi lại.":rows.isEmpty()?"Chưa có tin nhắn. Gửi tin đầu tiên để bắt đầu.":"Đã tải lịch sử.");
+            if (encrypted) {
+                if (groupKeyStatus.isVisible()) {
+                    notice.setText(rows.isEmpty() ? "Chưa có tin nhắn hiển thị." : "Đã tải lịch sử theo quyền của bạn.");
+                }
+            } else if (!groupSelected || canSend) {
+                notice.setText(pending.containsKey(id)?"Có tin chưa xác nhận. Bạn có thể thử gửi lại.":rows.isEmpty()?"Chưa có tin nhắn. Gửi tin đầu tiên để bắt đầu.":"Đã tải lịch sử.");
+            }
             if(!rows.isEmpty()){long latest=rows.lastKey();client.ack(id,latest,false).exceptionally(e->null);if(visible&&getScene()!=null&&getScene().getWindow()!=null&&getScene().getWindow().isFocused())client.ack(id,latest,true).exceptionally(e->null);if(!append)messages.scrollTo(messages.getItems().size()-1);}
         },Platform::runLater);
     }
@@ -262,6 +298,7 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
     }
     private void openHit(Hit hit,Conversation target,long request,long search){
         boolean switching=hit.conversation()!=conversation;
+        if (!switching && groupSelected && !canReadGroupHistory) return;
         boolean group=switching&&target!=null&&"GROUP".equals(target.type());
         if(group&&(groups==null||target.groupId()==null)){notice.setText("Không thể mở hội thoại nhóm này.");return;}
         CompletableFuture<GroupDetail> permission=group?groups.group(target.groupId()):CompletableFuture.completedFuture(null);
@@ -269,7 +306,6 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
         permission.whenCompleteAsync((detail,permissionError)->{
             if(staleHit(request,search))return;
             if(permissionError!=null){failed(permissionError);return;}
-            if(detail!=null&&detail.group().encrypted()){notice.setText("Nhóm mã hóa cần chức năng khóa chưa được tích hợp.");return;}
             client.around(hit.conversation(),hit.message()).whenCompleteAsync((items,error)->{
                 if(staleHit(request,search)||!switching&&history!=historyRevision)return;
                 if(error!=null){failed(error);return;}
