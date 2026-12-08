@@ -253,11 +253,11 @@ final class AdminM2Pane extends VBox implements AutoCloseable {
     private void showChart(JsonObject response) {
         getChildren().removeIf(node -> node instanceof BarChart);
         var category = new CategoryAxis();
-        category.setLabel("Tháng");
+        category.setLabel("Tháng");category.setAnimated(false);
         var number = new NumberAxis();
-        number.setLabel("Tài khoản có mở ứng dụng");
+        number.setLabel("Tài khoản có mở ứng dụng");number.setAnimated(false);number.setMinorTickVisible(false);
         var chart = new BarChart<String, Number>(category, number);
-        chart.setLegendVisible(false);
+        chart.setLegendVisible(false);chart.setAnimated(false);chart.setTitle("Hoạt động theo tháng");
         var series = new XYChart.Series<String, Number>();
         response.getAsJsonArray("items").forEach(item -> {
             var month = item.getAsJsonObject();

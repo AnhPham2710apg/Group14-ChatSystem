@@ -68,3 +68,9 @@
 .live-admin .table-row-cell:filled:selected .text { -fx-fill: -text-primary; }
 
 .live-admin .table-view .column-header .label { -fx-text-fill: -text-primary; -fx-alignment: center-left; }
+
+.live-admin .admin-navigation-scroll, .live-admin .admin-navigation-scroll > .viewport { -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; }
+.live-admin .admin-navigation-scroll .scroll-bar:vertical { -fx-background-color: transparent; }
+.live-admin .admin-navigation-scroll .scroll-bar:vertical .thumb { -fx-background-color: derive(-rail-background, 35%); }
+
+.live-admin .chart { -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: -border-default; -fx-padding: 16; }

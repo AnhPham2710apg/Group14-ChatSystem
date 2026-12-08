@@ -34,7 +34,8 @@ public final class CodeAUiCheck extends Application {
     private TextField draft(){return (TextField)root().lookup("#messageInput");}
     @SuppressWarnings("unchecked")private static <T>ListView<T> list(Parent root,String id){return (ListView<T>)root.lookup(id);}
     private long count(String sql,int id)throws Exception{try(var c=db.openConnection();var s=c.prepareStatement(sql)){s.setInt(1,id);try(var r=s.executeQuery()){r.next();return r.getLong(1);}}}
-    private void snapshot(String file)throws Exception{var img=root().snapshot(null,null);var output=new java.awt.image.BufferedImage((int)img.getWidth(),(int)img.getHeight(),java.awt.image.BufferedImage.TYPE_INT_ARGB);for(int y=0;y<output.getHeight();y++)for(int x=0;x<output.getWidth();x++)output.setRGB(x,y,img.getPixelReader().getArgb(x,y));javax.imageio.ImageIO.write(output,"png",new java.io.File("target/"+file));}
+    private void snapshot(String file)throws Exception{snapshot(root(),file);}
+    private void snapshot(Parent view,String file)throws Exception{view.applyCss();view.layout();var img=view.snapshot(null,null);var output=new java.awt.image.BufferedImage((int)img.getWidth(),(int)img.getHeight(),java.awt.image.BufferedImage.TYPE_INT_ARGB);for(int y=0;y<output.getHeight();y++)for(int x=0;x<output.getWidth();x++)output.setRGB(x,y,img.getPixelReader().getArgb(x,y));javax.imageio.ImageIO.write(output,"png",new java.io.File("target/"+file));}
     @Override public void start(Stage stage){this.stage=stage;Platform.runLater(()->{
         try{
             db=new JdbcDatabase(System.getenv("JDBC_CHECK_URL"),System.getenv("JDBC_CHECK_USER"),System.getenv("JDBC_CHECK_PASSWORD"));var reg=new RegistrationService(db);
@@ -52,6 +53,7 @@ public final class CodeAUiCheck extends Application {
             button(root(),"Bạn bè").fire();waitFor(()->root().lookup("#liveSocial")!=null);
             ((CheckBox)root().lookupAll(".check-box").stream().findFirst().orElseThrow()).setSelected(true);
             waitFor(()->CodeAUiCheck.<SocialClient.Person>list(root(),"#socialPeople").getItems().stream().anyMatch(p->p.userId()==member));
+            check(button((Parent)root().lookup("#socialDirectoryTabs"),"Bạn bè").getStyleClass().contains("social-tab-active"),"Friends tab is selected in V1 social navigation");snapshot("social-online-unified.png");
             var socialAction=root().lookupAll(".list-cell").stream().filter(n->n instanceof ListCell<?> cell&&cell.getItem() instanceof SocialClient.Person p&&p.userId()==member).map(n->button((Parent)n,"Tạo nhóm")).findFirst().orElseThrow();
             var cancelError=new AtomicReference<Throwable>();var cancelled=new AtomicBoolean();var cancelTimer=new javafx.animation.Timeline();
             cancelTimer.getKeyFrames().add(new javafx.animation.KeyFrame(javafx.util.Duration.millis(50),e->{try{var form=dialog("createGroupDialog");if(form==null)return;var selected=CodeAUiCheck.<SocialClient.Person>list(form,"#selectedMembers").getItems();check(selected.size()==1&&selected.getFirst().userId()==member,"Online social action seeds the real selected user");cancelled.set(true);cancelTimer.stop();((Button)form.lookupButton(ButtonType.CANCEL)).fire();}catch(Throwable t){cancelError.set(t);cancelTimer.stop();var form=dialog("createGroupDialog");if(form!=null)((Button)form.lookupButton(ButtonType.CANCEL)).fire();}}));cancelTimer.setCycleCount(javafx.animation.Animation.INDEFINITE);cancelTimer.play();socialAction.fire();waitFor(()->cancelled.get()||cancelError.get()!=null);cancelTimer.stop();if(cancelError.get()!=null)throw new AssertionError(cancelError.get());waitFor(()->dialog("createGroupDialog")==null);
@@ -67,8 +69,9 @@ public final class CodeAUiCheck extends Application {
             check(await(new GroupClient(peer).groups(null)).items().stream().anyMatch(g->g.name().equals("Online social group")),"Online action commits a group visible to the real selected member");
             button(root(),"← Quay lại trò chuyện").fire();check(draft().getText().equals("DIRECT draft survives group view"),"Online create preserves DIRECT draft");
             button(root(),"Bạn bè").fire();waitFor(()->root().lookup("#liveSocial")!=null);
-            @SuppressWarnings("unchecked") var directory=(ComboBox<SocialClient.Directory>)root().lookupAll(".combo-box").stream().findFirst().orElseThrow();directory.setValue(SocialClient.Directory.SEARCH);((TextField)root().lookup("#socialQuery")).setText("workspace.member");
+            button(root(),"Tìm người").fire();((TextField)root().lookup("#socialQuery")).setText("workspace.member");
             waitFor(()->CodeAUiCheck.<SocialClient.Person>list(root(),"#socialPeople").getItems().stream().anyMatch(p->p.userId()==member));
+            check(button(root(),"Tìm người").getStyleClass().contains("social-tab-active"),"Search tab tracks actual directory state");snapshot("social-search-unified.png");
             var searchAction=root().lookupAll(".list-cell").stream().filter(n->n instanceof ListCell<?> cell&&cell.getItem() instanceof SocialClient.Person p&&p.userId()==member).map(n->button((Parent)n,"Tạo nhóm")).findFirst().orElseThrow();
             var driverError=new AtomicReference<Throwable>();var chosen=new AtomicBoolean();var tick=new javafx.animation.Timeline();
             tick.getKeyFrames().add(new javafx.animation.KeyFrame(javafx.util.Duration.millis(50),e->{try{
@@ -90,6 +93,13 @@ public final class CodeAUiCheck extends Application {
                 waitFor(()->adminView.lookup("#adminUsersTable")!=null);
                 button(adminView,"Lịch sử đăng nhập").fire();check(((TableView<?>)adminView.lookup("#adminUsersTable")).getColumns().stream().anyMatch(c->c.getText().equals("Họ tên")),"Login history has full name column");
                 for(String nav:List.of("Thống kê bạn bè","Hoạt động")){button(adminView,nav).fire();adminView.applyCss();adminView.layout();check(adminView.lookupAll(".combo-box").stream().anyMatch(n->n instanceof ComboBox<?> cb&&cb.getItems().containsAll(List.of("LT","EQ","GT","GE","LE"))),"Live comparator choices include strict boundaries");}
+                adminStage.setWidth(900);adminStage.setHeight(460);pulse();adminView.applyCss();adminView.layout();
+                var navScroll=(ScrollPane)adminView.lookup(".admin-navigation-scroll");
+                check(navScroll.getViewportBounds().getHeight()>0&&navScroll.getContent().getBoundsInLocal().getHeight()>navScroll.getViewportBounds().getHeight(),"Compact Admin menu scrolls instead of hiding navigation");
+                var logout=button(adminView,"Đăng xuất");var bounds=logout.localToScene(logout.getBoundsInLocal());
+                check(bounds.getMinY()>=0&&bounds.getMaxY()<=adminStage.getScene().getHeight(),"Admin logout remains reachable in a low window");
+                navScroll.setVvalue(1);pulse();snapshot(adminView,"admin-navigation-compact.png");
+                adminStage.setWidth(1120);adminStage.setHeight(760);pulse();
                 button(adminView,"Báo cáo spam").fire();
                 waitFor(()->adminView.lookup("#adminM2Rows") instanceof TableView<?> table&&!table.getItems().isEmpty());
                 @SuppressWarnings("unchecked") var reports=(TableView<JsonObject>)adminView.lookup("#adminM2Rows");reports.getSelectionModel().select(reports.getItems().stream().filter(r->r.get("reporterUsername").getAsString().equals("workspace.owner")).findFirst().orElseThrow());

@@ -14,7 +14,9 @@ public final class SocialPane extends VBox implements AutoCloseable {
     private final SocialClient client;
     private final Consumer<Person> openChat;
     private final Consumer<Person> createGroup;
-    private final ComboBox<Directory> directory = new ComboBox<>();
+    private final javafx.beans.property.ObjectProperty<Directory> directory = new javafx.beans.property.SimpleObjectProperty<>(Directory.FRIENDS);
+    private final java.util.Map<Directory,Button> tabs = new java.util.EnumMap<>(Directory.class);
+    private final Label section = new Label();
     private final TextField query = new TextField();
     private final CheckBox online = new CheckBox("Chỉ bạn trực tuyến");
     private final ListView<Person> people = new ListView<>();
@@ -32,27 +34,36 @@ public final class SocialPane extends VBox implements AutoCloseable {
     }
     public SocialPane(SocialClient client, Consumer<Person> openChat, Consumer<Person> createGroup) {
         super(12); this.client = client; this.openChat = openChat;this.createGroup=createGroup;
-        setId("liveSocial");getStyleClass().add("live-social"); setPadding(new javafx.geometry.Insets(20));
-        directory.getItems().setAll(Directory.values()); directory.setValue(Directory.FRIENDS);
-        directory.setConverter(new javafx.util.StringConverter<>() {
-            public String toString(Directory d) { return d == null ? "" : switch(d) {
-                case FRIENDS -> "Bạn bè"; case REQUESTS -> "Lời mời"; case SEARCH -> "Tìm người"; case BLOCKS -> "Đã chặn"; }; }
-            public Directory fromString(String s) { throw new UnsupportedOperationException(); }
-        });
-        query.setPromptText("Tên hoặc tên đăng nhập"); query.setId("socialQuery");
+        setId("liveSocial");getStyleClass().add("live-social");
+        getStylesheets().add(getClass().getResource("/com/group14/user/styles/user-style.css").toExternalForm());
+        var modes=new FlowPane(3,3);modes.setId("socialDirectoryTabs");modes.getStyleClass().add("social-tabs");modes.setMaxWidth(480);
+        for(var mode:Directory.values()){
+            var tab=new Button(switch(mode){case FRIENDS->"Bạn bè";case REQUESTS->"Lời mời";case SEARCH->"Tìm người";case BLOCKS->"Đã chặn";});
+            tab.getStyleClass().add("social-tab");tab.setOnAction(e->{if(!closed)directory.setValue(mode);});tabs.put(mode,tab);modes.getChildren().add(tab);
+        }
+        query.setPromptText("Tên hoặc tên đăng nhập"); query.setId("socialQuery");query.getStyleClass().add("search-input");query.setMaxWidth(Double.MAX_VALUE);
         people.setId("socialPeople"); people.setPlaceholder(new Label("Không có kết quả."));
         people.setCellFactory(ignored -> new PersonCell()); VBox.setVgrow(people, Priority.ALWAYS);
         Button refresh = new Button("Tải lại"); refresh.setOnAction(e -> reload());
         more.setDisable(true); more.setOnAction(e -> load(true));
-        getChildren().setAll(heading(), new HBox(10, directory, refresh), query, online, people, more, feedback);
+        var header=new VBox(12,heading(),modes);header.getStyleClass().add("live-social-header");
+        section.getStyleClass().add("section-heading");
+        var filters=new FlowPane(12,8,query,online,refresh);query.setPrefWidth(360);
+        var content=new VBox(12,section,filters,people,more,feedback);content.getStyleClass().add("live-social-content");VBox.setVgrow(content,Priority.ALWAYS);
+        getChildren().setAll(header,content);feedback.setWrapText(true);feedback.getStyleClass().add("muted");
         debounce.setOnFinished(e -> load(false));
         query.textProperty().addListener((o,a,b) -> reload());
-        directory.valueProperty().addListener((o,a,b) -> { online.setVisible(b == Directory.FRIENDS); online.setManaged(b == Directory.FRIENDS); reload(); });
+        directory.addListener((o,a,b) -> { updateDirectory();reload(); });
         online.selectedProperty().addListener((o,a,b) -> reload());
         subscription = client.subscribe(() -> Platform.runLater(this::reload));
-        reload();
+        updateDirectory();reload();
     }
-    private static Label heading(){var label=new Label("Bạn bè và lời mời");label.getStyleClass().add("application-page-title");return label;}
+    private void updateDirectory(){
+        tabs.forEach((mode,button)->{button.getStyleClass().remove("social-tab-active");if(mode==directory.getValue())button.getStyleClass().add("social-tab-active");});
+        online.setVisible(directory.getValue()==Directory.FRIENDS);online.setManaged(directory.getValue()==Directory.FRIENDS);
+        section.setText(switch(directory.getValue()){case FRIENDS->"Danh sách bạn bè";case REQUESTS->"Lời mời kết bạn";case SEARCH->"Tìm người dùng";case BLOCKS->"Người dùng đã chặn";});
+    }
+    private static Label heading(){var label=new Label("Bạn bè");label.getStyleClass().add("application-page-title");return label;}
     public void reload() {
         if (closed) return;
         revision++; cursor = null; people.getItems().clear(); more.setDisable(true);
@@ -94,9 +105,10 @@ public final class SocialPane extends VBox implements AutoCloseable {
         @Override protected void updateItem(Person p, boolean empty) {
             super.updateItem(p,empty); setText(null); setGraphic(null);
             if (empty || p == null) return;
-            var name = new Label(p.fullName() + " · @" + p.username()
-                + ("FRIEND".equals(p.relationship()) ? (p.online() ? " · Trực tuyến" : " · Ngoại tuyến") : ""));
-            var buttons = new javafx.scene.layout.FlowPane(6,6);name.setWrapText(true);name.maxWidthProperty().bind(getListView().widthProperty().subtract(100));
+            var name = new Label(p.fullName());name.setWrapText(true);name.getStyleClass().add("social-person-name");
+            var meta=new Label("@"+p.username()+("FRIEND".equals(p.relationship())?(p.online()?" · Trực tuyến":" · Ngoại tuyến"):""));meta.setWrapText(true);meta.getStyleClass().add("muted");
+            var identity=new VBox(4,name,meta);identity.setMinWidth(0);HBox.setHgrow(identity,Priority.ALWAYS);
+            var buttons = new FlowPane(6,6);buttons.setPrefWrapLength(360);buttons.setMaxWidth(390);buttons.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
             if (directory.getValue() == Directory.BLOCKS) buttons.getChildren().add(action("Bỏ chặn",() -> change("BLOCKS.REMOVE",p.userId())));
             else {
                 if ("PENDING_IN".equals(p.relationship()) && p.friendshipId() != null) {
@@ -109,7 +121,7 @@ public final class SocialPane extends VBox implements AutoCloseable {
                 if (createGroup != null) buttons.getChildren().add(action("Tạo nhóm",() -> createGroup.accept(p)));
                 buttons.getChildren().add(action("Chặn",() -> confirm("BLOCKS.ADD",p.userId())));
             }
-            var avatar=new Label(p.fullName().isBlank()?"?":new String(Character.toChars(p.fullName().codePointAt(0))).toUpperCase(java.util.Locale.ROOT));avatar.getStyleClass().add("social-avatar");setGraphic(new HBox(14,avatar,new VBox(8,name,buttons)));
+            var avatar=new Label(p.fullName().isBlank()?"?":new String(Character.toChars(p.fullName().codePointAt(0))).toUpperCase(java.util.Locale.ROOT));avatar.getStyleClass().add("social-avatar");var row=new HBox(14,avatar,identity,buttons);row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);setGraphic(row);
         }
     }
     @Override public void close() {

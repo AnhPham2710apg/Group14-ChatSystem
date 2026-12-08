@@ -72,8 +72,7 @@ public final class CompletionUiCheck extends Application {
             var logged=account.request("AUTH.LOGIN",login);waitFor(logged::isDone);logged.join();
             social=new SocialPane(new SocialClient(account),null);stage.getScene().setRoot(social);
             @SuppressWarnings("unchecked") var list=(ListView<SocialClient.Person>)social.lookup("#socialPeople");
-            @SuppressWarnings("unchecked") var directory=(ComboBox<SocialClient.Directory>)social.lookup(".combo-box");
-            directory.setValue(SocialClient.Directory.SEARCH);
+            button(social,"Tìm người").fire();
             ((TextField)social.lookup("#socialQuery")).setText("ui.completion.peer");
             waitFor(()->list.getItems().size()==1);check(list.getItems().getFirst().userId()==peer,"Search uses real user ID");
             check(!list.getItems().getFirst().online(),"Stranger presence is private");button(social,"Kết bạn").fire();
@@ -88,22 +87,22 @@ public final class CompletionUiCheck extends Application {
                 var target=new com.google.gson.JsonObject();target.addProperty("targetUserId",actor);
                 peerClient.request("FRIENDS.REMOVE",target).get(10,TimeUnit.SECONDS);
                 peerClient.request("FRIEND_REQUESTS.SEND",target).get(10,TimeUnit.SECONDS);
-                directory.setValue(SocialClient.Directory.REQUESTS);waitFor(()->list.getItems().size()==1);
+                button(social,"Lời mời").fire();waitFor(()->list.getItems().size()==1);
                 button(social,"Từ chối").fire();waitFor(()->list.getItems().isEmpty()&&!list.isDisabled());
                 peerClient.request("FRIEND_REQUESTS.SEND",target).get(10,TimeUnit.SECONDS);
                 waitFor(()->list.getItems().size()==1);button(social,"Đồng ý").fire();waitFor(()->list.getItems().isEmpty()&&!list.isDisabled());
-                directory.setValue(SocialClient.Directory.FRIENDS);waitFor(()->list.getItems().size()==1&&list.getItems().getFirst().online());
+                button(social,"Bạn bè").fire();waitFor(()->list.getItems().size()==1&&list.getItems().getFirst().online());
                 check(list.getItems().getFirst().userId()==peer,"Accepted online friend is visible");
             }
             waitFor(()->list.getItems().size()==1&&!list.getItems().getFirst().online());
             button(social,"Hủy kết bạn").fire();waitFor(()->consent("socialConsent")!=null);
             ((Button)consent("socialConsent").lookupButton(ButtonType.OK)).fire();waitFor(()->list.getItems().isEmpty()&&!list.isDisabled());
-            directory.setValue(SocialClient.Directory.SEARCH);waitFor(()->list.getItems().size()==1);
+            button(social,"Tìm người").fire();waitFor(()->list.getItems().size()==1);
             button(social,"Chặn").fire();waitFor(()->consent("socialConsent")!=null);
             ((Button)consent("socialConsent").lookupButton(ButtonType.OK)).fire();waitFor(()->list.getItems().isEmpty()&&!list.isDisabled());
-            directory.setValue(SocialClient.Directory.BLOCKS);waitFor(()->list.getItems().size()==1);
+            button(social,"Đã chặn").fire();waitFor(()->list.getItems().size()==1);
             button(social,"Bỏ chặn").fire();waitFor(()->list.getItems().isEmpty()&&!list.isDisabled());
-            directory.setValue(SocialClient.Directory.BLOCKS);waitFor(()->list.getItems().isEmpty());social.close();
+            button(social,"Đã chặn").fire();waitFor(()->list.getItems().isEmpty());social.close();
             ((TextField)social.lookup("#socialQuery")).setText("another query");pulse();check(list.getItems().isEmpty(),"Closed pane stays cleared");
             var draft=new TextField("Original draft");composer=new LlmComposer(new LlmClient(account),draft);
             stage.getScene().setRoot(new VBox(12,draft,composer));stage.getScene().getRoot().applyCss();

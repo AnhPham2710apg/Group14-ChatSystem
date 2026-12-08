@@ -127,3 +127,21 @@
 .live-social .list-cell, .live-groups .list-cell { -fx-padding: 12; }
 
 .live-social .social-avatar { -fx-min-width: 42; -fx-min-height: 42; -fx-alignment: center; -fx-background-color: -avatar-background; -fx-text-fill: -brand-primary; -fx-background-radius: 16; -fx-font-weight: bold; }
+
+/* Live directories share the V1 header, tabs and quiet white rows. */
+.live-social { -fx-spacing: 0; }
+.live-social-header { -fx-padding: 24 28 12 28; -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-width: 0 0 1 0; }
+.live-social-content { -fx-padding: 20 28 24 28; }
+.live-social .section-heading { -fx-font-size: 18px; -fx-font-weight: bold; }
+.live-social .social-person-name { -fx-font-size: 14px; -fx-font-weight: bold; }
+.live-social .social-avatar { -fx-max-width: 42; -fx-max-height: 42; -fx-background-radius: 21; }
+.live-groups, .live-groups .split-pane-divider { -fx-background-color: -surface-app; }
+.live-groups .split-pane-divider { -fx-padding: 0 1; }
+.live-group-sidebar { -fx-background-color: -surface-panel; }
+.live-group-content { -fx-background-color: -surface-app; }
+.live-social .list-cell, .live-groups .list-cell { -fx-background-color: -surface-panel; -fx-text-fill: -text-primary; }
+.live-social .list-cell:filled, .live-groups .list-cell:filled { -fx-border-color: -border-default; -fx-border-width: 0 0 1 0; }
+.live-social .list-cell:filled:hover, .live-groups .list-cell:filled:hover { -fx-background-color: -surface-app; }
+.live-social .list-cell:filled:selected, .live-groups .list-cell:filled:selected { -fx-background-color: -selection-background; -fx-text-fill: -text-primary; }
+.live-social .list-cell:filled:selected .label, .live-groups .list-cell:filled:selected .label { -fx-text-fill: -text-primary; }
+.live-social .list-view:focused .list-cell:filled:focused, .live-groups .list-view:focused .list-cell:filled:focused { -fx-border-color: -brand-primary; -fx-border-width: 1; }

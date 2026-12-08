@@ -56,10 +56,13 @@ final class LiveGroupPane extends SplitPane implements AutoCloseable {
         this.client = new GroupClient(account);
         this.people=new com.group14.user.services.SocialClient(account);
         this.actorId = actorId;
-        getStyleClass().add("live-groups");title.getStyleClass().add("section-heading");
+        getStyleClass().add("live-groups");getStylesheets().add(getClass().getResource("/com/group14/user/styles/user-style.css").toExternalForm());title.getStyleClass().add("section-heading");
         groups.setId("liveGroups");
         members.setId("liveGroupMembers");
         title.setId("liveGroupTitle");
+        members.setCellFactory(list->new javafx.scene.control.ListCell<>(){
+            @Override protected void updateItem(Member member,boolean empty){super.updateItem(member,empty);setText(empty||member==null?null:member.fullName()+" (@"+member.username()+") · "+com.group14.common.ui.ChoiceLabels.text(member.role()));}
+        });
         Button create = new Button("Tạo nhóm");
         Button refresh = new Button("Làm mới");
         create.setOnAction(event -> openCreate());
@@ -91,8 +94,9 @@ final class LiveGroupPane extends SplitPane implements AutoCloseable {
         var right = new VBox(8, title, members, new javafx.scene.layout.FlowPane(8,8,rename,add,remove,role,leave), status);
         VBox.setVgrow(groups, javafx.scene.layout.Priority.ALWAYS);
         VBox.setVgrow(members, javafx.scene.layout.Priority.ALWAYS);
-        left.setPadding(new Insets(12));
-        right.setPadding(new Insets(12));
+        left.getStyleClass().add("live-group-sidebar");right.getStyleClass().add("live-group-content");
+        left.setPadding(new Insets(20));
+        right.setPadding(new Insets(20));
         status.setWrapText(true);
         getItems().addAll(left, right);
         setDividerPositions(.3);

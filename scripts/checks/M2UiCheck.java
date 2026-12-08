@@ -107,6 +107,8 @@ public final class M2UiCheck extends Application {
                     button(admin,"Lịch sử đăng nhập").fire();await(()->table(admin,"#adminUsersTable").getItems().stream().anyMatch(row->row.has("loginId")),"Admin login audit still loads");
                     button(admin,"Thống kê bạn bè").fire();await(()->table(admin,"#adminUsersTable").getItems().stream().anyMatch(row->row.has("friendsWithTwoHops")),"Admin friend statistics still load");
                     button(admin,"Biểu đồ đăng ký").fire();await(()->admin.lookup(".bar-chart") instanceof BarChart<?,?> chart&&!chart.getData().isEmpty()&&chart.getData().getFirst().getData().size()==12,"Admin registration chart keeps all twelve months");
+                    var registrationChart=(BarChart<?,?>)admin.lookup(".bar-chart");
+                    check("Tháng".equals(registrationChart.getXAxis().getLabel())&&"Số tài khoản".equals(registrationChart.getYAxis().getLabel()),"Live registration chart identifies both axes");
                     snapshot(admin,"admin-chart-unified.png");
                     button(admin, "Nhóm chat").fire();
 
