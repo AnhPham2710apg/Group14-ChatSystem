@@ -142,16 +142,18 @@ Các trường liệt kê trong bảng là trường nghiệp vụ. Envelope, ac
 | ADMIN.USERS.UPDATE | targetUserId, thông tin được phép đổi | user public profile | ADMIN / Khoa |
 | ADMIN.USERS.SET_STATE | targetUserId, ACTIVE/LOCKED/DELETED | trạng thái cuối | ADMIN / Khoa |
 | ADMIN.USERS.SET_PASSWORD | targetUserId, newPassword | changed=true | ADMIN / Khoa |
-| ADMIN.LOGINS.LIST | targetUserId?, order, cursor?, pageSize? | paged login events | ADMIN / Khoa |
+| ADMIN.LOGINS.LIST | targetUserId?, order, cursor?, pageSize? | paged loginId, userId?, attemptedUsername, fullName, status, loginTime | ADMIN / Khoa |
 | ADMIN.FRIENDS.LIST | targetUserId, cursor?, pageSize? | paged user summaries | ADMIN / Khoa |
-| ADMIN.FRIEND_STATS.LIST | query?, comparator?, threshold?, sort?, cursor?, pageSize? | directFriends, friendsWithTwoHops | ADMIN / Khoa |
+| ADMIN.FRIEND_STATS.LIST | query?, comparator? (LT/EQ/GT/GE/LE), threshold?, sort?, cursor?, pageSize? | directFriends, friendsWithTwoHops | ADMIN / Khoa |
 | ADMIN.GROUPS.LIST | query?, sort?, cursor?, pageSize? | groups, members/admin qua detail | ADMIN / Khoa |
 | ADMIN.GROUPS.GET | groupId | group, members, roles | ADMIN / Khoa |
 | ADMIN.SPAM.LIST | from?, until?, username?, sort?, cursor?, pageSize? | paged reports | ADMIN / Khoa |
 | ADMIN.SPAM.RESOLVE | reportId, PROCESSED/DISMISSED | report | ADMIN, PROCESSED qua khóa account / Khoa |
 | ADMIN.REGISTRATIONS.LIST | from, until, query?, sort?, cursor?, pageSize? | paged users | ADMIN / Khoa |
-| ADMIN.ACTIVITY.LIST | from, until, query?, comparator?, threshold?, sort?, cursor?, pageSize? | openCount, directChatCount, groupChatCount | ADMIN / Khoa |
+| ADMIN.ACTIVITY.LIST | from, until, query?, comparator? (LT/EQ/GT/GE/LE), threshold?, sort?, cursor?, pageSize? | openCount, directChatCount, groupChatCount | ADMIN / Khoa |
 | ADMIN.STATS.MONTHLY | year, REGISTRATIONS/ACTIVITY | 12 month/count entries | ADMIN / Khoa |
+
+`ADMIN.LOGINS.LIST`: `attemptedUsername` giữ username lúc đăng nhập; `fullName` là họ tên hiện tại của tài khoản, rỗng nếu không còn user liên kết. LEFT JOIN giữ dòng audit có `userId` NULL. Thứ tự keyset theo `loginTime` + `loginId`. Comparator LT/EQ/GT/GE/LE tương ứng `<`/`=`/`>`/`>=`/`<=`; không đổi ý nghĩa GE/LE. Bỏ comparator để không lọc theo ngưỡng.
 
 `user public profile` gồm userId, username, fullName, email, address, dob, gender, status, role, createdAt. `public user summary` chỉ gồm userId, username, fullName và online nếu người gọi được thấy. Password/hash không có trong DTO phản hồi. Gender dùng MALE/FEMALE/OTHER. Giới hạn độ dài theo schema, UI gửi chuỗi nhập còn service chuẩn hóa và kiểm lại. Khoảng thời gian dùng `[from, until)`, UI chuyển ngày kết thúc bao gồm sang đầu ngày tiếp theo theo Asia/Ho_Chi_Minh.
 

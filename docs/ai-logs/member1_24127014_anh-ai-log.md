@@ -468,3 +468,6 @@ Codex hỗ trợ kiểm checklist/source, bổ sung runner live UI opt-in và fi
 
 
 Review cập nhật trong cùng lượt:217/a7c4220 rejoin57 đạt nhưng repro khóa đồng thời40P01 FAIL, tiếp tục request changes;218/e6d21bd mode46 đạt/approve delta;220/f63f3a3 inventory/preflight đạt, approve và merge633d70a;221/e3804f8 một timeout rồi6 scenarios PASS/approve test;223/9deee47 draft nguyên bản compact FAIL, fixture sizing tương đối88 PASS/Commented. Chưa kéo parent217 hoặc223 vào222. Sau merge220, full packaged preflight chat thường/DB001–005 trên bản ghép PASS. PackageInventoryCheck6 được thêm vào CI.
+
+
+Review/ghép theo yêu cầu tiếp08/12: Codex kiểm217/e3b6a79, E2eeDevice59 PASS, mutation khóa cũ FAIL40P01 và R03 fresh/upgrade/rerun/restore001–007 PASS;223 chưa sửa;220/35c4d4a ghép vào222, inventory22 PASS. [Kết quả và giới hạn](../v2/package-e2ee-followup-2026-12-08.md). Không nhận full E2EE RC hoặc sinh viên tự nghiệm thu.

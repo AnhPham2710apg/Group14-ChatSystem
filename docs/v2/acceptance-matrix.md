@@ -1,3 +1,5 @@
+> Lượt tiếp theo: [review220/35c, ghép guard và kiểm bản ghép](package-followup-2026-12-08.md). Source/runtime User/Admin không đổi; CODE191/192 đã closed/Project Done, parent115/116 và full RC còn mở.
+
 > Trạng thái mới nhất08/12: bản tích hợp #222 (runtime7a47181; scripts220 ghép633d70a), [review và kiểm UI](review-216-220-221-2026-12-08.md), [đối chiếu phần Anh và hướng nghiệm thu](anh-v2-execution-2026-12-08.md). Search/CLEAR và bộ lọc Admin đã có code/kiểm trên bản ghép; E2EE và full ZIP RC còn bị chặn. Lượt thực hiện mới bổ sung runner live UI opt-in, không sửa giao diện/runtime.
 
 > [Review cập nhật217/223](deadlock-ui-recheck-2026-12-08.md):217 vẫna7c4220, chưa push sửa40P01.223/65825ed đã sửa compact/GroupUi93 PASS, nhưng ca creator-leaves/reopen/same-device FAIL vì thiếu lựa chọn xác minh người cấp envelope lịch sử. Chưa ghép chuỗi E2EE.
@@ -116,3 +118,8 @@ S01, PR171 code1417e37, 03/12/2026: PG16/TLS Windows SocialDirectoryCheck157 PAS
 PR170 source `ac0f23d`, base tích hợp #169/#154: SessionRevocation81 và RevocationUi38 PASS với PG16/TLS/JavaFX Windows, AccountUi52 PASS. Có no-op/unlock, commit rollback, login mới xen notification, guard mất event và bản nháp riêng theo tài khoản. Maven/Architecture2538 + negative PASS; CI run46905881496 đạt 2/2. Đây là chứng cứ nhánh A07; #154 còn draft, không chuyển các mục B1 hoặc toàn hệ thống sang Done. Chi tiết: [account-session-revocation.md](account-session-revocation.md).
 
 Với mỗi mã: `RC/head — môi trường — lệnh/thao tác — expected/actual — log/ảnh — người kiểm — ngày — pass/fail và lỗi`. Không chỉ ghi “đã xong”. Trạng thái Project theo nghiệm thu/merge thực, có PR chưa đủ Done. Kiểm tay keyboard/resize của Anh còn cần xác nhận riêng trên bản sẵn sàng chạy.
+
+
+## Cập nhật review/ghép220 cuối08/12
+
+217/e3b6a79: source E2eeDevice59 + mutation khóa cũ FAIL40P01 và R03001–007 đạt; chờ/tổng hợp approval đúng head.223/65825ed chưa sửa history recovery nên full202/205/135 vẫn mở.220/35c4d4a đã vào local222 quaff18acb, regression22 đạt; preflight chat thường001–005 đã có trêne960c87. [Chi tiết/evidence](package-e2ee-followup-2026-12-08.md). Không lấy kết quả này thay E2EE UI/RC cuối.

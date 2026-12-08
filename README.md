@@ -303,3 +303,6 @@ Review/tích hợp 08/12: AI/Codex hỗ trợ review đúng head209/217/218, ch�
 ## Thực hiện V2 phần Anh — 08/12/2026
 
 Codex hỗ trợ kiểm checklist/source, bổ sung runner live UI opt-in và fixture, CI compile/guard, matrix/handoff/runbook. [Kết quả thực tế](docs/v2/anh-v2-execution-2026-12-08.md). SMTP UI thật đạt và người dùng xác nhận nhận email; Gemini live chưa đạt (probe503/UNAVAILABLE). Fixture40/CodeAUi496/AdminFinal74/ProviderBoundary12/ServerSecret27 PASS theo scope. Giữ log FAIL và provenance, không nhận sinh viên tự kiểm/hiểu bài hoặc full RC. Review nguồn mới217/218/220/221/223 và gate phụ thuộc được ghi trong report/evidence.
+
+
+Review/ghép theo yêu cầu tiếp08/12: Codex kiểm217/e3b6a79, E2eeDevice59 PASS, mutation khóa cũ FAIL40P01 và R03 fresh/upgrade/rerun/restore001–007 PASS;223 chưa sửa;220/35c4d4a ghép vào222, inventory22 PASS. [Kết quả và giới hạn](docs/v2/package-e2ee-followup-2026-12-08.md). Không nhận full E2EE RC hoặc sinh viên tự nghiệm thu.
