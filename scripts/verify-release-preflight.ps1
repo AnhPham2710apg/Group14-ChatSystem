@@ -111,7 +111,11 @@ try {
         }
         Write-Config -Path (Join-Path $folder 'config.properties') -Values $configuration
         Copy-Item -LiteralPath (Join-Path $root ('release/run-'+$role.ToLower()+'.bat')) -Destination $folder
+        if($role -eq 'Server'){foreach($helper in 'run-server.ps1','server-secret-store.ps1'){Copy-Item -LiteralPath (Join-Path $raw $helper) -Destination $folder}}
         [IO.File]::WriteAllText((Join-Path $folder 'PREFLIGHT.txt'),'Preflight only. Regular DIRECT/GROUP chat is integrated. Live mail/provider, E2EE, independent review and full RC acceptance remain pending.')
+        foreach($helper in 'run-server.ps1','server-secret-store.ps1'){
+            if((Test-Path -LiteralPath (Join-Path $folder $helper)) -ne ($role -eq 'Server')){throw 'Server secret helper role boundary failed'}
+        }
         $jarPath=Join-Path $folder "Chat$role.jar"
         $zip=[IO.Compression.ZipFile]::OpenRead($jarPath)
         try{

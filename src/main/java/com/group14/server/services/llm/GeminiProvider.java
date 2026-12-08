@@ -30,12 +30,19 @@ public final class GeminiProvider implements LlmProvider {
         String v=System.getenv(env); return v==null?AppConfig.get(property,fallback):v;
     }
     public static LlmProvider fromConfig() {
-        String key=setting("CHAT_LLM_KEY","llm.api.key","");
+        // Secrets enter the Server process via its launcher/secret manager, never a tracked properties file.
+        String key=System.getenv("CHAT_LLM_KEY");if(key==null)key="";
         String model=setting("CHAT_LLM_MODEL","llm.api.model","");
         if(key.isBlank() || key.startsWith("YOUR_") || !model.matches("[A-Za-z0-9._-]{1,100}"))
             return prompt -> { throw unavailable(); };
-        return new GeminiProvider(URI.create(setting("CHAT_LLM_ENDPOINT","llm.api.endpoint",
-            "https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent")),key,Duration.ofSeconds(15));
+        String path="/v1beta/models/"+model+":generateContent";
+        final URI endpoint;
+        try { endpoint=URI.create(setting("CHAT_LLM_ENDPOINT","llm.api.endpoint","https://generativelanguage.googleapis.com"+path)); }
+        catch(IllegalArgumentException bad){throw new IllegalArgumentException("Gemini endpoint must use the approved Google HTTPS model route.");}
+        if(!"https".equalsIgnoreCase(endpoint.getScheme())||!"generativelanguage.googleapis.com".equalsIgnoreCase(endpoint.getHost())
+            ||endpoint.getPort()!=-1&&endpoint.getPort()!=443||endpoint.getUserInfo()!=null||endpoint.getQuery()!=null||endpoint.getFragment()!=null||!path.equals(endpoint.getRawPath()))
+            throw new IllegalArgumentException("Gemini endpoint must use the approved Google HTTPS model route.");
+        return new GeminiProvider(endpoint,key,Duration.ofSeconds(15));
     }
     @Override public String generate(String prompt) throws Exception {
         if(prompt.length()>12000) throw new LlmException("VALIDATION_ERROR","Nội dung AI quá dài.");

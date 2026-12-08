@@ -61,6 +61,11 @@ public final class UserWorkspace {
  public void connectGroups(com.group14.user.services.AccountClient account,int actor){groupAccount=account;groupActor=actor;if(liveDirect!=null){liveDirect.connectGroups(new com.group14.user.services.GroupClient(account));liveDirect.setGroupNavigation(this::showGroups);}}
  public void connectSpam(com.group14.user.services.SpamClient spam){if(liveDirect!=null)liveDirect.connectSpam(spam);}
  public void showGroups(){if(groupAccount==null)return;closeGroups();currentAccountPage=null;liveGroups=new LiveGroupPane(groupAccount,groupActor);showContent(liveGroups,"Nhóm");}
+ public void createGroup(com.group14.user.services.SocialClient.Person person){
+  if(groupAccount==null||person==null||person.userId()<=0||person.userId()==groupActor)return;
+  showGroups();var selected=liveGroups;
+  javafx.application.Platform.runLater(()->{if(liveGroups==selected&&root.getScene()!=null)selected.openCreate(person);});
+ }
  private void closeGroups(){if(liveGroups!=null){liveGroups.close();liveGroups=null;}}
  public void openDirect(com.group14.user.services.SocialClient.Person person){if(liveDirect!=null){showChat();liveDirect.open(person.userId(),person.fullName());}}
  public LiveDirectPane.Drafts chatDrafts(){return liveDirect==null?LiveDirectPane.Drafts.empty():liveDirect.snapshot();}
@@ -68,7 +73,7 @@ public final class UserWorkspace {
   currentAccountPage=null;
   if(socialClient==null){showContent(social,"Bạn bè");return;}
   closeSocial();
-  liveSocial=new SocialPane(socialClient,openLiveChat);
+  liveSocial=new SocialPane(socialClient,openLiveChat,groupAccount==null?null:this::createGroup);
   showContent(liveSocial,"Bạn bè");
  }
  private void closeSocial(){if(liveSocial!=null){liveSocial.close();liveSocial=null;}}

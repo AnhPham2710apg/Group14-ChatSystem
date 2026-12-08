@@ -13,6 +13,7 @@ import java.util.function.Consumer;
 public final class SocialPane extends VBox implements AutoCloseable {
     private final SocialClient client;
     private final Consumer<Person> openChat;
+    private final Consumer<Person> createGroup;
     private final ComboBox<Directory> directory = new ComboBox<>();
     private final TextField query = new TextField();
     private final CheckBox online = new CheckBox("Chỉ bạn trực tuyến");
@@ -27,7 +28,10 @@ public final class SocialPane extends VBox implements AutoCloseable {
     private Alert confirmation;
 
     public SocialPane(SocialClient client, Consumer<Person> openChat) {
-        super(12); this.client = client; this.openChat = openChat;
+        this(client,openChat,null);
+    }
+    public SocialPane(SocialClient client, Consumer<Person> openChat, Consumer<Person> createGroup) {
+        super(12); this.client = client; this.openChat = openChat;this.createGroup=createGroup;
         setId("liveSocial");getStyleClass().add("live-social"); setPadding(new javafx.geometry.Insets(20));
         directory.getItems().setAll(Directory.values()); directory.setValue(Directory.FRIENDS);
         directory.setConverter(new javafx.util.StringConverter<>() {
@@ -77,7 +81,7 @@ public final class SocialPane extends VBox implements AutoCloseable {
         }, Platform::runLater);
     }
     private void reloadAfterConflict() { revision++; cursor = null; people.getItems().clear(); more.setDisable(true); }
-    private Button action(String label, Runnable work) { var b = new Button(label); b.setOnAction(e -> work.run()); return b; }
+    private Button action(String label, Runnable work) { var b = new Button(label); b.setOnAction(e -> {if(!closed&&!mutating)work.run();}); return b; }
     private void confirm(String action, int id) {
         if(closed || mutating || confirmation!=null)return;
         var alert = new Alert(Alert.AlertType.CONFIRMATION,"Xác nhận thao tác với người dùng này?",ButtonType.CANCEL,ButtonType.OK);
@@ -102,6 +106,7 @@ public final class SocialPane extends VBox implements AutoCloseable {
                 else if ("NONE".equals(p.relationship())) buttons.getChildren().add(action("Kết bạn",() -> change("FRIEND_REQUESTS.SEND",p.userId())));
                 else buttons.getChildren().add(new Label("Đã gửi lời mời"));
                 if (openChat != null) buttons.getChildren().add(action("Chat",() -> openChat.accept(p)));
+                if (createGroup != null) buttons.getChildren().add(action("Tạo nhóm",() -> createGroup.accept(p)));
                 buttons.getChildren().add(action("Chặn",() -> confirm("BLOCKS.ADD",p.userId())));
             }
             var avatar=new Label(p.fullName().isBlank()?"?":new String(Character.toChars(p.fullName().codePointAt(0))).toUpperCase(java.util.Locale.ROOT));avatar.getStyleClass().add("social-avatar");setGraphic(new HBox(14,avatar,new VBox(8,name,buttons)));

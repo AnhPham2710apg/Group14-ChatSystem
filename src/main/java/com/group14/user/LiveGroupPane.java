@@ -211,7 +211,12 @@ final class LiveGroupPane extends SplitPane implements AutoCloseable {
     }
 
     private void openCreate() {
+        openCreate(null);
+    }
+    void openCreate(com.group14.user.services.SocialClient.Person initial) {
+        if(closed||changing||activeDialog!=null||getScene()==null)return;
         try(var picker=new MemberPicker(people)){
+            if(initial!=null&&initial.userId()>0&&initial.userId()!=actorId)picker.selected().add(initial);
             var dialog=new Dialog<NewGroup>();dialog.setTitle("Tạo nhóm chat");dialog.getDialogPane().setId("createGroupDialog");
             var name=new TextField();name.setId("newGroupName");name.setPromptText("Tên nhóm");
             dialog.getDialogPane().setContent(new VBox(8,new Label("Tên nhóm"),name,picker));

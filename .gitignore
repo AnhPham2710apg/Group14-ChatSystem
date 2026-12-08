@@ -46,3 +46,10 @@ dist/
 release/*.jar
 release/lib/
 release/certs/
+
+# Local credentials; actual secrets belong outside the checkout
+.env
+.env.*
+!.env.example
+config.local.properties
+**/ServerSecrets/

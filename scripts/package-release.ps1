@@ -45,6 +45,7 @@ try {
         Copy-Item -LiteralPath (Join-Path $root 'release/config.properties') -Destination $OutDir
     }
     foreach($app in 'server','user','admin'){Copy-Item -LiteralPath (Join-Path $root "release/run-$app.bat") -Destination $OutDir -Force}
+    foreach($helper in 'run-server.ps1','server-secret-store.ps1'){Copy-Item -LiteralPath (Join-Path $root ('release/'+$helper)) -Destination $OutDir -Force}
     Write-Host "Da dong goi vao $((Resolve-Path $OutDir).Path): ChatServer.jar, ChatUser.jar, ChatAdmin.jar, lib/, certs/, config.properties"
 } finally {
     Pop-Location

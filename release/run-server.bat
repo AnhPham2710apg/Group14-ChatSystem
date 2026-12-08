@@ -1,7 +1,8 @@
 @echo off
+setlocal
 rem R01 (#132): chay tu thu muc release, doc config.properties va certs\ canh JAR.
 cd /d "%~dp0"
-set "JAVA=java"
-if defined JAVA_HOME set "JAVA=%JAVA_HOME%\bin\java"
-"%JAVA%" -jar ChatServer.jar %*
-if errorlevel 1 pause
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0run-server.ps1" %*
+set "RESULT=%ERRORLEVEL%"
+if not "%RESULT%"=="0" pause
+exit /b %RESULT%

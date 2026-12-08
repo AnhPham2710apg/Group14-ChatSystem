@@ -34,8 +34,10 @@ public final class ChoiceLabels {
             case "ASC" -> "Tăng dần";
             case "DESC" -> "Giảm dần";
             case "GE" -> "Lớn hơn hoặc bằng";
+            case "GT" -> "Lớn hơn";
             case "EQ" -> "Bằng";
             case "LE" -> "Nhỏ hơn hoặc bằng";
+            case "LT" -> "Nhỏ hơn";
             case "NEUTRAL" -> "Trung tính";
             case "FRIENDLY" -> "Thân thiện";
             case "FORMAL" -> "Trang trọng";

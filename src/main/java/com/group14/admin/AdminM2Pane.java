@@ -95,7 +95,7 @@ final class AdminM2Pane extends VBox implements AutoCloseable {
                 sort.getItems().setAll("NAME_ASC", "NAME_DESC", "CREATED_ASC", "CREATED_DESC",
                         "OPENS_ASC", "OPENS_DESC");
                 sort.setValue("NAME_ASC");
-                comparator.getItems().setAll("ALL", "GE", "EQ", "LE");
+                comparator.getItems().setAll("ALL", "LT", "EQ", "GT", "GE", "LE");
                 comparator.setValue("ALL");
                 controls.getChildren().addAll(new Label("Từ"), from, new Label("Đến"), through, query,
                         new Label("Số lượt mở"), comparator, threshold, new Label("Sắp xếp"), sort);

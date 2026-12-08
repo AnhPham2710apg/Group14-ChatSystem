@@ -8,7 +8,7 @@ import java.util.*;
 public final class AdminDao {
     public record UserRow(int userId, String username, String fullName, String email, String address,
                           LocalDate dob, String gender, String status, String role, OffsetDateTime createdAt) {}
-    public record LoginRow(int loginId, Integer userId, String attemptedUsername, String status, OffsetDateTime loginTime) {}
+    public record LoginRow(int loginId, Integer userId, String attemptedUsername, String fullName, String status, OffsetDateTime loginTime) {}
     public record FriendRow(int userId, String username, String fullName, String status) {}
     public record FriendStats(int userId, String username, String fullName, long directFriends, long friendsWithTwoHops) {}
     public record MonthCount(int month, long count) {}
@@ -111,14 +111,18 @@ public final class AdminDao {
 
     public Page<LoginRow> logins(Connection c,Integer target,String order,String cursor,int size)throws SQLException{
         List<String>w=new ArrayList<>();List<Object>a=new ArrayList<>();if(target!=null){w.add("user_id=?");a.add(target);}boolean descending=order==null||order.equals("DESC");if(!descending&&!order.equals("ASC"))throw new IllegalArgumentException("Order không hợp lệ.");
-        return page(c,"public.logins","login_id,user_id,attempted_username,status,login_time","login_id",new Sort("login_time","timestamptz",descending),w,a,cursor,size,r->new LoginRow(r.getInt("login_id"),r.getObject("user_id",Integer.class),r.getString("attempted_username"),r.getString("status"),r.getObject("login_time",OffsetDateTime.class)));
+        // LEFT JOIN preserves unknown/deleted-user audit entries. Names reflect the linked account now;
+        // attempted_username remains the historical login identity and is never rewritten on rename.
+        String source="(SELECT l.login_id,l.user_id,l.attempted_username,l.status,l.login_time,"
+            +"COALESCE(u.full_name,'') AS full_name FROM public.logins l LEFT JOIN public.users u ON u.user_id=l.user_id) audit";
+        return page(c,source,"login_id,user_id,attempted_username,full_name,status,login_time","login_id",new Sort("login_time","timestamptz",descending),w,a,cursor,size,r->new LoginRow(r.getInt("login_id"),r.getObject("user_id",Integer.class),r.getString("attempted_username"),r.getString("full_name"),r.getString("status"),r.getObject("login_time",OffsetDateTime.class)));
     }
     public Page<FriendRow> friends(Connection c,int target,String cursor,int size)throws SQLException{
         return page(c,"(SELECT u.user_id,u.username,u.full_name,u.status FROM public.friend_edges e JOIN public.users u ON u.user_id=e.target WHERE e.source=?) f","user_id,username,full_name,status","user_id",userSort("NAME_ASC"),new ArrayList<>(),new ArrayList<>(List.of(target)),cursor,size,r->new FriendRow(r.getInt(1),r.getString(2),r.getString(3),r.getString(4)));
     }
     public Page<FriendStats> statistics(Connection c,String q,String comparator,Long threshold,String sort,String cursor,int size)throws SQLException{
         List<String>w=new ArrayList<>();List<Object>a=new ArrayList<>();search(q,w,a);
-        if(comparator!=null){if(threshold==null||threshold<0)throw new IllegalArgumentException("Ngưỡng không hợp lệ.");String op=switch(comparator){case "GE"->">=";case "LE"->"<=";case "EQ"->"=";default->throw new IllegalArgumentException("Bộ lọc không hợp lệ.");};w.add("direct_friends "+op+" ?");a.add(threshold);}
+        if(comparator!=null){if(threshold==null||threshold<0)throw new IllegalArgumentException("Ngưỡng không hợp lệ.");String op=switch(comparator){case "GT"->">";case "LT"->"<";case "GE"->">=";case "LE"->"<=";case "EQ"->"=";default->throw new IllegalArgumentException("Bộ lọc không hợp lệ.");};w.add("direct_friends "+op+" ?");a.add(threshold);}
         return page(c,"public.friend_statistics","user_id,username,full_name,direct_friends,friends_with_two_hops","user_id",statisticSort(sort),w,a,cursor,size,r->new FriendStats(r.getInt(1),r.getString(2),r.getString(3),r.getLong(4),r.getLong(5)));
     }
     public List<MonthCount> months(Connection c,int year)throws SQLException{
@@ -158,6 +162,8 @@ public final class AdminDao {
                 throw new IllegalArgumentException("Ngưỡng số lượt mở không hợp lệ.");
             }
             String operator = switch (comparator) {
+                case "GT" -> ">";
+                case "LT" -> "<";
                 case "GE" -> ">=";
                 case "EQ" -> "=";
                 case "LE" -> "<=";

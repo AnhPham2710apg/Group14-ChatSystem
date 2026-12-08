@@ -12,7 +12,7 @@ public final class SmtpResetMailer implements ResetMailer {
     }
     @Override public void send(String recipient,String generatedPassword) throws Exception {
         String sender = setting("CHAT_SMTP_USER","mail.sender.email","");
-        String password = setting("CHAT_SMTP_PASSWORD","mail.sender.password","");
+        String password = System.getenv("CHAT_SMTP_PASSWORD");if(password==null)password="";
         String host = setting("CHAT_SMTP_HOST","mail.smtp.host","");
         if (sender.isBlank() || password.isBlank() || password.startsWith("YOUR_") || host.isBlank())
             throw new MessagingException("SMTP is not configured");

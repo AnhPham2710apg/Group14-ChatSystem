@@ -1,10 +1,18 @@
+> Cập nhật code 08/12: [base/file/contract bàn giao](code-a-handoff-2026-12-08.md), [cấu hình Server secret](server-secret-store.md). Các bằng chứng lịch sử dưới đây giữ nguyên phạm vi; không đổi thành nghiệm thu full RC.
+
 # Ma trận nghiệm thu V2 — #133
 
 Cập nhật 07/12/2026 trên base ứng dụng #185 `0e65f9a`, mở rộng acceptance của Anh `39677a7`/`515a5bc`. Đối chiếu checklist Final Project.pdf trang 2–5 đã dùng trong kế hoạch. Đây là mức code/bằng chứng trên nhánh tích hợp, không phải trạng thái đã merge dev/main hoặc đã nghiệm thu RC.
 
-**L = có code và bằng chứng kiểm cục bộ (mới hoặc được dẫn từ #185 trước đó); B = còn thiếu hành vi, ca nghiệm thu hoặc dịch vụ thật.** Không dùng L làm Done. Cột cuối là tiêu chí phải đạt, không phải toàn bộ đã chạy. Chi tiết lệnh/log/SHA/người kiểm và đủ 19 task Anh: [kết quả thực hiện](anh-completion-status.md). Snapshot đầy đủ 52 task: [audit](v2-completion-audit-2026-12-07.md). Phân công/hạn 08/12: [kế hoạch](v2-finish-plan-2026-12-08.md).
+**L = có code và bằng chứng kiểm cục bộ (mới hoặc được dẫn từ #185 trước đó); P = một phần/luồng chưa nghiệm thu; B = thiếu hành vi bắt buộc hoặc còn ca chặn.** Không dùng L làm Done. Cột cuối là tiêu chí phải đạt, không phải toàn bộ đã chạy. Chi tiết lệnh/log/SHA/người kiểm và đủ 19 task Anh: [kết quả thực hiện](anh-completion-status.md). Snapshot đầy đủ 52 task: [audit](v2-completion-audit-2026-12-07.md). Phân công/hạn 08/12: [kế hoạch](v2-finish-plan-2026-12-08.md).
 
 Fresh run của Anh: backend account/social/reset/LLM với PG16/TLS; AccountUi54, RevocationUi38, CompletionUi40; release preflight bổ sung hai UserApp/JVM khác PID từ ZIP giải nén, gửi/nhận/presence/draft. SMTP/LLM trong các regression/preflight cũ là double hoặc không được gọi. Lượt live mới riêng tại `15752ea` đã đạt Gemini rewrite/suggest và SMTP submission/backend reset (10/10), người dùng đã xác nhận nhận thư; xem [bằng chứng live](live-services-acceptance-2026-12-07.md). Các hàng Admin/GROUP khác tiếp tục dẫn bằng chứng code/#185 hoặc packaged, không nhận là vừa chạy lại mọi thao tác UI.
+
+## Đính chính sau khi đọc trực tiếp đề gốc ngày 07/12
+
+Đã đọc/render đầy đủ trang 2–5 của Final Project.pdf. B2 yêu cầu danh sách login theo thời gian và có thời gian/username/họ tên; **không yêu cầu filter login theo tên hoặc khoảng thời gian**. Nhận định trước coi các filter đó là bắt buộc của đề là sai; filter vẫn là scope nội bộ nhóm đã lên kế hoạch, không dùng riêng việc thiếu filter để kết luận thiếu B2. Lượt code 08/12 đã thêm fullName API/UI; AdminFinalCheck 74 đạt trên PG16/TLS. Tên là tên hiện tại của user liên kết, attemptedUsername giữ tên lúc đăng nhập.
+
+B7c/B8c ghi bằng/nhỏ hơn/lớn hơn; base cũ chỉ EQ/LE/GE; code 08/12 bổ sung LT/GT, giữ GE/LE tương thích và đã kiểm biên/phân trang trong AdminFinalCheck 74. U8/U9: code 08/12 nối người đang online/kết quả tìm vào form tạo nhóm thật; CodeAUi47 đã kiểm chọn sẵn user, hủy/tạo, nút cũ và giữ nháp. Chờ review và RC. [Audit API key và checklist final](api-key-and-final-v2-audit-2026-12-07.md).
 
 ## Khoảng thiếu chặn full RC
 
@@ -12,7 +20,8 @@ Fresh run của Anh: backend account/social/reset/LLM với PG16/TLS; AccountUi5
 |---|---|---|---|
 | P0 | E2EE và rotation | Khoa/Minh #125–#128 | Tích hợp hai client mã hóa/giải mã, epochs/membership, thiếu khóa fail-closed, LLM tắt |
 | P0 | Live UI/RC cuối | Anh #98/#129–#131 | Gemini API, SMTP/backend và xác nhận nhận thư đã đạt; còn nghiệm thu composer/full RC |
-| P0 | Login filter Admin | Khoa #106 | Khoảng thời gian/username/full name qua API/DAO/UI |
+| Review | Họ tên trong danh sách đăng nhập | Anh #189, Minh review; cha #106 Khoa | Đã code/API/UI, AdminFinal74; chờ review và RC. Filter tên/thời gian là phần nhóm thêm |
+| P0 | So sánh thống kê đúng biên | Khoa #107/#109 | Đề yêu cầu `=`, `<`, `>`; hiện có =/≤/≥, cần EQ/LT/GT và kiểm giá trị bằng ngưỡng |
 | P0 | Search toàn bộ | Minh #116 | Mở hit ngoài danh sách hội thoại đang tải |
 | P0 | CLEAR phạm vi toàn bộ | Minh #115 | Xác minh AROUND/trang cũ đúng semantics; sửa nếu không đạt |
 | P0 | Race/integration cuối | Khoa/Minh #124/#118 | Đưa G06 WIP vào PR, chạy trên base cuối, đủ fault/multi-process |
@@ -27,15 +36,15 @@ Fresh run của Anh: backend account/social/reset/LLM với PG16/TLS; AccountUi5
 | B1b | Thêm/sửa/xóa | #105 Khoa | ADMIN.USERS.CREATE/UPDATE/SET_STATE | L: AdminM1/Network; chờ review RC | Dữ liệu thật; trùng email/username; rollback; xóa mềm |
 | B1c | Khóa/mở khóa | #105 Khoa + #99 Anh | ADMIN.USERS.SET_STATE / hai User | L: Revocation81/UI38 + packaged API | Revoke sau commit, no-op/unlock; UI và guard |
 | B1d | Đặt mật khẩu | #105 Khoa + #99 Anh | ADMIN.USERS.SET_PASSWORD | L: Revocation81/UI38 + packaged API | Cũ sai/mới đúng, nhiều socket, rollback không revoke |
-| B1e | Lịch sử theo user | #106 Khoa | ADMIN.LOGINS.LIST | L: targetUserId; thiếu B2 đầy đủ | userId không nhầm sau rename, thứ tự qua tháng/năm |
+| B1e | Lịch sử theo user | #106 Khoa | ADMIN.LOGINS.LIST | L: targetUserId + fullName; chờ review RC | userId không nhầm sau rename, thứ tự qua tháng/năm |
 | B1f | Danh sách bạn theo user | #106 Khoa + #100 Anh | ADMIN.FRIENDS.LIST | L: code/kiểm local; chờ review RC | Account/quan hệ/block/deleted theo contract |
-| B2 | Danh sách đăng nhập thời gian/username/họ tên | #106 Khoa | ADMIN.LOGINS.LIST | B: thiếu filter thời gian/tên | Lọc/phân trang, timezone, không lộ password |
+| B2 | Danh sách đăng nhập theo thời gian, có username/họ tên | #106 Khoa | ADMIN.LOGINS.LIST | L: code fullName và AdminFinal74; CodeAUi47 đạt; chờ review RC | Đủ thời gian/username/họ tên và đúng thứ tự; filter là phần nội bộ thêm |
 | B3 | Nhóm: sort/filter, thành viên/admin | #122 Khoa | ADMIN.GROUPS.LIST/GET | L: M2 trước đó + packaged; chưa full UI RC | Phân biệt ADMIN hệ thống/nhóm, metadata theo quyền |
 | B4 | Spam: sort thời gian/username, filter, khóa | #110 Khoa | ADMIN.SPAM.LIST/RESOLVE | L: M2 trước đó + packaged; chờ RC | Reason cố định/processed_at, chu kỳ sau unlock |
 | B5 | Người đăng ký mới theo khoảng, sort/filter | #108 Khoa | ADMIN.REGISTRATIONS.LIST | L: code/kiểm local; chờ RC | [from,until), timezone, Unicode |
 | B6 | Biểu đồ đăng ký theo năm/12 tháng | #108 Khoa | ADMIN.STATS.MONTHLY | L: code/kiểm local; chờ RC | Đủ 12 tháng, tháng 0, ranh giới năm |
-| B7 | Bạn trực tiếp/hai bước, sort/filter/comparator | #107 Khoa | ADMIN.FRIEND_STATS.LIST | L: code/kiểm local; chờ RC | Quy tắc 2A, không đếm trùng/self/deleted |
-| B8 | Hoạt động: mở app, chat người/nhóm, filter | #109 Khoa + #123 Minh | APP.OPEN, ADMIN.ACTIVITY.LIST | L: M2/GROUP packaged; chờ RC | launchId không đếm trùng, chat thật, khoảng thời gian |
+| B7 | Bạn trực tiếp/hai bước, sort/filter/comparator | #107 Khoa | ADMIN.FRIEND_STATS.LIST | L: LT/EQ/GT và GE/LE, AdminFinal74 + CodeAUi47; chờ review RC | Quy tắc 2A; `=`, `<`, `>` đúng biên, không đếm trùng/self/deleted |
+| B8 | Hoạt động: mở app, chat người/nhóm, filter | #109 Khoa + #123 Minh | APP.OPEN, ADMIN.ACTIVITY.LIST | L: LT/EQ/GT và GE/LE, AdminFinal74 + CodeAUi47; chờ review RC | Launch không trùng, chat thật, thời gian và `=`, `<`, `>` đúng biên |
 | B9 | Biểu đồ người mở app theo năm | #109 Khoa | ADMIN.STATS.MONTHLY | L: code/kiểm local; chờ RC | DISTINCT user theo tháng, đủ 12 tháng |
 
 ## User — đề trang 3
@@ -52,14 +61,14 @@ Fresh run của Anh: backend account/social/reset/LLM với PG16/TLS; AccountUi5
 | U6c | Hủy bạn | #101 Anh | FRIENDS.REMOVE | L: Friendship138/CompletionUi40 | Actor là một đầu; retry không lặp side effect |
 | U6d | Block và hủy bạn, chặn yêu cầu mới | #102 Anh | BLOCKS.ADD/REMOVE/LIST | L: Block110/UI/packaged | Hai chiều độc lập; unblock không tự khôi phục |
 | U7 | Lời mời: filter, accept/reject | #100/#101/#103 Anh | FRIEND_REQUESTS.* | L: Friendship138/CompletionUi40 | Người ngoài không accept, accept/block đồng thời |
-| U8 | Bạn online/filter/chat/tạo nhóm | #103 Anh + #117 Minh/#120 Khoa | Social → DIRECT/GROUP | L: pair-JVM social; group UI có evidence #185 | ID thật, event first/last socket, điều hướng đúng |
-| U9 | Tìm username/tên rồi chat/nhóm | #100/#103 Anh | USERS.SEARCH → open/create | L: Directory/UI; chờ full RC | Block/deleted, lọc Unicode và actor phiên hiện tại |
+| U8 | Bạn online/filter/chat/tạo nhóm | #103 Anh + #117 Minh/#120 Khoa | Social → DIRECT/GROUP | L: social online → form chọn sẵn/tạo/hủy, CodeAUi47; chờ review RC | ID thật, event first/last socket, điều hướng đúng |
+| U9 | Tìm username/tên rồi chat/nhóm | #100/#103 Anh | USERS.SEARCH → open/create | L: kết quả tìm → form chọn sẵn/group thật, CodeAUi47; chờ review RC | Block/deleted, lọc Unicode và actor phiên hiện tại |
 | U10 | Báo spam người đã chat tới mình | #110 Khoa | SPAM.SUBMIT / dialog | L: M2 trước đó + packaged; chờ RC | Đã nhận DIRECT; không tự report; reason/detail |
 | U11a | Chat online thời gian thực | #112/#113/#117/#118 Minh | MESSAGES.SEND / event | L: DIRECT API + hai UserApp/JVM | Hai client nhận sau commit, reconnect/retry giữ clientMessageId, trạng thái gửi đúng, không duplicate |
 | U11b | Offline xem sau | #114/#117 Minh | LIST/ACK | L: DIRECT + restored; chờ full fault RC | Restart/login lại, không mất tin, cursor đơn điệu |
 | U11c | Xem lịch sử | #114/#117 Minh | MESSAGES.LIST | L: DIRECT history/packaged; chờ RC | Keyset, visibility, thứ tự ID |
 | U11d | Xóa toàn bộ lịch sử của mình | #115/#117 Minh | MESSAGES.CLEAR | B: cần kiểm CLEAR khi AROUND/trang cũ | Không xóa phía peer; giữ hội thoại từng có tin |
-| U11e | Xóa một/vài dòng của mình | #115/#117 Minh | MESSAGES.HIDE | L: HIDE có API/UI; chờ RC | Max100 ID, nguyên tử, quyền, retry |
+| U11e | Xóa một/vài dòng của mình | #115/#117 Minh | MESSAGES.HIDE | L: UI ẩn một tin/API≤100; kiểm vài dòng trên RC | Max100 ID, nguyên tử, quyền, retry |
 | U11f | Tìm trong hội thoại và định vị | #116/#117 Minh | SEARCH/AROUND | L: API/UI; chờ RC | Đúng message/conversation; không thấy tin ẩn |
 | U11g | Tìm toàn bộ và định vị | #116/#117 Minh | SEARCH/AROUND | B: hit ngoài danh sách chưa mở trực tiếp | Không vượt visibility, Unicode/wildcard/cursor |
 | U11h | LLM sửa/gợi ý chat | #129–#131 Anh | LLM.CONTEXT/REWRITE/SUGGEST / composer | L: Gemini API thật + UI40 local; chờ E04/RC | Provider thật; timeout/quota; giữ draft; E2EE bị tắt |

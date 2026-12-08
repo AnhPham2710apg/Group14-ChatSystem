@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$PostgresBin,
-    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat', 'Completion', 'Revocation', 'Acceptance', 'DirectChat', 'AccountUi', 'DirectFailure', 'M2', 'GroupSend', 'UiUnification', 'LiveServices')][string]$Check = 'JdbcFoundation',
+    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat', 'Completion', 'Revocation', 'Acceptance', 'DirectChat', 'AccountUi', 'DirectFailure', 'M2', 'GroupSend', 'UiUnification', 'LiveServices', 'CodeA')][string]$Check = 'JdbcFoundation',
     [string]$BCryptJar,
     [switch]$WithUi,
     [string]$JavaFxModules,
@@ -17,7 +17,7 @@ if($Check -eq 'LiveServices'){
         if([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name,'Process'))){throw "Missing live setting: $name"}
     }
 }
-if($UiOnly -and (-not $WithUi -or $Check -notin @('Completion','Revocation','Acceptance','DirectChat','AccountUi','DirectFailure','M2','GroupSend','UiUnification'))){throw 'UiOnly requires -Check Completion/Revocation/Acceptance/DirectChat/AccountUi/DirectFailure/M2/GroupSend/UiUnification -WithUi.'}
+if($UiOnly -and (-not $WithUi -or $Check -notin @('Completion','Revocation','Acceptance','DirectChat','AccountUi','DirectFailure','M2','GroupSend','UiUnification','CodeA'))){throw 'UiOnly requires -Check Completion/Revocation/Acceptance/DirectChat/AccountUi/DirectFailure/M2/GroupSend/UiUnification -WithUi.'}
 $projectDir = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $version = (& (Join-Path $PostgresBin 'postgres.exe') --version | Out-String).Trim()
 if ($version -notmatch 'PostgreSQL\) 16\.') { throw 'PostgreSQL server 16 is required.' }
@@ -88,6 +88,7 @@ try {
     $revocationRuns=$profileRuns+@('PasswordChange','AdminM1','AdminNetwork','SessionRevocation')
     $runs=switch($Check){
         'LiveServices' {@('JdbcFoundation','LiveServices')}
+        'CodeA' {@('JdbcFoundation','AdminFinal','ProviderBoundary')}
         'AccountUi' {@('JdbcFoundation')}
         'GroupSend' {@('JdbcFoundation','DirectChat','GroupSend','M2Network')}
         'UiUnification' {@('JdbcFoundation')}
@@ -116,6 +117,7 @@ try {
         $moduleArguments=@('--module-path',$JavaFxModules,'--add-modules','javafx.controls,javafx.fxml')
         if(-not $UiOnly -or $Check -eq 'AccountUi'){$uiRuns+=@('AccountUi')}
         if($Check -in @('Revocation','Acceptance')){$uiRuns+=@('RevocationUi')}
+        if($Check -eq 'CodeA'){$uiRuns=@('CodeAUi')}
         if($Check -eq 'UiUnification'){$uiRuns=@('AccountUi','DirectChatUi','GroupSendUi','M2Ui','M2WorkspaceUi','CompletionUi','DirectFailureUi')}
         if($Check -eq 'GroupSend'){$uiRuns+=@('DirectChatUi','GroupSendUi','M2Ui','M2WorkspaceUi','DirectFailureUi')}
         if($Check -eq 'M2'){$uiRuns+=@('M2Ui','M2WorkspaceUi')}
@@ -144,7 +146,7 @@ try {
             if($relative.EndsWith('.java') -and -not (Test-Path -LiteralPath (Join-Path $projectDir $relative))){$sources+=Join-Path $ChatSource $relative}
         }
     }
-    if($Check -in @('DirectFailure','GroupSend','UiUnification')){$sources+=Join-Path $PSScriptRoot 'checks/TlsFaultRelay.java'}
+    if($Check -in @('DirectFailure','GroupSend','UiUnification','CodeA')){$sources+=Join-Path $PSScriptRoot 'checks/TlsFaultRelay.java'}
     $sources=@($sources|Select-Object -Unique)
     & $compiler --release 21 -encoding UTF-8 @moduleArguments -cp $classPath -d $classes @sources
     if($LASTEXITCODE -ne 0){throw 'JDBC source/check compilation failed.'}
