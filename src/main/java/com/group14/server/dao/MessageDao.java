@@ -217,6 +217,31 @@ public final class MessageDao {
         }
     }
 
+    public Optional<Long> clearCurrent(Connection c, int actor, long conversationId) throws SQLException {
+        try (var s = c.prepareStatement("""
+                SELECT 1 FROM public.conversation_participants
+                WHERE conversation_id=? AND user_id=? FOR UPDATE""")) {
+            s.setLong(1, conversationId);
+            s.setInt(2, actor);
+            try (var r = s.executeQuery()) {
+                if (!r.next()) return Optional.empty();
+            }
+        }
+        // Take the visibility snapshot after acquiring the participant lock.
+        try (var s = c.prepareStatement("""
+                UPDATE public.conversation_participants p
+                SET cleared_before_message_id = GREATEST(p.cleared_before_message_id,
+                    (SELECT max(message_id) FROM public.visible_messages(p.user_id, p.conversation_id)))
+                WHERE p.conversation_id=? AND p.user_id=?
+                RETURNING COALESCE(p.cleared_before_message_id, 0)""")) {
+            s.setLong(1, conversationId);
+            s.setInt(2, actor);
+            try (var r = s.executeQuery()) {
+                return r.next() ? Optional.of(r.getLong(1)) : Optional.empty();
+            }
+        }
+    }
+
     /** Ket qua tim: snippet 120 ky tu quanh cho khop dau tien. */
     public record Hit(long conversationId, long messageId, int senderUserId, String snippet, OffsetDateTime createdAt) {}
 

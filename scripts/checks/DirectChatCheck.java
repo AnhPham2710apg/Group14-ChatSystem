@@ -57,6 +57,24 @@ public final class DirectChatCheck {
                     check(await(cb.conversations(null)).items().size()==1&&await(ca.conversations(null)).items().size()==1,"CLEAR/HIDE preserve conversation membership");
                     long ac=await(ca.openDirect(cId));check(ac==await(cc.openDirect(aId)),"Peer explicitly opens same empty DIRECT");
                     check(await(cc.conversations(null)).items().size()==1,"Explicit peer open visible");
+                    check(await(c.request("MESSAGES.CLEAR",p("conversationId",Long.toString(ac)))).get("clearedBeforeMessageId").getAsString().equals("0"),
+                            "CLEAR without visible messages succeeds with no watermark");
+                    denied(cc.clear(id),"NOT_FOUND");
+                    var old=await(ca.send(id,UUID.randomUUID(),"old watermark"));
+                    var latest=await(ca.send(id,UUID.randomUUID(),"latest watermark"));
+                    await(cb.clear(id,old.id()));
+                    check(await(cb.history(id,null)).items().stream().map(Message::id).toList().equals(List.of(latest.id())),
+                            "Legacy explicit CLEAR keeps messages newer than its validated watermark");
+                    var other=await(ca.send(ac,UUID.randomUUID(),"different conversation watermark"));
+                    denied(cb.clear(id,other.id()),"NOT_FOUND");
+                    var cleared=await(b.request("MESSAGES.CLEAR",p("conversationId",Long.toString(id))));
+                    check(cleared.get("clearedBeforeMessageId").getAsLong()==latest.id()&&await(cb.history(id,null)).items().isEmpty(),
+                            "Server CLEAR returns its latest visible watermark and hides the whole history");
+                    var fresh=await(ca.send(id,UUID.randomUUID(),"after server CLEAR"));
+                    check(await(cb.history(id,null)).items().stream().map(Message::id).toList().equals(List.of(fresh.id())),
+                            "Message sent after server CLEAR remains visible");
+                    check(await(ca.history(id,null)).items().stream().map(Message::id).toList().equals(List.of(old.id(),latest.id(),fresh.id())),
+                            "Server CLEAR preserves the peer's history and existing HIDE");
                     var concurrentNonce=UUID.randomUUID();var one=ca.send(id,concurrentNonce,"concurrent retry");var two=ca.send(id,concurrentNonce,"concurrent retry");check(await(one).id()==await(two).id(),"Concurrent retry single message");
                     try(var reconnected=login(server.port(),"direct.a")){check(await(new ChatClient(reconnected).send(id,concurrentNonce,"concurrent retry")).id()==await(one).id(),"Retry after fresh login retains idempotency");}
                     await(b.request("BLOCKS.ADD",p("targetUserId",aId)));denied(ca.send(id,UUID.randomUUID(),"blocked"),"FORBIDDEN");denied(ca.openDirect(bId),"FORBIDDEN");
