@@ -811,6 +811,35 @@
 
 ---
 
+### Phiên làm việc #026: cập nhật việc, sửa #163/#149, review #207/#208, giao Codex làm CODE-04/05 (#209)
+- **Thời gian truy cập:** 2026-12-07 21:58 đến 2026-12-07 22:15; 2026-12-08 13:43 đến 2026-12-08 14:45 (giờ Việt Nam). Giờ của từng prompt lấy từ transcript, giờ lệnh lấy từ `date`.
+- **Công cụ, phiên bản & nền tảng:** Claude Code (Opus 5.5) điều phối, chạy CLI trong Orca trên Windows, có dùng `gh`, `git`, Docker. Codex CLI (gpt-6.2-sol, effort high, `service_tier = "fast"`) thực thi T8 qua Orca.
+- **Mục đích sử dụng:**
+  - Cập nhật danh sách việc của Minh theo code sprint #186.
+  - Sửa hai lỗi review #163 (R01) và mô tả PR #149 (C01); hỏi Anh cách xử lý chuỗi C01–C06.
+  - Review phần Admin của #207 và #208 mà Anh nhờ.
+  - Giao Codex làm CODE-04 #191 và CODE-05 #192, review rồi mở PR #209.
+- **Câu prompt đã dùng:** 7 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-07-08-prompts.md). Spec giao Codex: [T8-task.md](../ai-evidence/member2_24127079/T8-task.md).
+- **Nội dung do AI tạo ra:**
+  - Tổng hợp tiến độ: 7 issue CODE giao cho Minh trong #186, C01–C06 đã được approve, #163 bị CHANGES_REQUESTED. Ghi `task_plan.md`, `progress.md`.
+  - #163 commit `1b0bad3` (`scripts/package-release.ps1`): chặn OutDir ngoài repo trước `Remove-Item lib -Recurse`, chép `run-*.bat` vào gói; chép đúng hai đoạn tương ứng của PR #187. Push, comment, xin Anh review lại.
+  - Sửa mô tả #149 cho khớp head `11bd85b`. Comment #188 đề xuất hai cách xử lý chuỗi C01–C06; Anh chốt cách 2 (dùng bản tích hợp, không merge chồng).
+  - Approve #207 `1f0b14f` (Admin #189 họ tên trong lịch sử đăng nhập, #190 lọc LT/EQ/GT) và #208 `85333a1` (Admin UI). [Bản sao review và comment](../ai-evidence/member2_24127079/reviews-prs-2026-12-07-08.md).
+  - Spec `tasks/T8.md`; Codex viết commit `7faec2a` (#191: mở kết quả tìm kiếm ở hội thoại chưa tải qua `CONVERSATIONS.LIST` + `MESSAGES.AROUND`) và `97b4238` (#192: `MESSAGES.CLEAR` lấy mốc ở server). Sửa `LiveDirectPane`, `ChatClient`, `MessageHandlers`, `MessageHistoryService`, `MessageDao`, check `DirectChatCheck`, `DirectChatUiCheck`, `GroupSendCheck`. [Báo cáo worker](../ai-evidence/member2_24127079/T8-result.md).
+  - Mở PR #209 (base #207), comment #191/#192, bàn giao `LiveDirectPane` cho Khoa ở #198, cập nhật mức độ trễ và giờ mới ở #186.
+  - Ghi bài học vào vault SecondBrain (`dev/staging/2026-12-08-orca-folder-project-worktree-codex-fast.md`), memory "không hỏi lựa chọn trong chat", mục #026 này.
+- **Phần đã kiểm chứng:**
+  - #163: chạy script với 4 giá trị OutDir sai đều bị chặn; build Docker rồi đóng gói vào `target/pkg-test` đủ 3 JAR, `lib/`, `certs/`, `config.properties`, 3 launcher.
+  - T8, điều phối tự chạy lại trên head `97b4238`: `mvn clean verify` (Docker) OK; `verify-jdbc.ps1` với PostgreSQL 16.16 native, JDK 21.0.13: JdbcFoundation 23, DirectChat 39, AccountUi 54, DirectChatUi 73, GroupSend 29, M2Network 52 PASS. Ảnh do check JavaFX tự chụp: `target/t8-search-around.png`, `target/t8-history-after-clear.png`.
+  - #207/#208: chỉ đọc code và CI 4/4; không chạy PostgreSQL local, không mở Admin app.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Theo những gì có trong phiên: Minh quyết định sửa #163/#149, cho phép push, chọn model Codex, tự xử lý màn hình "Hooks need review" của worker, yêu cầu áp dụng hết gợi ý thay vì hỏi lựa chọn.
+  - [Minh tự điền]
+- **Kiến thức và kỹ năng Minh tự xác nhận:** [Minh tự điền]
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-07-08-prompts.md), [review và comment](../ai-evidence/member2_24127079/reviews-prs-2026-12-07-08.md), [T8-task.md](../ai-evidence/member2_24127079/T8-task.md), [T8-result.md](../ai-evidence/member2_24127079/T8-result.md), PR [#163](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/163), [#149](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/149), [#207](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/207), [#208](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/208), [#209](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/209), issue [#186](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/186), [#188](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/188).
+
+---
+
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
 1. **Kiến thức kỹ thuật mới đã lĩnh hội được:**
    - Cách FXML gắn với controller.
