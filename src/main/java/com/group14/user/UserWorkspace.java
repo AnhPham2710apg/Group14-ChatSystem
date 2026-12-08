@@ -58,7 +58,7 @@ public final class UserWorkspace {
   if(liveDirect!=null)liveDirect.close();
   liveDirect=new LiveDirectPane(client,actor,this::setLiveConversation,drafts);showChat();
  }
- public void connectGroups(com.group14.user.services.AccountClient account,int actor){groupAccount=account;groupActor=actor;if(liveDirect!=null){liveDirect.connectGroups(new com.group14.user.services.GroupClient(account));liveDirect.setGroupNavigation(this::showGroups);}}
+ public void connectGroups(com.group14.user.services.AccountClient account,int actor){groupAccount=account;groupActor=actor;if(liveDirect!=null){liveDirect.connectGroups(new com.group14.user.services.GroupClient(account));liveDirect.connectKeys(new com.group14.user.services.KeyClient(account));liveDirect.setGroupNavigation(this::showGroups);}}
  public void connectSpam(com.group14.user.services.SpamClient spam){if(liveDirect!=null)liveDirect.connectSpam(spam);}
  public void showGroups(){if(groupAccount==null)return;closeGroups();currentAccountPage=null;liveGroups=new LiveGroupPane(groupAccount,groupActor);showContent(liveGroups,"Nhóm");}
  public void createGroup(com.group14.user.services.SocialClient.Person person){
