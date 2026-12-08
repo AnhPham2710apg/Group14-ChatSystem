@@ -10,6 +10,8 @@ import com.group14.common.security.TLSUtil;
 import com.group14.server.ServerMain;
 import com.group14.server.network.ChatServer;
 import com.group14.server.persistence.JdbcDatabase;
+import com.group14.server.services.group.GroupEpochService;
+import com.group14.server.services.group.GroupMembershipService.Actor;
 import com.group14.server.session.SessionRegistry;
 import com.group14.user.crypto.DeviceKeys;
 import com.group14.user.crypto.GroupKeyEnvelope;
@@ -25,6 +27,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import javax.crypto.KeyGenerator;
@@ -170,11 +173,56 @@ public final class E2eeDeviceCheck {
             await(a.publish(groupId, absent.keyVersion(), aDevice,
                     wrap(groupId, keysA, absent, generator.generateKey(), keysA, keysB)));
             await(groups.addMembers(groupId, List.of(cId)));
+            mineWhilePreparing(db, groupId, deviceA, deviceC, next.keyVersion(), absent.keyVersion() + 1);
             check(await(c.mine(groupId)).stream().map(e -> e.keyVersion()).toList().equals(List.of(next.keyVersion())),
                     "rejoin restores previously granted epoch, not the epoch during absence");
             await(b.revoke(deviceB.deviceId()));
             check(await(b.mine(groupId)).isEmpty(), "revoked recipient cannot fetch old envelopes");
             verifyMigration(db, groupId, Long.parseLong(group.conversationId()), aId, aDevice);
+        }
+    }
+
+    private static void mineWhilePreparing(JdbcDatabase db, int group, Device owner, Device rejoined,
+                                           int visibleVersion, int pendingVersion) throws Exception {
+        var epochs = new GroupEpochService(db);
+        try (var cleanup = db.openConnection(); var ddl = cleanup.createStatement()) {
+            ddl.execute("""
+                    CREATE FUNCTION e2ee_prepare_barrier() RETURNS trigger LANGUAGE plpgsql AS $$
+                    BEGIN PERFORM pg_advisory_xact_lock(217); RETURN NULL; END;
+                    $$
+                    """);
+            try {
+                ddl.execute("""
+                        CREATE TRIGGER e2ee_prepare_barrier BEFORE INSERT ON group_epoch_members
+                        FOR EACH STATEMENT EXECUTE FUNCTION e2ee_prepare_barrier()
+                        """);
+                try (var executor = Executors.newVirtualThreadPerTaskExecutor();
+                     var barrier = db.openConnection(); var sql = barrier.createStatement()) {
+                    sql.execute("SELECT pg_advisory_lock(217)");
+                    var prepare = executor.submit(() ->
+                            epochs.prepareDevices(new Actor(owner.userId(), 1), group, owner.deviceId()));
+                    DatabaseBarriers.waiters(barrier, 1);
+                    var mine = executor.submit(() -> epochs.mine(new Actor(rejoined.userId(), 1), group));
+                    // MINE holds its user lock and waits on PREPARE's group lock before the FK checks.
+                    DatabaseBarriers.waiters(barrier, 2);
+                    sql.execute("SELECT pg_advisory_unlock(217)");
+                    var prepared = prepare.get(12, TimeUnit.SECONDS);
+                    check(prepared.keyVersion() == pendingVersion && prepared.recipients().contains(rejoined),
+                            "PREPARE commits a new snapshot including the rejoined member during MINE");
+                    check(mine.get(12, TimeUnit.SECONDS).stream().map(e -> e.keyVersion()).toList()
+                                    .equals(List.of(visibleVersion)),
+                            "concurrent MINE returns only the previously granted epoch");
+                } catch (ExecutionException failure) {
+                    if (failure.getCause() instanceof SQLException sqlFailure) {
+                        throw new AssertionError("Concurrent MINE/PREPARE failed with SQLSTATE "
+                                + sqlFailure.getSQLState(), sqlFailure);
+                    }
+                    throw failure;
+                }
+            } finally {
+                ddl.execute("DROP TRIGGER IF EXISTS e2ee_prepare_barrier ON group_epoch_members");
+                ddl.execute("DROP FUNCTION e2ee_prepare_barrier()");
+            }
         }
     }
 

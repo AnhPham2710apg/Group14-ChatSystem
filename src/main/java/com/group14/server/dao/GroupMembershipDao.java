@@ -15,10 +15,15 @@ public final class GroupMembershipDao {
     public record Recipient(int userId, long version, String role) {}
 
     public Map<Integer, Account> lockUsers(Connection connection, Collection<Integer> ids) throws SQLException {
+        return lockUsers(connection, ids, false);
+    }
+
+    public Map<Integer, Account> lockUsers(Connection connection, Collection<Integer> ids, boolean readOnly)
+            throws SQLException {
         String sql = """
                 SELECT user_id, status='ACTIVE' AND deleted_at IS NULL, auth_version
-                FROM public.users WHERE user_id=ANY(?) ORDER BY user_id FOR UPDATE
-                """;
+                FROM public.users WHERE user_id=ANY(?) ORDER BY user_id
+                """ + (readOnly ? "FOR SHARE" : "FOR UPDATE");
         var array = connection.createArrayOf("integer", ids.toArray());
         try (var statement = connection.prepareStatement(sql)) {
             statement.setArray(1, array);
