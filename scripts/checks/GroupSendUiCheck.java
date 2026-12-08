@@ -32,8 +32,30 @@ public final class GroupSendUiCheck extends Application {
     private void choose(Stage s,long id){var c=conversations(s).getItems().stream().filter(v->v.id()==id).findFirst().orElseThrow();conversations(s).getSelectionModel().select(c);}
     private void send(Stage s,String text){input(s).setText(text);button(s,"#sendMessage").fire();}
     private boolean has(Stage s,String text){return messages(s).getItems().stream().anyMatch(m->text.equals(m.content()));}
+    private Label keyStatus(Stage stage){return (Label)root(stage).lookup("#groupKeyStatus");}
+    private void openUser(Stage stage,String user,String password,AccountClient.Connector connector){
+        var app=new UserApp(connector);
+        apps.add(app);
+        app.start(stage);
+        windows.add(stage);
+        ((TextField)root(stage).lookup("#username")).setText(user);
+        ((TextField)root(stage).lookup("#password")).setText(password);
+        root(stage).lookupAll(".button").stream().filter(n->n instanceof Button b&&b.getText().equals("Đăng nhập"))
+                .map(n->(Button)n).findFirst().orElseThrow().fire();
+        waitFor(()->root(stage).lookup("#liveDirectChat")!=null);
+    }
     private static JsonObject login(String name){var p=new JsonObject();p.addProperty("username",name);p.addProperty("password",PASSWORD);return p;}
-    private void snapshot(Stage s)throws Exception{var image=root(s).snapshot(null,null);var out=new java.awt.image.BufferedImage((int)image.getWidth(),(int)image.getHeight(),java.awt.image.BufferedImage.TYPE_INT_ARGB);for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++)out.setRGB(x,y,image.getPixelReader().getArgb(x,y));javax.imageio.ImageIO.write(out,"png",new java.io.File("target/group-send-ui.png"));}
+    private void snapshot(Stage stage, String filename) throws Exception {
+        var image = root(stage).snapshot(null, null);
+        int width = (int) image.getWidth();
+        int height = (int) image.getHeight();
+        var pixels = new int[width * height];
+        image.getPixelReader().getPixels(0, 0, width, height, javafx.scene.image.PixelFormat.getIntArgbInstance(),
+                pixels, 0, width);
+        var output = new java.awt.image.BufferedImage(width, height, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        output.setRGB(0, 0, width, height, pixels, 0, width);
+        javax.imageio.ImageIO.write(output, "png", new java.io.File("target", filename));
+    }
     @Override public void start(Stage first){Platform.runLater(()->{
         try{
             db=new JdbcDatabase(System.getenv("JDBC_CHECK_URL"),System.getenv("JDBC_CHECK_USER"),System.getenv("JDBC_CHECK_PASSWORD"));var reg=new RegistrationService(db);var ids=new ArrayList<Integer>();
@@ -41,22 +63,56 @@ public final class GroupSendUiCheck extends Application {
             server=new ChatServer(TLSUtil.createSSLServerSocket(0),ServerMain.createDispatcher(db,new SessionRegistry(),(e,p)->{throw new AssertionError("No mail");},p->{throw new AssertionError("No provider");}),ChatServer.Settings.fromConfig());server.start();
             AccountClient.Connector connector=callbacks->new ClientTransport(TLSUtil.createSSLSocket("localhost",server.port()),callbacks,15000,60000,64,64);
             owner=new AccountClient(Platform::runLater,s->{},connector);await(owner.request("AUTH.LOGIN",login("groupui.owner")));var groups=new GroupClient(owner);var group=await(groups.createGroup("Three users GROUP",List.of(ids.get(1),ids.get(2))));long id=Long.parseLong(group.conversationId());
-            int i=0;for(String name:List.of("owner","member","third")){var stage=i++==0?first:new Stage();var app=new UserApp(connector);apps.add(app);app.start(stage);windows.add(stage);((TextField)root(stage).lookup("#username")).setText("groupui."+name);((TextField)root(stage).lookup("#password")).setText(PASSWORD);root(stage).lookupAll(".button").stream().filter(n->n instanceof Button b&&b.getText().equals("Đăng nhập")).map(n->(Button)n).findFirst().orElseThrow().fire();waitFor(()->stage.getScene().getRoot().lookup("#liveDirectChat")!=null);waitFor(()->conversations(stage).getItems().stream().anyMatch(c->c.id()==id));choose(stage,id);}
+            int i=0;for(String name:List.of("owner","member","third")){var stage=i++==0?first:new Stage();openUser(stage,"groupui."+name,PASSWORD,connector);waitFor(()->conversations(stage).getItems().stream().anyMatch(c->c.id()==id));choose(stage,id);}
             Stage a=windows.get(0),b=windows.get(1),c=windows.get(2);waitFor(()->!button(a,"#sendMessage").isDisabled()||((LiveDirectPane)root(a).lookup("#liveDirectChat")).conversation()==id);
             input(a).setText("first UI GROUP");waitFor(()->!button(a,"#sendMessage").isDisabled());button(a,"#sendMessage").fire();waitFor(()->has(a,"first UI GROUP")&&has(b,"first UI GROUP")&&has(c,"first UI GROUP"));
             send(b,"member reply GROUP");waitFor(()->has(a,"member reply GROUP")&&has(c,"member reply GROUP"));check(button(a,"#reportSpam").isDisabled(),"Spam action is disabled for GROUP");
             input(b).setText("member draft kept after kick");await(groups.removeMember(group.groupId(),ids.get(1)));waitFor(()->button(b,"#sendMessage").isDisabled()&&messages(b).getItems().isEmpty());check(input(b).getText().equals("member draft kept after kick"),"Removal preserves own draft while detaching unauthorized live content");
             send(a,"while member absent");waitFor(()->has(c,"while member absent"));check(!has(b,"while member absent"),"Removed client does not display new message");
             await(groups.addMembers(group.groupId(),List.of(ids.get(1))));waitFor(()->!button(b,"#sendMessage").isDisabled()&&has(b,"first UI GROUP"));check(!has(b,"while member absent"),"Rejoin UI shows old authorized history and hides absent interval");send(b,"member returned");waitFor(()->has(a,"member returned")&&has(c,"member returned"));
-            snapshot(a);
+            snapshot(a, "group-send-ui.png");
             var encrypted=await(groups.createGroup("Encrypted guard fixture",List.of(ids.get(1))));long encryptedId=Long.parseLong(encrypted.conversationId());
             var previous = new ChatClient(owner);
             await(previous.send(encryptedId, UUID.randomUUID(), "visible before mode change"));
             try(var connection=db.openConnection();var statement=connection.prepareStatement("UPDATE chat_groups SET is_encrypted=true WHERE group_id=?")){statement.setInt(1,encrypted.groupId());statement.executeUpdate();}
-            waitFor(()->conversations(a).getItems().stream().anyMatch(v->v.id()==encryptedId));choose(a,encryptedId);input(a).setText("must never send plaintext");waitFor(()->root(a).lookup("#chatNotice") instanceof Label label&&label.getText().contains("Nhóm mã hóa"));
+            waitFor(()->conversations(a).getItems().stream().anyMatch(v->v.id()==encryptedId));choose(a,encryptedId);input(a).setText("must never send plaintext");waitFor(()->keyStatus(a).isVisible()&&keyStatus(a).getText().contains("thiết bị này"));
             waitFor(()->has(a,"visible before mode change"));
             check(button(a,"#sendMessage").isDisabled()&&input(a).getText().equals("must never send plaintext"),"Encrypted group blocks sending without dropping its draft or authorized history");
-            System.out.println("PASS GroupSendUiCheck: "+checks+" (three UserApp windows, regular GROUP send/events, rejoin intervals, encrypted guard)");
+            button(a,"#refreshChat").fire();
+            waitFor(()->keyStatus(a).isVisible()&&keyStatus(a).getText().contains("thiết bị này"));
+            check(has(a,"visible before mode change")&&input(a).getText().equals("must never send plaintext"),"Permission reload leaves history and draft available");
+            choose(a,id);
+            waitFor(()->!keyStatus(a).isVisible()&&has(a,"first UI GROUP"));
+            check(!input(a).getText().equals("must never send plaintext"),"Encrypted draft stays scoped to its conversation");
+            choose(a,encryptedId);
+            waitFor(()->keyStatus(a).isVisible()&&input(a).getText().equals("must never send plaintext"));
+            button(b,"#refreshChat").fire();
+            waitFor(()->conversations(b).getItems().stream().anyMatch(v->v.id()==encryptedId));
+            choose(b,encryptedId);
+            waitFor(()->keyStatus(b).isVisible()&&keyStatus(b).getText().contains("chủ nhóm cấp khóa"));
+            check(button(b,"#sendMessage").isDisabled(),"Member without a key cannot send");
+
+            var demo=new Stage();
+            openUser(demo,"khoa.demo","DemoV1!2026",connector);
+            waitFor(()->conversations(demo).getItems().stream().anyMatch(v->"Encrypted demo".equals(v.title())));
+            long legacy=conversations(demo).getItems().stream().filter(v->"Encrypted demo".equals(v.title()))
+                    .findFirst().orElseThrow().id();
+            choose(demo,legacy);
+            waitFor(()->messages(demo).getItems().stream().anyMatch(ChatClient.Message::encrypted));
+            waitFor(()->!root(demo).lookupAll(".encrypted-message-placeholder").isEmpty());
+            check(messages(demo).getItems().stream().filter(ChatClient.Message::encrypted).allMatch(m->m.content()==null),
+                    "V1 encrypted rows render a missing-key placeholder with no plaintext");
+            snapshot(demo, "group-keys-missing.png");
+            demo.setWidth(Math.max(870, demo.getMinWidth()));
+            demo.setHeight(Math.max(640, demo.getMinHeight()));
+            waitFor(() -> {
+                var status = keyStatus(demo);
+                var bounds = status.localToScene(status.getBoundsInLocal());
+                return status.isManaged() && bounds.getMaxX() <= demo.getScene().getWidth()
+                        && bounds.getMaxY() <= demo.getScene().getHeight();
+            });
+            snapshot(demo, "group-keys-missing-compact.png");
+            System.out.println("PASS GroupSendUiCheck: "+checks+" (regular GROUP, rejoin, encrypted key status and V1 placeholder)");
         }catch(Throwable e){e.printStackTrace();System.exit(1);}finally{apps.forEach(UserApp::stop);if(owner!=null)owner.close();if(server!=null)server.close();windows.forEach(Stage::close);Platform.exit();}
     });}
     private static JsonObject encryptedPayload(int member){var p=new JsonObject();p.addProperty("name","Encrypted guard");var ids=new com.google.gson.JsonArray();ids.add(member);p.add("memberUserIds",ids);p.addProperty("encrypted",true);return p;}
