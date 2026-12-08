@@ -129,7 +129,7 @@ jobs:
           JDBC_CHECK_USER: postgres
           JDBC_CHECK_PASSWORD: ci_only_password
         run: |
-          createdb chat_v2_race_ci
+          createdb --maintenance-db=postgres chat_v2_race_ci
           psql -X -v ON_ERROR_STOP=1 -f script/01_create_database_postgres.sql
           psql -X -v ON_ERROR_STOP=1 -f script/02_dummy_data_postgres.sql
           for migration in script/v2-migrations/*.sql; do psql -X -v ON_ERROR_STOP=1 -f "$migration"; done
@@ -181,6 +181,10 @@ jobs:
         run: |
           mkdir -p target/live-ui-compile
           javac --release 21 -encoding UTF-8 -cp 'target/classes:target/release/lib/*' -d target/live-ui-compile scripts/checks/LiveServicesUiCheck.java
+      - name: Compile packaged crypto acceptance against client JAR only
+        run: |
+          mkdir -p target/packaged-checks
+          javac --release 21 -encoding UTF-8 -cp 'target/release/ChatUser-user.jar:target/release/lib/*' -d target/packaged-checks scripts/checks/ReleaseApiCheck.java scripts/checks/ReleaseE2eeCheck.java
       - name: Check role JARs and entrypoints
         run: |
           java scripts/checks/ReleaseArtifactCheck.java target/release
