@@ -840,6 +840,39 @@
 
 ---
 
+### Phiên làm việc #027: khung AI (T9, #212, #216), review #211/#215, contract E2EE, CODE-09/10 (#217, #218)
+- **Thời gian truy cập:** 2026-12-08 14:47 đến 2026-12-08 17:10 (giờ Việt Nam), nghỉ 16:16–16:48. Giờ từng prompt lấy từ transcript, giờ lệnh lấy từ `date`.
+- **Công cụ, phiên bản & nền tảng:** Claude Code (Opus 5.5) điều phối, chạy CLI trong Orca trên Windows, dùng `gh`, `git`, Docker. Codex CLI (gpt-6.2-sol, effort high, `service_tier = "fast"`) thực thi T9, T10, T11 qua Orca.
+- **Mục đích sử dụng:**
+  - Hoàn tất T9 (khung AI trong trang Cài đặt), sau đó làm lại theo hướng #215 của Anh khi Minh đổi quyết định.
+  - Review PR #211 (Khoa, CODE-08) và #215 (Anh).
+  - Soạn contract server E2EE cho #196/#197 để Minh chốt, viết spec và giao Codex làm CODE-09 #196, CODE-10 #197.
+  - Thêm hook chặn tạo worktree thừa, dọn worktree cũ.
+- **Câu prompt đã dùng:** 17 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-08-027-prompts.md). Spec giao Codex: [T9](../ai-evidence/member2_24127079/T9-task.md), [T10](../ai-evidence/member2_24127079/T10-task.md), [T11](../ai-evidence/member2_24127079/T11-task.md).
+- **Nội dung do AI tạo ra:**
+  - T9: Codex viết `SettingsPane`, sửa `LlmComposer`, `UserWorkspace`, `CompletionUiCheck` (commit `2461355`, [báo cáo](../ai-evidence/member2_24127079/T9-result.md)). Claude mở PR [#212](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/212). Sau khi Minh chọn hướng của Anh, #212 chuyển về draft.
+  - Khung AI kiểu card giống trang Cài đặt: Claude tự sửa `LlmComposer.java` và `user-style.css` trên nhánh của #215 (commit `df3d3a0`), mở PR [#216](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/216).
+  - Review: approve [#211](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/211) (3 góp ý P3); #215 lần đầu Request changes vì khung AI trái #131, sau đó approve khi Minh đổi ý. [Bản sao review](../ai-evidence/member2_24127079/reviews-prs-2026-12-08-027.md).
+  - Contract E2EE: Claude đọc doc của Khoa (#211), draft #213 và schema 003/006, soạn đề xuất 7 điểm, phát hiện nguy cơ deadlock khi gọi `requireSendEpoch` trong giao dịch gửi. Đăng #188. [Bản contract](../ai-evidence/member2_24127079/e2ee-server-contract-2026-12-08.md).
+  - T10 (#196): Codex viết migration 007, `KeyDeviceDao`, `DeviceHandlers`, `GroupKeyHandlers`, `KeyClient`, `E2eeDeviceCheck` (commit `413696a`). Claude review, tìm lỗi P2 (đăng ký lại thiết bị đã thu hồi vẫn thành công), Codex sửa ở `353a87a`. PR [#217](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217). [Báo cáo](../ai-evidence/member2_24127079/T10-result.md).
+  - T11 (#197): Codex sửa `SendMessageService`, `MessageDao`, `MessageHandlers`, `GroupEpochDao`, `ChatClient`, thêm `E2eeSendCheck` (commit `9574e86`). PR [#218](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/218). [Báo cáo](../ai-evidence/member2_24127079/T11-result.md).
+  - Hook `~/.claude/hooks/reuse-worktree.py` kèm test `test_reuse_worktree.py`: chặn tạo worktree mới khi còn worktree phụ sạch. Xóa 6 worktree cũ sau khi kiểm commit đã có trên remote.
+  - Comment trạng thái ở #131, #186, #188, #196, #197.
+- **Phần đã kiểm chứng (điều phối tự chạy, Windows, JDK 21.0.13, PostgreSQL 16.16 native, JavaFX 21.0.2):**
+  - T9 `2461355`: `mvn clean verify` (Docker) OK; Completion -WithUi (CompletionUi 89), DirectChat -WithUi (DirectChatUi 37) PASS.
+  - #216 `df3d3a0`: CodeA -WithUi (CodeAUi 111), Completion -WithUi (CompletionUi 46) PASS; ảnh `chat-ai-expanded.png` do check tự chụp.
+  - T10 `353a87a`: E02 17/26, E2eeDevice 56, E03Epoch 33, G06 29, DirectChat 32 PASS. Kiểm migration cài mới/nâng cấp/chạy lại do Codex báo, điều phối chưa chạy lại.
+  - T11 `9574e86`: E2eeSend 41, E2eeDevice 56, E03Epoch 33, G06 29, GroupSend 29, M2Network 52, DirectChat 39, DirectChatUi 73 PASS.
+  - Hook: `python test_reuse_worktree.py` PASS 9 ca; thử lệnh thật bị chặn đúng.
+  - #211, #215: chỉ đọc code và CI 4/4, không chạy check E02 hay UI của PR đó.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Theo những gì có trong phiên: Minh chốt 7 điểm của contract E2EE (fingerprint server tự tính, phải thu hồi mới đăng ký lại, thành viên mới không lấy khóa cũ, chủ nhóm phải cấp khóa, thêm migration, giới hạn 2^32 tin mỗi khóa vẫn phải có); quyết định đổi khung AI sang hướng #215 và yêu cầu làm đẹp giống trang Cài đặt; yêu cầu đưa quy tắc dùng lại worktree vào hook; đồng ý xóa worktree cũ.
+  - [Minh tự điền]
+- **Kiến thức và kỹ năng Minh tự xác nhận:** [Minh tự điền]
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-08-027-prompts.md), [review](../ai-evidence/member2_24127079/reviews-prs-2026-12-08-027.md), [contract](../ai-evidence/member2_24127079/e2ee-server-contract-2026-12-08.md), [T9-task](../ai-evidence/member2_24127079/T9-task.md), [T9-result](../ai-evidence/member2_24127079/T9-result.md), [T10-task](../ai-evidence/member2_24127079/T10-task.md), [T10-result](../ai-evidence/member2_24127079/T10-result.md), [T11-task](../ai-evidence/member2_24127079/T11-task.md), [T11-result](../ai-evidence/member2_24127079/T11-result.md), PR [#211](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/211), [#212](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/212), [#215](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/215), [#216](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/216), [#217](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217), [#218](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/218), issue [#131](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/131), [#188](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/188), [#196](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/196), [#197](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/197).
+
+---
+
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
 1. **Kiến thức kỹ thuật mới đã lĩnh hội được:**
    - Cách FXML gắn với controller.
