@@ -10,9 +10,29 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $root = [IO.Path]::GetFullPath($root)
-$OutDir = [IO.Path]::GetFullPath($(if([IO.Path]::IsPathRooted($OutDir)){$OutDir}else{Join-Path $root $OutDir}))
+$OutDir = [IO.Path]::GetFullPath($(if([IO.Path]::IsPathRooted($OutDir)){$OutDir}else{Join-Path $root $OutDir})).TrimEnd([IO.Path]::DirectorySeparatorChar)
 $rootPrefix = $root.TrimEnd([IO.Path]::DirectorySeparatorChar)+[IO.Path]::DirectorySeparatorChar
 if(-not $OutDir.StartsWith($rootPrefix,[StringComparison]::OrdinalIgnoreCase)){throw 'Package output must stay inside the project, below its root.'}
+$lib = Join-Path $OutDir 'lib'
+$certs = Join-Path $OutDir 'certs'
+foreach ($directory in $lib, $certs) {
+    while ($directory.StartsWith($rootPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+        $item = Get-Item -LiteralPath $directory -Force -ErrorAction SilentlyContinue
+        if ($item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Package output cannot use reparse points: $directory"
+        }
+        $directory = Split-Path $directory -Parent
+    }
+}
+# Chi hai store dev duoc vao goi. Khong tu xoa store la cua nguoi dung trong OutDir cu.
+$allowedCerts = @('client-truststore.p12', 'server-keystore.p12')
+function Assert-CertInventory([string]$dir, [switch]$Exact) {
+    $names = @(Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue | ForEach-Object Name)
+    $extra = @($names | Where-Object { $allowedCerts -notcontains $_ })
+    if ($extra.Count) { throw "certs/ trong goi co file ngoai allowlist: $($extra -join ', '). Chon -OutDir khac hoac tu don $dir." }
+    if ($Exact -and @($allowedCerts | Where-Object { $names -notcontains $_ }).Count) { throw "certs/ trong goi thieu store: $dir" }
+}
+Assert-CertInventory $certs
 Push-Location $root
 try {
     if (-not $SkipBuild) {
@@ -32,15 +52,14 @@ try {
     foreach ($app in 'Server', 'User', 'Admin') {
         Copy-Item -LiteralPath (Join-Path $built "Chat$app-$($app.ToLower()).jar") -Destination (Join-Path $OutDir "Chat$app.jar") -Force
     }
-    $lib = Join-Path $OutDir 'lib'
-    $lib = [IO.Path]::GetFullPath($lib)
-    if(-not $lib.StartsWith($OutDir.TrimEnd([IO.Path]::DirectorySeparatorChar)+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)){throw 'Library replacement escaped package output.'}
     if (Test-Path -LiteralPath $lib) { Remove-Item -LiteralPath $lib -Recurse -Force }
     Copy-Item -LiteralPath (Join-Path $built 'lib') -Destination $lib -Recurse
     # Chung chi dev (scripts/gen-dev-certs.ps1). May chi chay client chi can client-truststore.p12.
-    $certs = Join-Path $OutDir 'certs'
     New-Item -ItemType Directory -Force -Path $certs | Out-Null
-    Copy-Item -Path 'certs/*.p12' -Destination $certs -Force
+    foreach ($certificate in $allowedCerts) {
+        Copy-Item -LiteralPath (Join-Path $root "certs/$certificate") -Destination $certs -Force
+    }
+    Assert-CertInventory $certs -Exact
     if (-not (Test-Path -LiteralPath (Join-Path $OutDir 'config.properties'))) {
         Copy-Item -LiteralPath (Join-Path $root 'release/config.properties') -Destination $OutDir
     }

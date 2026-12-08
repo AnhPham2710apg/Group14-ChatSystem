@@ -103,14 +103,14 @@ try {
         Copy-Item -LiteralPath (Join-Path $raw 'lib') -Destination $folder -Recurse
         New-Item -ItemType Directory -Path (Join-Path $folder 'certs')|Out-Null
         $configuration=[ordered]@{'server.host'='localhost';'server.port'='8814';'server.tls.enabled'='true';'client.tls.truststore.file'='certs/client-truststore.p12';'client.tls.truststore.password'='group14trust'}
-        Copy-Item -LiteralPath (Join-Path $root 'certs/client-truststore.p12') -Destination (Join-Path $folder 'certs')
+        Copy-Item -LiteralPath (Join-Path $raw 'certs/client-truststore.p12') -Destination (Join-Path $folder 'certs')
         if($role -eq 'Server'){
             $configuration['server.tls.keystore.file']='certs/server-keystore.p12';$configuration['server.tls.keystore.password']='group14secret'
             $configuration['db.url']='jdbc:postgresql://localhost:5432/chat_system_group14';$configuration['db.user']='postgres';$configuration['db.password']='CHANGE_ME'
-            Copy-Item -LiteralPath (Join-Path $root 'certs/server-keystore.p12') -Destination (Join-Path $folder 'certs')
+            Copy-Item -LiteralPath (Join-Path $raw 'certs/server-keystore.p12') -Destination (Join-Path $folder 'certs')
         }
         Write-Config -Path (Join-Path $folder 'config.properties') -Values $configuration
-        Copy-Item -LiteralPath (Join-Path $root ('release/run-'+$role.ToLower()+'.bat')) -Destination $folder
+        Copy-Item -LiteralPath (Join-Path $raw ('run-'+$role.ToLower()+'.bat')) -Destination $folder
         if($role -eq 'Server'){foreach($helper in 'run-server.ps1','server-secret-store.ps1'){Copy-Item -LiteralPath (Join-Path $raw $helper) -Destination $folder}}
         [IO.File]::WriteAllText((Join-Path $folder 'PREFLIGHT.txt'),'Preflight only. Regular DIRECT/GROUP chat is integrated. Live mail/provider, E2EE, independent review and full RC acceptance remain pending.')
         foreach($helper in 'run-server.ps1','server-secret-store.ps1'){
@@ -185,6 +185,10 @@ try {
         Client-Check -Role User -Class ReleasePairUiCheck -CheckArguments @('sender',('"'+$pairSync+'"')) -Label 'pair-ui-sender'
         Wait-Child -Process $uiPeer -Seconds 45 -Label 'pair-ui-peer';Get-Content (Join-Path $evidence 'pair-ui-peer.out')
     }
+    # Independent fixtures share one loopback IP. Reset the Server's in-memory authentication budget between groups.
+    Stop-Child $serverProcess
+    $serverProcess=Start-Java -JavaArguments @('-jar',('"'+(Join-Path $serverFolder 'ChatServer.jar')+'"')) -Directory $serverFolder -Log (Join-Path $evidence 'server-role-smoke')
+    Client-Check -Role User -Class ReleaseApiCheck -CheckArguments @('ping') -Label 'api-role-smoke-startup'
     Client-Check -Role User -Class ReleaseM2Check -CheckArguments @('full') -Label 'm2-full'
     Client-Check -Role User -Class ReleaseGroupCheck -CheckArguments @('full') -Label 'group-full'
     if(-not $SkipUi){

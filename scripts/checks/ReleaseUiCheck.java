@@ -39,6 +39,8 @@ public final class ReleaseUiCheck {
                     workspace=(AutoCloseable)live;window.setScene(new Scene((Parent)live,1100,740));window.show();
                 }else{app=new UserApp();app.start(window);}
                 root().applyCss();root().layout();
+                var directory=java.nio.file.Path.of(args[1]).toAbsolutePath().getParent();
+                snapshot(directory.resolve(args[0]+"-login.png").toString());
                 ((TextField)root().lookup(admin?"#adminLoginUsername":"#username")).setText(admin?"admin":ReleaseApiCheck.USER);
                 ((TextField)root().lookup(admin?"#adminLoginPassword":"#password")).setText(admin?"DemoV1!2026":ReleaseApiCheck.PASSWORD);
                 button("Đăng nhập").fire();
