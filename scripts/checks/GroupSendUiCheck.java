@@ -170,16 +170,29 @@ public final class GroupSendUiCheck extends Application {
             waitFor(() -> rendered(b,encryptedText));
             check(rendered(b,encryptedText) && !rendered(b,"Tin được gửi khi thành viên vắng mặt"),
                     "After rejoin the same running device can read old authorized history and never renders the gap");
+            apps.remove(1).stop();
+            b.close();
+            windows.remove(b);
+            var reopened = new Stage();
+            openUser(reopened,"groupui.member",PASSWORD,connector);
+            waitFor(() -> conversations(reopened).getItems().stream().anyMatch(v->v.id()==encryptedId));
+            choose(reopened,encryptedId);
+            check(openDevice(reopened).equals(memberFingerprint),"Reopened User app unlocks the same registered device");
+            verifyPeer(reopened,ownerFingerprint,false);
+            waitFor(() -> rendered(reopened,encryptedText) && keyStatus(reopened).getText().contains("Đã nhận khóa"));
+            check(!rendered(reopened,"Tin được gửi khi thành viên vắng mặt"),
+                    "A newly opened workspace reads previously authorized encrypted history and hides the gap");
+
             try (var memberSession = new AccountClient(Platform::runLater, warning -> {}, connector)) {
                 await(memberSession.request("AUTH.LOGIN",login("groupui.member")));
                 var memberKeys = new KeyClient(memberSession);
                 var device = await(memberKeys.list(List.of(ids.get(1)))).getFirst();
                 await(memberKeys.revoke(device.deviceId()));
             }
-            input(b).setText("Bản nháp sau khi thu hồi thiết bị");
-            button(b,"#refreshChat").fire();
-            waitFor(() -> keyStatus(b).getText().contains("chủ nhóm cấp khóa"));
-            check(button(b,"#sendMessage").isDisabled() && input(b).getText().contains("thu hồi"),
+            input(reopened).setText("Bản nháp sau khi thu hồi thiết bị");
+            button(reopened,"#refreshChat").fire();
+            waitFor(() -> keyStatus(reopened).getText().contains("chủ nhóm cấp khóa"));
+            check(button(reopened,"#sendMessage").isDisabled() && input(reopened).getText().contains("thu hồi"),
                     "Refreshing after device revocation disables encrypted send and preserves the draft");
 
             var demo=new Stage();
