@@ -103,12 +103,15 @@ public final class GroupSendUiCheck extends Application {
             check(messages(demo).getItems().stream().filter(ChatClient.Message::encrypted).allMatch(m->m.content()==null),
                     "V1 encrypted rows render a missing-key placeholder with no plaintext");
             snapshot(demo, "group-keys-missing.png");
+            double regularWidth = demo.getScene().getWidth();
+            double regularHeight = demo.getScene().getHeight();
             demo.setWidth(Math.max(870, demo.getMinWidth()));
             demo.setHeight(Math.max(640, demo.getMinHeight()));
             waitFor(() -> {
                 var status = keyStatus(demo);
                 var bounds = status.localToScene(status.getBoundsInLocal());
-                return status.isManaged() && bounds.getMaxX() <= demo.getScene().getWidth()
+                return demo.getScene().getWidth() < regularWidth && demo.getScene().getHeight() < regularHeight
+                        && status.isManaged() && bounds.getMaxX() <= demo.getScene().getWidth()
                         && bounds.getMaxY() <= demo.getScene().getHeight();
             });
             snapshot(demo, "group-keys-missing-compact.png");
