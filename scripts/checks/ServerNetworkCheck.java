@@ -30,7 +30,7 @@ import javax.net.ssl.SSLContext;
 
 /**
  * F04 (#90): framing, dispatcher, envelope, gioi han, registry phien, dong ket noi/worker.
- * Chay tu goc repo sau khi bien dich: java -cp "bin;lib/gson-2.10.1.jar" scripts/checks/ServerNetworkCheck.java
+ * Chay tu goc repo sau khi bien dich: java -cp "bin;lib/*" scripts/checks/ServerNetworkCheck.java
  */
 public class ServerNetworkCheck {
     private static int checks;

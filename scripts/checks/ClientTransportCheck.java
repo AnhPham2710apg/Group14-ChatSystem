@@ -30,7 +30,7 @@ import javax.net.ssl.SSLSocket;
 
 /**
  * F05 (#91): client transport bat dong bo tren server F04 that qua TLS.
- * Chay tu goc repo sau khi bien dich: java -cp "bin;lib/gson-2.10.1.jar" scripts/checks/ClientTransportCheck.java
+ * Chay tu goc repo sau khi bien dich: java -cp "bin;lib/*" scripts/checks/ClientTransportCheck.java
  */
 public class ClientTransportCheck {
     private static int checks;
