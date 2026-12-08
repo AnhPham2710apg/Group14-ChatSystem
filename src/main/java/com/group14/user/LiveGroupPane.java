@@ -64,6 +64,12 @@ final class LiveGroupPane extends SplitPane implements AutoCloseable {
             @Override protected void updateItem(Member member,boolean empty){super.updateItem(member,empty);setText(empty||member==null?null:member.fullName()+" (@"+member.username()+") · "+com.group14.common.ui.ChoiceLabels.text(member.role()));}
         });
         Button create = new Button("Tạo nhóm");
+        create.getStyleClass().add("primary");
+        remove.getStyleClass().add("danger-outline");
+        leave.getStyleClass().add("danger-outline");
+        title.setWrapText(true);
+        groups.setPlaceholder(new Label("Chưa có nhóm nào."));
+        members.setPlaceholder(new Label("Chọn một nhóm để xem thành viên."));
         Button refresh = new Button("Làm mới");
         create.setOnAction(event -> openCreate());
         refresh.setOnAction(event -> loadGroups(null, selectedId()));
@@ -90,7 +96,7 @@ final class LiveGroupPane extends SplitPane implements AutoCloseable {
             }
         });
         members.getSelectionModel().selectedItemProperty().addListener((observable, oldMember, member) -> updateButtons());
-        var left = new VBox(8, new HBox(8, create, refresh), groups, more);
+        var left = new VBox(8, new javafx.scene.layout.FlowPane(8,8,create,refresh), groups, more);
         var right = new VBox(8, title, members, new javafx.scene.layout.FlowPane(8,8,rename,add,remove,role,leave), status);
         VBox.setVgrow(groups, javafx.scene.layout.Priority.ALWAYS);
         VBox.setVgrow(members, javafx.scene.layout.Priority.ALWAYS);

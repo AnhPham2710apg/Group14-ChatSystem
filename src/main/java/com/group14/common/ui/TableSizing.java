@@ -12,6 +12,9 @@ public final class TableSizing {
     private TableSizing() {}
 
     public static void install(TableView<?> table) {
+        // Keep headers, at least two readable rows and the horizontal bar usable.
+        // The surrounding page scrolls vertically on short windows.
+        table.setMinHeight(180);
         table.widthProperty().addListener((o,before,after)->resize(table));
         table.getColumns().addListener((ListChangeListener<TableColumn<?,?>>) change->resize(table));
         resize(table);

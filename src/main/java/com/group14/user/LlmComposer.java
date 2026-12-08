@@ -31,7 +31,7 @@ public final class LlmComposer extends VBox implements AutoCloseable {
         var gap=new Region();HBox.setHgrow(gap,Priority.ALWAYS);
         var top=new HBox(12,heading,gap,voice);top.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         status.getStyleClass().add("muted");status.setWrapText(true);
-        rewrite.getStyleClass().add("primary");
+        rewrite.getStyleClass().add("primary");use.getStyleClass().add("primary");
         var actions=new FlowPane(8,8,rewrite,suggest,cancel);
         var useRow=new HBox(use);useRow.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
         useRow.visibleProperty().bind(result.visibleProperty());useRow.managedProperty().bind(result.managedProperty());

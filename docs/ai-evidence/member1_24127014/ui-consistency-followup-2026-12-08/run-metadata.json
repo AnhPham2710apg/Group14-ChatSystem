@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Bangkok",
+  "base": "f1ce62eb593bb2a9d8d117224d78445969e21902",
+  "productionCommit": "962c1c060e1498f361389fb8bac78126bd05ed67",
+  "targetedUi": 496,
+  "regressionSuites": {
+    "AccountUiCheck": 54,
+    "DirectChatUiCheck": 37,
+    "GroupSendUiCheck": 26,
+    "M2UiCheck": 23,
+    "M2WorkspaceUiCheck": 34,
+    "CompletionUiCheck": 46,
+    "DirectFailureUiCheck": 40
+  },
+  "regressionTotal": 260,
+  "noLiveProviderCalls": true,
+  "temporaryIndependentTestDatabasesStopped": true,
+  "existingDemoDatabasePreserved": true,
+  "fullV2Acceptance": false,
+  "notes": [
+    "Counts overlap; these are assertions, not unique scenarios.",
+    "Final targeted and common regression ran on production 962c1c0; exploratory failed and intermediate passes are retained separately.",
+    "JavaFX automatic checks plus rendered image inspection; not manual acceptance on every DPI."
+  ],
+  "testGitBlobSha256": {
+    "CodeAUiCheck.java": "5b5f3df0091327686145da2e8a20bd440ed83f896c735c62fd7041aacb3db422",
+    "AccountUiCheck.java": "e2cbcc90f59fd3071685c63df0f6478418088455bfd981cdcabe2b6a88aa7009"
+  },
+  "roleJarSha256": {
+    "ChatAdmin-admin.jar": "d86229088787987d8201cbd349e4895958fa4c552b845b47f863f55c167848f9",
+    "ChatServer-server.jar": "873c53a8974d8a31e0c071b5c97411da35fb17f666c93d89543771c47a602f40",
+    "ChatUser-user.jar": "9c87d17c6aacfa355b2ee03364df7a4e23633301c0dcc39c2f5c48df32b1921f"
+  }
+}
