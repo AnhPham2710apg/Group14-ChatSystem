@@ -5,6 +5,7 @@ Base hiện tại222/a6a9642, runtime7a47181. Đây là chuẩn bị nghiệm th
 ## 1. Gate trước RC
 
 - Minh sửa217 rejoin/relogin cùng active device lấy lại key từng có quyền; giữ khoảng vắng/revoked/outsider bị chặn.
+- Kiểm thêm MINE/PREPARE đồng thời: user/group/FK lock order không có40P01. Rejoin57 hoặc UI88 đơn lẻ không thay regression có barrier; đối chiếu PG log deadlock thay vì chỉ nhìn tổng PASS.
 - Minh sửa218 retry cùng id/frame sau đổi mode cả hai chiều và epoch; guards quyền trước duplicate, không tăng rows/events/counter lần nữa. Insert mới sai mode vẫn bị từ chối.
 - Minh sửa220 output cũ/store lạ và containment/reparse; không tự xóa private store của người dùng.
 - Khoa bàn giao213/214/acceptance thành PR với base/source rõ; kiểm UI gửi/giải mã/fingerprint/rotation thật, không chỉ giữ khóa trong RAM của fixture.
@@ -28,6 +29,7 @@ java scripts/checks/ReleaseArtifactCheck.java target/release
 ./scripts/verify-jdbc.ps1 -PostgresBin <pg16> -Check CodeA -WithUi -UiOnly -JavaFxModules <fx-modules> -JavaFxNative <fx-native>
 ./scripts/checks/ServerSecretCheck.ps1
 py scripts/checks/check-secret-boundaries.py
+./scripts/checks/PackageInventoryCheck.ps1
 ```
 
 Sau khi ghép E2EE, đối chiếu selector của verify-jdbc.ps1 và chạy E2eeDevice/E2eeSend/E03/G06/RetryOffline cùng regression. Trên base hiện tại các selector đó chưa đủ; không bỏ lỗi compile hoặc tự chép parent đang bị chặn để chạy xanh. Mỗi fix phải được kiểm lại trên đúng integrated SHA.

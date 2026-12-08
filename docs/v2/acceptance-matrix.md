@@ -1,4 +1,4 @@
-> Trạng thái mới nhất08/12: bản tích hợp #222/a6a9642 (runtime7a47181), [review và kiểm UI](review-216-220-221-2026-12-08.md), [đối chiếu phần Anh và hướng nghiệm thu](anh-v2-execution-2026-12-08.md). Search/CLEAR và bộ lọc Admin đã có code/kiểm trên bản ghép; E2EE và full ZIP RC còn bị chặn. Lượt thực hiện mới bổ sung runner live UI opt-in, không sửa giao diện/runtime.
+> Trạng thái mới nhất08/12: bản tích hợp #222 (runtime7a47181; scripts220 ghép633d70a), [review và kiểm UI](review-216-220-221-2026-12-08.md), [đối chiếu phần Anh và hướng nghiệm thu](anh-v2-execution-2026-12-08.md). Search/CLEAR và bộ lọc Admin đã có code/kiểm trên bản ghép; E2EE và full ZIP RC còn bị chặn. Lượt thực hiện mới bổ sung runner live UI opt-in, không sửa giao diện/runtime.
 
 > Cập nhật code 08/12: [base/file/contract bàn giao](code-a-handoff-2026-12-08.md), [cấu hình Server secret](server-secret-store.md). Các bằng chứng lịch sử dưới đây giữ nguyên phạm vi; không đổi thành nghiệm thu full RC.
 
@@ -26,8 +26,9 @@ B7c/B8c ghi bằng/nhỏ hơn/lớn hơn; base cũ chỉ EQ/LE/GE; code 08/12 b�
 | Review/RC | So sánh thống kê đúng biên | Anh #190; cha #107/#109 Khoa | Đã có LT/EQ/GT và kiểm biên/phân trang AdminFinal74 trên222; còn review và RC |
 | Review/RC | Search toàn bộ | Minh #116/#191 | #209 đã ghép222; DirectChatUi73 kiểm hit ngoài trang/bộ lọc, draft và quyền; còn RC |
 | Review/RC | CLEAR phạm vi toàn bộ | Minh #115/#192 | #209 đã ghép222; DirectChat39/Ui73 kiểm snapshot server, trang cũ và phía peer; còn RC |
-| P0 | Key rejoin và retry sau đổi mode | Minh #196/#197, PR217/218 | Cùng active device phải lấy lại envelope từng được cấp; retry tin đã commit vẫn đúng sau đổi mode. Hai PR chưa sửa và vẫn Changes requested |
-| P0 | Inventory gói khi tái sử dụng output | Minh #204, PR220 | Reject store ngoài allowlist hoặc staging sạch; repro marker giả vẫn còn trong output cũ. Full RC không nhận từ preflight fresh-only |
+| P0 | Khóa đồng thời MINE/PREPARE | Minh #196, PR217/a7c4220 | Rejoin đã sửa/Device57 PASS; service/DAO barrier repro vẫn ra40P01 (snapshot FK users vs group lock). Giữ Changes requested; chưa đưa chuỗi E2EE vào222 |
+| Review/RC | Retry sau đổi mode | Minh #197, PR218/e6d21bd | Send46 PASS, approve delta; chờ parent217 hết deadlock và integrated RC |
+| Review/RC | Inventory gói khi tái sử dụng output | Minh #204, PR220/f63f3a3 | Đã reject store lạ trước ghi file, giữ marker và exact2 stores; approve/merge633d70a. PackageInventoryCheck6 và full preflight trên bản ghép PASS; full E2EE RC vẫn chờ |
 | P0 | Race/integration cuối | Khoa/Minh #124/#118 | Đưa G06 WIP vào PR, chạy trên base cuối, đủ fault/multi-process |
 | P0 | Review và RC | Anh/cả nhóm #135 | Review khác tác giả, đúng dependency; ZIP cuối nhất quán SHA/hash |
 | P1 | Hồ sơ cuối | Anh/Khoa/Minh #136–#138 | Báo cáo/video/tự đánh giá/xác nhận/ZIP và biên nhận thật |

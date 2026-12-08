@@ -24,5 +24,47 @@
     "Single source test JVM for live UI; not packaged/multi-JVM/E2EE RC",
     "Fixture providers are doubles; not live success",
     "Student manual acceptance/understanding not asserted"
-  ]
+  ],
+  "packagingMerge": "633d70acd1825a8077eafb8b3c84f9c8ba51037f",
+  "reviewResults": {
+    "217": {
+      "head": "a7c4220",
+      "baseline": 57,
+      "repro": "40P01 FAIL; service/DAO lock prefix",
+      "state": "CHANGES_REQUESTED",
+      "includedIn222": false
+    },
+    "218": {
+      "head": "e6d21bd",
+      "baseline": 46,
+      "state": "APPROVED delta; blocked parent",
+      "includedIn222": false
+    },
+    "220": {
+      "head": "f63f3a3",
+      "state": "APPROVED and merged",
+      "packageInventoryRegression": 6,
+      "includedIn222": true
+    },
+    "221": {
+      "head": "e3804f8",
+      "runs": [
+        "timeout LOGIN B after5b",
+        "PASS6"
+      ],
+      "state": "APPROVED test; blocked parent",
+      "includedIn222": false
+    },
+    "223": {
+      "head": "9deee47",
+      "runs": [
+        "original compact assertion FAIL",
+        "sizing-adapted targeted UI88 PASS"
+      ],
+      "state": "COMMENTED; draft/parent blocked",
+      "includedIn222": false
+    }
+  },
+  "privateAudit": "0 configured matches/0 pattern candidates/0 skipped within metadata scope; synthetic non-ZIP JAR sentinel scanned raw",
+  "packageInventoryRegression": 6
 }

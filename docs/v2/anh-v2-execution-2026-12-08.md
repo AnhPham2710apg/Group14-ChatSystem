@@ -61,4 +61,24 @@ Chỉ tích hợp khi Minh sửa ba lỗi có regression, Khoa bàn giao UI/epoc
 
 ## Cập nhật khi Minh/Khoa vừa push bản sửa
 
-Trong lúc thực hiện đã fetch được217/a7c4220,218/e6d21bd,220/f63f3a3,221/e3804f8 và draft UI223/9deee47 (thay214); acceptance Khoa6626598. Đang kiểm độc lập, không dùng các nhận định head cũ ở phần đầu làm kết luận cho head mới. Rejoin57 và encrypted send46 đã PASS; kết quả review cuối được ghi tiếp sau khi hoàn tất repro khóa đồng thời/preflight/UI.
+Trong lúc thực hiện đã fetch được217/a7c4220,218/e6d21bd,220/f63f3a3,221/e3804f8 và draft UI223/9deee47 (thay214); acceptance Khoa6626598. Đã kiểm độc lập theo bảng dưới; các nhận định head cũ ở phần đầu chỉ mô tả lúc bắt đầu, không thay kết luận cho head mới.
+
+## Kết quả review và tích hợp mới
+
+| PR/head | Actual độc lập | Quyết định |
+|---|---|---|
+|217/a7c4220|Maven/Device57 PASS. Repro service/DAO MINE user-lock prefix + prepareDevices thật với barrier: PREPARE SQLSTATE40P01, assertion no-deadlock FAIL; PG excerpt xác nhận FK KEY SHARE users và group FOR UPDATE|[Changes requested](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217#pullrequestreview-6242883035); rejoin cũ đã sửa, P1 mới còn chặn|
+|218/e6d21bd|Maven/Send46 PASS, mode retry hai chiều, wrong-mode insert và rows/counter|[Approve delta](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/218#pullrequestreview-6242884515); chưa ghép do parent217|
+|220/f63f3a3|Maven/compile127; stale output reject trước ghi, marker giữ nguyên; fresh exact2 stores; full packaged preflight PASS|[Approve](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/220#pullrequestreview-6242949108); đã merge vào222 tại633d70a, không đổi src/main|
+|221/e3804f8|Lượt đầu timeout12s LOGIN B sau5b; lượt2 full6 scenarios PASS, không sửa source/timeout|[Approve phạm vi test](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/221#pullrequestreview-6243024438); chưa ghép do parent217|
+|223/9deee47 draft|Maven và DirectChatUi73 PASS; Group UI gốc FAIL line213 compact size. Test tạm chỉ đổi2 dòng sizing theo kích thước hiện tại, giữ assertion bounds và chạy riêng GroupSendUi88 PASS|[Commented](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/223#pullrequestreview-6243074121); giữ draft/chờ parent. Không nhận full suite gốc PASS hoặc approve toàn bộ security/UI từ test tạm|
+
+Bản test tạm223: scene ảnh regular1106x596, đặt Stage height640 không bảo đảm giảm scene height trên màn hình hiện tại. Đổi thành `max(minHeight,currentHeight-80)` và width tương tự; runtime không đổi. File kiểm dẫn xuất/runner/log/ảnh nằm trong evidence, ghi rõ author fixture và phần reviewer điều chỉnh.
+
+Sau merge220, chạy full preflight trên chính bản ghép633d70a PASS: role JAR/ZIP/jdeps/hash; fresh/demo/upgrade/rollback/rerun/V1 restore001–005; API12, DIRECT6+3, PairUI11+7, M210, GROUP7, User5/Admin3; V2 restore API3/M24/GROUP5, fingerprint/rerun và đổi DB/port không rebuild. Các count là assertions từng suite, không cộng thành scenarios duy nhất. Đây là chat thường/DB005; không nhận RC E2EE006/007.
+
+Bổ sung PackageInventoryCheck6 và CI Windows để regression output cũ không bị mất: extra store bị reject trước khi đổi cert/JAR/lib; không cần build/provider hoặc private store thật. Live UI fixture final40 PASS; build release/compile128, architecture5186+negative/DTO và3 role artifacts PASS. Trạng thái CI mới/review integration được theo dõi ở222, không lấy CIa6a9642 làm kết quả của head mới.
+
+Không có217/218/221/223 trong ancestry222 ở bản ghép này. Phần code đủ điều kiện mới gồm script220 và test/docs của Anh; toàn bộ runtime UI/source vẫn bằng7a47181. #202/#205 và full135 còn bị chặn bởi deadlock/E2EE/RC; Gemini live hiện cũng chưa đạt503. Không tự đóng issue hoặc merge dev/main.
+
+Private audit cuối:2648 git blobs/1124 working files/7805 archive members trong scope metadata,0 configured-secret match/0 pattern candidate/0 skipped. Lượt audit đầu dừng ở BadZipFile vì regression mới cố ý đặt marker văn bản tênChatServer.jar; bản audit local bổ sung xử lý đúng marker fixture theo path+nội dung, vẫn quét byte, còn archive release hỏng khác vẫn fail. Giữ cả log đầu và code audit/JSON cuối. Không nhận kiểm mọi file/mọi remote object/cloud key policy.

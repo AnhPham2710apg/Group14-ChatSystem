@@ -1,0 +1,11 @@
+2026-12-08 21:44:30.737 +07 [9568] ERROR:  deadlock detected
+2026-12-08 21:44:30.737 +07 [9568] DETAIL:  Process 9568 waits for ShareLock on transaction 815; blocked by process 15664.
+	Process 15664 waits for ShareLock on transaction 816; blocked by process 9568.
+	Process 9568: INSERT INTO public.group_epoch_members(group_id,key_version,user_id,device_id) VALUES ($1,$2,$3,$4)
+	
+	Process 15664: SELECT group_id FROM public.chat_groups WHERE group_id=$1 FOR UPDATE
+2026-12-08 21:44:30.737 +07 [9568] HINT:  See server log for query details.
+2026-12-08 21:44:30.737 +07 [9568] CONTEXT:  while locking tuple (0,11) in relation "users"
+	SQL statement "SELECT 1 FROM ONLY "public"."users" x WHERE "user_id" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x"
+2026-12-08 21:44:30.737 +07 [9568] STATEMENT:  INSERT INTO public.group_epoch_members(group_id,key_version,user_id,device_id) VALUES ($1,$2,$3,$4)
+	

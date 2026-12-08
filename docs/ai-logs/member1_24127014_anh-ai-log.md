@@ -463,3 +463,6 @@ AI/Codex đọc rules/source, pin từng head, chạy build/compile/check TLS/PG
 ## Thực hiện V2 phần Anh — 08/12/2026
 
 Codex hỗ trợ kiểm checklist/source, bổ sung runner live UI opt-in và fixture, CI compile/guard, matrix/handoff/runbook. [Kết quả thực tế](../v2/anh-v2-execution-2026-12-08.md). SMTP UI thật đạt và người dùng xác nhận nhận email; Gemini live chưa đạt (probe503/UNAVAILABLE). Fixture40/CodeAUi496/AdminFinal74/ProviderBoundary12/ServerSecret27 PASS theo scope. Giữ log FAIL và provenance, không nhận sinh viên tự kiểm/hiểu bài hoặc full RC. Review nguồn mới217/218/220/221/223 và gate phụ thuộc được ghi trong report/evidence.
+
+
+Review cập nhật trong cùng lượt:217/a7c4220 rejoin57 đạt nhưng repro khóa đồng thời40P01 FAIL, tiếp tục request changes;218/e6d21bd mode46 đạt/approve delta;220/f63f3a3 inventory/preflight đạt, approve và merge633d70a;221/e3804f8 một timeout rồi6 scenarios PASS/approve test;223/9deee47 draft nguyên bản compact FAIL, fixture sizing tương đối88 PASS/Commented. Chưa kéo parent217 hoặc223 vào222. Sau merge220, full packaged preflight chat thường/DB001–005 trên bản ghép PASS. PackageInventoryCheck6 được thêm vào CI.

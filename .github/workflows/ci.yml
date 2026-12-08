@@ -181,6 +181,9 @@ jobs:
       - name: Verify protected store and actual child JVM environments
         shell: pwsh
         run: ./scripts/checks/ServerSecretCheck.ps1
+      - name: Verify reused package output rejects unexpected stores before writing
+        shell: pwsh
+        run: ./scripts/checks/PackageInventoryCheck.ps1
       - name: Verify live UI runner requires explicit service opt-in
         shell: pwsh
         run: |
