@@ -55,7 +55,7 @@ public final class GroupEpochDao {
                 JOIN public.key_devices recipient USING(device_id,user_id)
                 JOIN public.key_devices sender ON sender.device_id=e.creator_device_id
                 WHERE k.group_id=? AND k.user_id=? AND recipient.revoked_at IS NULL
-                  AND e.state IN ('ACTIVE','RETIRED') AND e.created_at>=current_member.joined_at
+                  AND e.state IN ('ACTIVE','RETIRED')
                 ORDER BY e.key_version
                 """)) {
             statement.setInt(1, groupId);

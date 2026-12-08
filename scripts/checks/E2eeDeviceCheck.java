@@ -165,8 +165,13 @@ public final class E2eeDeviceCheck {
 
             await(groups.removeMember(groupId, cId));
             expect("NOT_FOUND", null, c.mine(groupId));
+            var absent = await(a.prepare(groupId, aDevice));
+            check(absent.recipients().stream().noneMatch(d -> d.userId() == cId), "epoch during absence excludes removed member");
+            await(a.publish(groupId, absent.keyVersion(), aDevice,
+                    wrap(groupId, keysA, absent, generator.generateKey(), keysA, keysB)));
             await(groups.addMembers(groupId, List.of(cId)));
-            check(await(c.mine(groupId)).isEmpty(), "rejoin does not restore envelopes from before departure");
+            check(await(c.mine(groupId)).stream().map(e -> e.keyVersion()).toList().equals(List.of(next.keyVersion())),
+                    "rejoin restores previously granted epoch, not the epoch during absence");
             await(b.revoke(deviceB.deviceId()));
             check(await(b.mine(groupId)).isEmpty(), "revoked recipient cannot fetch old envelopes");
             verifyMigration(db, groupId, Long.parseLong(group.conversationId()), aId, aDevice);
