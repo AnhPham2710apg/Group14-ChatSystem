@@ -24,8 +24,20 @@ public final class LlmComposer extends VBox implements AutoCloseable {
         super(6);this.client=client;this.draft=draft;setId("llmComposer");
         com.group14.common.ui.ChoiceLabels.apply(style);style.getItems().setAll("NEUTRAL","FRIENDLY","FORMAL");style.setValue("NEUTRAL");
         result.setEditable(false);result.setWrapText(true);result.setPrefRowCount(2);result.setVisible(false);result.setManaged(false);
-        var tools=new FlowPane(8,6,style,rewrite,suggest,cancel,use);
-        details.getStyleClass().add("live-ai-tools");details.setId("llmDetails");details.getChildren().setAll(tools,status,result);
+        // Same card language as the Settings page: heading, muted notice, labelled control, then actions.
+        var heading=new Label("Trợ lý AI");heading.getStyleClass().add("application-context");
+        var voiceLabel=new Label("Giọng văn");voiceLabel.getStyleClass().add("muted");
+        var voice=new HBox(8,voiceLabel,style);voice.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        var gap=new Region();HBox.setHgrow(gap,Priority.ALWAYS);
+        var top=new HBox(12,heading,gap,voice);top.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        status.getStyleClass().add("muted");status.setWrapText(true);
+        rewrite.getStyleClass().add("primary");
+        var actions=new FlowPane(8,8,rewrite,suggest,cancel);
+        var useRow=new HBox(use);useRow.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
+        useRow.visibleProperty().bind(result.visibleProperty());useRow.managedProperty().bind(result.managedProperty());
+        result.getStyleClass().add("ai-result");
+        details.getStyleClass().add("ai-panel");details.setId("llmDetails");details.getChildren().setAll(top,status,actions,result,useRow);
+        VBox.setMargin(details,new javafx.geometry.Insets(0,18,10,18));
         details.visibleProperty().bind(toggle.selectedProperty());details.managedProperty().bind(toggle.selectedProperty());
         var icon=new javafx.scene.shape.SVGPath();icon.setContent("M12 3 L14.4 9.6 L21 12 L14.4 14.4 L12 21 L9.6 14.4 L3 12 L9.6 9.6 Z");icon.getStyleClass().add("ai-toggle-icon");
         toggle.setGraphic(icon);toggle.setId("llmToggle");toggle.setTooltip(toggleHint);toggle.getStyleClass().add("ai-toggle");

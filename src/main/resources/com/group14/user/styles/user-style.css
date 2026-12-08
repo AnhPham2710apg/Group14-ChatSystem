@@ -156,4 +156,5 @@
 .ai-toggle:disabled { -fx-opacity: 0.45; }
 .ai-toggle-icon { -fx-fill: transparent; -fx-stroke: -brand-primary; -fx-stroke-width: 1.8; -fx-stroke-line-join: round; }
 .ai-toggle:selected .ai-toggle-icon { -fx-stroke: -text-on-brand; }
-.llm-composer > .live-ai-tools { -fx-padding: 12 18; }
+.ai-panel { -fx-padding: 16 18; -fx-spacing: 12; -fx-background-color: -surface-panel; -fx-background-radius: 12; -fx-border-color: -border-default; -fx-border-radius: 12; }
+.ai-panel .ai-result .content { -fx-background-color: -surface-app; }
