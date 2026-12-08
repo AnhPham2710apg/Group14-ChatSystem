@@ -116,7 +116,7 @@ try {
         Write-Config -Path (Join-Path $folder 'config.properties') -Values $configuration
         Copy-Item -LiteralPath (Join-Path $raw ('run-'+$role.ToLower()+'.bat')) -Destination $folder
         if($role -eq 'Server'){foreach($helper in 'run-server.ps1','server-secret-store.ps1'){Copy-Item -LiteralPath (Join-Path $raw $helper) -Destination $folder}}
-        [IO.File]::WriteAllText((Join-Path $folder 'PREFLIGHT.txt'),'Preflight only. Regular DIRECT/GROUP chat is integrated. Live mail/provider, E2EE, independent review and full RC acceptance remain pending.')
+        [IO.File]::WriteAllText((Join-Path $folder 'PREFLIGHT.txt'),'Preflight only. Regular chat and E2EE API/client crypto are integrated. Full E2EE UserApp multi-process, live services on final RC and independent review remain pending.')
         foreach($helper in 'run-server.ps1','server-secret-store.ps1'){
             if((Test-Path -LiteralPath (Join-Path $folder $helper)) -ne ($role -eq 'Server')){throw 'Server secret helper role boundary failed'}
         }
@@ -145,7 +145,7 @@ try {
     Write-Output 'PASS package boundaries, jdeps, role-only ZIP extraction and hashes'
     $checks=Join-Path $evidence 'checks';New-Item -ItemType Directory -Path $checks|Out-Null
     $clientClasspath=(Join-Path $extracted 'User/ChatUser.jar')+[IO.Path]::PathSeparator+(Join-Path $extracted 'User/lib/*')
-    & $javac --release 21 -encoding UTF-8 -cp $clientClasspath -d $checks (Join-Path $PSScriptRoot 'checks/ReleaseApiCheck.java') (Join-Path $PSScriptRoot 'checks/ReleaseUiCheck.java') (Join-Path $PSScriptRoot 'checks/ReleaseDirectCheck.java') (Join-Path $PSScriptRoot 'checks/ReleaseM2Check.java') (Join-Path $PSScriptRoot 'checks/ReleaseGroupCheck.java') (Join-Path $PSScriptRoot 'checks/ReleasePairUiCheck.java')
+    & $javac --release 21 -encoding UTF-8 -cp $clientClasspath -d $checks (Join-Path $PSScriptRoot 'checks/ReleaseApiCheck.java') (Join-Path $PSScriptRoot 'checks/ReleaseUiCheck.java') (Join-Path $PSScriptRoot 'checks/ReleaseDirectCheck.java') (Join-Path $PSScriptRoot 'checks/ReleaseM2Check.java') (Join-Path $PSScriptRoot 'checks/ReleaseGroupCheck.java') (Join-Path $PSScriptRoot 'checks/ReleaseE2eeCheck.java') (Join-Path $PSScriptRoot 'checks/ReleasePairUiCheck.java')
     if($LASTEXITCODE -ne 0){throw 'Packaged-client-only check compilation failed.'}
     $password=[guid]::NewGuid().ToString('N');[IO.File]::WriteAllText($passwordFile,$password,[Text.UTF8Encoding]::new($false))
     & (Join-Path $PostgresBin ('initdb'+$suffix)) -D $data -U preflight --pwfile=$passwordFile --auth=scram-sha-256 --encoding=UTF8 --locale=C --no-sync *> (Join-Path $evidence 'initdb.log')
@@ -195,6 +195,7 @@ try {
     Client-Check -Role User -Class ReleaseApiCheck -CheckArguments @('ping') -Label 'api-role-smoke-startup'
     Client-Check -Role User -Class ReleaseM2Check -CheckArguments @('full') -Label 'm2-full'
     Client-Check -Role User -Class ReleaseGroupCheck -CheckArguments @('full') -Label 'group-full'
+    Client-Check -Role User -Class ReleaseE2eeCheck -CheckArguments @('full') -Label 'e2ee-full'
     if(-not $SkipUi){
         if(-not $windowsHost){throw 'Use SkipUi for a non-Windows classifier preflight.'}
         foreach($role in 'User','Admin'){
@@ -222,6 +223,7 @@ try {
     Client-Check -Role User -Class ReleaseApiCheck -CheckArguments @('restored') -Label 'api-restored'
     Client-Check -Role User -Class ReleaseM2Check -CheckArguments @('restored') -Label 'm2-restored'
     Client-Check -Role User -Class ReleaseGroupCheck -CheckArguments @('restored') -Label 'group-restored'
+    Client-Check -Role User -Class ReleaseE2eeCheck -CheckArguments @('restored') -Label 'e2ee-restored'
     foreach($role in 'Server','User','Admin'){if((Get-FileHash (Join-Path (Join-Path $extracted $role) "Chat$role.jar")).Hash -ne $jarHashes[$role]){throw 'Configuration test rebuilt or changed a JAR'}}
     Write-Output 'PASS V2 backup/restore/fingerprint/rerun and external DB/port change without JAR rebuild'
     Write-Output "PASS release preflight; evidence $evidence"
