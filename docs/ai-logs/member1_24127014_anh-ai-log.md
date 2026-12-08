@@ -452,3 +452,7 @@ AI hỗ trợ rà đề/rules và sửa UI tiếp nối #208: chia cột/cuộn 
 # Rà bổ sung User/Admin ngày 08/12/2026
 
 Theo phản hồi muốn button trắng hơn và rà toàn UI, AI hỗ trợ đổi nền nút phụ, hoàn thiện cuộn/padding, phân biệt thao tác và nhãn enum, bổ sung kiểm bảng/dialog và tạo/sửa qua form với PostgreSQL tạm. Báo cáo: `docs/v2/ui-consistency-followup-2026-12-08.md`. Log giữ cả thất bại và lượt cuối, không nhận build là nghiệm thu chức năng; sinh viên vẫn cần tự review/đọc hiểu/nghiệm thu tay trước nộp.
+
+## Review209/217/218 và tích hợp có điều kiện — 08/12/2026
+
+AI/Codex đọc rules/source, pin từng head, chạy build/compile/check TLS/PG16/JavaFX, thêm expectation từ fixture của tác giả để kiểm policy rejoin và retry mode. Đã post approve209, request changes217/218 với repro FAIL; ghép UI215+209 và sửa đồng bộ/tra cứu fixture trong test, không sửa runtime sau merge9930074. [Báo cáo](../v2/review-and-integration-2026-12-08.md), [evidence trích chọn/log/repro/hash](../ai-evidence/member1_24127014/review-integration-2026-12-08/). Chưa tự xác nhận phần sinh viên hiểu bài/nghiệm thu tay hoặc full202/205, không self-approve/merge dev/main.

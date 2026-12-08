@@ -45,6 +45,10 @@ Mỗi lượt phải gắn SHA9930074, dùng PostgreSQL tạm/TLS/JavaFX, không
 
 UI chung kiểm account, DIRECT/search/CLEAR, GROUP, Admin/M2, workspace, AI và lỗi kết nối; targeted kiểm bảng/nút/icon/draft/dialog/form Admin. Backend GROUP kiểm ranh giới lịch sử rejoin/CLEAR. Build release/compile.bat, architecture/negative fixtures, role JAR và secret boundary là gate bổ sung.
 
+Lượt UI chung đầu tiên dừng ở `GroupSendUiCheck` dòng49, ca gửi tiếp sau kick. Helper đặt draft rồi `Button.fire()` mà không chờ send-enabled; event nhóm có thể đang tải lại quyền. Đã thêm chờ send-enabled với timeout/assertion, ghi log nếu phải đợi và chạy lại toàn suite; GROUP UI29 và M2Ui23 đã qua trong lượt chạy lại. Log đầu không ghi trực tiếp trạng thái disabled tại thời điểm bấm, nên chưa chứng minh đó là nguyên nhân duy nhất của lần fail. Không đổi runtime để làm xanh. Commit `62ab625` chứa đồng bộ test và tài liệu review; `src/main` giữ nguyên tree của merge9930074. Giữ log FAIL đầu và kết quả cuối riêng, không nhận lượt đầu PASS.
+
+Lượt thứ hai dừng ở `M2WorkspaceUiCheck` lúc chọn thành viên tạo nhóm. Ca DirectChatUi mới tạo50 tài khoản `uidirect.page.*` để kiểm search ngoài trang; picker chỉ tải50 người/trang, trong khi driver M2 chỉ đợi workspace.member xuất hiện trong trang đầu mà không tìm kiếm/tải thêm. Commit `2302499` cho driver nhập `workspace.member` qua `#memberQuery`, chờ kết quả thật và chọn record bằng ID sau khi UI trả dữ liệu; đóng dialog lỗi bằng ButtonType.CANCEL thay chữ Cancel đã được Việt hóa. Không sửa MemberPicker/service hoặc bớt kiểm tạo nhóm/DB/draft/revocation. Lượt verified trên head2302499 hoàn tất PASS; số cuối lấy từ log đã dừng DB.
+
 ## Rules PR/review và việc còn lại
 
 PR integration dùng title `[Feature]`, body bốn mục của CONTRIBUTING, base dev, refs/dependency/SHA/actual/evidence/AI đầy đủ. Request reviewer qua API Reviewers, không chỉ mention. Không nhận author-reported E2EE56/41 là toàn bộ an toàn sau khi ca bổ sung thất bại. Evidence/log/README AI được cập nhật, sinh viên vẫn cần tự đọc hiểu/giải thích và nghiệm thu tay.
@@ -56,3 +60,9 @@ PR integration dùng title `[Feature]`, body bốn mục của CONTRIBUTING, bas
 - Thu đủ AI log nguồn của Minh/Khoa (kể cả PR log riêng) vào bundle; approval code209 có nhắc chuẩn hóa title/body nguồn trước merge.
 
 Lượt này tạo PR review/tích hợp, không tự đổi assignee/Done hoặc đóng parent task. Code bundle, full RC, live provider UI và hồ sơ nộp vẫn cần gate riêng, không suy từ CI xanh của phần tích hợp.
+
+## Kết quả bản ghép cuối
+
+Production merge9930074; final UI test head2302499 chỉ đổi test/docs. UI chung **299 PASS** /7 suites; targeted bảng/nút/AI/form Admin **496 PASS**; backend DIRECT39/GROUP29/M2Network52 PASS. Foundation23 là kiểm riêng từng runner. Build release/compile128/architecture5183+negative fixtures/3 role JAR PASS; tracked-secret boundary PASS và private scan không match/candidate/skipped trong phạm vi metadata. Giữ hai log UI chưa đạt trước đó, không cộng các lượt trùng.
+
+Xem [evidence/hash/repro](../ai-evidence/member1_24127014/review-integration-2026-12-08/). Đây là bản tích hợp có điều kiện, không phải full202/205 hoặc full E2EE RC; CI/review của PR integration là gate tiếp theo.

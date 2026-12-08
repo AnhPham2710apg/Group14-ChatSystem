@@ -292,3 +292,5 @@ Group14-ChatSystem/
 - `.idea/`, `.vscode/`, `out/`: cấu hình IDE/output cá nhân; không phải mã nguồn nộp.
 
 Các file trong `src/` hiện là khung khởi đầu; một số xử lý còn TODO. Cây thư mục mô tả vị trí và mục đích file, không khẳng định mọi chức năng đã hoàn thiện.
+
+Review/tích hợp 08/12: AI/Codex hỗ trợ review đúng head209/217/218, chạy kiểm và thêm ca policy/retry; [kết quả thực tế](docs/v2/review-and-integration-2026-12-08.md), [prompt/log/repro](docs/ai-evidence/member1_24127014/review-integration-2026-12-08/). Approve209; request changes217/218 sau FAIL; bản ghép chỉ có UI215+209, chưa full V2. Sinh viên cần tự đọc hiểu/review và nghiệm thu tay.
