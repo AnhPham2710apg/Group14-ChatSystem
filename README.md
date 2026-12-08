@@ -111,6 +111,8 @@ Nhật ký [member1](docs/ai-logs/member1_24127014_anh-ai-log.md) tổ chức #0
 | #016 | Re-review F04/F05, sửa review #147, EOF và deadlock client | 01/12/2026 theo hội thoại, không gán giờ từng prompt | [evidence](docs/ai-evidence/member1_24127014/session-2026-12-01-auth-rereview.md) |
 | #017 | Hồ sơ cá nhân thật #96, kiểm transaction/quyền và UI | 01/12/2026 theo hội thoại, không gán giờ từng prompt | [evidence](docs/ai-evidence/member1_24127014/session-2026-12-01-profile.md) |
 
+Cập nhật UI 08/12/2026: [prompt và vai trò AI](docs/ai-evidence/member1_24127014/ui-usability-2026-12-08/prompts.md), [kết quả và giới hạn](docs/v2/ui-usability-2026-12-08.md). AI hỗ trợ chỉnh code/CSS và chạy kiểm; không dùng các thao tác tự động để xác nhận sinh viên đã tự làm/hiểu bài. Phần tự giải thích và review thay đổi mới còn cần thành viên xác nhận.
+
 Anh đã xác nhận đọc/test UI và kiến thức FXML/controller/CSS, responsive, JDK/JavaFX/Maven, DB và quy trình PR; không nhận lệnh tự động hoặc native test của reviewer là Anh tự làm. Evidence có nhãn trích chọn/tổng hợp, chưa phải full transcript.
 
 <details>

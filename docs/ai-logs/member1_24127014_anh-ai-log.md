@@ -445,3 +445,7 @@ Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chi�
 
 ## Bàn giao nội dung V1 và kiểm tra gallery cuối
 Đặc tả miền A được đồng bộ schema tích hợp; nguồn báo cáo dùng data-contract-a.md. Bộ kiểm tra gallery mở rộng101 phát hiện/sửa metadata menu sau điều hướng nội bộ. Compile29, gallery101/shared32/composer21/appflow42/account16/spam7/AdminStats PASS. Nội dung báo cáo dùng câu mô tả V1, hướng dẫn review/phát hành lưu riêng trong tài liệu bàn giao.
+
+## 08/12/2026 — Rules và cải thiện khả năng sử dụng UI
+
+AI hỗ trợ rà đề/rules và sửa UI tiếp nối #208: chia cột/cuộn ngang, icon AI thu gọn, phân biệt button/input/dropdown. Mã mới và điều chỉnh do AI hỗ trợ tạo/sửa, kiểm bằng runner JavaFX/PG16 và ảnh render; không nhận là Anh tự tay làm các thao tác tự động. [Prompt trích chọn](../ai-evidence/member1_24127014/ui-usability-2026-12-08/prompts.md), [kết quả/phạm vi](../v2/ui-usability-2026-12-08.md). Sinh viên còn cần review/giải thích resize policy, visible/managed, revision và consent; chưa tự điền việc đã hiểu bài hoặc nghiệm thu tay. Không thay tỷ lệ đóng góp.
