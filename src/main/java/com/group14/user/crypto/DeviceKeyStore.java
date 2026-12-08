@@ -63,13 +63,41 @@ public final class DeviceKeyStore {
 
     public static DeviceKeys load(Path path, char[] passphrase, int userId, UUID deviceId)
             throws GeneralSecurityException, IOException {
+        return load(readStore(path, passphrase), passphrase, userId, deviceId);
+    }
+
+    public static DeviceKeys load(Path path, char[] passphrase, int userId)
+            throws GeneralSecurityException, IOException {
+        var store = readStore(path, passphrase);
+        String prefix = "group14-v1-" + userId + "-";
+        String suffix = "-x25519-public";
+        var identities = java.util.Collections.list(store.aliases()).stream()
+                .filter(alias -> alias.startsWith(prefix) && alias.endsWith(suffix)).toList();
+        if (identities.size() != 1) {
+            throw new GeneralSecurityException("Expected one device identity for this account.");
+        }
+        String alias = identities.getFirst();
+        try {
+            return load(store, passphrase, userId, UUID.fromString(
+                    alias.substring(prefix.length(), alias.length() - suffix.length())));
+        } catch (IllegalArgumentException invalid) {
+            throw new GeneralSecurityException("Invalid device identifier in the local store.", invalid);
+        }
+    }
+
+    private static KeyStore readStore(Path path, char[] passphrase)
+            throws GeneralSecurityException, IOException {
         requirePassphrase(passphrase);
-        String aliases = aliases(userId, deviceId);
         var store = KeyStore.getInstance("PKCS12");
         try (var input = Files.newInputStream(path)) {
             store.load(input, passphrase);
         }
+        return store;
+    }
 
+    private static DeviceKeys load(KeyStore store, char[] passphrase, int userId, UUID deviceId)
+            throws GeneralSecurityException {
+        String aliases = aliases(userId, deviceId);
         var protection = new KeyStore.PasswordProtection(passphrase);
         try {
             var identity = new DeviceKeys.Identity(userId, deviceId,

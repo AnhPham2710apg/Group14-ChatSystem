@@ -33,6 +33,52 @@ public final class GroupSendUiCheck extends Application {
     private void send(Stage s,String text){input(s).setText(text);button(s,"#sendMessage").fire();}
     private boolean has(Stage s,String text){return messages(s).getItems().stream().anyMatch(m->text.equals(m.content()));}
     private Label keyStatus(Stage stage){return (Label)root(stage).lookup("#groupKeyStatus");}
+    private DialogPane dialog(Stage owner, String selector) {
+        return Window.getWindows().stream().filter(window -> window instanceof Stage stage && stage.getOwner() == owner)
+                .map(Window::getScene).filter(Objects::nonNull).map(Scene::getRoot)
+                .filter(view -> view instanceof DialogPane && view.lookup(selector) != null)
+                .map(DialogPane.class::cast).findFirst().orElse(null);
+    }
+    private void dialogButton(DialogPane dialog, String caption) {
+        dialog.getButtonTypes().stream().map(dialog::lookupButton).filter(node -> node instanceof Button button
+                && caption.equals(button.getText())).map(Button.class::cast).findFirst().orElseThrow().fire();
+    }
+    private String openDevice(Stage stage) {
+        waitFor(() -> button(stage,"#openDeviceKeys").isVisible() && !button(stage,"#openDeviceKeys").isDisabled());
+        button(stage,"#openDeviceKeys").fire();
+        waitFor(() -> dialog(stage,"#deviceStorePassword") != null);
+        var unlock = dialog(stage,"#deviceStorePassword");
+        ((PasswordField)unlock.lookup("#deviceStorePassword")).setText(PASSWORD+"-fixture");
+        dialogButton(unlock,"Mở khóa");
+        waitFor(() -> button(stage,"#openDeviceKeys").getText().equals("Dấu vân tay thiết bị")
+                && !button(stage,"#openDeviceKeys").isDisabled());
+        button(stage,"#openDeviceKeys").fire();
+        waitFor(() -> dialog(stage,"#localDeviceFingerprint") != null);
+        var own = dialog(stage,"#localDeviceFingerprint");
+        String fingerprint = ((TextField)own.lookup("#localDeviceFingerprint")).getText();
+        dialogButton(own,"Đóng");
+        return fingerprint;
+    }
+    private void verifyPeer(Stage stage, String fingerprint, boolean rejectFirst) {
+        waitFor(() -> !button(stage,"#verifyGroupDevice").isDisabled());
+        button(stage,"#verifyGroupDevice").fire();
+        waitFor(() -> dialog(stage,"#verifyGroupDeviceFingerprint") != null);
+        var peer = dialog(stage,"#verifyGroupDeviceFingerprint");
+        var input = (TextField)peer.lookup("#verifyGroupDeviceFingerprint");
+        if (rejectFirst) {
+            input.setText(Base64.getEncoder().encodeToString(new byte[32]));
+            dialogButton(peer,"Xác minh");
+            check(dialog(stage,"#verifyGroupDeviceFingerprint") != null,"Incorrect fingerprint is rejected");
+        }
+        input.setText(fingerprint);
+        dialogButton(peer,"Xác minh");
+        waitFor(() -> dialog(stage,"#verifyGroupDeviceFingerprint") == null);
+    }
+    private boolean rendered(Stage stage, String value) {
+        return root(stage).lookupAll(".label").stream().anyMatch(node -> node instanceof Label label
+                && value.equals(label.getText())
+                && (label.getStyleClass().contains("bubble-received") || label.getStyleClass().contains("bubble-sent")));
+    }
     private void openUser(Stage stage,String user,String password,AccountClient.Connector connector){
         var app=new UserApp(connector);
         apps.add(app);
@@ -58,6 +104,8 @@ public final class GroupSendUiCheck extends Application {
     }
     @Override public void start(Stage first){Platform.runLater(()->{
         try{
+            System.setProperty("group14.device.home",java.nio.file.Files.createTempDirectory(
+                    java.nio.file.Path.of("target"),"group-ui-device-").toAbsolutePath().toString());
             db=new JdbcDatabase(System.getenv("JDBC_CHECK_URL"),System.getenv("JDBC_CHECK_USER"),System.getenv("JDBC_CHECK_PASSWORD"));var reg=new RegistrationService(db);var ids=new ArrayList<Integer>();
             for(String name:List.of("owner","member","third"))ids.add(reg.register(new RegistrationRequest("groupui."+name,PASSWORD,"Group UI "+name,"groupui."+name+"@example.test","",null,"OTHER")));
             server=new ChatServer(TLSUtil.createSSLServerSocket(0),ServerMain.createDispatcher(db,new SessionRegistry(),(e,p)->{throw new AssertionError("No mail");},p->{throw new AssertionError("No provider");}),ChatServer.Settings.fromConfig());server.start();
@@ -91,6 +139,48 @@ public final class GroupSendUiCheck extends Application {
             choose(b,encryptedId);
             waitFor(()->keyStatus(b).isVisible()&&keyStatus(b).getText().contains("chủ nhóm cấp khóa"));
             check(button(b,"#sendMessage").isDisabled(),"Member without a key cannot send");
+
+            String ownerFingerprint = openDevice(a);
+            String memberFingerprint = openDevice(b);
+            verifyPeer(a,memberFingerprint,true);
+            verifyPeer(b,ownerFingerprint,false);
+            waitFor(() -> !button(a,"#publishGroupKey").isDisabled());
+            button(a,"#publishGroupKey").fire();
+            waitFor(() -> keyStatus(a).getText().contains("Đã nhận khóa") && keyStatus(b).getText().contains("Đã nhận khóa"));
+            String encryptedText = "Tin nhóm mã hóa 🔑";
+            send(a,encryptedText);
+            waitFor(() -> messages(a).getItems().stream().anyMatch(m -> m.encryptedContent()!=null)
+                    && messages(b).getItems().stream().anyMatch(m -> m.encryptedContent()!=null));
+            waitFor(() -> rendered(a,encryptedText) && rendered(b,encryptedText));
+            check(messages(b).getItems().stream().anyMatch(m -> m.encrypted() && m.content()==null && m.encryptedContent()!=null),
+                    "Both workspaces show authenticated ciphertext while transport content stays null");
+            snapshot(b,"group-keys-active.png");
+
+            await(groups.removeMember(encrypted.groupId(),ids.get(1)));
+            waitFor(() -> button(b,"#sendMessage").isDisabled() && !rendered(b,encryptedText)
+                    && !button(a,"#publishGroupKey").isDisabled());
+            button(a,"#publishGroupKey").fire();
+            waitFor(() -> keyStatus(a).getText().contains("Đã nhận khóa"));
+            send(a,"Tin được gửi khi thành viên vắng mặt");
+            waitFor(() -> rendered(a,"Tin được gửi khi thành viên vắng mặt"));
+            await(groups.addMembers(encrypted.groupId(),List.of(ids.get(1))));
+            waitFor(() -> !button(a,"#publishGroupKey").isDisabled());
+            button(a,"#publishGroupKey").fire();
+            waitFor(() -> keyStatus(a).getText().contains("Đã nhận khóa") && keyStatus(b).getText().contains("Đã nhận khóa"));
+            waitFor(() -> rendered(b,encryptedText));
+            check(rendered(b,encryptedText) && !rendered(b,"Tin được gửi khi thành viên vắng mặt"),
+                    "After rejoin the same running device can read old authorized history and never renders the gap");
+            try (var memberSession = new AccountClient(Platform::runLater, warning -> {}, connector)) {
+                await(memberSession.request("AUTH.LOGIN",login("groupui.member")));
+                var memberKeys = new KeyClient(memberSession);
+                var device = await(memberKeys.list(List.of(ids.get(1)))).getFirst();
+                await(memberKeys.revoke(device.deviceId()));
+            }
+            input(b).setText("Bản nháp sau khi thu hồi thiết bị");
+            button(b,"#refreshChat").fire();
+            waitFor(() -> keyStatus(b).getText().contains("chủ nhóm cấp khóa"));
+            check(button(b,"#sendMessage").isDisabled() && input(b).getText().contains("thu hồi"),
+                    "Refreshing after device revocation disables encrypted send and preserves the draft");
 
             var demo=new Stage();
             openUser(demo,"khoa.demo","DemoV1!2026",connector);
