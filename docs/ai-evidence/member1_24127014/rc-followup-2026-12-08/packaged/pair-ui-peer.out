@@ -1,0 +1,1 @@
+PASS ReleasePairUiCheck peer: 7 (separate UserApp JVM; extracted User.jar/lib; real AUTH/TLS/PG16; no live SMTP/LLM)

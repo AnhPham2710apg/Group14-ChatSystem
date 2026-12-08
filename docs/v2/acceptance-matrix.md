@@ -1,3 +1,5 @@
+> Follow-up UI và kiểm bàn giao 08/12: [kết quả/ảnh](rc-followup-2026-12-08.md), PR #208. Full #202/#205 vẫn chưa đủ điều kiện; không đổi các mục E2EE/search/CLEAR thành Done.
+
 > Cập nhật code 08/12: [base/file/contract bàn giao](code-a-handoff-2026-12-08.md), [cấu hình Server secret](server-secret-store.md). Các bằng chứng lịch sử dưới đây giữ nguyên phạm vi; không đổi thành nghiệm thu full RC.
 
 # Ma trận nghiệm thu V2 — #133

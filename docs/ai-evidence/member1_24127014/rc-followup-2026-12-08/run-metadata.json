@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Bangkok",
+  "base": "1f0b14fb050416537c90ce76b65efae6cf578cbf",
+  "productionSource": "7f2ed747f64045c9b448a228008dd7051342d7cb",
+  "pullRequest": "https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/208",
+  "uiCommonBaselineAndFirstTheme": {
+    "AccountUiCheck": "54",
+    "DirectChatUiCheck": "37",
+    "GroupSendUiCheck": "26",
+    "M2UiCheck": "22",
+    "M2WorkspaceUiCheck": "34",
+    "CompletionUiCheck": "40",
+    "DirectFailureUiCheck": "40"
+  },
+  "uiFinalTargeted": {
+    "M2UiCheck": 23,
+    "M2WorkspaceUiCheck": 34,
+    "CodeAUiCheck": 61
+  },
+  "releasePreflightPassed": true,
+  "fullV2RcAccepted": false,
+  "newExternalMemberCodeIntegrated": false,
+  "liveSmtpOrGeminiCalled": false,
+  "serverAndProtocolUnchangedFromBase": true,
+  "runtime": "Windows, Microsoft JDK21, JavaFX21, PostgreSQL16 portable",
+  "scopeNotes": [
+    "Common253 run precedes added chart labels and empty-state text; final targeted runs verify subsequent changes.",
+    "No native keyboard/manual acceptance claim; automatic UI checks and actual JavaFX renders.",
+    "Full202/205 remain blocked on member handoffs and independent review."
+  ],
+  "currentTestGitBlobSha256": {
+    "CodeAUiCheck.java": "e5c62e784e1254a75da8e990c58c4d014b5b8ed36814c204f21c9fd7983b2c3d",
+    "CompletionUiCheck.java": "a2b676ccb055a48baed1e55686ed1674da6f8028605be8a41f4774c2d8b0c8c6",
+    "M2UiCheck.java": "6848e865b222747802f7ce0d7e5716583bfeb52b7136551c01f76bef81bd6392"
+  },
+  "uiCommonRunSource": "Intermediate working tree before chart-label additions; no claim of exact final-head UI common run."
+}

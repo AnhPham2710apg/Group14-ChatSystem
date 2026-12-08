@@ -1,0 +1,231 @@
+{
+  "checkedAtUtc": "2026-12-08T05:06:44.512167+00:00",
+  "base": "1f0b14fb050416537c90ce76b65efae6cf578cbf",
+  "pullRequests": [
+    {
+      "number": 149,
+      "title": "[V2][C01] Danh sách hội thoại và mở DIRECT duy nhất, phần server (#111)",
+      "headRefOid": "11bd85bff81c9076ee71be16deb3a367bf8419dd",
+      "baseRefName": "feature/v2-account-authentication",
+      "isDraft": false,
+      "state": "OPEN",
+      "updatedAt": "2026-12-07T15:05:22Z",
+      "reviewDecision": "APPROVED"
+    },
+    {
+      "number": 153,
+      "title": "[V2][C02] Gửi tin DIRECT thật và chống gửi trùng, phần server (#112)",
+      "headRefOid": "ebdac42144cb19569dfd2f1200aefda19a9ec694",
+      "baseRefName": "feature/v2-conversations-c01",
+      "isDraft": false,
+      "state": "OPEN",
+      "updatedAt": "2026-12-07T12:03:02Z",
+      "reviewDecision": "APPROVED"
+    },
+    {
+      "number": 157,
+      "title": "[V2][C04] Lịch sử keyset và ACK giao/đọc, phần server (#114)",
+      "headRefOid": "db98419ebbcd79c161e3db7f869e11ee47f33bc9",
+      "baseRefName": "feature/v2-messages-send-c02",
+      "isDraft": false,
+      "state": "OPEN",
+      "updatedAt": "2026-12-07T12:03:04Z",
+      "reviewDecision": "APPROVED"
+    },
+    {
+      "number": 158,
+      "title": "[V2][C05] Ẩn tin và xóa lịch sử phía người dùng, phần server (#115)",
+      "headRefOid": "6a95b5f17af49a882ec1bec7a5ee49630740e2a7",
+      "baseRefName": "feature/v2-messages-history-c04",
+      "isDraft": false,
+      "state": "OPEN",
+      "updatedAt": "2026-12-07T12:03:06Z",
+      "reviewDecision": "APPROVED"
+    },
+    {
+      "number": 159,
+      "title": "[V2][C06] Tìm lịch sử và nạp đoạn quanh tin, phần server (#116)",
+      "headRefOid": "34ebec73a72c3efeded297b0bdbdee42f0ed21e5",
+      "baseRefName": "feature/v2-messages-clear-c05",
+      "isDraft": false,
+      "state": "OPEN",
+      "updatedAt": "2026-12-07T12:03:08Z",
+      "reviewDecision": "APPROVED"
+    },
+    {
+      "number": 163,
+      "title": "[V2][R01] Đóng JAR Server, User, Admin và cấu hình ngoài (#132)",
+      "headRefOid": "1b0bad3a5786cbfeab6195d3cb9a6e1e94237705",
+      "baseRefName": "dev",
+      "isDraft": false,
+      "state": "OPEN",
+      "updatedAt": "2026-12-07T15:08:29Z",
+      "reviewDecision": "CHANGES_REQUESTED"
+    },
+    {
+      "number": 168,
+      "title": "[Feature][V2][R03] Cài mới, nâng cấp và khôi phục CSDL V2 (#134)",
+      "headRefOid": "7fcda178a51e8e049becbfd4ac3eac4a6de2f10e",
+      "baseRefName": "integration/v2-khoa-r03-deps",
+      "isDraft": true,
+      "state": "OPEN",
+      "updatedAt": "2026-12-02T05:07:16Z",
+      "reviewDecision": null
+    },
+    {
+      "number": 173,
+      "title": "[V2][E02] Khóa thiết bị và bọc khóa nhóm (#126)",
+      "headRefOid": "472a9bcb97b5eb8260cd35020b6005f6ca1a423f",
+      "baseRefName": "feature/v2-encryption-schema",
+      "isDraft": true,
+      "state": "OPEN",
+      "updatedAt": "2026-12-03T15:17:06Z",
+      "reviewDecision": null
+    },
+    {
+      "number": 207,
+      "title": "[V2][Anh] Final Admin/social fixes and Server secret protection",
+      "headRefOid": "1f0b14fb050416537c90ce76b65efae6cf578cbf",
+      "baseRefName": "integration/v2-anh-execution-20261207",
+      "isDraft": false,
+      "state": "OPEN",
+      "updatedAt": "2026-12-08T04:06:40Z",
+      "reviewDecision": null
+    },
+    {
+      "number": 208,
+      "title": "[V2][UI] Complete V1 consistency in live Social, Groups and Admin",
+      "headRefOid": "e5f735b65fe5365ed5a9f6d01c906955899fa5ec",
+      "baseRefName": "integration/v2-anh-code-a-20261207",
+      "isDraft": true,
+      "state": "OPEN",
+      "updatedAt": "2026-12-08T05:02:38Z",
+      "reviewDecision": null
+    }
+  ],
+  "tasks": [
+    {
+      "number": 191,
+      "state": "OPEN",
+      "updatedAt": "2026-12-07T14:57:22Z",
+      "comments": {
+        "nodes": []
+      }
+    },
+    {
+      "number": 192,
+      "state": "OPEN",
+      "updatedAt": "2026-12-07T14:57:25Z",
+      "comments": {
+        "nodes": []
+      }
+    },
+    {
+      "number": 195,
+      "state": "OPEN",
+      "updatedAt": "2026-12-07T14:57:32Z",
+      "comments": {
+        "nodes": []
+      }
+    },
+    {
+      "number": 196,
+      "state": "OPEN",
+      "updatedAt": "2026-12-07T14:57:35Z",
+      "comments": {
+        "nodes": []
+      }
+    },
+    {
+      "number": 197,
+      "state": "OPEN",
+      "updatedAt": "2026-12-07T14:57:39Z",
+      "comments": {
+        "nodes": []
+      }
+    },
+    {
+      "number": 198,
+      "state": "OPEN",
+      "updatedAt": "2026-12-07T14:57:43Z",
+      "comments": {
+        "nodes": []
+      }
+    },
+    {
+      "number": 199,
+      "state": "OPEN",
+      "updatedAt": "2026-12-07T14:57:46Z",
+      "comments": {
+        "nodes": []
+      }
+    },
+    {
+      "number": 200,
+      "state": "OPEN",
+      "updatedAt": "2026-12-07T14:57:48Z",
+      "comments": {
+        "nodes": []
+      }
+    },
+    {
+      "number": 201,
+      "state": "OPEN",
+      "updatedAt": "2026-12-07T14:57:51Z",
+      "comments": {
+        "nodes": []
+      }
+    },
+    {
+      "number": 203,
+      "state": "OPEN",
+      "updatedAt": "2026-12-07T14:57:56Z",
+      "comments": {
+        "nodes": []
+      }
+    },
+    {
+      "number": 204,
+      "state": "OPEN",
+      "updatedAt": "2026-12-08T04:02:30Z",
+      "comments": {
+        "nodes": [
+          {
+            "author": {
+              "login": "AnhPham2710apg"
+            },
+            "createdAt": "2026-12-08T04:02:30Z",
+            "body": "Bàn giao để CODE-17 dùng trong role package: PR #207 có run-user.bat/run-admin.bat lọc CHAT SMTP/LLM/store environment; role Server cần run-server.bat + run-server.ps1 + server-secret-store.ps1. Không đưa store JSON vào ZIP và không đưa hai helper vào client role. Preflight/helper-role isolation và Windows actual launcher JVM canary27 đã PASS. Giữ thay đổi packaging của Minh riêng, áp đúng head sau review để tránh dùng lại launcher cũ.\r\n"
+          }
+        ]
+      }
+    },
+    {
+      "number": 206,
+      "state": "OPEN",
+      "updatedAt": "2026-12-07T14:58:10Z",
+      "comments": {
+        "nodes": []
+      }
+    }
+  ],
+  "release163Delta": {
+    "head": "1b0bad3a5786cbfeab6195d3cb9a6e1e94237705",
+    "files": [
+      "scripts/package-release.ps1"
+    ],
+    "addedLines": 8,
+    "matchingStatementsAlreadyInIntegration": 7,
+    "cherryPicked": false
+  },
+  "fullRcEligible": false,
+  "missingHandoff": [
+    "global-search unopened conversation",
+    "CLEAR from old/AROUND page",
+    "device/envelope runtime",
+    "encrypted send/history",
+    "crypto UI and rotation",
+    "G06/fault integration"
+  ],
+  "integrationRouteComment": "https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/188#issuecomment-7506389009"
+}
