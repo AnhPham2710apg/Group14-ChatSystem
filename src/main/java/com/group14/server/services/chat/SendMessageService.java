@@ -96,11 +96,12 @@ public final class SendMessageService {
         var state=groupMessages.lockConversation(c,conversation,group,actor);
         if(state==null||!state.member()||!state.participant())throw fail("FORBIDDEN","Bạn không còn quyền gửi tin trong nhóm.");
         if(state.closed()||!state.ownerActive())throw fail("FORBIDDEN","Nhóm đang đóng hoặc chủ nhóm không khả dụng.");
+        // A committed retry returns the stored message even if the owner changed the mode since.
+        var existing = messages.findByClientId(c, actor, nonce);
+        if (existing.isPresent()) return duplicate(existing.get(), conversation);
         if (state.encrypted() != (encrypted != null)) {
             throw fail("CONFLICT", state.encrypted() ? "Nhóm này yêu cầu tin mã hóa." : "Nhóm này chỉ nhận tin thường.");
         }
-        var existing = messages.findByClientId(c, actor, nonce);
-        if (existing.isPresent()) return duplicate(existing.get(), conversation);
         if (encrypted != null) {
             // The group SHARE lock already protects epoch and membership state. Do not upgrade it.
             var sender = new GroupEpochDao.Recipient(actor, encrypted.senderDeviceId());
