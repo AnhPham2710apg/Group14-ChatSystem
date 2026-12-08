@@ -1,0 +1,2 @@
+Scanned local Git refs/reflogs: 2541 blobs
+{"counts": {"git_blobs": 2541, "git_bytes": 56310937, "working_files": 836, "archive_paths": 4, "unique_archives_including_nested": 4, "archive_members": 738, "shell_histories": 1}, "configured_secret_matches": [], "key_pattern_candidates": [], "skipped_count": 0}

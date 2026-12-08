@@ -115,6 +115,8 @@ Cập nhật UI 08/12/2026: [prompt và vai trò AI](docs/ai-evidence/member1_24
 
 Rà UI bổ sung cùng ngày theo phản hồi button trắng hơn: [thay đổi, phạm vi kiểm và lỗi đã sửa](docs/v2/ui-consistency-followup-2026-12-08.md). AI tiếp tục hỗ trợ code/CSS, kiểm form Admin qua DB tạm và xem ảnh render; không xác nhận thay nghiệm thu tay hoặc việc sinh viên đã đọc hiểu.
 
+Review tiếp #216/#220/#221 ngày08/12: [kết quả và giới hạn](docs/v2/review-216-220-221-2026-12-08.md), [prompt/log/ảnh/repro](docs/ai-evidence/member1_24127014/review-216-220-221-2026-12-08/). Codex hỗ trợ review, chạy kiểm và ghép riêng thẻ AI #216 vào #222; approve test #221 nhưng chưa ghép do parent E2EE bị chặn; request changes #220 vì output cũ còn store ngoài allowlist. Giữ các log timeout của #221 cạnh hai lượt PASS, không nhận full V2/RC hoặc sinh viên đã tự nghiệm thu/hiểu bài.
+
 Anh đã xác nhận đọc/test UI và kiến thức FXML/controller/CSS, responsive, JDK/JavaFX/Maven, DB và quy trình PR; không nhận lệnh tự động hoặc native test của reviewer là Anh tự làm. Evidence có nhãn trích chọn/tổng hợp, chưa phải full transcript.
 
 <details>
@@ -293,4 +295,4 @@ Group14-ChatSystem/
 
 Các file trong `src/` hiện là khung khởi đầu; một số xử lý còn TODO. Cây thư mục mô tả vị trí và mục đích file, không khẳng định mọi chức năng đã hoàn thiện.
 
-Review/tích hợp 08/12: AI/Codex hỗ trợ review đúng head209/217/218, chạy kiểm và thêm ca policy/retry; [kết quả thực tế](docs/v2/review-and-integration-2026-12-08.md), [prompt/log/repro](docs/ai-evidence/member1_24127014/review-integration-2026-12-08/). Approve209; request changes217/218 sau FAIL; bản ghép chỉ có UI215+209, chưa full V2. Sinh viên cần tự đọc hiểu/review và nghiệm thu tay.
+Review/tích hợp 08/12: AI/Codex hỗ trợ review đúng head209/217/218, chạy kiểm và thêm ca policy/retry; [kết quả thực tế](docs/v2/review-and-integration-2026-12-08.md), [prompt/log/repro](docs/ai-evidence/member1_24127014/review-integration-2026-12-08/). Approve209; request changes217/218 sau FAIL; bản ghép ở lượt review đó có UI215+209, chưa full V2; lượt tiếp216/220/221 xem cập nhật AI phía trên. Sinh viên cần tự đọc hiểu/review và nghiệm thu tay.

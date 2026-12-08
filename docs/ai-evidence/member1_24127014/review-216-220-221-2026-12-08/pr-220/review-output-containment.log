@@ -1,0 +1,3 @@
+PASS rejected .: Package output must stay inside the project, below its root.
+PASS rejected .\: Package output must stay inside the project, below its root.
+PASS rejected ..\escape-review: Package output must stay inside the project, below its root.
