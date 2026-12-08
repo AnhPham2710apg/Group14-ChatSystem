@@ -18,6 +18,7 @@ public final class LiveAdminWorkspace extends BorderPane implements AutoCloseabl
     private final Label notice=new Label();
     private final TableView<JsonObject> table=new TableView<>();
     private final VBox body=new VBox(10);
+    private final ScrollPane pageScroll=new ScrollPane();
     private final TextField query=new TextField(), threshold=new TextField(), year=new TextField("2026");
     private final ComboBox<String> status=new ComboBox<>(),sort=new ComboBox<>(),compare=new ComboBox<>();
     private final DatePicker from=new DatePicker(LocalDate.of(2026,1,1)), until=new DatePicker(LocalDate.of(2027,1,1));
@@ -28,6 +29,7 @@ public final class LiveAdminWorkspace extends BorderPane implements AutoCloseabl
         client=new AccountClient(Platform::runLater,this::login,connector);
         for(var box:java.util.List.of(status,sort,compare))com.group14.common.ui.ChoiceLabels.apply(box);
         com.group14.common.ui.TableSizing.install(table);
+        pageScroll.setFitToWidth(true);pageScroll.setFitToHeight(true);pageScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);pageScroll.getStyleClass().add("live-admin-page-scroll");
         notice.setId("adminNotice");table.setId("adminUsersTable");table.setPlaceholder(new Label("Không có dữ liệu phù hợp."));query.setId("adminUserQuery");
         getStyleClass().add("live-admin");getStylesheets().add(getClass().getResource("/com/group14/common/styles/application.css").toExternalForm());getStylesheets().add(getClass().getResource("/com/group14/admin/styles/admin-style.css").toExternalForm());login("");
     }
@@ -37,7 +39,7 @@ public final class LiveAdminWorkspace extends BorderPane implements AutoCloseabl
     private AdminM2Pane m2;
     private void closeM2(){if(m2!=null){m2.close();m2=null;}}
     private void showM2(AdminM2Pane.View view){selectNavigation(view.name());generation++;closeM2();m2=new AdminM2Pane(client,view);showPage(m2);}
-    private void showPage(Region page){var scroll=new ScrollPane(page);scroll.setFitToWidth(true);scroll.setFitToHeight(true);scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);scroll.getStyleClass().add("live-admin-page-scroll");setCenter(scroll);}
+    private void showPage(Region page){pageScroll.setContent(page);pageScroll.setVvalue(0);setCenter(pageScroll);}
     private final Label pageTitle=new Label(),pageHint=new Label();
     private final java.util.Map<String,Button> navigation=new java.util.LinkedHashMap<>();
     private void selectNavigation(String key){navigation.forEach((id,button)->{button.getStyleClass().remove("active");if(id.equals(key))button.getStyleClass().add("active");});}
