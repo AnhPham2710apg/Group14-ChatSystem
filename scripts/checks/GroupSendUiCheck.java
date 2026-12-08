@@ -30,7 +30,11 @@ public final class GroupSendUiCheck extends Application {
     @SuppressWarnings("unchecked")private ListView<ChatClient.Message> messages(Stage s){return (ListView<ChatClient.Message>)root(s).lookup("#liveMessages");}
     private TextField input(Stage s){return (TextField)root(s).lookup("#messageInput");}
     private void choose(Stage s,long id){var c=conversations(s).getItems().stream().filter(v->v.id()==id).findFirst().orElseThrow();conversations(s).getSelectionModel().select(c);}
-    private void send(Stage s,String text){input(s).setText(text);button(s,"#sendMessage").fire();}
+    private void send(Stage s,String text){
+        input(s).setText(text);
+        waitFor(()->!button(s,"#sendMessage").isDisabled());
+        button(s,"#sendMessage").fire();
+    }
     private boolean has(Stage s,String text){return messages(s).getItems().stream().anyMatch(m->text.equals(m.content()));}
     private Label keyStatus(Stage stage){return (Label)root(stage).lookup("#groupKeyStatus");}
     private DialogPane dialog(Stage owner, String selector) {
@@ -208,8 +212,8 @@ public final class GroupSendUiCheck extends Application {
             snapshot(demo, "group-keys-missing.png");
             double regularWidth = demo.getScene().getWidth();
             double regularHeight = demo.getScene().getHeight();
-            demo.setWidth(Math.max(870, demo.getMinWidth()));
-            demo.setHeight(Math.max(640, demo.getMinHeight()));
+            demo.setWidth(Math.max(demo.getMinWidth(), demo.getWidth() - 100));
+            demo.setHeight(Math.max(demo.getMinHeight(), demo.getHeight() - 80));
             waitFor(() -> {
                 var status = keyStatus(demo);
                 var bounds = status.localToScene(status.getBoundsInLocal());
