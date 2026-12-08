@@ -36,7 +36,7 @@ Bọc `GroupEpochService` của Khoa (#213), không viết lại logic.
 
 Event `GROUP_KEYS.CHANGED` (`groupId`, `keyVersion`, `state`) gửi tới thành viên sau khi `PUBLISH` commit, để client gọi `GROUP_KEYS.MINE`. Không có event khi trigger 006 thu hồi epoch: client biết qua `CONFLICT` lúc gửi.
 
-- **[CHỐT 3] Thành viên mới có lấy được khóa cũ không?** Không. `GROUP_KEYS.MINE` chỉ trả epoch có actor trong `group_epoch_members`, khớp quyết định rejoin hiện có (không xem lịch sử trước khi vào nhóm). Người bị loại rồi vào lại chỉ nhận epoch mới.
+- **[CHỐT 3] Thành viên mới có lấy được khóa cũ không?** Không. `GROUP_KEYS.MINE` chỉ trả epoch có actor (đúng thiết bị còn hiệu lực) trong `group_epoch_members` và actor phải đang là thành viên. Người bị loại rồi vào lại lấy lại được epoch mình từng có trong snapshot (khớp quyết định rejoin: giữ tin từng có quyền thấy), không lấy được epoch tạo lúc vắng mặt vì snapshot của epoch đó không có họ.
 - **[CHỐT 4] Chủ nhóm offline.** Fail-closed: tin mã hóa chỉ gửi được sau khi chủ nhóm online và cấp khóa. Đến khi OWNER online và `PREPARE`/`PUBLISH`, nhóm không gửi được tin mã hóa. UI hiện trạng thái "chờ chủ nhóm cấp khóa" (#198 của Khoa đã giữ bản nháp). Không cho thành viên khác tạo epoch vì service của Khoa chỉ cho OWNER.
 
 ## 4. Gửi tin và lịch sử mã hóa (#197)

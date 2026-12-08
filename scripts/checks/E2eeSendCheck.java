@@ -189,8 +189,20 @@ public final class E2eeSendCheck {
                 "REVOKE rejects the sender without storing a message or consuming quota");
 
         await(aKeys.setEncryption(groupId, false));
+        check(await(ca.sendEncrypted(conversation, nonce, frame, version, aDevice)).id() == sent.id()
+                && rows(db, conversation) == 44 && counter(db, groupId, version) == LIMIT,
+                "Encrypted retry after encryption is disabled returns the stored message without a row or quota");
+        denied("CONFLICT", null, ca.sendEncrypted(conversation, UUID.randomUUID(), frame, version, aDevice));
+        UUID plainRetry = UUID.randomUUID();
+        long plainId = await(ca.send(conversation, plainRetry, "plain before re-enabling")).id();
+        await(aKeys.setEncryption(groupId, true));
+        check(await(ca.send(conversation, plainRetry, "plain before re-enabling")).id() == plainId
+                && rows(db, conversation) == 45, "Plain retry after encryption is enabled returns the stored message");
+        denied("CONFLICT", null, ca.send(conversation, UUID.randomUUID(), "new plain while encrypted"));
+        check(rows(db, conversation) == 45, "New sends in the wrong mode store nothing");
+        await(aKeys.setEncryption(groupId, false));
         check(await(new LlmClient(b).context(conversation)).stream().map(LlmClient.Context::messageId).toList()
-                .equals(List.of(plain)), "LLM context still filters historical ciphertext after encryption is disabled");
+                .equals(List.of(plain, plainId)), "LLM context still filters historical ciphertext after encryption is disabled");
     }
 
     private static void concurrentRetry(JdbcDatabase db, ChatClient a, ChatClient aAgain, SecretKey key,
