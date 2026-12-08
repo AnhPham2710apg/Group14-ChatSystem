@@ -30,7 +30,12 @@ public final class GroupSendUiCheck extends Application {
     @SuppressWarnings("unchecked")private ListView<ChatClient.Message> messages(Stage s){return (ListView<ChatClient.Message>)root(s).lookup("#liveMessages");}
     private TextField input(Stage s){return (TextField)root(s).lookup("#messageInput");}
     private void choose(Stage s,long id){var c=conversations(s).getItems().stream().filter(v->v.id()==id).findFirst().orElseThrow();conversations(s).getSelectionModel().select(c);}
-    private void send(Stage s,String text){input(s).setText(text);button(s,"#sendMessage").fire();}
+    private void send(Stage s,String text){
+        input(s).setText(text);
+        if(button(s,"#sendMessage").isDisabled())System.out.println("GROUP UI: waiting for send permission refresh before clicking: "+text);
+        waitFor(()->!button(s,"#sendMessage").isDisabled());
+        button(s,"#sendMessage").fire();
+    }
     private boolean has(Stage s,String text){return messages(s).getItems().stream().anyMatch(m->text.equals(m.content()));}
     private static JsonObject login(String name){var p=new JsonObject();p.addProperty("username",name);p.addProperty("password",PASSWORD);return p;}
     private void snapshot(Stage s)throws Exception{var image=root(s).snapshot(null,null);var out=new java.awt.image.BufferedImage((int)image.getWidth(),(int)image.getHeight(),java.awt.image.BufferedImage.TYPE_INT_ARGB);for(int y=0;y<out.getHeight();y++)for(int x=0;x<out.getWidth();x++)out.setRGB(x,y,image.getPixelReader().getArgb(x,y));javax.imageio.ImageIO.write(out,"png",new java.io.File("target/group-send-ui.png"));}
