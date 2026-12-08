@@ -1,0 +1,21 @@
+{
+  "scope": "current local refs/reflogs, tracked text/config, selected working logs/config and role archives, available PowerShell history; no remote API calls using secrets",
+  "head": "e9338365501dc6801fc0a0f40235294014b88b4a",
+  "counts": {
+    "git_blobs": 2129,
+    "git_bytes": 50339441,
+    "working_files": 686,
+    "archive_paths": 28,
+    "unique_archives_including_nested": 25,
+    "archive_members": 7852,
+    "shell_histories": 1
+  },
+  "configured_secret_matches": [],
+  "key_pattern_candidates": [],
+  "skipped": [],
+  "limits": [
+    "Does not inspect deleted/unreachable remote GitHub objects, cloud key restrictions/quotas, every other worktree or all files on the computer.",
+    "Exact configured secrets scanned as UTF-8/UTF-16 plus Google key-shaped pattern; no exhaustive encoding/obfuscation claim.",
+    "User environment remains readable plaintext under this Windows account; this scan does not encrypt or migrate it."
+  ]
+}

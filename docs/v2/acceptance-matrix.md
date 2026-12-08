@@ -12,7 +12,7 @@ Fresh run của Anh: backend account/social/reset/LLM với PG16/TLS; AccountUi5
 
 Đã đọc/render đầy đủ trang 2–5 của Final Project.pdf. B2 yêu cầu danh sách login theo thời gian và có thời gian/username/họ tên; **không yêu cầu filter login theo tên hoặc khoảng thời gian**. Nhận định trước coi các filter đó là bắt buộc của đề là sai; filter vẫn là scope nội bộ nhóm đã lên kế hoạch, không dùng riêng việc thiếu filter để kết luận thiếu B2. Lượt code 08/12 đã thêm fullName API/UI; AdminFinalCheck 74 đạt trên PG16/TLS. Tên là tên hiện tại của user liên kết, attemptedUsername giữ tên lúc đăng nhập.
 
-B7c/B8c ghi bằng/nhỏ hơn/lớn hơn; base cũ chỉ EQ/LE/GE; code 08/12 bổ sung LT/GT, giữ GE/LE tương thích và đã kiểm biên/phân trang trong AdminFinalCheck 74. U8/U9: code 08/12 nối người đang online/kết quả tìm vào form tạo nhóm thật; CodeAUi47 đã kiểm chọn sẵn user, hủy/tạo, nút cũ và giữ nháp. Chờ review và RC. [Audit API key và checklist final](api-key-and-final-v2-audit-2026-12-07.md).
+B7c/B8c ghi bằng/nhỏ hơn/lớn hơn; base cũ chỉ EQ/LE/GE; code 08/12 bổ sung LT/GT, giữ GE/LE tương thích và đã kiểm biên/phân trang trong AdminFinalCheck 74. U8/U9: code 08/12 nối người đang online/kết quả tìm vào form tạo nhóm thật; CodeAUi56 đã kiểm chọn sẵn user, hủy/tạo, nút cũ và giữ nháp. Chờ review và RC. [Audit API key và checklist final](api-key-and-final-v2-audit-2026-12-07.md).
 
 ## Khoảng thiếu chặn full RC
 
@@ -38,13 +38,13 @@ B7c/B8c ghi bằng/nhỏ hơn/lớn hơn; base cũ chỉ EQ/LE/GE; code 08/12 b�
 | B1d | Đặt mật khẩu | #105 Khoa + #99 Anh | ADMIN.USERS.SET_PASSWORD | L: Revocation81/UI38 + packaged API | Cũ sai/mới đúng, nhiều socket, rollback không revoke |
 | B1e | Lịch sử theo user | #106 Khoa | ADMIN.LOGINS.LIST | L: targetUserId + fullName; chờ review RC | userId không nhầm sau rename, thứ tự qua tháng/năm |
 | B1f | Danh sách bạn theo user | #106 Khoa + #100 Anh | ADMIN.FRIENDS.LIST | L: code/kiểm local; chờ review RC | Account/quan hệ/block/deleted theo contract |
-| B2 | Danh sách đăng nhập theo thời gian, có username/họ tên | #106 Khoa | ADMIN.LOGINS.LIST | L: code fullName và AdminFinal74; CodeAUi47 đạt; chờ review RC | Đủ thời gian/username/họ tên và đúng thứ tự; filter là phần nội bộ thêm |
+| B2 | Danh sách đăng nhập theo thời gian, có username/họ tên | #106 Khoa | ADMIN.LOGINS.LIST | L: code fullName và AdminFinal74; CodeAUi56 đạt; chờ review RC | Đủ thời gian/username/họ tên và đúng thứ tự; filter là phần nội bộ thêm |
 | B3 | Nhóm: sort/filter, thành viên/admin | #122 Khoa | ADMIN.GROUPS.LIST/GET | L: M2 trước đó + packaged; chưa full UI RC | Phân biệt ADMIN hệ thống/nhóm, metadata theo quyền |
 | B4 | Spam: sort thời gian/username, filter, khóa | #110 Khoa | ADMIN.SPAM.LIST/RESOLVE | L: M2 trước đó + packaged; chờ RC | Reason cố định/processed_at, chu kỳ sau unlock |
 | B5 | Người đăng ký mới theo khoảng, sort/filter | #108 Khoa | ADMIN.REGISTRATIONS.LIST | L: code/kiểm local; chờ RC | [from,until), timezone, Unicode |
 | B6 | Biểu đồ đăng ký theo năm/12 tháng | #108 Khoa | ADMIN.STATS.MONTHLY | L: code/kiểm local; chờ RC | Đủ 12 tháng, tháng 0, ranh giới năm |
-| B7 | Bạn trực tiếp/hai bước, sort/filter/comparator | #107 Khoa | ADMIN.FRIEND_STATS.LIST | L: LT/EQ/GT và GE/LE, AdminFinal74 + CodeAUi47; chờ review RC | Quy tắc 2A; `=`, `<`, `>` đúng biên, không đếm trùng/self/deleted |
-| B8 | Hoạt động: mở app, chat người/nhóm, filter | #109 Khoa + #123 Minh | APP.OPEN, ADMIN.ACTIVITY.LIST | L: LT/EQ/GT và GE/LE, AdminFinal74 + CodeAUi47; chờ review RC | Launch không trùng, chat thật, thời gian và `=`, `<`, `>` đúng biên |
+| B7 | Bạn trực tiếp/hai bước, sort/filter/comparator | #107 Khoa | ADMIN.FRIEND_STATS.LIST | L: LT/EQ/GT và GE/LE, AdminFinal74 + CodeAUi56; chờ review RC | Quy tắc 2A; `=`, `<`, `>` đúng biên, không đếm trùng/self/deleted |
+| B8 | Hoạt động: mở app, chat người/nhóm, filter | #109 Khoa + #123 Minh | APP.OPEN, ADMIN.ACTIVITY.LIST | L: LT/EQ/GT và GE/LE, AdminFinal74 + CodeAUi56; chờ review RC | Launch không trùng, chat thật, thời gian và `=`, `<`, `>` đúng biên |
 | B9 | Biểu đồ người mở app theo năm | #109 Khoa | ADMIN.STATS.MONTHLY | L: code/kiểm local; chờ RC | DISTINCT user theo tháng, đủ 12 tháng |
 
 ## User — đề trang 3
@@ -61,8 +61,8 @@ B7c/B8c ghi bằng/nhỏ hơn/lớn hơn; base cũ chỉ EQ/LE/GE; code 08/12 b�
 | U6c | Hủy bạn | #101 Anh | FRIENDS.REMOVE | L: Friendship138/CompletionUi40 | Actor là một đầu; retry không lặp side effect |
 | U6d | Block và hủy bạn, chặn yêu cầu mới | #102 Anh | BLOCKS.ADD/REMOVE/LIST | L: Block110/UI/packaged | Hai chiều độc lập; unblock không tự khôi phục |
 | U7 | Lời mời: filter, accept/reject | #100/#101/#103 Anh | FRIEND_REQUESTS.* | L: Friendship138/CompletionUi40 | Người ngoài không accept, accept/block đồng thời |
-| U8 | Bạn online/filter/chat/tạo nhóm | #103 Anh + #117 Minh/#120 Khoa | Social → DIRECT/GROUP | L: social online → form chọn sẵn/tạo/hủy, CodeAUi47; chờ review RC | ID thật, event first/last socket, điều hướng đúng |
-| U9 | Tìm username/tên rồi chat/nhóm | #100/#103 Anh | USERS.SEARCH → open/create | L: kết quả tìm → form chọn sẵn/group thật, CodeAUi47; chờ review RC | Block/deleted, lọc Unicode và actor phiên hiện tại |
+| U8 | Bạn online/filter/chat/tạo nhóm | #103 Anh + #117 Minh/#120 Khoa | Social → DIRECT/GROUP | L: social online → form chọn sẵn/tạo/hủy, CodeAUi56; chờ review RC | ID thật, event first/last socket, điều hướng đúng |
+| U9 | Tìm username/tên rồi chat/nhóm | #100/#103 Anh | USERS.SEARCH → open/create | L: kết quả tìm → form chọn sẵn/group thật, CodeAUi56; chờ review RC | Block/deleted, lọc Unicode và actor phiên hiện tại |
 | U10 | Báo spam người đã chat tới mình | #110 Khoa | SPAM.SUBMIT / dialog | L: M2 trước đó + packaged; chờ RC | Đã nhận DIRECT; không tự report; reason/detail |
 | U11a | Chat online thời gian thực | #112/#113/#117/#118 Minh | MESSAGES.SEND / event | L: DIRECT API + hai UserApp/JVM | Hai client nhận sau commit, reconnect/retry giữ clientMessageId, trạng thái gửi đúng, không duplicate |
 | U11b | Offline xem sau | #114/#117 Minh | LIST/ACK | L: DIRECT + restored; chờ full fault RC | Restart/login lại, không mất tin, cursor đơn điệu |

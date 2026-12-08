@@ -1,3 +1,5 @@
+> Đây là snapshot audit ngày 07/12 trên e933836. Thay đổi khắc phục ngày 08/12 nằm ở [PR #207](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/207) và [hướng dẫn store Server](server-secret-store.md); không dùng tình trạng local của snapshot này làm trạng thái hiện tại.
+
 # Audit API key và đối chiếu final V2 — 07/12/2026
 
 ## Phạm vi và kết luận

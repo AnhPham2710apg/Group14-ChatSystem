@@ -1,0 +1,175 @@
+The files belonging to this database system will be owned by user "admin".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+creating directory C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/target/jdbc-check-47d5bd0a81354b61944c0aff83ff321c/data ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... windows
+selecting default max_connections ... 100
+selecting default shared_buffers ... 128MB
+selecting default time zone ... Asia/Bangkok
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+
+Sync to disk skipped.
+The data directory might become corrupt if the operating system crashes.
+
+Success. You can now start the database server using:
+
+    ^"C^:^\Users^\admin^\Downloads^\LTUDJ^\temp^\pg16^-portable^\pgsql^\bin^\pg^_ctl^" -D ^"C^:^\Users^\admin^\^.codex^\worktrees^\v2^-anh^-code^-a^\Group14^-ChatSystem^\target^\jdbc^-check^-47d5bd0a81354b61944c0aff83ff321c^\data^" -l logfile start
+
+BEGIN
+SET
+CREATE EXTENSION
+DO
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE VIEW
+CREATE FUNCTION
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+COMMIT
+BEGIN
+SET
+DO
+SET CONSTRAINTS
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+CREATE TABLE
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/script/v2-migrations/002_message_client_id.sql:11: NOTICE:  relation "v2_schema_migrations" already exists, skipping
+ALTER TABLE
+CREATE INDEX
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+LOCK TABLE
+CREATE TABLE
+CREATE INDEX
+INSERT 0 7
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+INSERT 0 1
+COMMIT
+PASS JdbcFoundationCheck: 23 checks
+Exception in thread "main" org.postgresql.util.PSQLException: ERROR: null value in column "opened_at" of relation "app_open_events" violates not-null constraint
+  Detail: Failing row contains (5, 9, 5d9719ed-3c62-47f2-99b7-800c0a0c7496, null).
+	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2725)
+	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2412)
+	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:371)
+	at org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:502)
+	at org.postgresql.jdbc.PgStatement.execute(PgStatement.java:419)
+	at org.postgresql.jdbc.PgPreparedStatement.executeWithFlags(PgPreparedStatement.java:194)
+	at org.postgresql.jdbc.PgPreparedStatement.executeUpdate(PgPreparedStatement.java:155)
+	at AdminFinalCheck.lambda$main$0(AdminFinalCheck.java:40)
+	at com.group14.server.persistence.JdbcDatabase.inTransaction(JdbcDatabase.java:46)
+	at AdminFinalCheck.main(AdminFinalCheck.java:35)
+waiting for server to shut down..... done
+server stopped

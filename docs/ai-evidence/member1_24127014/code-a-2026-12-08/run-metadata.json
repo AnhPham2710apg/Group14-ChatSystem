@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Bangkok",
+  "base": "e9338365501dc6801fc0a0f40235294014b88b4a",
+  "productionSourceCommit": "905d0eeabba8258c2ec5cc73d7f813acd7e27f00",
+  "pullRequest": "https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/207",
+  "runtime": "Windows; Microsoft JDK21; JavaFX21; PostgreSQL16 portable",
+  "sourceBackendSuites": {
+    "JdbcFoundationCheck": "23",
+    "RegistrationCheck": "97",
+    "AuthenticationCheck": "100",
+    "AccountClientLifecycleCheck": "18",
+    "AccountNetworkCheck": "171",
+    "ProfileCheck": "75",
+    "PasswordChangeCheck": "50",
+    "AdminM1Check": "21",
+    "AdminNetworkCheck": "6",
+    "SessionRevocationCheck": "81",
+    "SocialDirectoryCheck": "169",
+    "FriendshipCheck": "138",
+    "BlockCheck": "110",
+    "CompletionCheck": "79",
+    "AcceptanceCheck": "18"
+  },
+  "uiChecks": 56,
+  "adminFinalChecks": 74,
+  "providerBoundaryChecks": 12,
+  "serverSecretChecks": 27,
+  "liveSourceChecks": 10,
+  "fullV2RcAccepted": false,
+  "limits": [
+    "Live test uses two real Gemini calls and one SMTP submission, not inbox access.",
+    "Password activation uses in-memory observation after actual SMTP send.",
+    "Launcher child-JVM canary uses fixture JARs; ZIP preflight uses actual app JARs with no live SMTP/LLM.",
+    "E2EE/search/CLEAR/G06 final integration not certified."
+  ],
+  "testSourcesGitBlobSha256": {
+    "AdminFinalCheck.java": "61fcf5ef3df1516195e3cc89742cc9afb25d5dcfeb9e9c84cf93a0772082b485",
+    "ProviderBoundaryCheck.java": "1eef3e96c02eb87985b5392b3adf2d015f22af6a7457c13de5e2f182ea7acda4",
+    "CodeAUiCheck.java": "6d80b2aaf7edf6adb95ebd23b465345d409815642bce74b08fa8f394a848fd61",
+    "ServerSecretCheck.ps1": "b7f71086bb57994a68d5315247fdc39c33f1e729e4ecc6aa304a233461a93819"
+  }
+}
