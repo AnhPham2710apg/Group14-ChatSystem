@@ -154,7 +154,8 @@ public final class GroupEpochService {
 
     public List<MineEnvelope> mine(Actor actor, int groupId) throws SQLException {
         return database.inTransaction(connection -> {
-            lockOpenMember(connection, actor, groupId);
+            // PREPARE's recipient FK takes FOR KEY SHARE while holding the group lock.
+            lockOpenMember(connection, actor, groupId, true);
             return epochs.mine(connection, groupId, actor.userId());
         });
     }
@@ -165,7 +166,7 @@ public final class GroupEpochService {
         if (connection.getAutoCommit()) {
             throw new IllegalArgumentException("Group send requires a transaction.");
         }
-        var group = lockOpenMember(connection, actor, groupId);
+        var group = lockOpenMember(connection, actor, groupId, false);
         if (!group.encrypted()) {
             if (version != null || deviceId != null) {
                 throw new Failure("CONFLICT", "Nhóm đang dùng chế độ gửi tin thường.");
@@ -186,19 +187,22 @@ public final class GroupEpochService {
     }
 
     private GroupDao.Group lockOwner(Connection connection, Actor actor, int groupId) throws SQLException {
-        var group = lockOpenMember(connection, actor, groupId);
+        var group = lockOpenMember(connection, actor, groupId, false);
         if (!"OWNER".equals(membership.roles(connection, groupId).get(actor.userId()))) {
             throw new Failure("FORBIDDEN", "Chỉ chủ nhóm được thay đổi mã hóa nhóm.");
         }
         return group;
     }
 
-    private GroupDao.Group lockOpenMember(Connection connection, Actor actor, int groupId) throws SQLException {
-        var account = membership.lockUsers(connection, List.of(actor.userId())).get(actor.userId());
+    private GroupDao.Group lockOpenMember(Connection connection, Actor actor, int groupId, boolean readOnly)
+            throws SQLException {
+        var account = membership.lockUsers(connection, List.of(actor.userId()), readOnly).get(actor.userId());
         if (account == null || !account.active() || account.version() != actor.version()) {
             throw new Failure("SESSION_REVOKED", "Phiên đăng nhập đã kết thúc.");
         }
-        if (!membership.lockGroup(connection, groupId) || !groups.member(connection, groupId, actor.userId())) {
+        boolean locked = readOnly ? groups.lockGroupForRead(connection, groupId)
+                : membership.lockGroup(connection, groupId);
+        if (!locked || !groups.member(connection, groupId, actor.userId())) {
             throw new Failure("NOT_FOUND", "Không tìm thấy nhóm.");
         }
         var group = groups.get(connection, groupId);
