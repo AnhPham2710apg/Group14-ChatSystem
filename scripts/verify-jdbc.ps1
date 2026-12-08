@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$PostgresBin,
-    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat', 'Completion', 'Revocation', 'Acceptance', 'DirectChat', 'AccountUi', 'DirectFailure', 'M2', 'GroupSend', 'UiUnification', 'LiveServices', 'CodeA', 'G06')][string]$Check = 'JdbcFoundation',
+    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat', 'Completion', 'Revocation', 'Acceptance', 'DirectChat', 'AccountUi', 'DirectFailure', 'M2', 'GroupSend', 'UiUnification', 'LiveServices', 'CodeA', 'E03Epoch', 'G06', 'E2eeDevice')][string]$Check = 'JdbcFoundation',
     [string]$BCryptJar,
     [switch]$WithUi,
     [string]$JavaFxModules,
@@ -74,6 +74,9 @@ try {
     $schemaFiles=@('script/01_create_database_postgres.sql','script/02_dummy_data_postgres.sql')
     if($Check -eq 'JdbcFoundation'){$schemaFiles+=@('script/v2-migrations/001_auth_version.sql','script/v2-migrations/001_auth_version.sql')}
     else{$schemaFiles+=@((Get-ChildItem (Join-Path $projectDir 'script/v2-migrations') -Filter '*.sql'|Sort-Object Name).FullName)}
+    if($Check -eq 'E2eeDevice'){
+        $schemaFiles+=@('script/v2-migrations/007_message_sender_device.sql','scripts/checks/release-migration-check.sql')
+    }
     if($Check -eq 'BlockChat' -and -not $ChatSource){throw 'BlockChat requires a pinned ChatSource; use verify-block-chat.ps1.'}
     foreach ($file in $schemaFiles) {
         $schemaPath=if([IO.Path]::IsPathRooted($file)){$file}else{Join-Path $projectDir $file}
@@ -91,7 +94,9 @@ try {
         'CodeA' {@('JdbcFoundation','AdminFinal','ProviderBoundary')}
         'AccountUi' {@('JdbcFoundation')}
         'GroupSend' {@('JdbcFoundation','DirectChat','GroupSend','M2Network')}
+        'E03Epoch' {@('JdbcFoundation','E03Epoch')}
         'G06' {@('JdbcFoundation','E03Epoch','G06Network')}
+        'E2eeDevice' {@('JdbcFoundation','E2eeDevice')}
         'UiUnification' {@('JdbcFoundation')}
         'M2' {@('JdbcFoundation','M2Network')}
         'DirectFailure' {@('JdbcFoundation','DirectFailure')}
@@ -137,6 +142,9 @@ try {
         )+@((Get-ChildItem (Join-Path $projectDir 'src/main/java/com/group14/common/protocol') -Filter *.java).FullName)+@(
             (Get-ChildItem (Join-Path $projectDir 'src/main/java/com/group14/user/services') -Filter *.java).FullName
         )
+    }
+    if($Check -eq 'E2eeDevice' -and -not $WithUi){
+        $sources+=@((Get-ChildItem (Join-Path $projectDir 'src/main/java/com/group14/user/crypto') -Filter *.java -Recurse).FullName)
     }
     $compileChecks=@($runs)+@($uiRuns)
     if($WithUi){$compileChecks+=@('AccountNetwork')}

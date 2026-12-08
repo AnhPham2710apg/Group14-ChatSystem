@@ -44,7 +44,7 @@ function Read-V1Data {
     Invoke-Psql -At -c @'
 SELECT concat_ws('|',
  (SELECT md5(string_agg((to_jsonb(u)-'auth_version')::text, ',' ORDER BY user_id)) FROM public.users u),
- (SELECT md5(string_agg((to_jsonb(m)-'client_message_id')::text, ',' ORDER BY message_id)) FROM public.messages m),
+ (SELECT md5(string_agg((to_jsonb(m)-'client_message_id'-'sender_device_id')::text, ',' ORDER BY message_id)) FROM public.messages m),
  (SELECT md5(string_agg(to_jsonb(g)::text, ',' ORDER BY group_id)) FROM public.chat_groups g),
  (SELECT md5(string_agg(to_jsonb(p)::text, ',' ORDER BY conversation_id,user_id)) FROM public.conversation_participants p));
 '@
@@ -132,6 +132,7 @@ SELECT (to_regclass('public.key_devices') IS NULL
     & $runner -Mode Migrate -Psql $Psql
     Assert-Equal (Read-MigrationLedger) $upgradeLedger 'Rerunning the upgrade altered the migration ledger.'
     Assert-Equal (Read-V1Data) $before 'The completed upgrade changed stored V1 data.'
+    Assert-Equal (Invoke-Psql -At -c 'SELECT NOT EXISTS (SELECT 1 FROM public.messages WHERE sender_device_id IS NOT NULL)') 't' 'The upgrade assigned a sender device to a V1 message.'
     Test-ReleaseSchema
     Write-Output "PASS R03 migration rollback, retry and V1 data preservation. Backup: $backup"
 } finally {

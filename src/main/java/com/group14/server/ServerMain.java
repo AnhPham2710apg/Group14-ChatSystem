@@ -37,6 +37,8 @@ public class ServerMain {
         FriendshipHandlers.install(dispatcher,database);
         BlockHandlers.install(dispatcher,database);
         com.group14.server.network.GroupHandlers.install(dispatcher,database);
+        com.group14.server.network.DeviceHandlers.install(dispatcher,database);
+        com.group14.server.network.GroupKeyHandlers.install(dispatcher,database);
         com.group14.server.network.ActivitySpamHandlers.install(dispatcher,database);
         com.group14.server.network.ConversationHandlers.install(dispatcher,database);
         com.group14.server.network.MessageHandlers.install(dispatcher,database);

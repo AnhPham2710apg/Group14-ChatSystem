@@ -162,7 +162,7 @@ try {
         Run-Psql -PgArguments @('-d',$database,'-f',(Join-Path $PSScriptRoot 'checks/release-migration-check.sql'))
         Run-Psql -PgArguments @('-d',$database,'-f',(Join-Path $PSScriptRoot 'checks/group-history-interval-check.sql'))
     }
-    Write-Output 'PASS R03 fresh/demo/upgrade/V1-backup-restore/rollback/rerun with migrations001-006'
+    Write-Output 'PASS R03 fresh/demo/upgrade/V1-backup-restore/rollback/rerun with migrations001-007'
     $serverFolder=Join-Path $extracted 'Server';$database=$prefix+'_fresh';$port=Free-Port
     function Set-RuntimeConfig([int]$Port,[string]$Database){
         foreach($role in 'Server','User','Admin'){

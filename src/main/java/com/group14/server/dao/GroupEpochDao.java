@@ -1,5 +1,7 @@
 package com.group14.server.dao;
 
+import com.group14.common.protocol.KeyProtocol.Device;
+import com.group14.common.protocol.KeyProtocol.MineEnvelope;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -24,6 +26,52 @@ public final class GroupEpochDao {
                 SELECT user_id,device_id FROM public.group_epoch_members
                 WHERE group_id=? AND key_version=? ORDER BY user_id
                 """, groupId, version);
+    }
+
+    public List<Device> snapshotDevices(Connection connection, int groupId, int version) throws SQLException {
+        try (var statement = connection.prepareStatement("""
+                SELECT d.* FROM public.group_epoch_members m JOIN public.key_devices d USING(device_id,user_id)
+                WHERE m.group_id=? AND m.key_version=? ORDER BY m.user_id
+                """)) {
+            statement.setInt(1, groupId);
+            statement.setInt(2, version);
+            try (var rows = statement.executeQuery()) {
+                var devices = new ArrayList<Device>();
+                while (rows.next()) {
+                    devices.add(KeyDeviceDao.device(rows));
+                }
+                return List.copyOf(devices);
+            }
+        }
+    }
+
+    public List<MineEnvelope> mine(Connection connection, int groupId, int userId) throws SQLException {
+        try (var statement = connection.prepareStatement("""
+                SELECT e.key_version,e.state,k.suite_version,k.encapsulated_key,k.wrapped_key,k.signature,sender.*
+                FROM public.group_key_envelopes k
+                JOIN public.group_key_epochs e USING(group_id,key_version)
+                JOIN public.group_epoch_members snapshot USING(group_id,key_version,user_id,device_id)
+                JOIN public.group_members current_member USING(group_id,user_id)
+                JOIN public.key_devices recipient USING(device_id,user_id)
+                JOIN public.key_devices sender ON sender.device_id=e.creator_device_id
+                WHERE k.group_id=? AND k.user_id=? AND recipient.revoked_at IS NULL
+                  AND e.state IN ('ACTIVE','RETIRED') AND e.created_at>=current_member.joined_at
+                ORDER BY e.key_version
+                """)) {
+            statement.setInt(1, groupId);
+            statement.setInt(2, userId);
+            try (var rows = statement.executeQuery()) {
+                var envelopes = new ArrayList<MineEnvelope>();
+                while (rows.next()) {
+                    envelopes.add(new MineEnvelope(rows.getInt("key_version"), rows.getString("state"),
+                            KeyDeviceDao.device(rows), rows.getInt("suite_version"),
+                            KeyDeviceDao.encode(rows.getBytes("encapsulated_key")),
+                            KeyDeviceDao.encode(rows.getBytes("wrapped_key")),
+                            KeyDeviceDao.encode(rows.getBytes("signature"))));
+                }
+                return List.copyOf(envelopes);
+            }
+        }
     }
 
     private static List<Recipient> recipients(Connection connection, String sql, int groupId, Integer version)

@@ -1,5 +1,7 @@
 package com.group14.server.services.group;
 
+import com.group14.common.protocol.KeyProtocol.MineEnvelope;
+import com.group14.common.protocol.KeyProtocol.Prepared;
 import com.group14.server.dao.GroupDao;
 import com.group14.server.dao.GroupEpochDao;
 import com.group14.server.dao.GroupEpochDao.Recipient;
@@ -43,51 +45,75 @@ public final class GroupEpochService {
     }
 
     public boolean setEncryption(Actor actor, int groupId, boolean enabled) throws SQLException {
+        return database.inTransaction(connection -> setEncryption(connection, actor, groupId, enabled));
+    }
+
+    public GroupDao.Group setEncryptionGroup(Actor actor, int groupId, boolean enabled) throws SQLException {
         return database.inTransaction(connection -> {
-            var group = lockOwner(connection, actor, groupId);
-            if (group.encrypted() == enabled) {
-                return false;
-            }
-            groups.setEncryption(connection, groupId, enabled);
-            return true;
+            setEncryption(connection, actor, groupId, enabled);
+            return groups.get(connection, groupId);
         });
+    }
+
+    private boolean setEncryption(Connection connection, Actor actor, int groupId, boolean enabled)
+            throws SQLException {
+        var group = lockOwner(connection, actor, groupId);
+        if (group.encrypted() == enabled) {
+            return false;
+        }
+        groups.setEncryption(connection, groupId, enabled);
+        return true;
     }
 
     public Pending prepare(Actor actor, int groupId, UUID creatorDeviceId) throws SQLException {
-        return database.inTransaction(connection -> {
-            requireEncryptedOwner(connection, actor, groupId);
-            var roster = epochs.eligibleRecipients(connection, groupId);
-            if (creatorDeviceId == null || !roster.contains(new Recipient(actor.userId(), creatorDeviceId))) {
-                throw new Failure("FORBIDDEN", "Thiết bị tạo khóa không còn hợp lệ.");
-            }
-            if (roster.stream().anyMatch(recipient -> recipient.deviceId() == null)) {
-                throw new Failure("CONFLICT", "Thành viên chưa đăng ký đủ thiết bị nhận khóa.");
-            }
+        return database.inTransaction(connection -> prepare(connection, actor, groupId, creatorDeviceId));
+    }
 
-            var previous = epochs.latest(connection, groupId);
-            if (previous != null && "ACTIVE".equals(previous.state())) {
-                throw new Failure("CONFLICT", "Nhóm đã có phiên bản khóa hiện tại.");
-            }
-            if (previous != null && "PENDING".equals(previous.state())
-                    && creatorDeviceId.equals(previous.creatorDeviceId())) {
-                var snapshot = epochs.snapshot(connection, groupId, previous.version());
-                if (roster.equals(snapshot)) {
-                    return new Pending(previous.version(), snapshot);
-                }
-            }
-            if (previous != null && previous.version() == Integer.MAX_VALUE) {
-                throw new Failure("CONFLICT", "Nhóm đã hết phiên bản khóa khả dụng.");
-            }
-            int version = previous == null ? 1 : previous.version() + 1;
-            epochs.start(connection, groupId, version, creatorDeviceId, roster);
-            return new Pending(version, roster);
+    public Prepared prepareDevices(Actor actor, int groupId, UUID creatorDeviceId) throws SQLException {
+        return database.inTransaction(connection -> {
+            var pending = prepare(connection, actor, groupId, creatorDeviceId);
+            return new Prepared(pending.version(), epochs.snapshotDevices(connection, groupId, pending.version()));
         });
     }
 
-    public void publish(Actor actor, int groupId, int version, UUID creatorDeviceId,
-                        Map<UUID, Envelope> envelopes) throws SQLException {
+    private Pending prepare(Connection connection, Actor actor, int groupId, UUID creatorDeviceId)
+            throws SQLException {
+        requireEncryptedOwner(connection, actor, groupId);
+        var roster = epochs.eligibleRecipients(connection, groupId);
+        if (creatorDeviceId == null || !roster.contains(new Recipient(actor.userId(), creatorDeviceId))) {
+            throw new Failure("FORBIDDEN", "Thiết bị tạo khóa không còn hợp lệ.");
+        }
+        if (roster.stream().anyMatch(recipient -> recipient.deviceId() == null)) {
+            throw new Failure("CONFLICT", "Thành viên chưa đăng ký đủ thiết bị nhận khóa.");
+        }
+        if (roster.size() > 100) {
+            throw new Failure("CONFLICT", "Nhóm vượt quá 100 thiết bị nhận khóa.");
+        }
+
+        var previous = epochs.latest(connection, groupId);
+        if (previous != null && "ACTIVE".equals(previous.state())) {
+            throw new Failure("CONFLICT", "Nhóm đã có phiên bản khóa hiện tại.");
+        }
+        if (previous != null && "PENDING".equals(previous.state())
+                && creatorDeviceId.equals(previous.creatorDeviceId())) {
+            var snapshot = epochs.snapshot(connection, groupId, previous.version());
+            if (roster.equals(snapshot)) {
+                return new Pending(previous.version(), snapshot);
+            }
+        }
+        if (previous != null && previous.version() == Integer.MAX_VALUE) {
+            throw new Failure("CONFLICT", "Nhóm đã hết phiên bản khóa khả dụng.");
+        }
+        int version = previous == null ? 1 : previous.version() + 1;
+        epochs.start(connection, groupId, version, creatorDeviceId, roster);
+        return new Pending(version, roster);
+    }
+
+    /** Returns whether this transaction activated the epoch. */
+    public boolean publish(Actor actor, int groupId, int version, UUID creatorDeviceId,
+                           Map<UUID, Envelope> envelopes) throws SQLException {
         var submitted = Map.copyOf(envelopes);
-        database.inTransaction(connection -> {
+        return database.inTransaction(connection -> {
             requireEncryptedOwner(connection, actor, groupId);
             var current = epochs.latest(connection, groupId);
             if (current == null || version != current.version() || "RETIRED".equals(current.state())) {
@@ -122,7 +148,14 @@ public final class GroupEpochService {
             if (!alreadyActive) {
                 epochs.activate(connection, groupId, version);
             }
-            return null;
+            return !alreadyActive;
+        });
+    }
+
+    public List<MineEnvelope> mine(Actor actor, int groupId) throws SQLException {
+        return database.inTransaction(connection -> {
+            lockOpenMember(connection, actor, groupId);
+            return epochs.mine(connection, groupId, actor.userId());
         });
     }
 

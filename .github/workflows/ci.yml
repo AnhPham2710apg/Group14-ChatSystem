@@ -80,6 +80,8 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/005_group_history_intervals.sql
           psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/006_group_epoch_lifecycle.sql
           psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/006_group_epoch_lifecycle.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/007_message_sender_device.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/007_message_sender_device.sql
           psql -X -v ON_ERROR_STOP=1 -f scripts/checks/group-history-interval-check.sql
           psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v2-schema-check.sql
           psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v2-demo-check.sql
@@ -100,7 +102,7 @@ jobs:
         run: |
           mkdir -p target/backend-check
           javac --release 21 -encoding UTF-8 -cp 'lib/*:target/dependency/*' -d target/backend-check \
-            $(find src/main/java/com/group14/server src/main/java/com/group14/common/protocol -name '*.java') \
+            $(find src/main/java/com/group14/server src/main/java/com/group14/common/protocol src/main/java/com/group14/user/crypto -name '*.java') \
             src/main/java/com/group14/common/config/AppConfig.java \
             src/main/java/com/group14/common/security/TLSUtil.java \
             src/main/java/com/group14/user/transport/ClientTransport.java \
@@ -111,9 +113,10 @@ jobs:
             src/main/java/com/group14/user/services/LlmClient.java \
             src/main/java/com/group14/user/services/ChatClient.java \
             src/main/java/com/group14/user/services/GroupClient.java \
+            src/main/java/com/group14/user/services/KeyClient.java \
             src/main/java/com/group14/user/services/SpamClient.java \
-            scripts/checks/DatabaseBarriers.java scripts/checks/TlsFaultRelay.java scripts/checks/{JdbcFoundation,Registration,Authentication,AccountClientLifecycle,AccountNetwork,Profile,PasswordChange,AdminM1,AdminNetwork,AdminFinal,ProviderBoundary,SessionRevocation,SocialDirectory,Friendship,Block,Tls,ServerNetwork,ClientTransport,Completion,Acceptance,DirectChat,DirectFailure,M2Network,GroupSend}Check.java
-          for check in JdbcFoundation Registration Authentication AccountClientLifecycle AccountNetwork Profile PasswordChange AdminM1 AdminNetwork AdminFinal ProviderBoundary SessionRevocation SocialDirectory Friendship Block Tls ServerNetwork ClientTransport Completion Acceptance DirectChat DirectFailure M2Network GroupSend; do
+            scripts/checks/DatabaseBarriers.java scripts/checks/TlsFaultRelay.java scripts/checks/{JdbcFoundation,Registration,Authentication,AccountClientLifecycle,AccountNetwork,Profile,PasswordChange,AdminM1,AdminNetwork,AdminFinal,ProviderBoundary,SessionRevocation,SocialDirectory,Friendship,Block,Tls,ServerNetwork,ClientTransport,Completion,Acceptance,DirectChat,DirectFailure,M2Network,GroupSend,E2eeDevice}Check.java
+          for check in JdbcFoundation Registration Authentication AccountClientLifecycle AccountNetwork Profile PasswordChange AdminM1 AdminNetwork AdminFinal ProviderBoundary SessionRevocation SocialDirectory Friendship Block Tls ServerNetwork ClientTransport Completion Acceptance DirectChat DirectFailure M2Network GroupSend E2eeDevice; do
             java -cp 'target/backend-check:lib/*:target/dependency/*' "${check}Check"
           done
       - name: Verify block and tracked chat integration
