@@ -25,6 +25,7 @@ public final class LlmComposer extends VBox implements AutoCloseable {
         com.group14.common.ui.ChoiceLabels.apply(style);style.getItems().setAll("NEUTRAL","FRIENDLY","FORMAL");style.setValue("NEUTRAL");
         result.setEditable(false);result.setWrapText(true);result.setPrefRowCount(2);result.setVisible(false);result.setManaged(false);
         var tools=new FlowPane(8,6,style,rewrite,suggest,cancel,use);
+        use.getStyleClass().add("primary");
         details.getStyleClass().add("live-ai-tools");details.setId("llmDetails");details.getChildren().setAll(tools,status,result);
         details.visibleProperty().bind(toggle.selectedProperty());details.managedProperty().bind(toggle.selectedProperty());
         var icon=new javafx.scene.shape.SVGPath();icon.setContent("M12 3 L14.4 9.6 L21 12 L14.4 14.4 L12 21 L9.6 14.4 L3 12 L9.6 9.6 Z");icon.getStyleClass().add("ai-toggle-icon");

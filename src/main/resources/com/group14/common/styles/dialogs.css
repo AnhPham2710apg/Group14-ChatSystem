@@ -6,8 +6,8 @@
 .app-dialog > .content.label { -fx-text-fill: -text-secondary; -fx-line-spacing: 3; }
 .app-dialog .label { -fx-text-fill: -text-primary; }
 .app-dialog > .button-bar > .container { -fx-padding: 14 24 20 24; }
-.app-dialog .button { -fx-background-color: -surface-subtle; -fx-text-fill: -text-primary; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 9 18; -fx-border-color: -border-control; }
-.app-dialog .button:hover { -fx-background-color: derive(-surface-subtle, -6%); }
+.app-dialog .button { -fx-background-color: -surface-panel; -fx-text-fill: -text-primary; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 9 18; -fx-border-color: -border-control; }
+.app-dialog .button:hover { -fx-background-color: -surface-app; }
 .app-dialog .button:default { -fx-background-color: -brand-primary; -fx-text-fill: -text-on-brand; }
 .app-dialog .button:default:hover { -fx-background-color: -brand-primary-hover; }
 .app-dialog .button.danger-button { -fx-background-color: -state-danger; -fx-text-fill: -text-on-brand; }
