@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$PostgresBin,
-    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat', 'Completion', 'Revocation', 'Acceptance', 'DirectChat', 'AccountUi', 'DirectFailure', 'M2', 'GroupSend', 'UiUnification', 'LiveServices', 'CodeA')][string]$Check = 'JdbcFoundation',
+    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat', 'Completion', 'Revocation', 'Acceptance', 'DirectChat', 'AccountUi', 'DirectFailure', 'M2', 'GroupSend', 'UiUnification', 'LiveServices', 'CodeA', 'G06')][string]$Check = 'JdbcFoundation',
     [string]$BCryptJar,
     [switch]$WithUi,
     [string]$JavaFxModules,
@@ -91,6 +91,7 @@ try {
         'CodeA' {@('JdbcFoundation','AdminFinal','ProviderBoundary')}
         'AccountUi' {@('JdbcFoundation')}
         'GroupSend' {@('JdbcFoundation','DirectChat','GroupSend','M2Network')}
+        'G06' {@('JdbcFoundation','E03Epoch','G06Network')}
         'UiUnification' {@('JdbcFoundation')}
         'M2' {@('JdbcFoundation','M2Network')}
         'DirectFailure' {@('JdbcFoundation','DirectFailure')}

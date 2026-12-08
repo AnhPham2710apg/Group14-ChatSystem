@@ -23,6 +23,14 @@ public final class GroupDao {
     public boolean lockGroupForRead(Connection c,int group)throws SQLException{try(var s=c.prepareStatement("SELECT group_id FROM public.chat_groups WHERE group_id=? FOR SHARE")){s.setInt(1,group);try(var r=s.executeQuery()){return r.next();}}}
     public boolean member(Connection c,int group,int actor)throws SQLException{try(var s=c.prepareStatement("SELECT 1 FROM public.group_members WHERE group_id=? AND user_id=?")){s.setInt(1,group);s.setInt(2,actor);try(var r=s.executeQuery()){return r.next();}}}
     public void rename(Connection c,int group,String name)throws SQLException{try(var s=c.prepareStatement("UPDATE public.chat_groups SET group_name=? WHERE group_id=?")){s.setString(1,name);s.setInt(2,group);s.executeUpdate();}}
+    public void setEncryption(Connection connection, int groupId, boolean enabled) throws SQLException {
+        try (var statement = connection.prepareStatement("UPDATE public.chat_groups SET is_encrypted=? WHERE group_id=?")) {
+            statement.setBoolean(1, enabled);
+            statement.setInt(2, groupId);
+            statement.executeUpdate();
+        }
+    }
+
     private static final String COLUMNS="g.group_id,g.group_name,g.is_encrypted,g.closed_at,g.created_at,c.conversation_id";
     private static Group map(ResultSet r)throws SQLException{return new Group(r.getInt("group_id"),r.getString("group_name"),r.getBoolean("is_encrypted"),r.getObject("closed_at",OffsetDateTime.class),r.getObject("created_at",OffsetDateTime.class),r.getString("conversation_id"));}
     public Group get(Connection c,int group)throws SQLException{try(var s=c.prepareStatement("SELECT "+COLUMNS+" FROM public.chat_groups g JOIN public.conversations c USING(group_id) WHERE g.group_id=?")){s.setInt(1,group);try(var r=s.executeQuery()){return r.next()?map(r):null;}}}
