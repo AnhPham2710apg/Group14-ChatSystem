@@ -1,0 +1,28 @@
+PASS package boundaries, jdeps, role-only ZIP extraction and hashes
+DO
+DO
+DO
+DO
+DO
+DO
+PASS R03 fresh/demo/upgrade/V1-backup-restore/rollback/rerun with migrations001-005
+PASS ReleaseApiCheck ping: 2
+PASS ReleaseApiCheck full: 12 (actual Server.jar/client.jar over TLS; no live mail/provider)
+PASS ReleaseDirectCheck sender: 6 (separate client JVM, extracted User.jar/lib only)
+PASS ReleaseDirectCheck peer: 3 (separate client JVM, extracted User.jar/lib only)
+PASS ReleasePairUiCheck sender: 11 (separate UserApp JVM; extracted User.jar/lib; real AUTH/TLS/PG16; no live SMTP/LLM)
+PASS ReleasePairUiCheck peer: 7 (separate UserApp JVM; extracted User.jar/lib; real AUTH/TLS/PG16; no live SMTP/LLM)
+PASS ReleaseApiCheck ping: 2
+PASS ReleaseM2Check full: 10 (extracted client JARs; real groups/activity/spam, no group send/crypto claim)
+PASS ReleaseGroupCheck full: 7 (extracted client JAR/lib, regular GROUP/rejoin; no crypto claim)
+PASS ReleaseUiCheck User: 5 (login/social or admin smoke; chat has its own acceptance runner)
+PASS ReleaseUiCheck Admin: 3 (login/social or admin smoke; chat has its own acceptance runner)
+CREATE DATABASE
+PASS ReleaseApiCheck ping: 2
+PASS ReleaseApiCheck restored: 3
+PASS ReleaseM2Check restored: 4 (extracted client JARs; real groups/activity/spam, no group send/crypto claim)
+PASS ReleaseGroupCheck restored: 5 (extracted client JAR/lib, regular GROUP/rejoin; no crypto claim)
+PASS V2 backup/restore/fingerprint/rerun and external DB/port change without JAR rebuild
+PASS release preflight; evidence C:\Users\admin\.codex\worktrees\v2-reviewed-code-20261208\Group14-ChatSystem\dist\preflight-6279f62c22bf4691ba07296c557c1f97
+waiting for server to shut down....... done
+server stopped
