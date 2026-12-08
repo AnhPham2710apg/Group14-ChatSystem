@@ -120,6 +120,7 @@
 .live-ai-tools { -fx-padding: 8 10; -fx-background-color: -surface-subtle; -fx-background-radius: 12; }
 .live-ai-tools .button, .live-ai-tools .combo-box { -fx-font-size: 11px; -fx-min-height: 28; }
 .live-ai-tools .label { -fx-font-size: 11px; -fx-text-fill: -text-secondary; }
+.ai-settings-panel { -fx-padding: 24; -fx-background-color: -surface-panel; -fx-background-radius: 12; -fx-border-color: -border-default; -fx-border-radius: 12; }
 .live-chat .info-panel { -fx-padding: 24 14; }
 .live-chat .detail-danger { -fx-text-fill: -state-danger; }
 .live-social { -fx-background-color: -surface-app; }

@@ -1,72 +1,177 @@
 package com.group14.user;
 
+import com.group14.user.services.ChatClient;
 import com.group14.user.services.LlmClient;
+import com.group14.user.transport.ClientTransport.RemoteError;
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
-import javafx.scene.control.*;
-import javafx.scene.layout.*;
-import java.util.*;
+import javafx.beans.value.ChangeListener;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.Region;
+import javafx.util.Duration;
 
-/** Composer attachment. The chat owner supplies a real conversation ID and encryption state. */
-public final class LlmComposer extends VBox implements AutoCloseable {
+import java.util.List;
+import java.util.concurrent.CompletionException;
+import java.util.prefs.Preferences;
+
+/** Invisible attachment to the live chat input. */
+public final class LlmComposer extends Region implements AutoCloseable {
     private final LlmClient client;
-    private final TextInputControl draft;
-    private final Button rewrite=new Button("Sửa văn phong"),suggest=new Button("Gợi ý trả lời"),cancel=new Button("Hủy AI"),use=new Button("Dùng gợi ý");
-    private final ComboBox<String> style=new ComboBox<>();
-    private final Label status=new Label("Chọn hội thoại đã kết nối để dùng AI.");
-    private final TextArea result=new TextArea();
-    private long conversation,revision;
-    private boolean encrypted,closed,busy;
-    private Alert confirmation;
-    public LlmComposer(LlmClient client,TextInputControl draft){
-        super(6);this.client=client;this.draft=draft;setId("llmComposer");
-        com.group14.common.ui.ChoiceLabels.apply(style);style.getItems().setAll("NEUTRAL","FRIENDLY","FORMAL");style.setValue("NEUTRAL");
-        result.setEditable(false);result.setWrapText(true);result.setPrefRowCount(2);result.setVisible(false);result.setManaged(false);
-        var tools=new FlowPane(8,6,style,rewrite,suggest,cancel,use);getStyleClass().add("live-ai-tools");getChildren().setAll(tools,status,result);
-        rewrite.setOnAction(e->start(true));suggest.setOnAction(e->start(false));
-        cancel.setOnAction(e->{invalidate();status.setText("Đã hủy. Bản nháp được giữ nguyên.");});
-        use.setOnAction(e->{String selected=result.getText();invalidate();draft.setText(selected);});
-        draft.textProperty().addListener((o,a,b)->invalidate());updateButtons();
+    private final TextField draft;
+    private final Preferences settings;
+    private final String defaultPrompt;
+    private final PauseTransition debounce = new PauseTransition(Duration.millis(800));
+    private final PauseTransition retrySuggestion = new PauseTransition(Duration.seconds(10));
+    private final ChangeListener<String> draftChanged = (value, before, after) -> invalidate();
+    private final EventHandler<ActionEvent> sendFilter = this::beforeSend;
+    private final EventHandler<KeyEvent> tabFilter = this::applySuggestion;
+    private final AutoCloseable subscription;
+    private Button send;
+    private Label notice;
+    private long conversation, revision;
+    private boolean closed, rewriting;
+    private String suggestion, reviewedDraft;
+
+    LlmComposer(LlmClient client, ChatClient chat, int actor, TextField draft, Preferences settings) {
+        this.client = client;
+        this.draft = draft;
+        this.settings = settings;
+        defaultPrompt = draft.getPromptText();
+        setId("llmComposer");
+        setVisible(false);
+        setManaged(false);
+        draft.textProperty().addListener(draftChanged);
+        draft.addEventFilter(ActionEvent.ACTION, sendFilter);
+        draft.addEventFilter(KeyEvent.KEY_PRESSED, tabFilter);
+        sceneProperty().addListener((value, before, after) -> attach(after));
+        debounce.setOnFinished(event -> suggest(true));
+        retrySuggestion.setOnFinished(event -> suggest(false));
+        subscription = chat.subscribe(message -> {
+            if (message.conversation() == conversation && message.sender() != actor && !message.encrypted()) {
+                queueSuggestion();
+            }
+        }, () -> {});
     }
-    public void conversation(long id,boolean encrypted){
-        invalidate();this.conversation=id;this.encrypted=encrypted;
-        status.setText(encrypted?"AI không khả dụng trong hội thoại mã hóa.":id>0?"AI chỉ chia sẻ nội dung sau khi bạn xác nhận.":"Chọn hội thoại đã kết nối để dùng AI.");updateButtons();
+
+    private void attach(Scene scene) {
+        if (scene == null) invalidate();
+        if (send != null) send.removeEventFilter(ActionEvent.ACTION, sendFilter);
+        send = null;
+        notice = null;
+        if (scene == null || closed) return;
+        if (scene.lookup("#sendMessage") instanceof Button button) {
+            send = button;
+            send.addEventFilter(ActionEvent.ACTION, sendFilter);
+        }
+        if (scene.lookup("#chatNotice") instanceof Label label) notice = label;
+        queueSuggestion();
     }
-    private void start(boolean rewriting){
-        if(closed || busy || conversation<=0 || encrypted)return;
-        long expected=++revision;String original=draft.getText();long selected=conversation;
-        busy=true;updateButtons();status.setText("Đang chuẩn bị nội dung…");
-        var context=rewriting?java.util.concurrent.CompletableFuture.<List<LlmClient.Context>>completedFuture(List.of()):client.context(selected);
-        context.whenCompleteAsync((rows,error)->{
-            if(stale(expected))return;
-            if(error!=null){failed();return;}
-            String preview=(rewriting?"Bản nháp:\n"+original:"Các đoạn tin nhắn:\n"+rows.stream().map(LlmClient.Context::text).collect(java.util.stream.Collectors.joining("\n"))+"\nBản nháp:\n"+original);
-            var alert=new Alert(Alert.AlertType.CONFIRMATION,"Gửi nội dung dưới đây tới nhà cung cấp AI?",ButtonType.CANCEL,ButtonType.OK);
-            alert.getDialogPane().setId("llmConsent");
-            var text=new TextArea(preview);text.setEditable(false);text.setWrapText(true);alert.getDialogPane().setContent(new VBox(8,new Label("Nội dung sẽ được chia sẻ với dịch vụ AI"),text));
-            if(getScene()!=null)alert.initOwner(getScene().getWindow());
-            confirmation=alert;
-            String selectedStyle=style.getValue();
-            alert.setOnHidden(event->{
-              if(confirmation==alert)confirmation=null;
-              if(stale(expected))return;
-              if(alert.getResult()!=ButtonType.OK){invalidate();status.setText("Đã hủy. Bản nháp được giữ nguyên.");return;}
-              status.setText("Đang chờ AI…");
-              client.generate(selected,original,selectedStyle,rows.stream().map(LlmClient.Context::messageId).toList(),rewriting)
-                .whenCompleteAsync((value,failure)->{
-                    if(stale(expected))return;
-                    busy=false;updateButtons();
-                    if(failure!=null){failed();return;}
-                    result.setText(value);result.setVisible(true);result.setManaged(true);use.setDisable(false);
-                    status.setText("Xem lại gợi ý. Tin nhắn chưa được gửi.");
-                },Platform::runLater);
-            });
-            // No nested application event loop; view/session invalidation can dismiss the dialog.
-            com.group14.common.ui.AppDialogs.prepare(alert,getScene()==null?null:getScene().getWindow());alert.show();
-        },Platform::runLater);
+
+    void conversation(long id, boolean encrypted) {
+        invalidate();
+        conversation = encrypted ? 0 : id;
+        queueSuggestion();
     }
-    private boolean stale(long expected){return closed || revision!=expected;}
-    private void failed(){busy=false;updateButtons();status.setText("AI chưa khả dụng hoặc quyền đã thay đổi. Bản nháp được giữ nguyên.");}
-    private void invalidate(){revision++;busy=false;if(confirmation!=null){var previous=confirmation;confirmation=null;previous.close();}result.clear();result.setVisible(false);result.setManaged(false);use.setDisable(true);updateButtons();}
-    private void updateButtons(){boolean unavailable=closed || conversation<=0 || encrypted;rewrite.setDisable(unavailable || busy || draft.getText().isBlank());suggest.setDisable(unavailable || busy);cancel.setDisable(!busy);use.setDisable(true);}
-    @Override public void close(){closed=true;invalidate();}
+
+    private boolean available(String feature) {
+        return !closed && getScene() != null && conversation > 0 && SettingsPane.enabled(settings, feature);
+    }
+
+    private void queueSuggestion() {
+        if (!available(SettingsPane.SUGGEST) || !draft.getText().isEmpty()) return;
+        invalidate();
+        debounce.playFromStart();
+    }
+
+    private void suggest(boolean retryOnRateLimit) {
+        if (!available(SettingsPane.SUGGEST) || !draft.getText().isEmpty()) return;
+        long expected = revision;
+        long selected = conversation;
+        client.context(selected).whenCompleteAsync((rows, error) -> {
+            if (error != null || stale(expected, SettingsPane.SUGGEST)) return;
+            client.generate(selected, "", SettingsPane.style(settings),
+                    rows.stream().map(LlmClient.Context::messageId).toList(), false)
+                .whenCompleteAsync((text, failure) -> {
+                    if (stale(expected, SettingsPane.SUGGEST)) return;
+                    if (failure != null) {
+                        Throwable cause = failure instanceof CompletionException ? failure.getCause() : failure;
+                        if (retryOnRateLimit && cause instanceof RemoteError remote && "RATE_LIMITED".equals(remote.code())) {
+                            retrySuggestion.playFromStart();
+                        }
+                        return;
+                    }
+                    if (text.isBlank()) return;
+                    suggestion = text;
+                    draft.setPromptText("Gợi ý: " + text + " (Tab để dùng)");
+                }, Platform::runLater);
+        }, Platform::runLater);
+    }
+
+    private void applySuggestion(KeyEvent event) {
+        if (event.getCode() != KeyCode.TAB || event.isShiftDown() || event.isControlDown()
+                || event.isAltDown() || event.isMetaDown() || suggestion == null
+                || !draft.getText().isEmpty() || !available(SettingsPane.SUGGEST)) return;
+        event.consume();
+        draft.setText(suggestion);
+        draft.end();
+    }
+
+    private void beforeSend(ActionEvent event) {
+        String original = draft.getText();
+        if (!available(SettingsPane.REWRITE) || send == null || send.isDisabled()
+                || original.isBlank() || original.equals(reviewedDraft)) return;
+        event.consume();
+        if (rewriting) return;
+        rewriting = true;
+        long expected = ++revision;
+        if (notice != null) notice.setText("Đang sửa văn phong…");
+        client.generate(conversation, original, SettingsPane.style(settings), List.of(), true)
+            .whenCompleteAsync((text, error) -> {
+                if (stale(expected, SettingsPane.REWRITE)) return;
+                rewriting = false;
+                boolean success = error == null && !text.isBlank();
+                if (success) {
+                    draft.setText(text);
+                    draft.end();
+                }
+                reviewedDraft = draft.getText();
+                if (notice != null) notice.setText(success
+                    ? "Đã sửa văn phong. Nhấn gửi lần nữa để gửi."
+                    : "AI chưa khả dụng. Nhấn gửi lần nữa để gửi bản nháp gốc.");
+            }, Platform::runLater);
+    }
+
+    private boolean stale(long expected, String feature) {
+        return revision != expected || !available(feature);
+    }
+
+    private void invalidate() {
+        revision++;
+        debounce.stop();
+        retrySuggestion.stop();
+        rewriting = false;
+        reviewedDraft = null;
+        if (suggestion != null) {
+            suggestion = null;
+            draft.setPromptText(defaultPrompt);
+        }
+    }
+
+    @Override public void close() {
+        if (closed) return;
+        closed = true;
+        invalidate();
+        attach(null);
+        draft.textProperty().removeListener(draftChanged);
+        draft.removeEventFilter(ActionEvent.ACTION, sendFilter);
+        draft.removeEventFilter(KeyEvent.KEY_PRESSED, tabFilter);
+        try { subscription.close(); } catch (Exception ignored) {}
+    }
 }

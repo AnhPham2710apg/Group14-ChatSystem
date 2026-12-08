@@ -91,10 +91,12 @@ sequenceDiagram
     participant Server as LlmService
     participant DB as PostgreSQL
     participant Provider as GeminiProvider
-    UI->>Server: tải context hiển thị được
-    Server->>DB: kiểm session/quyền/mode; visible_messages
-    Server-->>UI: preview
-    UI->>UI: người dùng xác nhận chia sẻ
+    UI->>UI: đọc tùy chọn đã đồng ý trong Cài đặt
+    opt Gợi ý khi mở hội thoại hoặc có tin mới và ô nhập trống
+        UI->>Server: tải tối đa 10 tin nhắn hiển thị được
+        Server->>DB: kiểm session/quyền/mode; visible_messages
+        Server-->>UI: ngữ cảnh
+    end
     UI->>Server: rewrite/suggest + contextMessageIds
     Server->>DB: kiểm quyền và context trong transaction
     Server->>Provider: HTTPS, ngoài transaction
@@ -104,7 +106,9 @@ sequenceDiagram
     UI->>UI: chỉ áp khi revision/view/session còn đúng
 ```
 
-Hội thoại encrypted bị từ chối trước provider. Chỉ các message được chọn và vẫn còn hiển thị mới được đưa vào prompt; không giữ JDBC transaction khi đợi provider. Gợi ý không tự gửi tin. SMTP reset cũng tách thời gian gửi email khỏi khóa DB: mật khẩu A còn hoạt động, B chỉ là hash chờ, kích hoạt B trong hạn mới đổi password/version.
+Hai tùy chọn AI mặc định tắt. Người dùng đồng ý chia sẻ lần đầu bật từng tùy chọn. Ứng dụng lưu tùy chọn và giọng văn theo `userId` trên thiết bị bằng `Preferences`. Gợi ý hiện trong ô nhập, dùng Tab để đưa vào bản nháp. Nếu bật sửa văn phong, lần gửi đầu chỉ sửa bản nháp. Lần gửi kế tiếp gửi nội dung đã sửa, hoặc gửi bản gốc nếu AI lỗi.
+
+Hội thoại mã hóa bị loại ở cả client lẫn server. Chỉ các tin nhắn được chọn và vẫn còn hiển thị mới được đưa vào prompt. Server đợi provider bên ngoài JDBC transaction. SMTP reset cũng tách thời gian gửi email khỏi khóa DB: mật khẩu A còn hoạt động, B chỉ là hash chờ, kích hoạt B trong hạn mới đổi password/version.
 
 ## Dữ liệu và migration hiện hành
 
