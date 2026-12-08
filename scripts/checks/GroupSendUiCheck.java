@@ -50,8 +50,12 @@ public final class GroupSendUiCheck extends Application {
             await(groups.addMembers(group.groupId(),List.of(ids.get(1))));waitFor(()->!button(b,"#sendMessage").isDisabled()&&has(b,"first UI GROUP"));check(!has(b,"while member absent"),"Rejoin UI shows old authorized history and hides absent interval");send(b,"member returned");waitFor(()->has(a,"member returned")&&has(c,"member returned"));
             snapshot(a);
             var encrypted=await(groups.createGroup("Encrypted guard fixture",List.of(ids.get(1))));long encryptedId=Long.parseLong(encrypted.conversationId());
+            var previous = new ChatClient(owner);
+            await(previous.send(encryptedId, UUID.randomUUID(), "visible before mode change"));
             try(var connection=db.openConnection();var statement=connection.prepareStatement("UPDATE chat_groups SET is_encrypted=true WHERE group_id=?")){statement.setInt(1,encrypted.groupId());statement.executeUpdate();}
-            waitFor(()->conversations(a).getItems().stream().anyMatch(v->v.id()==encryptedId));choose(a,encryptedId);input(a).setText("must never send plaintext");waitFor(()->root(a).lookup("#chatNotice") instanceof Label label&&label.getText().contains("Nhóm mã hóa"));check(button(a,"#sendMessage").isDisabled()&&messages(a).getItems().isEmpty(),"Encrypted group remains fail-closed until E2EE client exists");
+            waitFor(()->conversations(a).getItems().stream().anyMatch(v->v.id()==encryptedId));choose(a,encryptedId);input(a).setText("must never send plaintext");waitFor(()->root(a).lookup("#chatNotice") instanceof Label label&&label.getText().contains("Nhóm mã hóa"));
+            waitFor(()->has(a,"visible before mode change"));
+            check(button(a,"#sendMessage").isDisabled()&&input(a).getText().equals("must never send plaintext"),"Encrypted group blocks sending without dropping its draft or authorized history");
             System.out.println("PASS GroupSendUiCheck: "+checks+" (three UserApp windows, regular GROUP send/events, rejoin intervals, encrypted guard)");
         }catch(Throwable e){e.printStackTrace();System.exit(1);}finally{apps.forEach(UserApp::stop);if(owner!=null)owner.close();if(server!=null)server.close();windows.forEach(Stage::close);Platform.exit();}
     });}
