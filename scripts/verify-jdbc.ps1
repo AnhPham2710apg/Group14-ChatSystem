@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$PostgresBin,
-    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat', 'Completion', 'Revocation', 'Acceptance', 'DirectChat', 'AccountUi', 'DirectFailure', 'M2', 'GroupSend', 'UiUnification', 'LiveServices', 'CodeA', 'E03Epoch', 'G06', 'E2eeDevice', 'E2eeSend')][string]$Check = 'JdbcFoundation',
+    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat', 'Completion', 'Revocation', 'Acceptance', 'DirectChat', 'AccountUi', 'DirectFailure', 'M2', 'GroupSend', 'UiUnification', 'LiveServices', 'CodeA', 'E03Epoch', 'G06', 'E2eeDevice', 'E2eeSend', 'RetryOffline')][string]$Check = 'JdbcFoundation',
     [string]$BCryptJar,
     [switch]$WithUi,
     [string]$JavaFxModules,
@@ -32,7 +32,11 @@ if (-not (Test-Path (Join-Path $dependencyDir 'jakarta.mail-2.0.1.jar'))) {
     throw 'Run Maven dependency:copy-dependencies -DoutputDirectory=target/dependency before backend checks (SMTP runtime dependencies required).'
 }
 $classPath += [IO.Path]::PathSeparator + (Join-Path $dependencyDir '*')
-if ($Check -ne 'JdbcFoundation') {
+if ($Check -eq 'RetryOffline') {
+    $appClasses = Join-Path $projectDir 'target/classes'
+    if (-not (Test-Path (Join-Path $appClasses 'com/group14/server/ServerMain.class'))) { throw 'Build with Maven before running RetryOffline.' }
+    $classPath = $appClasses + [IO.Path]::PathSeparator + $classPath
+} elseif ($Check -ne 'JdbcFoundation') {
     if (-not $BCryptJar) {
         $BCryptJar = Join-Path $env:USERPROFILE '.m2/repository/org/mindrot/jbcrypt/0.4/jbcrypt-0.4.jar'
     }
@@ -98,6 +102,7 @@ try {
         'G06' {@('JdbcFoundation','E03Epoch','G06Network')}
         'E2eeDevice' {@('JdbcFoundation','E2eeDevice')}
         'E2eeSend' {@('JdbcFoundation','E2eeSend')}
+        'RetryOffline' {@('RetryOffline')}
         'UiUnification' {@('JdbcFoundation')}
         'M2' {@('JdbcFoundation','M2Network')}
         'DirectFailure' {@('JdbcFoundation','DirectFailure')}
@@ -132,7 +137,8 @@ try {
         if($Check -eq 'DirectChat'){$uiRuns+=@('DirectChatUi')}
         if($Check -in @('Completion','Acceptance')){$uiRuns+=@('CompletionUi')}
     }
-    if($WithUi){$sources=@((Get-ChildItem (Join-Path $projectDir 'src/main/java') -Filter *.java -Recurse).FullName)}
+    if($Check -eq 'RetryOffline'){$sources=@()}
+    elseif($WithUi){$sources=@((Get-ChildItem (Join-Path $projectDir 'src/main/java') -Filter *.java -Recurse).FullName)}
     elseif($Check -eq 'JdbcFoundation'){
         $sources=@((Join-Path $projectDir 'src/main/java/com/group14/common/config/AppConfig.java'),(Join-Path $projectDir 'src/main/java/com/group14/server/persistence/JdbcDatabase.java'))
     }else{
@@ -148,7 +154,7 @@ try {
         $sources+=@((Get-ChildItem (Join-Path $projectDir 'src/main/java/com/group14/user/crypto') -Filter *.java -Recurse).FullName)
     }
     $compileChecks=@($runs)+@($uiRuns)
-    if($Check -eq 'E2eeSend'){$compileChecks+=@('E2eeDevice')}
+    if($Check -in @('E2eeSend','RetryOffline')){$compileChecks+=@('E2eeDevice')}
     if($WithUi){$compileChecks+=@('AccountNetwork')}
     foreach($name in ($compileChecks|Select-Object -Unique)){$sources+=Join-Path $PSScriptRoot ('checks/'+$name+'Check.java')}
     if($Check -ne 'JdbcFoundation'){$sources+=Join-Path $PSScriptRoot 'checks/DatabaseBarriers.java'}
@@ -157,7 +163,7 @@ try {
             if($relative.EndsWith('.java') -and -not (Test-Path -LiteralPath (Join-Path $projectDir $relative))){$sources+=Join-Path $ChatSource $relative}
         }
     }
-    if($Check -in @('DirectFailure','GroupSend','UiUnification','CodeA')){$sources+=Join-Path $PSScriptRoot 'checks/TlsFaultRelay.java'}
+    if($Check -in @('DirectFailure','GroupSend','UiUnification','CodeA','RetryOffline')){$sources+=Join-Path $PSScriptRoot 'checks/TlsFaultRelay.java'}
     $sources=@($sources|Select-Object -Unique)
     & $compiler --release 21 -encoding UTF-8 @moduleArguments -cp $classPath -d $classes @sources
     if($LASTEXITCODE -ne 0){throw 'JDBC source/check compilation failed.'}

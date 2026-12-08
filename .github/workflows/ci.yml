@@ -92,8 +92,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Resolve backend dependencies without JavaFX
-        run: mvn --batch-mode --no-transfer-progress dependency:copy-dependencies -DexcludeGroupIds=org.openjfx -DoutputDirectory=target/dependency
+      - name: Compile application and copy backend dependencies
+        run: mvn --batch-mode --no-transfer-progress compile dependency:copy-dependencies -DexcludeGroupIds=org.openjfx -DoutputDirectory=target/dependency
       - name: Compile and run V2 backend regressions
         env:
           JDBC_CHECK_URL: jdbc:postgresql://localhost:5432/chat_v1_ci
@@ -119,6 +119,9 @@ jobs:
           for check in JdbcFoundation Registration Authentication AccountClientLifecycle AccountNetwork Profile PasswordChange AdminM1 AdminNetwork AdminFinal ProviderBoundary SessionRevocation SocialDirectory Friendship Block Tls ServerNetwork ClientTransport Completion Acceptance DirectChat DirectFailure M2Network GroupSend E2eeDevice E2eeSend; do
             java -cp 'target/backend-check:lib/*:target/dependency/*' "${check}Check"
           done
+          retry_cp='target/classes:target/backend-check:lib/*:target/dependency/*'
+          javac --release 21 -encoding UTF-8 -cp "$retry_cp" -d target/backend-check scripts/checks/RetryOfflineCheck.java
+          java -cp "$retry_cp" RetryOfflineCheck
       - name: Verify block and tracked chat integration
         env:
           JDBC_CHECK_URL: jdbc:postgresql://localhost:5432/chat_v1_ci
