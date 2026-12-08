@@ -1,6 +1,7 @@
 package com.group14.server.network;
 
 import com.google.gson.JsonObject;
+import com.group14.common.protocol.KeyProtocol.Changed;
 import com.group14.common.protocol.Protocol;
 import com.group14.server.dao.GroupMembershipDao;
 import com.group14.server.dao.GroupMembershipDao.Recipient;
@@ -51,11 +52,24 @@ public final class GroupEvents {
         }
     }
 
+    public void keysChanged(int groupId, int keyVersion) {
+        try (var connection = database.openConnection()) {
+            var recipients = groups.keyEventRecipients(connection, groupId, keyVersion);
+            var payload = Protocol.GSON.toJsonTree(new Changed(groupId, keyVersion, "ACTIVE")).getAsJsonObject();
+            send(recipients, Protocol.event("GROUP_KEYS.CHANGED", payload));
+        } catch (SQLException failure) {
+            System.err.println("Cannot notify group key update, SQLState=" + failure.getSQLState());
+        }
+    }
+
     private void send(List<Recipient> recipients, int groupId, String type) {
         var payload = new JsonObject();
         payload.addProperty("groupId", groupId);
         payload.addProperty("changeType", type);
-        var event = Protocol.event("GROUP.CHANGED", payload);
+        send(recipients, Protocol.event("GROUP.CHANGED", payload));
+    }
+
+    private void send(List<Recipient> recipients, JsonObject event) {
         for (var recipient : recipients) {
             for (var connection : dispatcher.registry().connectionsOf(recipient.userId())) {
                 if (Integer.valueOf(recipient.userId()).equals(connection.userId())

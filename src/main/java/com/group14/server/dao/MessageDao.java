@@ -1,5 +1,6 @@
 package com.group14.server.dao;
 
+import com.group14.common.protocol.EncryptedContent;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -12,15 +13,17 @@ import java.util.UUID;
 /** Tin nhan. Service so huu connection/transaction duoc truyen vao. */
 public final class MessageDao {
 
-    /** Tin da luu. content null khi tin ma hoa (C02 chi gui tin thuong). */
+    /** Tin da luu. content null khi tin ma hoa. */
     public record Message(long messageId, long conversationId, int senderUserId, UUID clientMessageId,
-                          String content, boolean encrypted, OffsetDateTime createdAt) {}
+                          String content, boolean encrypted, OffsetDateTime createdAt,
+                          EncryptedContent encryptedContent) {}
 
     /** Hoi thoai ma actor la participant con quyen gui (chua bi chot ranh gioi lich su). */
     public record Target(long conversationId, String type, Integer userLowId, Integer userHighId) {}
 
     private static final String COLUMNS =
-            "message_id, conversation_id, sender_id, client_message_id, content, is_encrypted, created_at";
+            "message_id, conversation_id, sender_id, client_message_id, content, is_encrypted, created_at, "
+                    + "ciphertext, key_version, sender_device_id";
 
     public Optional<Target> findTarget(Connection c, long conversationId, int actor) throws SQLException {
         String sql = "SELECT c.conversation_id, c.type, c.user_low_id, c.user_high_id FROM public.conversations c "
@@ -40,9 +43,11 @@ public final class MessageDao {
      * Rong neu (sender, clientMessageId) da co: UNIQUE partial cua migration 002 chan ban thu hai,
      * ke ca khi hai lan gui lai chay song song (ban sau cho ban truoc commit roi DO NOTHING).
      */
-    public Optional<Message> insert(Connection c, long conversationId, int sender, UUID clientMessageId, String content)
+    public Optional<Message> insert(Connection c, long conversationId, int sender, UUID clientMessageId, String content,
+                                    EncryptedContent encrypted)
             throws SQLException {
-        String sql = "INSERT INTO public.messages(conversation_id, sender_id, client_message_id, content) VALUES (?,?,?,?) "
+        String sql = "INSERT INTO public.messages(conversation_id, sender_id, client_message_id, content, "
+                + "is_encrypted, ciphertext, key_version, sender_device_id) VALUES (?,?,?,?,?,?,?,?) "
                 + "ON CONFLICT (sender_id, client_message_id) WHERE client_message_id IS NOT NULL DO NOTHING "
                 + "RETURNING " + COLUMNS;
         try (var s = c.prepareStatement(sql)) {
@@ -50,6 +55,10 @@ public final class MessageDao {
             s.setInt(2, sender);
             s.setObject(3, clientMessageId);
             s.setString(4, content);
+            s.setBoolean(5, encrypted != null);
+            s.setBytes(6, encrypted == null ? null : encrypted.ciphertext());
+            s.setObject(7, encrypted == null ? null : encrypted.keyVersion(), java.sql.Types.INTEGER);
+            s.setObject(8, encrypted == null ? null : encrypted.senderDeviceId());
             try (var r = s.executeQuery()) {
                 return r.next() ? Optional.of(read(r)) : Optional.empty();
             }
@@ -287,7 +296,10 @@ public final class MessageDao {
     }
 
     private static Message read(ResultSet r) throws SQLException {
+        boolean encrypted = r.getBoolean(6);
+        EncryptedContent frame = encrypted
+                ? new EncryptedContent(r.getBytes(8), r.getInt(9), r.getObject(10, UUID.class)) : null;
         return new Message(r.getLong(1), r.getLong(2), r.getInt(3), r.getObject(4, UUID.class), r.getString(5),
-                r.getBoolean(6), r.getObject(7, OffsetDateTime.class));
+                encrypted, r.getObject(7, OffsetDateTime.class), frame);
     }
 }

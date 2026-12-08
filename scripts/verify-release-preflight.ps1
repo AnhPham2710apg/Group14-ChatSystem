@@ -77,6 +77,10 @@ SELECT concat_ws('|',
  COALESCE((SELECT md5(string_agg(to_jsonb(t)::text,',' ORDER BY group_id)) FROM chat_groups t),'empty'),
  COALESCE((SELECT md5(string_agg(to_jsonb(t)::text,',' ORDER BY group_id,user_id)) FROM group_members t),'empty'),
  COALESCE((SELECT md5(string_agg(to_jsonb(t)::text,',' ORDER BY conversation_id,user_id,from_message_id)) FROM group_history_intervals t),'empty'),
+ COALESCE((SELECT md5(string_agg(to_jsonb(t)::text,',' ORDER BY device_id)) FROM key_devices t),'empty'),
+ COALESCE((SELECT md5(string_agg(to_jsonb(t)::text,',' ORDER BY group_id,key_version)) FROM group_key_epochs t),'empty'),
+ COALESCE((SELECT md5(string_agg(to_jsonb(t)::text,',' ORDER BY group_id,key_version,user_id)) FROM group_epoch_members t),'empty'),
+ COALESCE((SELECT md5(string_agg(to_jsonb(t)::text,',' ORDER BY group_id,key_version,user_id,device_id)) FROM group_key_envelopes t),'empty'),
  COALESCE((SELECT md5(string_agg(to_jsonb(t)::text,',' ORDER BY event_id)) FROM app_open_events t),'empty'),
  COALESCE((SELECT md5(string_agg(to_jsonb(t)::text,',' ORDER BY report_id)) FROM spam_reports t),'empty'),
  COALESCE((SELECT md5(string_agg(to_jsonb(t)::text,',' ORDER BY conversation_id,user_id)) FROM conversation_participants t),'empty'),
@@ -158,7 +162,7 @@ try {
         Run-Psql -PgArguments @('-d',$database,'-f',(Join-Path $PSScriptRoot 'checks/release-migration-check.sql'))
         Run-Psql -PgArguments @('-d',$database,'-f',(Join-Path $PSScriptRoot 'checks/group-history-interval-check.sql'))
     }
-    Write-Output 'PASS R03 fresh/demo/upgrade/V1-backup-restore/rollback/rerun with migrations001-005'
+    Write-Output 'PASS R03 fresh/demo/upgrade/V1-backup-restore/rollback/rerun with migrations001-007'
     $serverFolder=Join-Path $extracted 'Server';$database=$prefix+'_fresh';$port=Free-Port
     function Set-RuntimeConfig([int]$Port,[string]$Database){
         foreach($role in 'Server','User','Admin'){

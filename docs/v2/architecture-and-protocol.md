@@ -116,7 +116,7 @@ Các trường liệt kê trong bảng là trường nghiệp vụ. Envelope, ac
 | BLOCKS.LIST | query?, cursor?, pageSize? | paged userId/username/fullName của các mục do actor chặn | actor; không liệt kê người chặn mình / Anh |
 | CONVERSATIONS.LIST | cursor?, pageSize? | paged hội thoại và cursor cá nhân | participant có quyền / Minh |
 | CONVERSATIONS.OPEN_DIRECT | targetUserId | conversationId | session, trạng thái/block / Minh |
-| MESSAGES.SEND | conversationId, clientMessageId, content hoặc encryptedContent | message và trạng thái lưu | sender hợp lệ / Minh |
+| MESSAGES.SEND | conversationId, clientMessageId, đúng một trong content hoặc encryptedContent | message, duplicate | sender hợp lệ / Minh |
 | MESSAGES.LIST | conversationId, beforeMessageId?, pageSize? | paged messages | visibility actor / Minh |
 | MESSAGES.AROUND | conversationId, messageId, pageSize? | đoạn chứa tin và cursor hai phía | visibility actor / Minh |
 | MESSAGES.ACK_DELIVERED | conversationId, messageId | lastDeliveredMessageId | actor / Minh |
@@ -132,6 +132,13 @@ Các trường liệt kê trong bảng là trường nghiệp vụ. Envelope, ac
 | GROUPS.REMOVE_MEMBER | groupId, targetUserId | group membership | admin nhóm theo G01 / Khoa |
 | GROUPS.SET_ROLE | groupId, targetUserId, role | group membership | theo G01, không tự gán OWNER / Khoa |
 | GROUPS.LEAVE | groupId, successorUserId? | trạng thái nhóm cuối | actor, kế nhiệm OWNER / Khoa |
+| DEVICES.REGISTER | deviceId, identityPublicKey, signingPublicKey | device | actor, mỗi tài khoản một thiết bị hiệu lực |
+| DEVICES.REVOKE | deviceId | device với revokedAt | thiết bị của actor |
+| DEVICES.LIST | userIds | devices còn hiệu lực | actor và user có chung nhóm với actor |
+| GROUPS.SET_ENCRYPTION | groupId, encrypted | group | OWNER |
+| GROUP_KEYS.PREPARE | groupId, creatorDeviceId | keyVersion, recipients (danh sách device) | OWNER, đủ thiết bị nhận khóa |
+| GROUP_KEYS.PUBLISH | groupId, keyVersion, creatorDeviceId, envelopes | keyVersion, state=ACTIVE | OWNER, gói khớp snapshot |
+| GROUP_KEYS.MINE | groupId | envelopes gồm keyVersion, state, sender (device), suiteVersion, encapsulatedKey, wrappedKey, signature | thành viên hiện tại, epoch thuộc lần gia nhập hiện tại và thiết bị nhận còn hiệu lực |
 | SPAM.SUBMIT | targetUserId, reasonCode, reasonDetail? | reportId | actor, đã nhận DIRECT / Khoa |
 | APP.OPEN | launchId | recorded=true | actor, chống đếm trùng / Khoa |
 | LLM.CONTEXT | conversationId | tối đa10 messageId/senderId/text excerpt | visibility actor, không E2EE / Anh |
@@ -157,7 +164,11 @@ Các trường liệt kê trong bảng là trường nghiệp vụ. Envelope, ac
 
 `user public profile` gồm userId, username, fullName, email, address, dob, gender, status, role, createdAt. `public user summary` chỉ gồm userId, username, fullName và online nếu người gọi được thấy. Password/hash không có trong DTO phản hồi. Gender dùng MALE/FEMALE/OTHER. Giới hạn độ dài theo schema, UI gửi chuỗi nhập còn service chuẩn hóa và kiểm lại. Khoảng thời gian dùng `[from, until)`, UI chuyển ngày kết thúc bao gồm sang đầu ngày tiếp theo theo Asia/Ho_Chi_Minh.
 
-`encryptedContent` có ciphertext Base64, keyVersion và các metadata thuật toán được G01/E01 duyệt. DB lưu bytes trong `ciphertext`, phiên bản trong `key_version`, `content NULL`. Quy tắc bật/tắt mã hóa, identity key/envelope và recovery được chốt tại #119/#125 trước khi thêm action phân phối khóa. Theo lựa chọn Anh ngày 02/12/2026, V2 tắt LLM trong chat E2EE; server không giải mã nội dung nhóm hoặc đưa plaintext nhóm mã hóa tới nhà cung cấp LLM. Chi tiết quyết định và kế hoạch tích hợp: [implementation-plan.md](implementation-plan.md).
+`device` gồm userId, deviceId, identityPublicKey, signingPublicKey, fingerprint, createdAt, revokedAt. Gói gửi vào `GROUP_KEYS.PUBLISH` gồm deviceId, encapsulatedKey, wrappedKey, signature. Các trường nhị phân dùng Base64 chuẩn có padding. Quy tắc phân phối khóa nằm trong [contract E2EE](e2ee-server-contract.md).
+
+`encryptedContent` gồm `ciphertext` (Base64 chuẩn có padding), `keyVersion` (số nguyên dương) và `senderDeviceId` (UUID). Khung bản mã dài 29–16.029 byte và bắt đầu bằng byte phiên bản 1. DIRECT gửi `encryptedContent` nhận `VALIDATION_ERROR`. Nhóm thường gửi bản mã hoặc nhóm mã hóa gửi `content` nhận `CONFLICT`. Nhóm mã hóa chỉ nhận tin từ thiết bị còn hiệu lực trong epoch ACTIVE hiện tại. Mỗi epoch lưu tối đa 4.294.967.296 tin. Gửi lại cùng `clientMessageId` trong hội thoại trả tin đã lưu với `duplicate = true` và giữ nguyên bộ đếm.
+
+`Message` dùng chung trong SEND, LIST, AROUND và `MESSAGE.CREATED`. Tin nhóm mã hóa có `encrypted = true`, `content = null` và `encryptedContent`. Dữ liệu V1 có thể thiếu `senderDeviceId`. Tìm kiếm bỏ qua tin mã hóa và các action `LLM.*` trả `FORBIDDEN` trong hội thoại mã hóa. Quy tắc lưu và gửi lại nằm trong [contract E2EE](e2ee-server-contract.md).
 
 ## 7. Event
 
@@ -170,6 +181,7 @@ Các trường liệt kê trong bảng là trường nghiệp vụ. Envelope, ac
 | MESSAGE.CREATED | conversationId, message | participant còn quyền tại thứ tự commit |
 | MESSAGE.DELIVERY_CHANGED | conversationId, userId, delivered/read cursor | participant có quyền |
 | GROUP.CHANGED | groupId, changeType | thành viên có quyền, người bị loại nhận thông báo mất quyền |
+| GROUP_KEYS.CHANGED | groupId, keyVersion, state=ACTIVE | thành viên hiện tại sau khi giao dịch kích hoạt epoch commit |
 
 Event là tín hiệu cập nhật, client có thể tải lại trạng thái đã commit khi cần. Chỉ sự kiện MESSAGE.CREATED mang bản tin. Listener phải kiểm phiên/hội thoại hiện tại và hủy đăng ký khi view đóng. Nội dung event được giới hạn theo quyền người nhận, không broadcast toàn bộ dữ liệu tài khoản hoặc nhóm tới mọi kết nối.
 

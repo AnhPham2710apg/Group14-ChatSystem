@@ -69,11 +69,11 @@ public final class GroupHandlers {
     }
 
     @FunctionalInterface
-    private interface Work {
-        JsonObject apply(Actor actor, JsonObject payload) throws SQLException;
+    interface Work {
+        JsonObject apply(Actor actor, JsonObject payload) throws SQLException, ProtocolException;
     }
 
-    private static void on(Dispatcher dispatcher, String action, Set<String> keys, Work work) {
+    static void on(Dispatcher dispatcher, String action, Set<String> keys, Work work) {
         dispatcher.on(action, (connection, payload) -> {
             var proof=connection.requireSession();
             if (!keys.containsAll(payload.keySet())) {
@@ -112,7 +112,7 @@ public final class GroupHandlers {
         return value.getAsString();
     }
 
-    private static int id(JsonElement value) {
+    static int id(JsonElement value) {
         if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) {
             throw new IllegalArgumentException("ID không hợp lệ.");
         }

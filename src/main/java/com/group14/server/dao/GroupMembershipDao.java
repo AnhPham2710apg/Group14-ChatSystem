@@ -15,10 +15,15 @@ public final class GroupMembershipDao {
     public record Recipient(int userId, long version, String role) {}
 
     public Map<Integer, Account> lockUsers(Connection connection, Collection<Integer> ids) throws SQLException {
+        return lockUsers(connection, ids, false);
+    }
+
+    public Map<Integer, Account> lockUsers(Connection connection, Collection<Integer> ids, boolean readOnly)
+            throws SQLException {
         String sql = """
                 SELECT user_id, status='ACTIVE' AND deleted_at IS NULL, auth_version
-                FROM public.users WHERE user_id=ANY(?) ORDER BY user_id FOR UPDATE
-                """;
+                FROM public.users WHERE user_id=ANY(?) ORDER BY user_id
+                """ + (readOnly ? "FOR SHARE" : "FOR UPDATE");
         var array = connection.createArrayOf("integer", ids.toArray());
         try (var statement = connection.prepareStatement(sql)) {
             statement.setArray(1, array);
@@ -156,13 +161,31 @@ public final class GroupMembershipDao {
         try (var statement = connection.prepareStatement(sql)) {
             statement.setObject(1, departed, Types.INTEGER);
             statement.setInt(2, groupId);
-            try (var rows = statement.executeQuery()) {
-                var result = new ArrayList<Recipient>();
-                while (rows.next()) {
-                    result.add(new Recipient(rows.getInt(1), rows.getLong(2), rows.getString(3)));
-                }
-                return result;
+            return recipients(statement);
+        }
+    }
+
+    public List<Recipient> keyEventRecipients(Connection connection, int groupId, int keyVersion) throws SQLException {
+        try (var statement = connection.prepareStatement("""
+                SELECT u.user_id,u.auth_version,u.role FROM public.users u
+                JOIN public.group_members m USING(user_id)
+                JOIN public.group_key_epochs e USING(group_id)
+                WHERE m.group_id=? AND e.key_version=? AND e.state='ACTIVE'
+                  AND u.status='ACTIVE' AND u.deleted_at IS NULL
+                """)) {
+            statement.setInt(1, groupId);
+            statement.setInt(2, keyVersion);
+            return recipients(statement);
+        }
+    }
+
+    private static List<Recipient> recipients(java.sql.PreparedStatement statement) throws SQLException {
+        try (var rows = statement.executeQuery()) {
+            var result = new ArrayList<Recipient>();
+            while (rows.next()) {
+                result.add(new Recipient(rows.getInt(1), rows.getLong(2), rows.getString(3)));
             }
+            return result;
         }
     }
 

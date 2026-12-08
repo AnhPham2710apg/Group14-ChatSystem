@@ -1,6 +1,8 @@
 package com.group14.server.services.chat;
 
+import com.group14.common.protocol.EncryptedContent;
 import com.group14.server.dao.ConversationDao;
+import com.group14.server.dao.GroupEpochDao;
 import com.group14.server.dao.MessageDao;
 import com.group14.server.dao.MessageDao.Message;
 import com.group14.server.persistence.JdbcDatabase;
@@ -24,6 +26,7 @@ public final class SendMessageService {
     private final JdbcDatabase database;
     private final ConversationDao conversations = new ConversationDao();
     private final MessageDao messages = new MessageDao();
+    private final GroupEpochDao epochs = new GroupEpochDao();
     private final com.group14.server.dao.GroupMessageDao groupMessages=new com.group14.server.dao.GroupMessageDao();
     private final com.group14.server.dao.GroupDao groups=new com.group14.server.dao.GroupDao();
 
@@ -31,12 +34,14 @@ public final class SendMessageService {
         this.database = database;
     }
 
-    public Sent send(int actor, long version, long conversationId, UUID clientMessageId, String content)
+    public Sent send(int actor, long version, long conversationId, UUID clientMessageId, String content,
+                     EncryptedContent encrypted)
             throws SQLException, ConversationException {
-        if (content == null || content.isBlank() || content.indexOf('\0') >= 0) {
+        if ((content == null) == (encrypted == null)
+                || (content != null && (content.isBlank() || content.indexOf('\0') >= 0))) {
             throw new ConversationException("VALIDATION_ERROR", "Nội dung tin nhắn không hợp lệ.");
         }
-        if (content.codePointCount(0, content.length()) > MAX_CONTENT) {
+        if (content != null && content.codePointCount(0, content.length()) > MAX_CONTENT) {
             throw new ConversationException("VALIDATION_ERROR", "Tin nhắn dài quá " + MAX_CONTENT + " ký tự.");
         }
         for(int attempt=1;;attempt++)try {
@@ -45,7 +50,10 @@ public final class SendMessageService {
                         .orElseThrow(() -> fail("NOT_FOUND", "Không tìm thấy hội thoại."));
                 if (!"DIRECT".equals(target.type())) {
                     if(!"GROUP".equals(target.type()))throw fail("VALIDATION_ERROR","Loại hội thoại không hợp lệ.");
-                    return groupSend(c,actor,version,conversationId,clientMessageId,content);
+                    return groupSend(c, actor, version, conversationId, clientMessageId, content, encrypted);
+                }
+                if (encrypted != null) {
+                    throw fail("VALIDATION_ERROR", "Tin mã hóa chỉ được hỗ trợ trong hội thoại nhóm.");
                 }
                 int peer = target.userLowId() == actor ? target.userHighId() : target.userLowId();
                 var accounts = conversations.lockPair(c, target.userLowId(), target.userHighId());
@@ -60,7 +68,7 @@ public final class SendMessageService {
                         || conversations.blockedEitherWay(c, actor, peer)) {
                     throw fail("FORBIDDEN", "Không thể trò chuyện với người dùng này.");
                 }
-                var inserted = messages.insert(c, conversationId, actor, clientMessageId, content);
+                var inserted = messages.insert(c, conversationId, actor, clientMessageId, content, null);
                 if (inserted.isPresent()) {
                     // Tin dau: nguoi nhan chua mo thi thanh participant cung transaction (review #149 diem 2).
                     conversations.insertParticipant(c, conversationId, peer);
@@ -78,7 +86,8 @@ public final class SendMessageService {
         }
     }
 
-    private Sent groupSend(java.sql.Connection c,int actor,long version,long conversation,UUID nonce,String text)throws SQLException{
+    private Sent groupSend(java.sql.Connection c, int actor, long version, long conversation, UUID nonce,
+                           String text, EncryptedContent encrypted) throws SQLException {
         Integer group=groupMessages.groupId(c,conversation);if(group==null)throw fail("NOT_FOUND","Không tìm thấy nhóm.");
         var ids=groupMessages.users(c,group,actor);var accounts=groups.lockAccounts(c,ids);
         var self=accounts.get(actor);if(self==null||!self.available()||self.authVersion()!=version)throw new ChatAccess.Denied();
@@ -87,9 +96,31 @@ public final class SendMessageService {
         var state=groupMessages.lockConversation(c,conversation,group,actor);
         if(state==null||!state.member()||!state.participant())throw fail("FORBIDDEN","Bạn không còn quyền gửi tin trong nhóm.");
         if(state.closed()||!state.ownerActive())throw fail("FORBIDDEN","Nhóm đang đóng hoặc chủ nhóm không khả dụng.");
-        if(state.encrypted())throw fail("FORBIDDEN","Nhóm mã hóa cần client và khóa mã hóa phù hợp.");
-        var existing=messages.findByClientId(c,actor,nonce);if(existing.isPresent())return duplicate(existing.get(),conversation);
-        var inserted=messages.insert(c,conversation,actor,nonce,text);if(inserted.isPresent())return new Sent(inserted.get(),true);
+        // A committed retry returns the stored message even if the owner changed the mode since.
+        var existing = messages.findByClientId(c, actor, nonce);
+        if (existing.isPresent()) return duplicate(existing.get(), conversation);
+        if (state.encrypted() != (encrypted != null)) {
+            throw fail("CONFLICT", state.encrypted() ? "Nhóm này yêu cầu tin mã hóa." : "Nhóm này chỉ nhận tin thường.");
+        }
+        if (encrypted != null) {
+            // The group SHARE lock already protects epoch and membership state. Do not upgrade it.
+            var sender = new GroupEpochDao.Recipient(actor, encrypted.senderDeviceId());
+            if (!epochs.canSend(c, group, encrypted.keyVersion(), sender)) {
+                throw fail("CONFLICT", "Cần khóa nhóm hiện tại trước khi gửi tin.");
+            }
+            if (!epochs.countMessage(c, group, encrypted.keyVersion())) {
+                // A retry may have committed the last available slot while this UPDATE waited.
+                existing = messages.findByClientId(c, actor, nonce);
+                if (existing.isPresent()) return duplicate(existing.get(), conversation);
+                throw fail("CONFLICT", "Khóa nhóm đã dùng hết, chủ nhóm cần đổi khóa.");
+            }
+        }
+        var inserted = messages.insert(c, conversation, actor, nonce, text, encrypted);
+        if (inserted.isPresent()) return new Sent(inserted.get(), true);
+        if (encrypted != null) {
+            // Restart the transaction to roll back the increment after losing the unique insert race.
+            throw new SQLException("Concurrent encrypted message retry", "40001");
+        }
         return duplicate(messages.findByClientId(c,actor,nonce).orElseThrow(()->new SQLException("Committed retry disappeared")),conversation);
     }
 

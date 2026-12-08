@@ -2,6 +2,7 @@ package com.group14.server.network;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.group14.common.protocol.EncryptedContent;
 import com.group14.common.protocol.Protocol;
 import com.group14.server.dao.MessageDao.Message;
 import com.group14.server.persistence.JdbcDatabase;
@@ -11,12 +12,16 @@ import com.group14.server.services.chat.ConversationService.ConversationExceptio
 import com.group14.server.services.chat.MessageHistoryService;
 import com.group14.server.services.chat.SendMessageService;
 import java.sql.SQLException;
+import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 /** Ranh gioi JSON cho MESSAGES.* (contract muc 6) va event MESSAGE.CREATED / DELIVERY_CHANGED (muc 7). */
 public final class MessageHandlers {
+    private static final int MAX_CIPHERTEXT_BYTES = 4 * SendMessageService.MAX_CONTENT + 29;
+
     private MessageHandlers() {}
 
     public static Dispatcher install(Dispatcher dispatcher, JdbcDatabase database) {
@@ -25,15 +30,17 @@ public final class MessageHandlers {
         dispatcher.on("MESSAGES.SEND", (connection, payload) -> {
             var proof=connection.requireSession();
             only(payload, "conversationId", "clientMessageId", "content", "encryptedContent");
-            if (payload.has("encryptedContent")) {
-                throw new ProtocolException("VALIDATION_ERROR", "Hội thoại này không hỗ trợ tin mã hóa.");
+            boolean encrypted = payload.has("encryptedContent");
+            if (encrypted == payload.has("content")) {
+                throw new ProtocolException("VALIDATION_ERROR", "Cần đúng một trong content hoặc encryptedContent.");
             }
             long conversationId = positiveId(payload.get("conversationId"), "conversationId");
             UUID clientMessageId = uuid(payload.get("clientMessageId"));
-            String content = string(payload.get("content"), "content");
+            String content = encrypted ? null : string(payload.get("content"), "content");
+            EncryptedContent frame = encrypted ? encryptedContent(payload.get("encryptedContent")) : null;
             SendMessageService.Sent sent;
             try {
-                sent = service.send(proof.userId(), proof.authVersion(), conversationId, clientMessageId, content);
+                sent = service.send(proof.userId(), proof.authVersion(), conversationId, clientMessageId, content, frame);
             } catch (com.group14.server.services.chat.ChatAccess.Denied e) {
                 throw new ProtocolException("SESSION_REVOKED", e.getMessage());
             } catch (ConversationException e) {
@@ -138,6 +145,48 @@ public final class MessageHandlers {
         return dispatcher;
     }
 
+    private static EncryptedContent encryptedContent(JsonElement input) throws ProtocolException {
+        if (!input.isJsonObject()) {
+            throw invalidEncrypted("encryptedContent", "Cần một đối tượng.");
+        }
+        var fields = input.getAsJsonObject();
+        only(fields, "ciphertext", "keyVersion", "senderDeviceId");
+        var raw = fields.get("ciphertext");
+        if (raw == null || !raw.isJsonPrimitive() || !raw.getAsJsonPrimitive().isString()) {
+            throw invalidEncrypted("ciphertext", "Cần chuỗi Base64.");
+        }
+        String encoded = raw.getAsString();
+        if (encoded.length() > 4 * ((MAX_CIPHERTEXT_BYTES + 2) / 3)) {
+            throw invalidEncrypted("ciphertext", "Bản mã quá dài.");
+        }
+        byte[] frame;
+        try {
+            frame = Base64.getDecoder().decode(encoded);
+        } catch (IllegalArgumentException invalid) {
+            throw invalidEncrypted("ciphertext", "Cần chuỗi Base64 chuẩn.");
+        }
+        if (frame.length < 29 || frame.length > MAX_CIPHERTEXT_BYTES || frame[0] != 1
+                || !Base64.getEncoder().encodeToString(frame).equals(encoded)) {
+            throw invalidEncrypted("ciphertext", "Cần Base64 chuẩn của bản mã phiên bản 1, dài 29 đến 16029 byte.");
+        }
+        var rawVersion = fields.get("keyVersion");
+        if (rawVersion == null || !rawVersion.isJsonPrimitive() || !rawVersion.getAsJsonPrimitive().isNumber()) {
+            throw invalidEncrypted("keyVersion", "Cần số nguyên dương.");
+        }
+        int keyVersion;
+        try {
+            keyVersion = rawVersion.getAsBigDecimal().intValueExact();
+        } catch (ArithmeticException | NumberFormatException invalid) {
+            throw invalidEncrypted("keyVersion", "Cần số nguyên dương.");
+        }
+        if (keyVersion <= 0) throw invalidEncrypted("keyVersion", "Cần số nguyên dương.");
+        return new EncryptedContent(frame, keyVersion, KeyFields.uuid(fields, "senderDeviceId"));
+    }
+
+    private static ProtocolException invalidEncrypted(String field, String message) {
+        return new ProtocolException("VALIDATION_ERROR", "Dữ liệu tin mã hóa không hợp lệ.", Map.of(field, message));
+    }
+
     /** Client chi ACK tin da nhan/hien thi. Doi con tro thi bao cho participant (ke ca socket khac cua actor). */
     private static JsonObject ack(Dispatcher dispatcher, MessageHistoryService history, ClientConnection connection,
             JsonObject payload, boolean read) throws ProtocolException {
@@ -239,6 +288,14 @@ public final class MessageHandlers {
         o.addProperty("clientMessageId", m.clientMessageId() == null ? null : m.clientMessageId().toString());
         o.addProperty("encrypted", m.encrypted());
         o.addProperty("content", m.content());
+        if (m.encryptedContent() != null) {
+            EncryptedContent frame = m.encryptedContent();
+            var data = new JsonObject();
+            data.addProperty("ciphertext", Base64.getEncoder().encodeToString(frame.ciphertext()));
+            data.addProperty("keyVersion", frame.keyVersion());
+            data.addProperty("senderDeviceId", frame.senderDeviceId() == null ? null : frame.senderDeviceId().toString());
+            o.add("encryptedContent", data);
+        }
         o.addProperty("createdAt", m.createdAt().toInstant().toString());
         return o;
     }
