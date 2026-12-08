@@ -78,6 +78,8 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/004_password_reset_pending.sql
           psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/005_group_history_intervals.sql
           psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/005_group_history_intervals.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/006_group_epoch_lifecycle.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/006_group_epoch_lifecycle.sql
           psql -X -v ON_ERROR_STOP=1 -f scripts/checks/group-history-interval-check.sql
           psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v2-schema-check.sql
           psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v2-demo-check.sql
