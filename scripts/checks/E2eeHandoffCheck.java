@@ -3,6 +3,10 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.group14.common.security.TLSUtil;
+import com.group14.server.ServerMain;
+import com.group14.server.network.ChatServer;
+import com.group14.server.persistence.JdbcDatabase;
+import com.group14.server.session.SessionRegistry;
 import com.group14.user.crypto.DeviceKeys;
 import com.group14.user.crypto.GroupKeyEnvelope;
 import com.group14.user.crypto.GroupMessageCipher;
@@ -31,9 +35,26 @@ public final class E2eeHandoffCheck {
         } else if (args.length == 2 && "--wire".equals(args[0])) {
             wire(Integer.parseInt(args[1]));
             System.out.println("PASS E2eeHandoffCheck: " + checks + " checks via two distinct TLS sessions");
+        } else if (args.length == 0 || args.length == 1 && "--fixture".equals(args[0])) {
+            var db = new JdbcDatabase(requireEnvironment("JDBC_CHECK_URL"), requireEnvironment("JDBC_CHECK_USER"),
+                    requireEnvironment("JDBC_CHECK_PASSWORD"));
+            var dispatcher = ServerMain.createDispatcher(db, new SessionRegistry(),
+                    (email, message) -> { throw new AssertionError("Unexpected email"); },
+                    prompt -> { throw new AssertionError("Unexpected AI call"); });
+            try (var server = new ChatServer(TLSUtil.createSSLServerSocket(0), dispatcher, ChatServer.Settings.fromConfig())) {
+                server.start();
+                wire(server.port());
+            }
+            System.out.println("PASS E2eeHandoffCheck: " + checks + " checks via TLS on disposable PostgreSQL");
         } else {
-            throw new IllegalArgumentException("Use --self-test or --wire <local-test-server-port>");
+            throw new IllegalArgumentException("Use --self-test, --fixture or --wire <local-test-server-port>");
         }
+    }
+
+    private static String requireEnvironment(String name) {
+        String value = System.getenv(name);
+        if (value == null || value.isBlank()) throw new IllegalArgumentException("Missing test setting " + name);
+        return value;
     }
 
     private static void selfTest() throws Exception {

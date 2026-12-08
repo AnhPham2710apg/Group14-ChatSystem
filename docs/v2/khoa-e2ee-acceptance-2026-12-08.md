@@ -22,3 +22,10 @@ Chế độ `--self-test` kiểm gói khóa và frame tin Unicode, Base64 chuẩ
 | #203 DB trên gói cuối | Ghim SHA và kiểm checksum gói. Chạy fresh, nâng cấp V1, áp và chạy lại migration theo danh sách bản RC. Sau restore, đối chiếu lịch sử, ciphertext, thiết bị gửi và phiên bản khóa, rồi chạy lại API trên DB phục hồi. Kiểm bản sao lưu PostgreSQL bằng môi trường thử. |
 
 Chính sách lấy lại khóa của các epoch từng được phép xem sau khi mở lại app hoặc đổi thiết bị cần nhóm xác nhận. Bộ kiểm giữ khóa cũ trong phiên thử và không tự kết luận chính sách cấp lại. Ghi riêng các lượt có server thật, các ca chỉ dùng fixture cục bộ, kết quả kiểm UI đóng gói và các lỗi còn mở khi chốt bản nộp.
+
+## Kết quả trên nhánh thử ngày 08/12
+
+- Nhánh thử có backend #218 tại `9574e86`. Bộ kiểm hai client chạy 40 ca qua dispatcher thật, TLS và PostgreSQL 16 tạm. Hai tiến trình độc lập thuộc bộ kiểm của #221. Trên #218, E2eeSend đạt 41, E03Epoch đạt 33 và G06 đạt 29 ca nhóm thường.
+- Chế độ `--fixture` khởi động server nội bộ khi đã có `JDBC_CHECK_URL`, `JDBC_CHECK_USER` và `JDBC_CHECK_PASSWORD` của cơ sở dữ liệu thử. Runner dùng cùng môi trường cách ly với `verify-jdbc.ps1`. Chế độ `--wire` tiếp tục dùng được với server thử chạy sẵn.
+- Preflight gói thử `-SkipUi` đạt kiểm ranh giới JAR, cài mới, nâng cấp, rollback, chạy lại, khôi phục V1 và kiểm API trên DB đã phục hồi với migration 001–007. Kết quả API từ JAR bao phủ chat thường. Gói CODE-15 của nhóm và UI đóng gói vẫn cần chạy nghiệm thu.
+- Kết quả trên không bao gồm mở lại client mất bộ nhớ khóa khi rejoin, hoặc gửi lại sau khi nhóm đổi chế độ. Các mục đó theo review #217 và #218.
