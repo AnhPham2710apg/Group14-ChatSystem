@@ -27,7 +27,10 @@ foreach ($directory in $lib, $certs) {
 # Chi hai store dev duoc vao goi. Khong tu xoa store la cua nguoi dung trong OutDir cu.
 $allowedCerts = @('client-truststore.p12', 'server-keystore.p12')
 function Assert-CertInventory([string]$dir, [switch]$Exact) {
-    $names = @(Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue | ForEach-Object Name)
+    $items = @(Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue)
+    $links = @($items | Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint } | ForEach-Object Name)
+    if ($links.Count) { throw "certs/ trong goi khong duoc chua link: $($links -join ', ')." }
+    $names = @($items | ForEach-Object Name)
     $extra = @($names | Where-Object { $allowedCerts -notcontains $_ })
     if ($extra.Count) { throw "certs/ trong goi co file ngoai allowlist: $($extra -join ', '). Chon -OutDir khac hoac tu don $dir." }
     if ($Exact -and @($allowedCerts | Where-Object { $names -notcontains $_ }).Count) { throw "certs/ trong goi thieu store: $dir" }
