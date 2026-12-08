@@ -1,0 +1,177 @@
+package com.group14.server.services.group;
+
+import com.group14.server.dao.GroupDao;
+import com.group14.server.dao.GroupEpochDao;
+import com.group14.server.dao.GroupEpochDao.Recipient;
+import com.group14.server.dao.GroupMembershipDao;
+import com.group14.server.persistence.JdbcDatabase;
+import com.group14.server.services.group.GroupMembershipService.Actor;
+import com.group14.server.services.group.GroupService.Failure;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/** Owns epoch preparation and publication. Clients do the key wrapping outside the transaction. */
+public final class GroupEpochService {
+    private final JdbcDatabase database;
+    private final GroupDao groups = new GroupDao();
+    private final GroupMembershipDao membership = new GroupMembershipDao();
+    private final GroupEpochDao epochs = new GroupEpochDao();
+
+    public record Pending(int version, List<Recipient> recipients) {}
+
+    public record Envelope(byte[] encapsulatedKey, byte[] wrappedKey, byte[] signature) {
+        public Envelope {
+            if (encapsulatedKey.length != 32 || wrappedKey.length != 48 || signature.length != 64) {
+                throw new IllegalArgumentException("Gói khóa nhóm không hợp lệ.");
+            }
+            encapsulatedKey = encapsulatedKey.clone();
+            wrappedKey = wrappedKey.clone();
+            signature = signature.clone();
+        }
+
+        @Override public byte[] encapsulatedKey() { return encapsulatedKey.clone(); }
+        @Override public byte[] wrappedKey() { return wrappedKey.clone(); }
+        @Override public byte[] signature() { return signature.clone(); }
+    }
+
+    public GroupEpochService(JdbcDatabase database) {
+        this.database = database;
+    }
+
+    public boolean setEncryption(Actor actor, int groupId, boolean enabled) throws SQLException {
+        return database.inTransaction(connection -> {
+            var group = lockOwner(connection, actor, groupId);
+            if (group.encrypted() == enabled) {
+                return false;
+            }
+            groups.setEncryption(connection, groupId, enabled);
+            return true;
+        });
+    }
+
+    public Pending prepare(Actor actor, int groupId, UUID creatorDeviceId) throws SQLException {
+        return database.inTransaction(connection -> {
+            requireEncryptedOwner(connection, actor, groupId);
+            var roster = epochs.eligibleRecipients(connection, groupId);
+            if (creatorDeviceId == null || !roster.contains(new Recipient(actor.userId(), creatorDeviceId))) {
+                throw new Failure("FORBIDDEN", "Thiết bị tạo khóa không còn hợp lệ.");
+            }
+            if (roster.stream().anyMatch(recipient -> recipient.deviceId() == null)) {
+                throw new Failure("CONFLICT", "Thành viên chưa đăng ký đủ thiết bị nhận khóa.");
+            }
+
+            var previous = epochs.latest(connection, groupId);
+            if (previous != null && "ACTIVE".equals(previous.state())) {
+                throw new Failure("CONFLICT", "Nhóm đã có phiên bản khóa hiện tại.");
+            }
+            if (previous != null && "PENDING".equals(previous.state())
+                    && creatorDeviceId.equals(previous.creatorDeviceId())) {
+                var snapshot = epochs.snapshot(connection, groupId, previous.version());
+                if (roster.equals(snapshot)) {
+                    return new Pending(previous.version(), snapshot);
+                }
+            }
+            if (previous != null && previous.version() == Integer.MAX_VALUE) {
+                throw new Failure("CONFLICT", "Nhóm đã hết phiên bản khóa khả dụng.");
+            }
+            int version = previous == null ? 1 : previous.version() + 1;
+            epochs.start(connection, groupId, version, creatorDeviceId, roster);
+            return new Pending(version, roster);
+        });
+    }
+
+    public void publish(Actor actor, int groupId, int version, UUID creatorDeviceId,
+                        Map<UUID, Envelope> envelopes) throws SQLException {
+        var submitted = Map.copyOf(envelopes);
+        database.inTransaction(connection -> {
+            requireEncryptedOwner(connection, actor, groupId);
+            var current = epochs.latest(connection, groupId);
+            if (current == null || version != current.version() || "RETIRED".equals(current.state())) {
+                throw new Failure("CONFLICT", "Phiên bản khóa đã thay đổi.");
+            }
+            var snapshot = epochs.snapshot(connection, groupId, version);
+            if (!current.creatorDeviceId().equals(creatorDeviceId)
+                    || !snapshot.contains(new Recipient(actor.userId(), creatorDeviceId))) {
+                throw new Failure("FORBIDDEN", "Thiết bị tạo khóa không còn hợp lệ.");
+            }
+            if (!snapshot.equals(epochs.eligibleRecipients(connection, groupId))) {
+                throw new Failure("CONFLICT", "Danh sách thiết bị nhận khóa đã thay đổi.");
+            }
+            var expected = new HashSet<UUID>();
+            snapshot.forEach(recipient -> expected.add(recipient.deviceId()));
+            if (!expected.equals(submitted.keySet())) {
+                throw new Failure("CONFLICT", "Gói khóa phải khớp danh sách thiết bị của phiên bản hiện tại.");
+            }
+            boolean alreadyActive = "ACTIVE".equals(current.state());
+            for (var recipient : snapshot) {
+                var envelope = submitted.get(recipient.deviceId());
+                if (alreadyActive) {
+                    if (!epochs.matchesEnvelope(connection, groupId, version, recipient,
+                            envelope.encapsulatedKey(), envelope.wrappedKey(), envelope.signature())) {
+                        throw new Failure("CONFLICT", "Không thể thay gói khóa đã kích hoạt.");
+                    }
+                } else {
+                    epochs.storeEnvelope(connection, groupId, version, recipient,
+                            envelope.encapsulatedKey(), envelope.wrappedKey(), envelope.signature());
+                }
+            }
+            if (!alreadyActive) {
+                epochs.activate(connection, groupId, version);
+            }
+            return null;
+        });
+    }
+
+    /** Call in the G05 transaction before storing a new message, after checking an idempotent retry. */
+    public void requireSendEpoch(Connection connection, Actor actor, int groupId, Integer version, UUID deviceId)
+            throws SQLException {
+        if (connection.getAutoCommit()) {
+            throw new IllegalArgumentException("Group send requires a transaction.");
+        }
+        var group = lockOpenMember(connection, actor, groupId);
+        if (!group.encrypted()) {
+            if (version != null || deviceId != null) {
+                throw new Failure("CONFLICT", "Nhóm đang dùng chế độ gửi tin thường.");
+            }
+            return;
+        }
+        if (version == null || version <= 0 || deviceId == null
+                || !epochs.canSend(connection, groupId, version, new Recipient(actor.userId(), deviceId))) {
+            throw new Failure("CONFLICT", "Cần khóa nhóm hiện tại trước khi gửi tin.");
+        }
+    }
+
+    private void requireEncryptedOwner(Connection connection, Actor actor, int groupId) throws SQLException {
+        var group = lockOwner(connection, actor, groupId);
+        if (!group.encrypted()) {
+            throw new Failure("CONFLICT", "Nhóm chưa bật mã hóa.");
+        }
+    }
+
+    private GroupDao.Group lockOwner(Connection connection, Actor actor, int groupId) throws SQLException {
+        var group = lockOpenMember(connection, actor, groupId);
+        if (!"OWNER".equals(membership.roles(connection, groupId).get(actor.userId()))) {
+            throw new Failure("FORBIDDEN", "Chỉ chủ nhóm được thay đổi mã hóa nhóm.");
+        }
+        return group;
+    }
+
+    private GroupDao.Group lockOpenMember(Connection connection, Actor actor, int groupId) throws SQLException {
+        var account = membership.lockUsers(connection, List.of(actor.userId())).get(actor.userId());
+        if (account == null || !account.active() || account.version() != actor.version()) {
+            throw new Failure("SESSION_REVOKED", "Phiên đăng nhập đã kết thúc.");
+        }
+        if (!membership.lockGroup(connection, groupId) || !groups.member(connection, groupId, actor.userId())) {
+            throw new Failure("NOT_FOUND", "Không tìm thấy nhóm.");
+        }
+        var group = groups.get(connection, groupId);
+        if (group == null || group.closedAt() != null) {
+            throw new Failure("CONFLICT", "Nhóm đã đóng hoặc chưa có hội thoại.");
+        }
+        return group;
+    }
+}
