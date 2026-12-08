@@ -98,6 +98,7 @@ public final class CodeAUiCheck extends Application {
                 check(navScroll.getViewportBounds().getHeight()>0&&navScroll.getContent().getBoundsInLocal().getHeight()>navScroll.getViewportBounds().getHeight(),"Compact Admin menu scrolls instead of hiding navigation");
                 var logout=button(adminView,"Đăng xuất");var bounds=logout.localToScene(logout.getBoundsInLocal());
                 check(bounds.getMinY()>=0&&bounds.getMaxY()<=adminStage.getScene().getHeight(),"Admin logout remains reachable in a low window");
+                check(((TableView<?>)adminView.lookup("#adminM2Rows")).getPlaceholder() instanceof Label empty&&empty.getText().equals("Không có dữ liệu phù hợp."),"Admin empty state uses the application language");
                 navScroll.setVvalue(1);pulse();snapshot(adminView,"admin-navigation-compact.png");
                 adminStage.setWidth(1120);adminStage.setHeight(760);pulse();
                 button(adminView,"Báo cáo spam").fire();

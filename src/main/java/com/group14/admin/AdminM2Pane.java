@@ -64,8 +64,8 @@ final class AdminM2Pane extends VBox implements AutoCloseable {
         this.client = client;
         this.view = view;
         for(var box:java.util.List.of(sort,comparator,reportStatus))com.group14.common.ui.ChoiceLabels.apply(box);
-        rows.setId("adminM2Rows");
-        members.setId("adminGroupMembers");
+        rows.setId("adminM2Rows");rows.setPlaceholder(new Label("Không có dữ liệu phù hợp."));
+        members.setId("adminGroupMembers");members.setPlaceholder(new Label("Chọn một nhóm để xem thành viên."));
         var now = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
         year = new TextField(Integer.toString(now.getYear()));
         query.setPromptText(switch (view) {

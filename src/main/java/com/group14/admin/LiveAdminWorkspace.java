@@ -28,7 +28,7 @@ public final class LiveAdminWorkspace extends BorderPane implements AutoCloseabl
         client=new AccountClient(Platform::runLater,this::login,connector);
         for(var box:java.util.List.of(status,sort,compare))com.group14.common.ui.ChoiceLabels.apply(box);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        notice.setId("adminNotice");table.setId("adminUsersTable");query.setId("adminUserQuery");
+        notice.setId("adminNotice");table.setId("adminUsersTable");table.setPlaceholder(new Label("Không có dữ liệu phù hợp."));query.setId("adminUserQuery");
         getStyleClass().add("live-admin");getStylesheets().add(getClass().getResource("/com/group14/common/styles/application.css").toExternalForm());getStylesheets().add(getClass().getResource("/com/group14/admin/styles/admin-style.css").toExternalForm());login("");
     }
     private static String value(JsonObject o,String k){var v=o.get(k);return v==null||v.isJsonNull()?"":v.getAsString();}
