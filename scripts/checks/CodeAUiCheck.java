@@ -49,6 +49,10 @@ public final class CodeAUiCheck extends Application {
             await(peer.request("AUTH.LOGIN",p("username","workspace.member","password",PASSWORD)));await(admin.request("AUTH.LOGIN",p("username","workspace.admin","password",PASSWORD)));
             var peerChat=new ChatClient(peer);long conversation=await(peerChat.openDirect(owner));await(peerChat.send(conversation,UUID.randomUUID(),"Received DIRECT message for spam acceptance"));
             app=new UserApp(connector);app.start(stage);login();chat().open(member,"Workspace Member");waitFor(()->chat().conversation()==conversation);draft().setText("DIRECT draft survives group view");
+            waitFor(()->!CodeAUiCheck.<Object>list(root(),"#liveMessages").getItems().isEmpty());
+            check(!root().lookup("#llmDetails").isVisible()&&!root().lookup("#llmDetails").isManaged(),"UserApp shows the AI icon instead of expanded tools by default");snapshot("chat-ai-collapsed.png");
+            ((ToggleButton)root().lookup("#llmToggle")).fire();check(root().lookup("#llmDetails").isVisible()&&draft().getText().equals("DIRECT draft survives group view"),"AI icon expands tools without changing the chat draft");snapshot("chat-ai-expanded.png");
+            ((ToggleButton)root().lookup("#llmToggle")).fire();
             try(var c=db.openConnection();var insert=c.prepareStatement("INSERT INTO friendships(user_id1,user_id2,status,requested_by) VALUES(?,?,'ACCEPTED',?)")){insert.setInt(1,Math.min(owner,member));insert.setInt(2,Math.max(owner,member));insert.setInt(3,owner);insert.executeUpdate();}
             button(root(),"Bạn bè").fire();waitFor(()->root().lookup("#liveSocial")!=null);
             ((CheckBox)root().lookupAll(".check-box").stream().findFirst().orElseThrow()).setSelected(true);
@@ -91,6 +95,25 @@ public final class CodeAUiCheck extends Application {
                 var adminStage=new Stage();adminStage.setScene(new Scene(adminView,1120,760));adminStage.show();adminView.applyCss();adminView.layout();
                 ((TextField)adminView.lookup("#adminLoginUsername")).setText("workspace.admin");((TextField)adminView.lookup("#adminLoginPassword")).setText(PASSWORD);button(adminView,"Đăng nhập").fire();
                 waitFor(()->adminView.lookup("#adminUsersTable")!=null);
+                waitFor(()->!((TableView<?>)adminView.lookup("#adminUsersTable")).getItems().isEmpty());
+                adminView.applyCss();adminView.layout();pulse();
+                var userTable=(TableView<?>)adminView.lookup("#adminUsersTable");
+                var horizontal=userTable.lookupAll(".scroll-bar").stream().filter(n->n instanceof ScrollBar bar&&bar.getOrientation()==javafx.geometry.Orientation.HORIZONTAL&&bar.isVisible()).map(n->(ScrollBar)n).findFirst().orElseThrow(()->new AssertionError("Wide users table must have a horizontal scrollbar"));
+                check(userTable.getColumns().getFirst().getWidth()<userTable.getColumns().get(3).getWidth(),"ID stays narrower than email instead of equal-width columns");
+                horizontal.setValue(horizontal.getMax());pulse();adminView.applyCss();adminView.layout();
+                var lastHeader=userTable.lookupAll(".column-header .label").stream().filter(n->n instanceof Label label&&label.getText().equals("Ngày tạo")).findFirst().orElseThrow();
+                var headerBounds=lastHeader.localToScene(lastHeader.getBoundsInLocal());var tableBounds=userTable.localToScene(userTable.getBoundsInLocal());
+                check(headerBounds.getMinX()>=tableBounds.getMinX()&&headerBounds.getMaxX()<=tableBounds.getMaxX(),"Dragging horizontal scrollbar exposes the final table column");
+                snapshot(adminView,"admin-table-scroll-right.png");horizontal.setValue(0);pulse();snapshot(adminView,"admin-controls-and-columns.png");
+                for(String page:List.of("Người dùng","Lịch sử đăng nhập","Thống kê bạn bè","Đăng ký mới","Nhóm chat","Báo cáo spam","Hoạt động")){
+                    button(adminView,page).fire();pulse();adminView.applyCss();adminView.layout();
+                    var dataTable=(TableView<?>)adminView.lookup(Set.of("Nhóm chat","Báo cáo spam","Hoạt động").contains(page)?"#adminM2Rows":"#adminUsersTable");
+                    for(var header:dataTable.lookupAll(".column-header .label"))if(header instanceof Label label&&!label.getText().isBlank()){
+                        var rendered=label.lookup(".text");
+                        if(rendered instanceof javafx.scene.text.Text text)check(!text.getText().contains("…")&&!text.getText().contains("..."),"Readable rendered header on "+page+": "+label.getText());
+                    }
+                    snapshot(adminView,"table-"+switch(page){case "Người dùng"->"users";case "Lịch sử đăng nhập"->"logins";case "Thống kê bạn bè"->"friends";case "Đăng ký mới"->"registrations";case "Nhóm chat"->"groups";case "Báo cáo spam"->"spam";default->"activity";}+".png");
+                }
                 button(adminView,"Lịch sử đăng nhập").fire();check(((TableView<?>)adminView.lookup("#adminUsersTable")).getColumns().stream().anyMatch(c->c.getText().equals("Họ tên")),"Login history has full name column");
                 for(String nav:List.of("Thống kê bạn bè","Hoạt động")){button(adminView,nav).fire();adminView.applyCss();adminView.layout();check(adminView.lookupAll(".combo-box").stream().anyMatch(n->n instanceof ComboBox<?> cb&&cb.getItems().containsAll(List.of("LT","EQ","GT","GE","LE"))),"Live comparator choices include strict boundaries");}
                 adminStage.setWidth(900);adminStage.setHeight(460);pulse();adminView.applyCss();adminView.layout();

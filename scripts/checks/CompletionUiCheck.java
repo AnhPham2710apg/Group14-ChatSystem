@@ -106,9 +106,16 @@ public final class CompletionUiCheck extends Application {
             ((TextField)social.lookup("#socialQuery")).setText("another query");pulse();check(list.getItems().isEmpty(),"Closed pane stays cleared");
             var draft=new TextField("Original draft");composer=new LlmComposer(new LlmClient(account),draft);
             stage.getScene().setRoot(new VBox(12,draft,composer));stage.getScene().getRoot().applyCss();
+            check(!composer.lookup("#llmDetails").isVisible()&&!composer.lookup("#llmDetails").isManaged(),"AI tools start collapsed without reserving panel space");
             check(button(composer,"Gợi ý trả lời").isDisabled(),"AI disabled without real conversation");
             composer.conversation(conversation,true);check(button(composer,"Sửa văn phong").isDisabled(),"E2EE disables AI controls");
             composer.conversation(conversation,false);
+            ((ToggleButton)composer.lookup("#llmToggle")).fire();
+            check(!entered.get()&&composer.lookup("#llmDetails").isVisible(),"Opening AI tools does not call a provider");
+            button(composer,"Sửa văn phong").fire();waitFor(()->consent()!=null);
+            ((ToggleButton)composer.lookup("#llmToggle")).fire();
+            check(consent()==null&&!entered.get()&&draft.getText().equals("Original draft"),"Collapsing AI dismisses consent and preserves draft without generation");
+            ((ToggleButton)composer.lookup("#llmToggle")).fire();
             button(composer,"Sửa văn phong").fire();waitFor(()->consent()!=null);
             composer.conversation(0,false);check(consent()==null&&!entered.get(),"Conversation change closes consent without calling provider");
             composer.conversation(conversation,false);
@@ -119,8 +126,13 @@ public final class CompletionUiCheck extends Application {
                     }
                 }
             }));accept.setCycleCount(javafx.animation.Animation.INDEFINITE);accept.play();
+            ((ToggleButton)composer.lookup("#llmToggle")).fire();
             button(composer,"Sửa văn phong").fire();waitFor(entered::get);accept.stop();
             check(draft.getText().equals("Original draft"),"Request never changes or sends draft");
+            ((ToggleButton)composer.lookup("#llmToggle")).fire();check(!composer.lookup("#llmDetails").isManaged(),"Collapsing pending AI removes the panel");
+            ((ToggleButton)composer.lookup("#llmToggle")).fire();
+            check(composer.lookupAll(".label").stream().noneMatch(n->n instanceof Label label&&label.getText().contains("Đang chờ AI")),"Reopening a cancelled request does not display a stale waiting state");
+            ((ToggleButton)composer.lookup("#llmToggle")).fire();
             draft.setText("New draft while waiting");release.countDown();waitFor(returned::get);
             // Let the real transport response/callback drain without using it as an ordering guess.
             var ping=account.request("AUTH.LOGOUT",new com.google.gson.JsonObject());waitFor(ping::isDone);
@@ -133,6 +145,7 @@ public final class CompletionUiCheck extends Application {
                 var freshDraft=new TextField("Draft stays until Apply");
                 var freshComposer=new LlmComposer(new LlmClient(second),freshDraft);freshComposer.conversation(conversation,false);
                 stage.getScene().setRoot(new VBox(12,freshDraft,freshComposer));stage.getScene().getRoot().applyCss();
+                ((ToggleButton)freshComposer.lookup("#llmToggle")).fire();
                 accept.play();button(freshComposer,"Sửa văn phong").fire();waitFor(()->!button(freshComposer,"Dùng gợi ý").isDisabled());accept.stop();
                 check(freshDraft.getText().equals("Draft stays until Apply"),"Successful suggestion does not replace draft automatically");
                 button(freshComposer,"Dùng gợi ý").fire();check(freshDraft.getText().equals("Old suggestion"),"Apply explicitly replaces draft");

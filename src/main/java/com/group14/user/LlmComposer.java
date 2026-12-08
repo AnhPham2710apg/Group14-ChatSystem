@@ -14,6 +14,9 @@ public final class LlmComposer extends VBox implements AutoCloseable {
     private final ComboBox<String> style=new ComboBox<>();
     private final Label status=new Label("Chọn hội thoại đã kết nối để dùng AI.");
     private final TextArea result=new TextArea();
+    private final ToggleButton toggle=new ToggleButton();
+    private final VBox details=new VBox(6);
+    private final Tooltip toggleHint=new Tooltip();
     private long conversation,revision;
     private boolean encrypted,closed,busy;
     private Alert confirmation;
@@ -21,18 +24,26 @@ public final class LlmComposer extends VBox implements AutoCloseable {
         super(6);this.client=client;this.draft=draft;setId("llmComposer");
         com.group14.common.ui.ChoiceLabels.apply(style);style.getItems().setAll("NEUTRAL","FRIENDLY","FORMAL");style.setValue("NEUTRAL");
         result.setEditable(false);result.setWrapText(true);result.setPrefRowCount(2);result.setVisible(false);result.setManaged(false);
-        var tools=new FlowPane(8,6,style,rewrite,suggest,cancel,use);getStyleClass().add("live-ai-tools");getChildren().setAll(tools,status,result);
+        var tools=new FlowPane(8,6,style,rewrite,suggest,cancel,use);
+        details.getStyleClass().add("live-ai-tools");details.setId("llmDetails");details.getChildren().setAll(tools,status,result);
+        details.visibleProperty().bind(toggle.selectedProperty());details.managedProperty().bind(toggle.selectedProperty());
+        var icon=new javafx.scene.shape.SVGPath();icon.setContent("M12 3 L14.4 9.6 L21 12 L14.4 14.4 L12 21 L9.6 14.4 L3 12 L9.6 9.6 Z");icon.getStyleClass().add("ai-toggle-icon");
+        toggle.setGraphic(icon);toggle.setId("llmToggle");toggle.setTooltip(toggleHint);toggle.getStyleClass().add("ai-toggle");
+        var bar=new HBox(toggle);bar.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);bar.getStyleClass().add("ai-toggle-bar");
+        getStyleClass().add("llm-composer");getChildren().setAll(bar,details);
+        toggle.selectedProperty().addListener((o,before,expanded)->{if(!expanded)invalidate();updateButtons();});
         rewrite.setOnAction(e->start(true));suggest.setOnAction(e->start(false));
         cancel.setOnAction(e->{invalidate();status.setText("Đã hủy. Bản nháp được giữ nguyên.");});
         use.setOnAction(e->{String selected=result.getText();invalidate();draft.setText(selected);});
         draft.textProperty().addListener((o,a,b)->invalidate());updateButtons();
     }
     public void conversation(long id,boolean encrypted){
-        invalidate();this.conversation=id;this.encrypted=encrypted;
-        status.setText(encrypted?"AI không khả dụng trong hội thoại mã hóa.":id>0?"AI chỉ chia sẻ nội dung sau khi bạn xác nhận.":"Chọn hội thoại đã kết nối để dùng AI.");updateButtons();
+        boolean changed=this.conversation!=id||this.encrypted!=encrypted;
+        invalidate();this.conversation=id;this.encrypted=encrypted;if(changed)toggle.setSelected(false);
+        status.setText(idleText());updateButtons();
     }
     private void start(boolean rewriting){
-        if(closed || busy || conversation<=0 || encrypted)return;
+        if(closed || busy || !toggle.isSelected() || conversation<=0 || encrypted)return;
         long expected=++revision;String original=draft.getText();long selected=conversation;
         busy=true;updateButtons();status.setText("Đang chuẩn bị nội dung…");
         var context=rewriting?java.util.concurrent.CompletableFuture.<List<LlmClient.Context>>completedFuture(List.of()):client.context(selected);
@@ -64,9 +75,11 @@ public final class LlmComposer extends VBox implements AutoCloseable {
             com.group14.common.ui.AppDialogs.prepare(alert,getScene()==null?null:getScene().getWindow());alert.show();
         },Platform::runLater);
     }
+    private String idleText(){return closed?"Công cụ AI đã đóng.":encrypted?"AI không khả dụng trong hội thoại mã hóa.":conversation>0?"AI chỉ chia sẻ nội dung sau khi bạn xác nhận.":"Chọn hội thoại đã kết nối để dùng AI.";}
     private boolean stale(long expected){return closed || revision!=expected;}
     private void failed(){busy=false;updateButtons();status.setText("AI chưa khả dụng hoặc quyền đã thay đổi. Bản nháp được giữ nguyên.");}
-    private void invalidate(){revision++;busy=false;if(confirmation!=null){var previous=confirmation;confirmation=null;previous.close();}result.clear();result.setVisible(false);result.setManaged(false);use.setDisable(true);updateButtons();}
-    private void updateButtons(){boolean unavailable=closed || conversation<=0 || encrypted;rewrite.setDisable(unavailable || busy || draft.getText().isBlank());suggest.setDisable(unavailable || busy);cancel.setDisable(!busy);use.setDisable(true);}
-    @Override public void close(){closed=true;invalidate();}
+    private void invalidate(){revision++;busy=false;if(confirmation!=null){var previous=confirmation;confirmation=null;previous.close();}result.clear();result.setVisible(false);result.setManaged(false);use.setDisable(true);updateButtons();status.setText(idleText());}
+    private void updateButtons(){boolean unavailable=closed || conversation<=0 || encrypted;toggle.setDisable(unavailable);
+        String hint=closed?"Công cụ AI đã đóng.":encrypted?"AI không khả dụng trong hội thoại mã hóa.":conversation<=0?"Chọn một hội thoại để dùng AI.":toggle.isSelected()?"Đóng công cụ AI":"Mở công cụ AI";toggleHint.setText(hint);toggle.setAccessibleText(hint);rewrite.setDisable(unavailable || busy || draft.getText().isBlank());suggest.setDisable(unavailable || busy);cancel.setDisable(!busy);use.setDisable(true);}
+    @Override public void close(){closed=true;toggle.setSelected(false);invalidate();}
 }

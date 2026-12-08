@@ -3,17 +3,17 @@
 /* Scroll containers inherit the shared canvas instead of Modena's gray frame. */
 .scroll-pane { -fx-background-color: transparent; -fx-background-insets: 0; -fx-border-width: 0; -fx-padding: 0; }
 .scroll-pane > .viewport { -fx-background-color: transparent; }
-.button, .menu-button { -fx-background-color: -surface-panel; -fx-text-fill: -text-primary; -fx-background-radius: 10; -fx-padding: 9 16; -fx-cursor: hand; }
-.button:hover, .menu-button:hover { -fx-background-color: -surface-subtle; }
+.button, .menu-button { -fx-background-color: -surface-subtle; -fx-text-fill: -text-primary; -fx-background-radius: 10; -fx-padding: 9 16; -fx-cursor: hand; }
+.button:hover, .menu-button:hover { -fx-background-color: derive(-surface-subtle, -6%); }
 .button:disabled, .menu-button:disabled { -fx-opacity: 0.45; }
 .button.primary { -fx-background-color: -brand-primary; -fx-text-fill: -text-on-brand; -fx-font-weight: bold; }
 .button.primary:hover { -fx-background-color: -brand-primary-hover; }
 .button.danger, .button.danger-button { -fx-background-color: -state-danger; -fx-text-fill: -text-on-brand; }
 .button.danger:hover { -fx-background-color: derive(-state-danger,-12%); }
-.text-field, .password-field, .combo-box, .date-picker { -fx-min-height: 36; -fx-background-color: -surface-panel; -fx-border-color: -border-control; -fx-border-width: 1; -fx-background-radius: 10; -fx-border-radius: 10; -fx-prompt-text-fill: -text-secondary; }
+.text-field, .password-field, .combo-box, .date-picker { -fx-min-height: 36; -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-width: 1; -fx-background-radius: 6; -fx-border-radius: 6; -fx-prompt-text-fill: -text-secondary; }
 .text-field, .password-field { -fx-padding: 8 16; }
 .text-field:focused, .password-field:focused, .combo-box:focused, .date-picker:focused { -fx-border-color: -brand-primary; }
-.combo-box { -fx-padding: 0; }
+.combo-box { -fx-padding: 0; -fx-background-color: -surface-app; -fx-background-radius: 8; -fx-border-radius: 8; }
 .combo-box > .list-cell { -fx-background-color: transparent; -fx-text-fill: -text-primary; -fx-padding: 8 16; }
 .combo-box-popup .list-cell { -fx-padding: 8 16; }
 .combo-box-popup .list-view { -fx-padding: 4; -fx-background-color: -surface-panel; -fx-border-color: -border-control; -fx-background-radius: 10; -fx-border-radius: 10; }
@@ -22,7 +22,7 @@
 .date-picker > .arrow-button { -fx-background-color: -surface-subtle; -fx-background-radius: 0 10 10 0; }
 /* The picker owns the outline; its editor must not draw a second nested frame. */
 .date-picker > .text-field { -fx-background-color: transparent; -fx-border-color: transparent; -fx-background-radius: 10 0 0 10; }
-.text-area { -fx-background-color: -surface-panel; -fx-border-color: -border-control; -fx-border-radius: 10; -fx-background-radius: 10; }
+.text-area { -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-radius: 10; -fx-background-radius: 10; }
 .text-area .content { -fx-background-color: -surface-panel; -fx-background-radius: 10; -fx-padding: 10 16; }
 .text-area:focused { -fx-border-color: -brand-primary; }
 .table-view, .list-view { -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 1; }
@@ -105,7 +105,9 @@
 .radio-button > .radio { -fx-border-radius: 20; -fx-background-radius: 20; }
 .check-box:selected > .box { -fx-background-color: -brand-primary; }
 .check-box:selected > .box > .mark { -fx-background-color: -text-on-brand; }
-.combo-box > .arrow-button { -fx-background-color: transparent; }
+.combo-box > .arrow-button { -fx-background-color: -surface-subtle; -fx-background-radius: 0 8 8 0; -fx-border-color: transparent transparent transparent -border-default; -fx-border-width: 0 0 0 1; -fx-min-width: 32; }
+.combo-box > .arrow-button > .arrow { -fx-background-color: -brand-primary; }
+.combo-box:hover > .arrow-button { -fx-background-color: derive(-surface-subtle, -6%); }
 .scroll-bar, .scroll-bar > .track, .scroll-bar > .track-background { -fx-background-color: -surface-app; -fx-background-insets: 0; }
 .scroll-bar > .thumb { -fx-background-color: -border-control; -fx-background-insets: 2; -fx-background-radius: 8; }
 .scroll-bar > .increment-button, .scroll-bar > .decrement-button { -fx-background-color: -surface-app; -fx-background-insets: 0; }
@@ -120,3 +122,7 @@
 .date-picker-popup > * > .today { -fx-background-color: -selection-background; -fx-background-insets: 2; -fx-font-weight: bold; }
 .date-picker-popup > * > .day-cell:focused { -fx-border-color: -brand-primary; }
 .date-picker-popup > * > .day-cell.selected, .date-picker-popup > * > .day-cell.selected:hover, .date-picker-popup > * > .day-cell.selected:focused { -fx-background-color: -brand-primary; -fx-background-insets: 2; -fx-text-fill: -text-on-brand; }
+
+/* Destructive actions remain distinct from both secondary actions and editable fields. */
+.button.danger-outline { -fx-background-color: -surface-panel; -fx-text-fill: -state-danger; -fx-border-color: -state-danger; }
+.button.danger-outline:hover { -fx-background-color: derive(-state-danger, 90%); }

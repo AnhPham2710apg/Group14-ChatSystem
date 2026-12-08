@@ -145,3 +145,15 @@
 .live-social .list-cell:filled:selected, .live-groups .list-cell:filled:selected { -fx-background-color: -selection-background; -fx-text-fill: -text-primary; }
 .live-social .list-cell:filled:selected .label, .live-groups .list-cell:filled:selected .label { -fx-text-fill: -text-primary; }
 .live-social .list-view:focused .list-cell:filled:focused, .live-groups .list-view:focused .list-cell:filled:focused { -fx-border-color: -brand-primary; -fx-border-width: 1; }
+
+/* AI is opt-in: only the icon occupies the footer until the user expands it. */
+.llm-composer { -fx-padding: 0; -fx-spacing: 0; }
+.ai-toggle-bar { -fx-padding: 0 18 6 18; }
+.ai-toggle { -fx-background-color: -surface-panel; -fx-border-color: -border-default; -fx-border-width: 1; -fx-border-radius: 10; -fx-background-radius: 10; -fx-min-width: 34; -fx-min-height: 34; -fx-max-width: 34; -fx-max-height: 34; -fx-padding: 5; }
+.ai-toggle:hover { -fx-background-color: -surface-subtle; -fx-border-color: -brand-primary; }
+.ai-toggle:selected { -fx-background-color: -brand-primary; -fx-border-color: -brand-primary; }
+.ai-toggle:focused { -fx-border-color: -brand-accent; }
+.ai-toggle:disabled { -fx-opacity: 0.45; }
+.ai-toggle-icon { -fx-fill: transparent; -fx-stroke: -brand-primary; -fx-stroke-width: 1.8; -fx-stroke-line-join: round; }
+.ai-toggle:selected .ai-toggle-icon { -fx-stroke: -text-on-brand; }
+.llm-composer > .live-ai-tools { -fx-padding: 12 18; }

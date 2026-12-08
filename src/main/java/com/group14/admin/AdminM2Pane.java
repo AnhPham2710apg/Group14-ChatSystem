@@ -64,6 +64,7 @@ final class AdminM2Pane extends VBox implements AutoCloseable {
         this.client = client;
         this.view = view;
         for(var box:java.util.List.of(sort,comparator,reportStatus))com.group14.common.ui.ChoiceLabels.apply(box);
+        com.group14.common.ui.TableSizing.install(rows);com.group14.common.ui.TableSizing.install(members);
         rows.setId("adminM2Rows");rows.setPlaceholder(new Label("Không có dữ liệu phù hợp."));
         members.setId("adminGroupMembers");members.setPlaceholder(new Label("Chọn một nhóm để xem thành viên."));
         var now = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
@@ -135,7 +136,7 @@ final class AdminM2Pane extends VBox implements AutoCloseable {
                 encryption.setCellValueFactory(row -> new ReadOnlyStringWrapper(
                         row.getValue().get("encrypted").getAsBoolean() ? "Đã bật" : "Chưa bật"));
                 encryption.setSortable(false);
-                rows.getColumns().add(encryption);
+                com.group14.common.ui.TableSizing.column(encryption,"encrypted");rows.getColumns().add(encryption);
                 column(members, "ID", "userId");
                 column(members, "Tên đăng nhập", "username");
                 column(members, "Họ tên", "fullName");
@@ -343,6 +344,10 @@ final class AdminM2Pane extends VBox implements AutoCloseable {
         var column = new TableColumn<JsonObject, String>(label);
         column.setCellValueFactory(row -> new ReadOnlyStringWrapper(value(row.getValue(), key)));
         column.setSortable(false);
+        com.group14.common.ui.TableSizing.column(column,key);
+        column.setCellFactory(c->new javafx.scene.control.TableCell<>(){
+            @Override protected void updateItem(String text,boolean empty){super.updateItem(text,empty);setText(empty?null:text);setTooltip(empty||text==null||text.isBlank()?null:new javafx.scene.control.Tooltip(text));}
+        });
         view.getColumns().add(column);
     }
 
