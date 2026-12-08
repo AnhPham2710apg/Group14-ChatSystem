@@ -226,8 +226,9 @@ public final class LiveDirectPane extends BorderPane implements AutoCloseable {
     }
     private void mutate(CompletableFuture<Void> action,String success){long id=conversation,view=selectionRevision;action.whenCompleteAsync((v,e)->{if(stale(id,view))return;if(e!=null){failed(e);return;}notice.setText(success);loadHistory(false);refreshConversations(false);},Platform::runLater);}
     private void confirmClear(){
-        if(rows.isEmpty())return;long id=conversation,view=selectionRevision,through=rows.lastKey();
-        confirm("Chỉ xóa lịch sử phía bạn đến tin đang hiển thị. Tiếp tục?",()->{if(!stale(id,view))mutate(client.clear(id,through),"Đã xóa lịch sử phía bạn.");});
+        if(conversation<=0)return;
+        long id=conversation;
+        confirm("Xóa toàn bộ lịch sử phía bạn đến thời điểm xác nhận?",()->mutate(client.clear(id),"Đã xóa lịch sử phía bạn."));
     }
     private void confirm(String text,Runnable action){dismiss();long id=conversation,view=selectionRevision;var dialog=new Alert(Alert.AlertType.CONFIRMATION,text,ButtonType.CANCEL,ButtonType.OK);com.group14.common.ui.AppDialogs.prepare(dialog,getScene().getWindow());confirmation=dialog;dialog.setOnHidden(e->{if(confirmation!=dialog)return;confirmation=null;if(!stale(id,view)&&dialog.getResult()==ButtonType.OK)action.run();});dialog.show();}
     private void dismiss(){if(confirmation!=null){var old=confirmation;confirmation=null;old.close();}}

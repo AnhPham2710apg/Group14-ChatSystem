@@ -171,6 +171,19 @@ public final class DirectChatUiCheck extends Application {
             check(messages(a).getItems().stream().noneMatch(m->m.content().equals("Newer than AROUND 35")),"Search displays an old AROUND range");
             snapshot(a,"t8-search-around.png");
 
+            button(b,"Tải lại").fire();waitFor(()->messages(b).getItems().stream().anyMatch(m->m.content().equals("Newer than AROUND 35")));
+            int peerMessages=messages(b).getItems().size();
+            button(a,"Xóa lịch sử phía tôi").fire();
+            var clearDialog=Window.getWindows().stream().filter(Window::isShowing).map(w->w.getScene().getRoot())
+                    .filter(DialogPane.class::isInstance).map(DialogPane.class::cast).findFirst().orElseThrow();
+            check(clearDialog.getContentText().contains("toàn bộ lịch sử phía bạn"),"CLEAR explains actor-local full history deletion");
+            ((Button)clearDialog.lookupButton(ButtonType.OK)).fire();
+            waitFor(()->messages(a).getItems().isEmpty()||messages(a).getItems().stream().anyMatch(m->m.content().equals("Newer than AROUND 35")));
+            check(messages(a).getItems().isEmpty(),"CLEAR from old AROUND also removes newer messages");
+            check(messages(b).getItems().size()==peerMessages,"CLEAR from old AROUND preserves the peer's complete view");
+            send(b,"after UI CLEAR");waitFor(()->messages(a).getItems().size()==1&&messages(b).getItems().size()==peerMessages+1);
+            check(messages(a).getItems().getFirst().content().equals("after UI CLEAR"),"Only the newly sent message appears after CLEAR");
+            snapshot(a,"t8-history-after-clear.png");
             snapshot(a,"direct-chat-user-a.png");snapshot(b,"direct-chat-user-b.png");
             conversations(a).getItems().add(new Conversation(Long.MAX_VALUE,"GROUP","Unsupported group fixture",0));conversations(a).getSelectionModel().selectLast();
             check(pane(a).conversation()==0&&((Button)root(a).lookup("#sendMessage")).isDisabled(),"Unsupported group selection disables previous DIRECT instead of sending to wrong peer");

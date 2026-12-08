@@ -122,7 +122,7 @@ Các trường liệt kê trong bảng là trường nghiệp vụ. Envelope, ac
 | MESSAGES.ACK_DELIVERED | conversationId, messageId | lastDeliveredMessageId | actor / Minh |
 | MESSAGES.ACK_READ | conversationId, messageId | lastReadMessageId, lastDeliveredMessageId | actor / Minh |
 | MESSAGES.HIDE | conversationId, messageIds | hiddenMessageIds | actor có quyền / Minh |
-| MESSAGES.CLEAR | conversationId, throughMessageId | clearedBeforeMessageId | actor có quyền / Minh |
+| MESSAGES.CLEAR | conversationId, throughMessageId (tùy chọn) | clearedBeforeMessageId | Chỉ xóa phía actor. Khi bỏ mốc, server lấy ID lớn nhất của tin actor còn thấy trong transaction sau khi khóa. Khi gửi mốc, server vẫn kiểm tra ranh giới lịch sử như trước. Hội thoại chưa có mốc và không còn tin hiển thị trả về `"0"`. |
 | MESSAGES.SEARCH | query, conversationId?, cursor?, pageSize? | paged conversationId/messageId/snippet | visibility actor / Minh |
 | GROUPS.CREATE | name, memberUserIds, encrypted | group và conversationId | actor, ít nhất 1 người khác / Khoa |
 | GROUPS.LIST | query?, sort?, cursor?, pageSize? | paged groups | membership / Khoa |

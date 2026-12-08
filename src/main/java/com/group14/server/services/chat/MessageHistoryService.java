@@ -3,6 +3,7 @@ package com.group14.server.services.chat;
 import com.group14.server.dao.MessageDao;
 import com.group14.server.dao.MessageDao.Cursors;
 import com.group14.server.dao.MessageDao.Message;
+import com.group14.server.dao.UserDao;
 import com.group14.server.persistence.JdbcDatabase;
 import com.group14.server.services.chat.ConversationService.ConversationException;
 import java.sql.SQLException;
@@ -81,11 +82,20 @@ public final class MessageHistoryService {
         return List.copyOf(messageIds);
     }
 
-    /** C05: xoa lich su phia actor toi het throughMessageId. Chi tang; xoa lai moc cu tra moc hien tai. */
-    public long clear(int actor, long version, long conversationId, long throughMessageId) throws SQLException, ConversationException {
+    /** C05: xoa lich su phia actor toi moc chi dinh hoac toi tin moi nhat actor con thay. */
+    public long clear(int actor, long version, long conversationId, Long throughMessageId) throws SQLException, ConversationException {
         try {
-            return database.inTransaction(c -> { ChatAccess.require(c,actor,version); return messages.clear(c, actor, conversationId, throughMessageId)
-                    .orElseThrow(() -> new Wrapped(new ConversationException("NOT_FOUND", "Không tìm thấy tin nhắn."))); });
+            return database.inTransaction(c -> {
+                // Send locks this account before assigning a message ID, even when the peer sends it.
+                if (throughMessageId == null) new UserDao().lockProfile(c, actor, true);
+                ChatAccess.require(c,actor,version);
+                if (throughMessageId == null) {
+                    return messages.clearCurrent(c, actor, conversationId)
+                            .orElseThrow(() -> new Wrapped(new ConversationException("NOT_FOUND", "Không tìm thấy hội thoại.")));
+                }
+                return messages.clear(c, actor, conversationId, throughMessageId)
+                        .orElseThrow(() -> new Wrapped(new ConversationException("NOT_FOUND", "Không tìm thấy tin nhắn.")));
+            });
         } catch (Wrapped w) {
             throw w.failure;
         }
