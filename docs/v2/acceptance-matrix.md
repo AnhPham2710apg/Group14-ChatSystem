@@ -1,10 +1,10 @@
-> Follow-up UI và kiểm bàn giao 08/12: [kết quả/ảnh](rc-followup-2026-12-08.md), PR #208. Full #202/#205 vẫn chưa đủ điều kiện; không đổi các mục E2EE/search/CLEAR thành Done.
+> Trạng thái mới nhất08/12: bản tích hợp #222/a6a9642 (runtime7a47181), [review và kiểm UI](review-216-220-221-2026-12-08.md), [đối chiếu phần Anh và hướng nghiệm thu](anh-v2-execution-2026-12-08.md). Search/CLEAR và bộ lọc Admin đã có code/kiểm trên bản ghép; E2EE và full ZIP RC còn bị chặn. Lượt thực hiện mới bổ sung runner live UI opt-in, không sửa giao diện/runtime.
 
 > Cập nhật code 08/12: [base/file/contract bàn giao](code-a-handoff-2026-12-08.md), [cấu hình Server secret](server-secret-store.md). Các bằng chứng lịch sử dưới đây giữ nguyên phạm vi; không đổi thành nghiệm thu full RC.
 
 # Ma trận nghiệm thu V2 — #133
 
-Cập nhật 07/12/2026 trên base ứng dụng #185 `0e65f9a`, mở rộng acceptance của Anh `39677a7`/`515a5bc`. Đối chiếu checklist Final Project.pdf trang 2–5 đã dùng trong kế hoạch. Đây là mức code/bằng chứng trên nhánh tích hợp, không phải trạng thái đã merge dev/main hoặc đã nghiệm thu RC.
+Các số kiểm lịch sử07/12 bên dưới thuộc base #185 `0e65f9a` và acceptance `39677a7`/`515a5bc`; các dòng được cập nhật08/12 ghi rõ source/evidence mới. Đối chiếu checklist Final Project.pdf trang2–5 đã dùng trong kế hoạch. Trạng thái local không thay nghiệm thu RC hoặc merge dev/main.
 
 **L = có code và bằng chứng kiểm cục bộ (mới hoặc được dẫn từ #185 trước đó); P = một phần/luồng chưa nghiệm thu; B = thiếu hành vi bắt buộc hoặc còn ca chặn.** Không dùng L làm Done. Cột cuối là tiêu chí phải đạt, không phải toàn bộ đã chạy. Chi tiết lệnh/log/SHA/người kiểm và đủ 19 task Anh: [kết quả thực hiện](anh-completion-status.md). Snapshot đầy đủ 52 task: [audit](v2-completion-audit-2026-12-07.md). Phân công/hạn 08/12: [kế hoạch](v2-finish-plan-2026-12-08.md).
 
@@ -21,11 +21,13 @@ B7c/B8c ghi bằng/nhỏ hơn/lớn hơn; base cũ chỉ EQ/LE/GE; code 08/12 b�
 | Mức | Yêu cầu | Owner / task | Đầu ra cần bổ sung |
 |---|---|---|---|
 | P0 | E2EE và rotation | Khoa/Minh #125–#128 | Tích hợp hai client mã hóa/giải mã, epochs/membership, thiếu khóa fail-closed, LLM tắt |
-| P0 | Live UI/RC cuối | Anh #98/#129–#131 | Gemini API, SMTP/backend và xác nhận nhận thư đã đạt; còn nghiệm thu composer/full RC |
+| P0 | Live UI/RC cuối | Anh #98/#129–#131 | SMTP reset/activation/revocation qua UI08/12 PASS, người dùng xác nhận nhận thư. Gemini UI hiện FAIL DEPENDENCY_UNAVAILABLE; probe Google HTTP503/UNAVAILABLE. API07/12 đã đạt không thay kết quả hiện tại |
 | Review | Họ tên trong danh sách đăng nhập | Anh #189, Minh review; cha #106 Khoa | Đã code/API/UI, AdminFinal74; chờ review và RC. Filter tên/thời gian là phần nhóm thêm |
-| P0 | So sánh thống kê đúng biên | Khoa #107/#109 | Đề yêu cầu `=`, `<`, `>`; hiện có =/≤/≥, cần EQ/LT/GT và kiểm giá trị bằng ngưỡng |
-| P0 | Search toàn bộ | Minh #116 | Mở hit ngoài danh sách hội thoại đang tải |
-| P0 | CLEAR phạm vi toàn bộ | Minh #115 | Xác minh AROUND/trang cũ đúng semantics; sửa nếu không đạt |
+| Review/RC | So sánh thống kê đúng biên | Anh #190; cha #107/#109 Khoa | Đã có LT/EQ/GT và kiểm biên/phân trang AdminFinal74 trên222; còn review và RC |
+| Review/RC | Search toàn bộ | Minh #116/#191 | #209 đã ghép222; DirectChatUi73 kiểm hit ngoài trang/bộ lọc, draft và quyền; còn RC |
+| Review/RC | CLEAR phạm vi toàn bộ | Minh #115/#192 | #209 đã ghép222; DirectChat39/Ui73 kiểm snapshot server, trang cũ và phía peer; còn RC |
+| P0 | Key rejoin và retry sau đổi mode | Minh #196/#197, PR217/218 | Cùng active device phải lấy lại envelope từng được cấp; retry tin đã commit vẫn đúng sau đổi mode. Hai PR chưa sửa và vẫn Changes requested |
+| P0 | Inventory gói khi tái sử dụng output | Minh #204, PR220 | Reject store ngoài allowlist hoặc staging sạch; repro marker giả vẫn còn trong output cũ. Full RC không nhận từ preflight fresh-only |
 | P0 | Race/integration cuối | Khoa/Minh #124/#118 | Đưa G06 WIP vào PR, chạy trên base cuối, đủ fault/multi-process |
 | P0 | Review và RC | Anh/cả nhóm #135 | Review khác tác giả, đúng dependency; ZIP cuối nhất quán SHA/hash |
 | P1 | Hồ sơ cuối | Anh/Khoa/Minh #136–#138 | Báo cáo/video/tự đánh giá/xác nhận/ZIP và biên nhận thật |
@@ -69,10 +71,10 @@ B7c/B8c ghi bằng/nhỏ hơn/lớn hơn; base cũ chỉ EQ/LE/GE; code 08/12 b�
 | U11a | Chat online thời gian thực | #112/#113/#117/#118 Minh | MESSAGES.SEND / event | L: DIRECT API + hai UserApp/JVM | Hai client nhận sau commit, reconnect/retry giữ clientMessageId, trạng thái gửi đúng, không duplicate |
 | U11b | Offline xem sau | #114/#117 Minh | LIST/ACK | L: DIRECT + restored; chờ full fault RC | Restart/login lại, không mất tin, cursor đơn điệu |
 | U11c | Xem lịch sử | #114/#117 Minh | MESSAGES.LIST | L: DIRECT history/packaged; chờ RC | Keyset, visibility, thứ tự ID |
-| U11d | Xóa toàn bộ lịch sử của mình | #115/#117 Minh | MESSAGES.CLEAR | B: cần kiểm CLEAR khi AROUND/trang cũ | Không xóa phía peer; giữ hội thoại từng có tin |
+| U11d | Xóa toàn bộ lịch sử của mình | #115/#117/#192 Minh | MESSAGES.CLEAR | L:209 đã ghép222; DirectChat39/Ui73 kiểm watermark/trang cũ; chờ RC | Không xóa phía peer; giữ hội thoại từng có tin |
 | U11e | Xóa một/vài dòng của mình | #115/#117 Minh | MESSAGES.HIDE | L: UI ẩn một tin/API≤100; kiểm vài dòng trên RC | Max100 ID, nguyên tử, quyền, retry |
 | U11f | Tìm trong hội thoại và định vị | #116/#117 Minh | SEARCH/AROUND | L: API/UI; chờ RC | Đúng message/conversation; không thấy tin ẩn |
-| U11g | Tìm toàn bộ và định vị | #116/#117 Minh | SEARCH/AROUND | B: hit ngoài danh sách chưa mở trực tiếp | Không vượt visibility, Unicode/wildcard/cursor |
+| U11g | Tìm toàn bộ và định vị | #116/#117/#191 Minh | SEARCH/AROUND | L:209 đã ghép222; DirectChatUi73 kiểm hit ngoài trang/bộ lọc; chờ RC | Không vượt visibility, Unicode/wildcard/cursor |
 | U11h | LLM sửa/gợi ý chat | #129–#131 Anh | LLM.CONTEXT/REWRITE/SUGGEST / composer | L: Gemini API thật + UI40 local; chờ E04/RC | Provider thật; timeout/quota; giữ draft; E2EE bị tắt |
 | U12a | Tạo nhóm tối thiểu một người khác | #120 Khoa | GROUPS.CREATE | L: code/kiểm local; chờ RC | Nhóm/member/participant nguyên tử |
 | U12b | Đổi tên | #120 Khoa | GROUPS.RENAME | L: code/kiểm local; chờ RC | Quyền, tên hợp lệ, event sau commit |

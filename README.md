@@ -296,3 +296,8 @@ Group14-ChatSystem/
 Các file trong `src/` hiện là khung khởi đầu; một số xử lý còn TODO. Cây thư mục mô tả vị trí và mục đích file, không khẳng định mọi chức năng đã hoàn thiện.
 
 Review/tích hợp 08/12: AI/Codex hỗ trợ review đúng head209/217/218, chạy kiểm và thêm ca policy/retry; [kết quả thực tế](docs/v2/review-and-integration-2026-12-08.md), [prompt/log/repro](docs/ai-evidence/member1_24127014/review-integration-2026-12-08/). Approve209; request changes217/218 sau FAIL; bản ghép ở lượt review đó có UI215+209, chưa full V2; lượt tiếp216/220/221 xem cập nhật AI phía trên. Sinh viên cần tự đọc hiểu/review và nghiệm thu tay.
+
+
+## Thực hiện V2 phần Anh — 08/12/2026
+
+Codex hỗ trợ kiểm checklist/source, bổ sung runner live UI opt-in và fixture, CI compile/guard, matrix/handoff/runbook. [Kết quả thực tế](docs/v2/anh-v2-execution-2026-12-08.md). SMTP UI thật đạt và người dùng xác nhận nhận email; Gemini live chưa đạt (probe503/UNAVAILABLE). Fixture40/CodeAUi496/AdminFinal74/ProviderBoundary12/ServerSecret27 PASS theo scope. Giữ log FAIL và provenance, không nhận sinh viên tự kiểm/hiểu bài hoặc full RC. Review nguồn mới217/218/220/221/223 và gate phụ thuộc được ghi trong report/evidence.

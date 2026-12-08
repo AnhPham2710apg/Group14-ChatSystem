@@ -1,0 +1,28 @@
+{
+  "base": "a6a9642dab9207d5bc4bc5494105600e3019094c",
+  "production": "7a47181ce8af5a0637d1b9f5fd4c03d90edbec0e",
+  "date": "2026-12-08",
+  "mode": "source fixture integration; runtime unchanged in Anh delta",
+  "checks": {
+    "AdminFinal": 74,
+    "ProviderBoundary": 12,
+    "CodeAUi": 496,
+    "ServerSecret": 27,
+    "LiveServicesUiFixture": 40,
+    "ArchitectureEdges": 5186,
+    "roleJars": 3
+  },
+  "live": {
+    "uiRun1": "FAIL helper before scene; no provider/mail",
+    "uiRun2": "FAIL after provider invocation; no accepted mail",
+    "uiRun3": "FAIL aggregate: Gemini DEPENDENCY_UNAVAILABLE; SMTP UI PASS",
+    "diagnosticProbe": "HTTP503/UNAVAILABLE; no secret/raw body/output logging",
+    "inbox": "User confirmed received email in current chat"
+  },
+  "finalFixtureCheckSha256": "4063189e75f76e224c15ebd9276e9f7e837e321561e16c15fd6a901c3cec91ef",
+  "limits": [
+    "Single source test JVM for live UI; not packaged/multi-JVM/E2EE RC",
+    "Fixture providers are doubles; not live success",
+    "Student manual acceptance/understanding not asserted"
+  ]
+}

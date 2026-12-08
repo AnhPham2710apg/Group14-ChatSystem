@@ -1,18 +1,22 @@
 param(
     [Parameter(Mandatory = $true)][string]$PostgresBin,
-    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat', 'Completion', 'Revocation', 'Acceptance', 'DirectChat', 'AccountUi', 'DirectFailure', 'M2', 'GroupSend', 'UiUnification', 'LiveServices', 'CodeA')][string]$Check = 'JdbcFoundation',
+    [ValidateSet('JdbcFoundation', 'Registration', 'Authentication', 'AccountNetwork', 'Profile', 'Password', 'SocialDirectory', 'Friendship', 'Block', 'BlockChat', 'Completion', 'Revocation', 'Acceptance', 'DirectChat', 'AccountUi', 'DirectFailure', 'M2', 'GroupSend', 'UiUnification', 'LiveServices', 'LiveServicesUi', 'CodeA')][string]$Check = 'JdbcFoundation',
     [string]$BCryptJar,
     [switch]$WithUi,
     [string]$JavaFxModules,
     [string]$JavaFxNative,
     [string]$ChatSource,
     [switch]$UiOnly,
-    [switch]$AllowLiveServices
+    [switch]$AllowLiveServices,
+    [switch]$UseFixtureProviders
 )
 $ErrorActionPreference = 'Stop'
-if($Check -eq 'LiveServices'){
-    if(-not $AllowLiveServices){throw 'LiveServices requires explicit -AllowLiveServices; sends one reset email and makes two generation requests.'}
-    if($WithUi -or $UiOnly){throw 'LiveServices is a backend live acceptance runner; UI acceptance is separate.'}
+if($UseFixtureProviders -and $Check -ne 'LiveServicesUi'){throw 'UseFixtureProviders requires -Check LiveServicesUi.'}
+if($Check -eq 'LiveServicesUi' -and (-not $WithUi -or $UiOnly)){throw 'LiveServicesUi requires -WithUi and does not use -UiOnly.'}
+if($Check -in @('LiveServices','LiveServicesUi') -and -not $UseFixtureProviders){
+    if(-not $AllowLiveServices){throw "$Check requires explicit -AllowLiveServices; sends one reset email and makes two generation requests."}
+    if($Check -eq 'LiveServices' -and ($WithUi -or $UiOnly)){throw 'LiveServices is a backend live acceptance runner; use LiveServicesUi for explicit UI acceptance.'}
+    if($Check -eq 'LiveServicesUi' -and (-not $WithUi -or $UiOnly)){throw 'LiveServicesUi requires -WithUi and does not use -UiOnly.'}
     foreach($name in @('CHAT_SMTP_HOST','CHAT_SMTP_PORT','CHAT_SMTP_USER','CHAT_SMTP_PASSWORD','CHAT_TEST_INBOX','CHAT_LLM_KEY','CHAT_LLM_MODEL')){
         if([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name,'Process'))){throw "Missing live setting: $name"}
     }
@@ -88,6 +92,7 @@ try {
     $revocationRuns=$profileRuns+@('PasswordChange','AdminM1','AdminNetwork','SessionRevocation')
     $runs=switch($Check){
         'LiveServices' {@('JdbcFoundation','LiveServices')}
+        'LiveServicesUi' {@('JdbcFoundation')}
         'CodeA' {@('JdbcFoundation','AdminFinal','ProviderBoundary')}
         'AccountUi' {@('JdbcFoundation')}
         'GroupSend' {@('JdbcFoundation','DirectChat','GroupSend','M2Network')}
@@ -118,6 +123,7 @@ try {
         if(-not $UiOnly -or $Check -eq 'AccountUi'){$uiRuns+=@('AccountUi')}
         if($Check -in @('Revocation','Acceptance')){$uiRuns+=@('RevocationUi')}
         if($Check -eq 'CodeA'){$uiRuns=@('CodeAUi')}
+        if($Check -eq 'LiveServicesUi'){$uiRuns=@('LiveServicesUi')}
         if($Check -eq 'UiUnification'){$uiRuns=@('AccountUi','DirectChatUi','GroupSendUi','M2Ui','M2WorkspaceUi','CompletionUi','DirectFailureUi')}
         if($Check -eq 'GroupSend'){$uiRuns+=@('DirectChatUi','GroupSendUi','M2Ui','M2WorkspaceUi','DirectFailureUi')}
         if($Check -eq 'M2'){$uiRuns+=@('M2Ui','M2WorkspaceUi')}
@@ -161,7 +167,9 @@ try {
     }
     foreach($name in $uiRuns){
         $uiMain=if($name -eq 'M2Ui'){'com.group14.user.M2UiCheck'}else{$name+'Check'}
-        & $runtime "-Djava.library.path=$JavaFxNative" @moduleArguments -cp ($runtimeClassPath+[IO.Path]::PathSeparator+(Join-Path $projectDir 'src/main/resources')) $uiMain
+        [string[]]$uiArguments=@()
+        if($UseFixtureProviders){$uiArguments+= '--fixture-providers'}
+        & $runtime "-Djava.library.path=$JavaFxNative" @moduleArguments -cp ($runtimeClassPath+[IO.Path]::PathSeparator+(Join-Path $projectDir 'src/main/resources')) $uiMain @uiArguments
         if($LASTEXITCODE -ne 0){throw ($name+' UI integration check failed.')}
     }
     Write-Output "PASS fresh PostgreSQL 16 JDBC verification; evidence $work"

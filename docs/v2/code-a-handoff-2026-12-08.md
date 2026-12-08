@@ -4,7 +4,7 @@ Ngày 08/12/2026, UTC+7. Đây là bản bàn giao kỹ thuật cho CODE-01/#188
 
 ## Base và quyền sửa file
 
-Base tích hợp đang dùng: PR #187, `e9338365501dc6801fc0a0f40235294014b88b4a`. Nhánh triển khai của Anh: `integration/v2-anh-code-a-20261207`. Không lấy đồng thời cả chuỗi PR chat gốc và các bản tích hợp đã chọn lọc. Không tự merge dev/main; reviewer phải khác người viết.
+Base ban đầu: PR #187, `e9338365501dc6801fc0a0f40235294014b88b4a`; phần code Anh ở #207. Bản ghép hiện tại là PR #222, nhánh `integration/v2-reviewed-code-20261208`, runtime `7a47181ce8af5a0637d1b9f5fd4c03d90edbec0e` (UI215 + search/CLEAR209 + thẻ AI216). Những commit sau đó đang bổ sung kiểm/evidence/docs, không nhận là full RC. Không lấy đồng thời cả chuỗi PR chat gốc và các bản tích hợp đã chọn lọc. Không tự merge dev/main; reviewer phải khác người viết.
 
 | Người | Code và file giữ | Reviewer dự kiến |
 |---|---|---|

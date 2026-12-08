@@ -155,6 +155,10 @@ jobs:
           cache: maven
       - name: Build Windows release classifiers
         run: mvn --batch-mode --no-transfer-progress -Prelease -Djavafx.platform=win clean package
+      - name: Compile opt-in live UI acceptance without contacting services
+        run: |
+          mkdir -p target/live-ui-compile
+          javac --release 21 -encoding UTF-8 -cp 'target/classes:target/release/lib/*' -d target/live-ui-compile scripts/checks/LiveServicesUiCheck.java
       - name: Check role JARs and entrypoints
         run: |
           java scripts/checks/ReleaseArtifactCheck.java target/release
@@ -177,3 +181,13 @@ jobs:
       - name: Verify protected store and actual child JVM environments
         shell: pwsh
         run: ./scripts/checks/ServerSecretCheck.ps1
+      - name: Verify live UI runner requires explicit service opt-in
+        shell: pwsh
+        run: |
+          $rejected = $false
+          try { ./scripts/verify-jdbc.ps1 -PostgresBin . -Check LiveServicesUi -WithUi }
+          catch {
+            if ($_.Exception.Message -notlike '*-AllowLiveServices*') { throw }
+            $rejected = $true
+          }
+          if (-not $rejected) { throw 'Live UI runner accepted missing opt-in.' }
