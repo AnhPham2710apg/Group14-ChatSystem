@@ -451,6 +451,8 @@ Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chi�
 AI hỗ trợ rà đề/rules và sửa UI tiếp nối #208: chia cột/cuộn ngang, icon AI thu gọn, phân biệt button/input/dropdown. Mã mới và điều chỉnh do AI hỗ trợ tạo/sửa, kiểm bằng runner JavaFX/PG16 và ảnh render; không nhận là Anh tự tay làm các thao tác tự động. [Prompt trích chọn](../ai-evidence/member1_24127014/ui-usability-2026-12-08/prompts.md), [kết quả/phạm vi](../v2/ui-usability-2026-12-08.md). Sinh viên còn cần review/giải thích resize policy, visible/managed, revision và consent; chưa tự điền việc đã hiểu bài hoặc nghiệm thu tay. Không thay tỷ lệ đóng góp.
 # Rà bổ sung User/Admin ngày 08/12/2026
 
+Review tiếp217/223 theo yêu cầu người dùng: [report](../v2/deadlock-ui-recheck-2026-12-08.md), [prompt/log/repro](../ai-evidence/member1_24127014/deadlock-ui-recheck-2026-12-08/). Codex fetch và chạy source223/65825ed: Maven/compile141, DirectUi73/GroupUi93/M2Ui22 PASS; aggregate dừng ở picker fixture. Ca bổ sung real UI/TLS/PG16 creator-leaves/reopen/same-device FAIL: backend còn envelope, UI không cho xác minh old creator. Đã request changes223;217 chưa push fix40P01. Không ghép parent lỗi, không tự nhận sinh viên đã nghiệm thu/hiểu bài.
+
 Theo phản hồi muốn button trắng hơn và rà toàn UI, AI hỗ trợ đổi nền nút phụ, hoàn thiện cuộn/padding, phân biệt thao tác và nhãn enum, bổ sung kiểm bảng/dialog và tạo/sửa qua form với PostgreSQL tạm. Báo cáo: `docs/v2/ui-consistency-followup-2026-12-08.md`. Log giữ cả thất bại và lượt cuối, không nhận build là nghiệm thu chức năng; sinh viên vẫn cần tự review/đọc hiểu/nghiệm thu tay trước nộp.
 
 ## Review209/217/218 và tích hợp có điều kiện — 08/12/2026

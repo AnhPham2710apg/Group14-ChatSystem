@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-08",
+  "base222": "1075755ec4bdd6b7bc3348e0e7dd261ac9ea4a7a",
+  "device217": "a7c4220cf93972a91a2ec0e383dd02b8e5db4c60",
+  "ui223": "65825edff58b33fcfd4c90c8e491ac7b73681254",
+  "uiBuild": "PASS Maven release; compile141",
+  "uiSuites": {
+    "DirectChatUi": 73,
+    "GroupSendUi": 93,
+    "M2Ui": 22,
+    "M2WorkspaceUi": "FAIL names/pagination fixture; no full suite PASS",
+    "DirectFailureUi": "not reached in aggregate run"
+  },
+  "creatorLeftCase": "FAIL missing historical sender verification dialog; same device and authorized MINE envelopes asserted first",
+  "review223": 6243795312,
+  "scope": "Source fixture, real UserApp/TLS/PG16; no provider calls or full RC; runtime unmodified"
+}

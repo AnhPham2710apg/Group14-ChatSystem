@@ -1,0 +1,135 @@
+{
+  "baseRefName": "feature/v2-e2ee-encrypted-send",
+  "body": "## Mục tiêu\n\n#201 CODE-14: kiểm gửi lại, offline, kết nối lại bằng Server và User chạy trong các JVM riêng. Việc này chỉ kiểm chứng (đã qua khóa tính năng), không thêm tính năng.\n\nRefs #201. Head `7fdae32`, nối trên #218 (`9574e86`), nên đã có search/CLEAR #209 và E2EE #217/#218.\n\n## Thay đổi\n\n- `scripts/checks/RetryOfflineCheck.java`:\n  - Server production (dispatcher, TLS, PostgreSQL 16) chạy trong một JVM riêng.\n  - Mỗi user là một JVM con (`ProcessBuilder`) dùng `AccountClient`/`ChatClient`/`KeyClient` thật.\n  - Mất phản hồi dùng `TlsFaultRelay` có sẵn.\n  - Dọn JVM con và PostgreSQL trong `finally`.\n- `verify-jdbc.ps1` (`-Check RetryOffline`), CI.\n\nKhông phát hiện lỗi app nên không sửa code server/client.\n\n## Kết quả (điều phối tự chạy lại trên `7fdae32`, Windows, JDK 21.0.13, PostgreSQL 16.16)\n\n```\nPASS 1 DIRECT: same message=5, rows=1, B MESSAGE.CREATED=1\nPASS 2 sender JVM: restarted pid=7836, message=6, rows=1\nPASS 3 offline B: unread=3 then 0, history=[7, 8, 9], delivered=9, read=9\nPASS 4 server restart: pids=29428->16072, EOF=15ms, history=[5, 6, 7, 8, 9], retry=5, fresh=10\nPASS 5a regular group: message=11, rows=1, B and C MESSAGE.CREATED=1 each\nPASS 5b encrypted group: message=12, rows=1, content=NULL, messages_sent=0->1\nPASS 5c offline removal: old ciphertext retry NOT_FOUND, rows=0, messages_sent unchanged\nPASS 6 CLEAR with SEND queued: retry=5, prior latest=10, B sees only fresh=13\nPASS RetryOffline: 6 scenarios (separate Server/User JVMs, TLS + PostgreSQL 16)\n```\n\n`mvn clean verify` (Docker) OK. Sau khi chạy không còn tiến trình `java.exe`/`postgres.exe`. Worker chạy thêm E2eeSend 41, E2eeDevice 56, GroupSend 29, DirectChat 39: PASS.\n\n## Giới hạn\n\n- Chạy từ **source** (`target/classes` + `target/dependency`), chưa chạy từ bản đóng gói. Bản packaged kiểm sau #204 (PR #220 chuẩn bị đóng gói).\n- App không tự kết nối lại. Bản nháp chờ gửi (`pending`) chỉ giữ trong bộ nhớ, nên ca 2 do driver giữ `clientMessageId` để mô phỏng người dùng gửi lại.\n\n## Khai báo AI\n\nClaude Code (Opus 5.5) điều phối, review, chạy lại kiểm tra; Codex CLI (gpt-6.2-sol, effort high) viết check qua Orca.\n",
+  "comments": [
+    {
+      "id": "IC_kwDOVXbZhM8AAAABwDkLPg",
+      "author": {
+        "login": "NguyenTienMinh2510"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "Merge #218 mới (`e3804f8`). RetryOffline 6 scenarios PASS lại.",
+      "createdAt": "2026-12-08T14:22:43Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/221#issuecomment-7519931198",
+      "viewerDidAuthor": false
+    }
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "additions": 5,
+      "deletions": 2,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "scripts/checks/RetryOfflineCheck.java",
+      "additions": 566,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "scripts/verify-jdbc.ps1",
+      "additions": 11,
+      "deletions": 5,
+      "changeType": "MODIFIED"
+    }
+  ],
+  "headRefName": "feature/v2-retry-offline-check",
+  "headRefOid": "e3804f85824ae4ad5431ba8f06f4c9bcca207499",
+  "isDraft": false,
+  "reviewRequests": [],
+  "reviews": [
+    {
+      "id": "PRR_kwDOVXbZhM8AAAABdAANzw",
+      "author": {
+        "login": "AnhPham2710apg"
+      },
+      "authorAssociation": "OWNER",
+      "body": "Review đúng head 7fdae32c3c64497949f0eda87f5a7d482c2070da, diff ba file so với #218/9574e86. Đây là approval cho test/runner/CI trong phạm vi PR, không approve lại parent #217/#218.\n\nKiểm độc lập Windows/JDK21.0.12/PG16: Maven release/compile140 PASS. Lượt 3 (có jcmd dump lúc khởi động) và lượt 4 bình thường, không sửa source, đều PASS đủ6 scenarios với Server/Users trong JVM riêng, TLS/PG16 thật: response loss/idempotence DIRECT+GROUP, sender JVM restart, offline/cursors/history, Server restart/EOF, ciphertext/counter/removal, CLEAR/SEND queued. Lượt4 EOF108ms; cùng id và rows1, counter0→1, không plaintext ciphertext. Đã đọc source và kiểm barrier/event/row assertions.\n\nGiữ minh bạch: hai lượt đầu timeout ở AUTH.REGISTER của A (await12s), trước scenarios, chưa xác định nguyên nhân; hai lượt PASS sau không chứng minh mọi môi trường đều ổn định. Đề nghị bổ sung startup/timing diagnostics khi gặp lại, không tăng timeout/bỏ assertion chỉ để xanh.\n\nChưa tích hợp #221 vào #222: source test phụ thuộc KeyClient/crypto/migrations006–007 của parent đang CHANGES_REQUESTED. Không kéo cả parent lỗi vào bản ghép; sau khi sửa217/218 cần chạy lại exact integrated head và role ZIP. Ca sender restart do driver giữ nonce, không phải persistent outbox/auto-reconnect; không bao phủ hai lỗi rejoin-key/mode-transition đã báo. Logs PASS/FAIL sẽ được lưu cùng báo cáo222. Vui lòng bổ sung link AI evidence/log vào PR theo CONTRIBUTING trước merge dev; không đánh full201/205 Done từ sáu scenarios này.\n\nEvidence độc lập đã commit: [log/ảnh/repro và hash](https://github.com/AnhPham2710apg/Group14-ChatSystem/tree/a6a9642dab9207d5bc4bc5494105600e3019094c/docs/ai-evidence/member1_24127014/review-216-220-221-2026-12-08/pr-221); [báo cáo phạm vi/PASS/FAIL](https://github.com/AnhPham2710apg/Group14-ChatSystem/blob/a6a9642dab9207d5bc4bc5494105600e3019094c/docs/v2/review-216-220-221-2026-12-08.md).",
+      "submittedAt": "2026-12-08T13:04:42Z",
+      "includesCreatedEdit": false,
+      "reactionGroups": [],
+      "state": "APPROVED",
+      "commit": {
+        "oid": "e3804f85824ae4ad5431ba8f06f4c9bcca207499"
+      }
+    },
+    {
+      "id": "PRR_kwDOVXbZhM8AAAABdBFeMQ",
+      "author": {
+        "login": "buikhoa130406"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "Review kiểm thử retry/offline tại 7fdae32. Mình đã build riêng head này bằng Maven rồi chạy RetryOffline trên PostgreSQL 16 tạm và process Server/User độc lập. Cả 6 kịch bản đạt, gồm mất phản hồi và thử lại cùng ID, khởi động lại JVM, tin chờ khi offline, nhóm thường/nhóm mã hóa và CLEAR. Cảnh nhóm mã hóa kiểm chỉ một hàng tin và bộ đếm khóa tăng một lần.\n\nPhạm vi kiểm là JVM từ source. Khi #217/#218 có bản sửa và có ZIP cuối, cần chạy lại trên đúng gói mà nhóm sẽ nghiệm thu. Hai timeout đăng ký được ghi ở lượt trước vẫn nên giữ trong evidence nếu chưa xác định nguyên nhân. Codex hỗ trợ đọc mã và chạy kiểm.",
+      "submittedAt": "2026-12-08T14:13:02Z",
+      "includesCreatedEdit": false,
+      "reactionGroups": [],
+      "state": "COMMENTED",
+      "commit": {
+        "oid": "7fdae32c3c64497949f0eda87f5a7d482c2070da"
+      }
+    },
+    {
+      "id": "PRR_kwDOVXbZhM8AAAABdBz-Ng",
+      "author": {
+        "login": "AnhPham2710apg"
+      },
+      "authorAssociation": "OWNER",
+      "body": "Review lại head e3804f8 sau merge parent218/e6d21bd. Maven release PASS. RetryOffline full6 scenarios PASS ở lượt thứ2 độc lập trên PG16/TLS/Server+User JVM riêng, gồm response loss, process restart, unread/delivery/read, encrypted retry rows1/counter1/removal và CLEAR. Source test không đổi so với7fdae32; parent thay rejoin/mode fix.\n\nGiữ log lượt đầu: đạt đến5b rồi timeout12s lúc LOGIN lại B trước5c; chưa định vị nguyên nhân và không nhận lượt đó PASS. Không đổi timeout/assertions/source để chạy xanh.\n\nApprove phạm vi test/runner221, không approve parent217 hoặc full RC. Parent217/a7c4220 còn deadlock MINE/PREPARE40P01 tái hiện bằng barrier/service-DAO, nên chưa ghép221 vào222. Cần retest integrated SHA và artifact sau parent fix; driver giữnonce không là persistent outbox/auto-reconnect. Evidence mới được lưu tại222, AI/source provenance cần đầy đủ trước merge dev.\n\nEvidence đã commit: [source/check logs và repro](https://github.com/AnhPham2710apg/Group14-ChatSystem/tree/1075755ec4bdd6b7bc3348e0e7dd261ac9ea4a7a/docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/revised-pr-221); [report giới hạn/PASS/FAIL](https://github.com/AnhPham2710apg/Group14-ChatSystem/blob/1075755ec4bdd6b7bc3348e0e7dd261ac9ea4a7a/docs/v2/anh-v2-execution-2026-12-08.md).",
+      "submittedAt": "2026-12-08T14:52:12Z",
+      "includesCreatedEdit": false,
+      "reactionGroups": [],
+      "state": "APPROVED",
+      "commit": {
+        "oid": "e3804f85824ae4ad5431ba8f06f4c9bcca207499"
+      }
+    }
+  ],
+  "state": "OPEN",
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T14:23:12Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48080691606/job/147527612750",
+      "name": "Build with Java 21",
+      "startedAt": "2026-12-08T14:22:46Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T14:28:22Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48080691606/job/147527612872",
+      "name": "PostgreSQL 16 and V2 account/network checks",
+      "startedAt": "2026-12-08T14:22:46Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T14:23:24Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48080691606/job/147527612083",
+      "name": "Release JAR boundaries and dependencies",
+      "startedAt": "2026-12-08T14:22:46Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T14:23:13Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48080691606/job/147527612572",
+      "name": "Windows Server store and role launchers",
+      "startedAt": "2026-12-08T14:22:46Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    }
+  ]
+}

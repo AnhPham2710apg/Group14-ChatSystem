@@ -1,0 +1,152 @@
+{
+  "baseRefName": "integration/v2-anh-code-a-20261207",
+  "body": "Refs #199, #200, #203, #188. Head `1f654e1` trên `1f0b14f` (#207). Ghép service đổi khóa và migration đề xuất `006`, giữ migration `005` của lịch sử nhóm. Bổ sung bộ kiểm G06 dùng dispatcher thật và dùng dữ liệu khóa trong đối chiếu backup/restore.\n\n`E03EpochCheck` 33 ca và `G06NetworkCheck` 30 ca nhóm thường đạt qua PostgreSQL 16/JDK 21. Preflight từ ZIP đạt cài mới, nâng cấp, rollback/rerun và V2 backup/restore bằng `-SkipUi`. Lượt đầy đủ dừng ở một phép kiểm đăng nhập User đóng gói, đã ghi trong `docs/v2/khoa-code-sprint-2026-12-08.md`.\n\n@NguyenTienMinh2510 nhờ đối chiếu số migration, luồng cấp gói khóa và chỗ nối kiểm epoch vào #196/#197. PR nháp để review sớm. G06 với bản mã và DB trên RC cuối sẽ kiểm sau khi có bản tích hợp #202.",
+  "comments": [
+    {
+      "id": "IC_kwDOVXbZhM8AAAABv7JjCw",
+      "author": {
+        "login": "buikhoa130406"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "Cập nhật kiểm chứng head `394245d`: GitHub CI 4/4 đạt sau khi CI áp dụng rồi chạy lại migration `006` và lấy thư viện Maven trước. Mình ghép thử local #208 + #211 + #213 + #214 tại `2a3590a`: không xung đột, Maven release đạt, E03 đạt 33 ca và G06 nhóm thường đạt 29 ca. DB backup/restore đã đạt riêng trên #213 từ ZIP khi chạy `-SkipUi`. Lượt Windows UI đóng gói đầy đủ vẫn dừng ở kiểm đăng nhập User. Kiểm gửi/đọc bản mã cần head #196/#197 và nghiệm thu DB trên RC cuối cần #202.",
+      "createdAt": "2026-12-08T08:35:46Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/213#issuecomment-7511106315",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOVXbZhM8AAAABwDkj3g",
+      "author": {
+        "login": "buikhoa130406"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "Đã kiểm thử tích hợp #199/#200/#203 trên backend #218/9574e86. [Kết quả trên nhánh bộ kiểm 0ffc0e5](https://github.com/AnhPham2710apg/Group14-ChatSystem/blob/0ffc0e5/docs/v2/khoa-e2ee-acceptance-2026-12-08.md). Hai phiên TLS 40 ca, E2eeSend 41, E03Epoch 33 và G06 29 ca nhóm thường đạt. Preflight DB 001–007 trên gói thử đạt với -SkipUi. Bản cuối còn chờ #202 và các lỗi server ở #217/#218. Khi ghép #213 với #218, chỉ thấy xung đột ở CI dùng chung. Nhờ @AnhPham2710apg cùng chốt cách ghép lệnh verify để giữ các ca migration của cả hai bên.",
+      "createdAt": "2026-12-08T14:22:57Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/213#issuecomment-7519937502",
+      "viewerDidAuthor": false
+    }
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "additions": 6,
+      "deletions": 4,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "docs/v2/khoa-code-sprint-2026-12-08.md",
+      "additions": 19,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "script/v2-migrations/006_group_epoch_lifecycle.sql",
+      "additions": 80,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "scripts/checks/E03EpochCheck.java",
+      "additions": 196,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "scripts/checks/G06NetworkCheck.java",
+      "additions": 226,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "scripts/checks/release-migration-check.sql",
+      "additions": 8,
+      "deletions": 3,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "scripts/verify-jdbc.ps1",
+      "additions": 2,
+      "deletions": 1,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "scripts/verify-release-preflight.ps1",
+      "additions": 5,
+      "deletions": 1,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "src/main/java/com/group14/server/dao/GroupDao.java",
+      "additions": 8,
+      "deletions": 0,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "src/main/java/com/group14/server/dao/GroupEpochDao.java",
+      "additions": 153,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "src/main/java/com/group14/server/services/group/GroupEpochService.java",
+      "additions": 177,
+      "deletions": 0,
+      "changeType": "ADDED"
+    }
+  ],
+  "headRefName": "feature/v2-khoa-epoch-races",
+  "headRefOid": "394245d18b399b10345f9d609066bf879db819a8",
+  "isDraft": true,
+  "reviewRequests": [],
+  "reviews": [],
+  "state": "OPEN",
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T08:31:16Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48020291219/job/147319403122",
+      "name": "Build with Java 21",
+      "startedAt": "2026-12-08T08:30:53Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T08:35:14Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48020291219/job/147319402672",
+      "name": "PostgreSQL 16 and V2 account/network checks",
+      "startedAt": "2026-12-08T08:30:54Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T08:31:21Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48020291219/job/147319403073",
+      "name": "Release JAR boundaries and dependencies",
+      "startedAt": "2026-12-08T08:30:54Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T08:31:25Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48020291219/job/147319403118",
+      "name": "Windows Server store and role launchers",
+      "startedAt": "2026-12-08T08:30:54Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+--- author/GroupSendUiCheck.java
++++ review-fixture/GroupSendUiCheck.java
+@@ -187,6 +187,28 @@
+             check(!rendered(reopened,"Tin được gửi khi thành viên vắng mặt"),
+                     "A newly opened workspace reads previously authorized encrypted history and hides the gap");
+ 
++            // REVIEW: the recipient is still authorized; the old epoch creator leaves the group.
++            await(groups.leaveGroup(encrypted.groupId(),ids.get(1)));
++            apps.removeLast().stop();
++            reopened.close();windows.remove(reopened);
++            var afterCreatorLeft=new Stage();
++            openUser(afterCreatorLeft,"groupui.member",PASSWORD,connector);
++            waitFor(()->conversations(afterCreatorLeft).getItems().stream().anyMatch(v->v.id()==encryptedId));
++            choose(afterCreatorLeft,encryptedId);
++            check(openDevice(afterCreatorLeft).equals(memberFingerprint),"REVIEW recipient retains the same active device after creator leaves");
++            waitFor(()->keyStatus(afterCreatorLeft).getText().contains("xác minh"));
++            try(var historySession=new AccountClient(Platform::runLater,warning->{},connector)){
++                await(historySession.request("AUTH.LOGIN",login("groupui.member")));
++                var oldEnvelopes=await(new KeyClient(historySession).mine(encrypted.groupId()));
++                check(oldEnvelopes.stream().anyMatch(item->item.sender().userId()==ids.get(0)),
++                    "REVIEW API still returns previously authorized envelopes signed by the departed creator");
++            }
++            waitFor(()->!button(afterCreatorLeft,"#verifyGroupDevice").isDisabled());
++            button(afterCreatorLeft,"#verifyGroupDevice").fire();pulse();
++            System.out.println("REVIEW creator-left: historical verification dialog="+(dialog(afterCreatorLeft,"#verifyGroupDeviceFingerprint")!=null)
++                +"; notice="+((Label)root(afterCreatorLeft).lookup("#chatNotice")).getText());
++            check(dialog(afterCreatorLeft,"#verifyGroupDeviceFingerprint")!=null,
++                "REVIEW history recovery must let the still-authorized device independently verify the departed epoch creator");
+             try (var memberSession = new AccountClient(Platform::runLater, warning -> {}, connector)) {
+                 await(memberSession.request("AUTH.LOGIN",login("groupui.member")));
+                 var memberKeys = new KeyClient(memberSession);

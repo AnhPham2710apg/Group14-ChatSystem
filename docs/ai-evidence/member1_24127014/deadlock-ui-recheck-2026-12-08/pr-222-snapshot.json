@@ -1,0 +1,680 @@
+{
+  "baseRefName": "dev",
+  "body": "### 1. Mục tiêu công việc\r\r\n\r\r\nTích hợp có điều kiện User/Admin V1 #215, search/CLEAR #209, thẻ AI #216 và sửa inventory/preflight #220. Thực hiện phần không bị chặn của Anh theo phương án A; refs #188 #189 #190 #193 #194 #202 #205 #133 #135 #186.\r\r\n\r\r\nHead `1075755ec4bdd6b7bc3348e0e7dd261ac9ea4a7a`; app runtime giữ nguyên7a47181, package merge633d70a. Base dev. Full E2EE/RC vẫn bị chặn, không nhận CI/source fixture thay full artifact cuối.\r\r\n\r\r\n### 2. Các file thay đổi chính\r\r\n\r\r\n- Baseline UI215/fb7e13f +209/97b4238 +216/33dae3e: giữ bố cục/màu V1, nút phụ trắng, bảng cuộn ngang, AI icon opt-in, consent/cancel/stale/draft và search/CLEAR thật.\r\r\n- #220/f63f3a3: package chỉ2 stores, reject store lạ trong output cũ trước ghi JAR/lib, giữ private store; preflight lấy launcher/cert từ staging, restart giữa fixture nhóm; ReleaseUiCheck chụp login.\r\r\n- Anh: LiveServicesUiCheck/selector opt-in và provider fixture; CI chỉ compile live harness/check opt-in, không SMTP/Gemini network. PackageInventoryCheck6 bảo vệ output cũ. Không đổi src/main sau7a47181.\r\r\n- [Report/matrix](https://github.com/AnhPham2710apg/Group14-ChatSystem/blob/1075755ec4bdd6b7bc3348e0e7dd261ac9ea4a7a/docs/v2/anh-v2-execution-2026-12-08.md), [evidence64 hashes/PASS/FAIL/repro/ảnh](https://github.com/AnhPham2710apg/Group14-ChatSystem/tree/1075755ec4bdd6b7bc3348e0e7dd261ac9ea4a7a/docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08), [runbook RC](https://github.com/AnhPham2710apg/Group14-ChatSystem/blob/1075755ec4bdd6b7bc3348e0e7dd261ac9ea4a7a/docs/v2/rc-acceptance-runbook.md). Giữ provenance source Anh/Minh/Khoa.\r\r\n\r\r\n### 3. Kết quả kiểm thử\r\r\n\r\r\n- Mới: AdminFinal74, ProviderBoundary12, ServerSecret27, CodeAUi496 PASS; foundation23 riêng từng runner. Build release/compile128/architecture5186+negative/DTO/3 role JAR PASS. Source UI chung299 đã đạt trước trên cùng runtime, không nhận vừa chạy lại ở lượt mới.\r\r\n- Live UI: SMTP form/reset/old→new password/activation/revocation/consume pending PASS, người dùng xác nhận nhận email. Gemini chưa đạt: UI provider DEPENDENCY_UNAVAILABLE, probe endpoint HTTP503/UNAVAILABLE. Không tăng timeout/switch model/key để làm xanh. Tổng live suite vẫn FAIL vì Gemini.\r\r\n- Final provider fixture40 PASS qua AUTH/TLS/PG16/UserApp thật; provider doubles được ghi rõ. Giữ lỗi helper trước scene, lỗi truyền String-splat và các log Gemini FAIL; sửa test, không sửa runtime né assertion.\r\r\n- Full packaged preflight trên633d70a PASS: role ZIP/jdeps/hash; DB001–005 fresh/demo/upgrade/rollback/rerun/backup/restore; API12, DIRECT6+3, PairUI11+7, M210/GROUP7/User5/Admin3; restored API3/M24/GROUP5, fingerprint/external config không rebuild. PGOPTIONS workaround như nguồn. Không coi đây là E2EE RC006/007.\r\r\n- Private audit0 configured matches/0 pattern candidates/0 skipped trong metadata scope; marker giả .jar được scan raw, archive release hỏng khác vẫn fail. Tracked-secret PASS, evidence64 hashes đã kiểm working/index/commit.\r\r\n- Review mới: [217/a7c4220 Changes requested](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217#pullrequestreview-6242883035): rejoin57 PASS, nhưng service/DAO barrier tái hiện MINE/PREPARE40P01 (không nhận ca bổ sung là hai RPC TLS). [218/e6d21bd Approve delta](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/218#pullrequestreview-6242884515), Send46 PASS. [220/f63f3a3 Approve](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/220#pullrequestreview-6242949108), inventory/preflight PASS và đã merge.\r\r\n- [221/e3804f8 Approve test](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/221#pullrequestreview-6243024438): một lượt timeout LOGIN B sau5b, lượt sau6 scenarios PASS; giữ cả hai log, chưa xác định nguyên nhân timeout. [223/9deee47 Commented draft](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/223#pullrequestreview-6243074121): original compact assertion FAIL, fixture chỉ sửa2 dòng relative sizing→targeted GroupSendUi88 PASS; không nhận full original suite PASS/blanket approve.\r\r\n- 217/218/221/223 chưa trong ancestry222 vì parent217 deadlock. 213 vẫn draft, dùng223 thay214 theo bàn giao Khoa. Full202/205/135 còn mở; chưa merge dev/main.\r\r\n\r\r\nCI **4/4 PASS** trên đúng head `1075755ec4bdd6b7bc3348e0e7dd261ac9ea4a7a`: [run48088195547](https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48088195547). Gemini live FAIL và E2EE/RC blockers vẫn giữ như trên; CI không gọi dịch vụ thật và không thay full acceptance.\r\r\n\r\r\n### 4. Khai báo sử dụng AI (Tuân thủ Quy định Thầy Thanh)\r\r\n\r\r\nCó Codex hỗ trợ source/rules/issue audit, viết/chỉnh runner test và CI, kiểm fixture/live có chủ đích, xem ảnh, review theo ủy quyền, ghép phần đạt và viết tài liệu. [Prompt trích nguyên văn/vai trò AI](https://github.com/AnhPham2710apg/Group14-ChatSystem/tree/1075755ec4bdd6b7bc3348e0e7dd261ac9ea4a7a/docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/prompts.md); README/log cá nhân đã cập nhật. Không bịa timestamp hoặc nhận thao tác tự động là sinh viên tự nghiệm thu/hiểu bài; người dùng chỉ xác nhận nhận email thật.\r\r\n\r\r\nSinh viên còn cần tự đọc/giải thích lock order/FK, snapshot rejoin, idempotent retry/mode, opt-in/provider cooldown, fixture-vs-live-vs-ZIP và điều kiện release. AI/evidence nguồn Minh/Khoa vẫn cần đi cùng bundle. Nhờ @NguyenTienMinh2510 và @buikhoa130406 review đúng head mới; cần member khác tác giả approve theo CONTRIBUTING trước merge dev.\r\r\n",
+  "comments": [],
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "additions": 131,
+      "deletions": 3,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": ".gitignore",
+      "additions": 12,
+      "deletions": 0,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "README.md",
+      "additions": 21,
+      "deletions": 0,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "config.properties",
+      "additions": 7,
+      "deletions": 3,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "docs/JAVAFX-SETUP.md",
+      "additions": 1,
+      "deletions": 1,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "docs/UI-CSS-GUIDELINES.md",
+      "additions": 6,
+      "deletions": 0,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/README.md",
+      "additions": 32,
+      "deletions": 0,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/.gitattributes",
+      "additions": 7,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/Admin.png",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/EVIDENCE-SHA256SUMS.txt",
+      "additions": 64,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/JAR-SHA256SUMS.txt",
+      "additions": 3,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/SHA256SUMS.txt",
+      "additions": 3,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/User.png",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/account-ui.log",
+      "additions": 165,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/architecture.log",
+      "additions": 3,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/backend.log",
+      "additions": 190,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/build.log",
+      "additions": 40,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/m2-first-failed.err",
+      "additions": 3,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-api-full.err",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-api-full.out",
+      "additions": 1,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-api-new-port.err",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-api-new-port.out",
+      "additions": 1,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-api-restored.err",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-api-restored.out",
+      "additions": 1,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-api-startup.err",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-api-startup.out",
+      "additions": 1,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-database-r03.log",
+      "additions": 690,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-direct-peer.err",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-direct-peer.out",
+      "additions": 1,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-direct-sender.err",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-direct-sender.out",
+      "additions": 1,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-entry-Admin.err",
+      "additions": 2,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-entry-Admin.out",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-entry-User.err",
+      "additions": 2,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-entry-User.out",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-first-failed.log",
+      "additions": 22,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-group-full.err",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-group-full.out",
+      "additions": 1,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-group-restored.err",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-group-restored.out",
+      "additions": 1,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-initdb.log",
+      "additions": 25,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-jdeps-Admin.log",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-jdeps-Server.log",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-jdeps-User.log",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-m2-full.err",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-m2-full.out",
+      "additions": 1,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-m2-restored.err",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-m2-restored.out",
+      "additions": 1,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-package-build.log",
+      "additions": 1,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-pair-ui-peer.err",
+      "additions": 2,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-pair-ui-peer.out",
+      "additions": 1,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-pair-ui-sender.err",
+      "additions": 2,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-pair-ui-sender.out",
+      "additions": 1,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-pg-start.err",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-pg-start.out",
+      "additions": 2,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-postgres.log",
+      "additions": 21,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-restored-rerun.log",
+      "additions": 52,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-server-main.err",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-server-main.out",
+      "additions": 5,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-server-restored.err",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-server-restored.out",
+      "additions": 5,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-ui-Admin.err",
+      "additions": 2,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-ui-Admin.out",
+      "additions": 1,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-ui-User.err",
+      "additions": 2,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged-ui-User.out",
+      "additions": 1,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/packaged.log",
+      "additions": 33,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/pair-peer-chat.png",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/pair-sender-chat.png",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/pair-sender-social-offline.png",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/release-build.log",
+      "additions": 44,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/run-metadata.json",
+      "additions": 17,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-execution-2026-12-07/source-ui.log",
+      "additions": 166,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/.gitattributes",
+      "additions": 2,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/ProviderStatusProbe.java",
+      "additions": 30,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/SHA256SUMS.txt",
+      "additions": 64,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/admin-controls-and-columns.png",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/admin-table-scroll-right.png",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/anh-execution-admin-provider.log",
+      "additions": 166,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/anh-execution-architecture.log",
+      "additions": 3,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/anh-execution-build.log",
+      "additions": 55,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/anh-execution-codea-ui.log",
+      "additions": 166,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/anh-execution-compile.log",
+      "additions": 1,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/anh-execution-integrated-preflight.log",
+      "additions": 28,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/anh-execution-live-optin.log",
+      "additions": 1,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/anh-execution-live-ui-first.log",
+      "additions": 175,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/anh-execution-live-ui-second.log",
+      "additions": 175,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/anh-execution-live-ui-third.log",
+      "additions": 176,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/anh-execution-package-inventory-check.log",
+      "additions": 1,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/anh-execution-private-audit-final.log",
+      "additions": 2,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/anh-execution-private-audit.log",
+      "additions": 13,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/anh-execution-provider-status.log",
+      "additions": 2,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/anh-execution-role.log",
+      "additions": 1,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/anh-execution-secret-store.log",
+      "additions": 4,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/anh-execution-ui-fixture-final.log",
+      "additions": 169,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/anh-execution-ui-fixture-second.log",
+      "additions": 169,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/anh-execution-ui-fixture.log",
+      "additions": 176,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/anh-private-audit.py",
+      "additions": 96,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/final-LiveServicesUiCheck.java",
+      "additions": 215,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/live-ui-ai-collapsed.png",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/live-ui-ai-expanded.png",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    }
+  ],
+  "headRefName": "integration/v2-reviewed-code-20261208",
+  "headRefOid": "1075755ec4bdd6b7bc3348e0e7dd261ac9ea4a7a",
+  "isDraft": false,
+  "reviewRequests": [
+    {
+      "__typename": "User",
+      "login": "NguyenTienMinh2510"
+    },
+    {
+      "__typename": "User",
+      "login": "buikhoa130406"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "PRR_kwDOVXbZhM8AAAABdBHLOQ",
+      "author": {
+        "login": "buikhoa130406"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "Review bản tích hợp tại a6a9642. Đã build Maven và chạy độc lập các ca UI trên chính nhánh này: AccountUi 54, DirectChat UI 73, GroupSend UI 29, M2 UI 23, M2Workspace 34, Completion UI 46. Mình cũng chạy AdminFinal 74 và ProviderBoundary 12 trên fixture cục bộ. Ca tạo nhóm bằng tên trước đây vướng ở nhánh nền đã chạy qua trên bản này.\n\nCác kết quả trên phù hợp với phạm vi search/CLEAR, giao diện V1 và nhóm thường của PR. #217/#218 chưa nằm trong bản tích hợp và #221 chưa ghép, nên giữ cổng E2EE/ZIP cuối của #202. Codex hỗ trợ kiểm tự động, chưa có nghiệm thu tay của Khoa trong lượt này.",
+      "submittedAt": "2026-12-08T14:14:43Z",
+      "includesCreatedEdit": false,
+      "reactionGroups": [],
+      "state": "COMMENTED",
+      "commit": {
+        "oid": "a6a9642dab9207d5bc4bc5494105600e3019094c"
+      }
+    }
+  ],
+  "state": "OPEN",
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T15:00:58Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48088195547/job/147554355086",
+      "name": "Build with Java 21",
+      "startedAt": "2026-12-08T15:00:29Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T15:05:05Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48088195547/job/147554355324",
+      "name": "PostgreSQL 16 and V2 account/network checks",
+      "startedAt": "2026-12-08T15:00:29Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T15:01:07Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48088195547/job/147554354687",
+      "name": "Release JAR boundaries and dependencies",
+      "startedAt": "2026-12-08T15:00:29Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T15:00:54Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48088195547/job/147554355785",
+      "name": "Windows Server store and role launchers",
+      "startedAt": "2026-12-08T15:00:29Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    }
+  ]
+}

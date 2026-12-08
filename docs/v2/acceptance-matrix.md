@@ -1,5 +1,7 @@
 > Trạng thái mới nhất08/12: bản tích hợp #222 (runtime7a47181; scripts220 ghép633d70a), [review và kiểm UI](review-216-220-221-2026-12-08.md), [đối chiếu phần Anh và hướng nghiệm thu](anh-v2-execution-2026-12-08.md). Search/CLEAR và bộ lọc Admin đã có code/kiểm trên bản ghép; E2EE và full ZIP RC còn bị chặn. Lượt thực hiện mới bổ sung runner live UI opt-in, không sửa giao diện/runtime.
 
+> [Review cập nhật217/223](deadlock-ui-recheck-2026-12-08.md):217 vẫna7c4220, chưa push sửa40P01.223/65825ed đã sửa compact/GroupUi93 PASS, nhưng ca creator-leaves/reopen/same-device FAIL vì thiếu lựa chọn xác minh người cấp envelope lịch sử. Chưa ghép chuỗi E2EE.
+
 > Cập nhật code 08/12: [base/file/contract bàn giao](code-a-handoff-2026-12-08.md), [cấu hình Server secret](server-secret-store.md). Các bằng chứng lịch sử dưới đây giữ nguyên phạm vi; không đổi thành nghiệm thu full RC.
 
 # Ma trận nghiệm thu V2 — #133
@@ -27,6 +29,7 @@ B7c/B8c ghi bằng/nhỏ hơn/lớn hơn; base cũ chỉ EQ/LE/GE; code 08/12 b�
 | Review/RC | Search toàn bộ | Minh #116/#191 | #209 đã ghép222; DirectChatUi73 kiểm hit ngoài trang/bộ lọc, draft và quyền; còn RC |
 | Review/RC | CLEAR phạm vi toàn bộ | Minh #115/#192 | #209 đã ghép222; DirectChat39/Ui73 kiểm snapshot server, trang cũ và phía peer; còn RC |
 | P0 | Khóa đồng thời MINE/PREPARE | Minh #196, PR217/a7c4220 | Rejoin đã sửa/Device57 PASS; service/DAO barrier repro vẫn ra40P01 (snapshot FK users vs group lock). Giữ Changes requested; chưa đưa chuỗi E2EE vào222 |
+| P0 | Phục hồi key lịch sử trong UI | Khoa #198, PR223/65825ed | Sau người cấp epoch rời nhóm, cùng active device B mở lại: MINE còn envelope nhưng UI chỉ cho xác minh thành viên hiện tại. Ca bổ sung FAIL; cần giữ OOB verification cho historical authorized sender |
 | Review/RC | Retry sau đổi mode | Minh #197, PR218/e6d21bd | Send46 PASS, approve delta; chờ parent217 hết deadlock và integrated RC |
 | Review/RC | Inventory gói khi tái sử dụng output | Minh #204, PR220/f63f3a3 | Đã reject store lạ trước ghi file, giữ marker và exact2 stores; approve/merge633d70a. PackageInventoryCheck6 và full preflight trên bản ghép PASS; full E2EE RC vẫn chờ |
 | P0 | Race/integration cuối | Khoa/Minh #124/#118 | Đưa G06 WIP vào PR, chạy trên base cuối, đủ fault/multi-process |
