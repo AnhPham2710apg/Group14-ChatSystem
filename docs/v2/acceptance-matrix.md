@@ -1,10 +1,6 @@
-> Lượt tiếp theo: [review220/35c, ghép guard và kiểm bản ghép](package-followup-2026-12-08.md). Source/runtime User/Admin không đổi; CODE191/192 đã closed/Project Done, parent115/116 và full RC còn mở.
-
-> Trạng thái mới nhất08/12: bản tích hợp #222 (runtime7a47181; scripts220 ghép633d70a), [review và kiểm UI](review-216-220-221-2026-12-08.md), [đối chiếu phần Anh và hướng nghiệm thu](anh-v2-execution-2026-12-08.md). Search/CLEAR và bộ lọc Admin đã có code/kiểm trên bản ghép; E2EE và full ZIP RC còn bị chặn. Lượt thực hiện mới bổ sung runner live UI opt-in, không sửa giao diện/runtime.
-
-> [Review cập nhật217/223](deadlock-ui-recheck-2026-12-08.md):217 vẫna7c4220, chưa push sửa40P01.223/65825ed đã sửa compact/GroupUi93 PASS, nhưng ca creator-leaves/reopen/same-device FAIL vì thiếu lựa chọn xác minh người cấp envelope lịch sử. Chưa ghép chuỗi E2EE.
-
-> Cập nhật code 08/12: [base/file/contract bàn giao](code-a-handoff-2026-12-08.md), [cấu hình Server secret](server-secret-store.md). Các bằng chứng lịch sử dưới đây giữ nguyên phạm vi; không đổi thành nghiệm thu full RC.
+> Cập nhật hiện hành: chuỗi backend217/218/221 và UI223 đã ghép vào nhánh222; bản sửa historical signer của Anh ởbc47212, dependency đồng bộ tại909f852. PR223 gốc vẫn65825ed/Changes requested; không tự approve bản sửa do mình viết. [Kết quả, SHA và giới hạn](e2ee-integration-progress-2026-12-08.md).
+>
+> Source: Device59, Send46, E03 33, G06 thường29, encrypted races23, RetryOffline6 JVM riêng, GroupUi117, DirectUi81 đạt theo từng lượt. Live UserApp Gemini+SMTP40 đạt sau một lượt được người dùng cho phép. Các kết quả này chưa thay reviewer độc lập hoặc full RC/ZIP cuối. Các số07/12 bên dưới là lịch sử theo đúng scope.
 
 # Ma trận nghiệm thu V2 — #133
 
@@ -24,17 +20,17 @@ B7c/B8c ghi bằng/nhỏ hơn/lớn hơn; base cũ chỉ EQ/LE/GE; code 08/12 b�
 
 | Mức | Yêu cầu | Owner / task | Đầu ra cần bổ sung |
 |---|---|---|---|
-| P0 | E2EE và rotation | Khoa/Minh #125–#128 | Tích hợp hai client mã hóa/giải mã, epochs/membership, thiếu khóa fail-closed, LLM tắt |
-| P0 | Live UI/RC cuối | Anh #98/#129–#131 | SMTP reset/activation/revocation qua UI08/12 PASS, người dùng xác nhận nhận thư. Gemini UI hiện FAIL DEPENDENCY_UNAVAILABLE; probe Google HTTP503/UNAVAILABLE. API07/12 đã đạt không thay kết quả hiện tại |
-| Review | Họ tên trong danh sách đăng nhập | Anh #189, Minh review; cha #106 Khoa | Đã code/API/UI, AdminFinal74; chờ review và RC. Filter tên/thời gian là phần nhóm thêm |
-| Review/RC | So sánh thống kê đúng biên | Anh #190; cha #107/#109 Khoa | Đã có LT/EQ/GT và kiểm biên/phân trang AdminFinal74 trên222; còn review và RC |
+| Review/RC | E2EE và rotation | Khoa/Minh/Anh #125–#128/#202 | Backend và UI đã ghép; recovery/rotation/history source đạt. Cần review delta Anh và nghiệm thu artifact cuối |
+| RC | Live UI/RC cuối | Anh #98/#129–#131 | Live UserApp40 đã đạt Gemini rewrite/suggest và SMTP reset/activation/revoke; chưa full packaged RC, xác nhận inbox của lượt mới còn riêng |
+| Review | Họ tên trong danh sách đăng nhập | Anh #189, Minh review; cha #106 Khoa | 189 đã Done, source/review/AdminFinal74 đạt; còn RC tổng. Filter tên/thời gian là phần nhóm thêm |
+| Review/RC | So sánh thống kê đúng biên | Anh #190; cha #107/#109 Khoa | Đã có LT/EQ/GT và kiểm biên/phân trang AdminFinal74 trên222; 190 đã Done; còn RC tổng |
 | Review/RC | Search toàn bộ | Minh #116/#191 | #209 đã ghép222; DirectChatUi73 kiểm hit ngoài trang/bộ lọc, draft và quyền; còn RC |
 | Review/RC | CLEAR phạm vi toàn bộ | Minh #115/#192 | #209 đã ghép222; DirectChat39/Ui73 kiểm snapshot server, trang cũ và phía peer; còn RC |
-| P0 | Khóa đồng thời MINE/PREPARE | Minh #196, PR217/a7c4220 | Rejoin đã sửa/Device57 PASS; service/DAO barrier repro vẫn ra40P01 (snapshot FK users vs group lock). Giữ Changes requested; chưa đưa chuỗi E2EE vào222 |
-| P0 | Phục hồi key lịch sử trong UI | Khoa #198, PR223/65825ed | Sau người cấp epoch rời nhóm, cùng active device B mở lại: MINE còn envelope nhưng UI chỉ cho xác minh thành viên hiện tại. Ca bổ sung FAIL; cần giữ OOB verification cho historical authorized sender |
-| Review/RC | Retry sau đổi mode | Minh #197, PR218/e6d21bd | Send46 PASS, approve delta; chờ parent217 hết deadlock và integrated RC |
-| Review/RC | Inventory gói khi tái sử dụng output | Minh #204, PR220/f63f3a3 | Đã reject store lạ trước ghi file, giữ marker và exact2 stores; approve/merge633d70a. PackageInventoryCheck6 và full preflight trên bản ghép PASS; full E2EE RC vẫn chờ |
-| P0 | Race/integration cuối | Khoa/Minh #124/#118 | Đưa G06 WIP vào PR, chạy trên base cuối, đủ fault/multi-process |
+| Đã sửa/source đạt | Khóa đồng thời MINE/PREPARE | Minh #196, PR217/e3b6a79 | APPROVED; Device59 + mutation khóa cũ FAIL40P01; đã vào222. Không tiếp tục xem head a7c4220 là blocker hiện hành |
+| Review/RC | Phục hồi khóa lịch sử trong UI | Khoa #198; delta tích hợp Anh bc47212 | MINE-authorized historical signer + OOB fingerprint; GroupUi117 đạt creator-left/reopen/same-device, sai fingerprint/ẩn gap/rotate. Chờ reviewer khác tác giả |
+| RC | Retry sau đổi mode | Minh #197, PR218/dcf12b1 | Send46 và RetryOffline6 trên chuỗi tích hợp đạt; không tăng row/quota. Cần cùng RC/hash cuối |
+| Review/RC | Inventory gói khi tái sử dụng output | Minh #204, PR220/35c4d4a | Đã mergeff18acb trong222, regression22 đạt. Khoa cần re-review head mới sau finding1075755 |
+| Review/RC | Race/integration cuối | Khoa/Minh/Anh #124/#118/#202 | Regular G06 29 + encrypted SEND/kick/leave/OWNER-lock 23 qua row barrier đạt; fault6 JVM riêng đạt; review/RC còn riêng |
 | P0 | Review và RC | Anh/cả nhóm #135 | Review khác tác giả, đúng dependency; ZIP cuối nhất quán SHA/hash |
 | P1 | Hồ sơ cuối | Anh/Khoa/Minh #136–#138 | Báo cáo/video/tự đánh giá/xác nhận/ZIP và biên nhận thật |
 
@@ -48,13 +44,13 @@ B7c/B8c ghi bằng/nhỏ hơn/lớn hơn; base cũ chỉ EQ/LE/GE; code 08/12 b�
 | B1d | Đặt mật khẩu | #105 Khoa + #99 Anh | ADMIN.USERS.SET_PASSWORD | L: Revocation81/UI38 + packaged API | Cũ sai/mới đúng, nhiều socket, rollback không revoke |
 | B1e | Lịch sử theo user | #106 Khoa | ADMIN.LOGINS.LIST | L: targetUserId + fullName; chờ review RC | userId không nhầm sau rename, thứ tự qua tháng/năm |
 | B1f | Danh sách bạn theo user | #106 Khoa + #100 Anh | ADMIN.FRIENDS.LIST | L: code/kiểm local; chờ review RC | Account/quan hệ/block/deleted theo contract |
-| B2 | Danh sách đăng nhập theo thời gian, có username/họ tên | #106 Khoa | ADMIN.LOGINS.LIST | L: code fullName và AdminFinal74; CodeAUi56 đạt; chờ review RC | Đủ thời gian/username/họ tên và đúng thứ tự; filter là phần nội bộ thêm |
+| B2 | Danh sách đăng nhập theo thời gian, có username/họ tên | #106 Khoa | ADMIN.LOGINS.LIST | L: code fullName và AdminFinal74; CodeAUi56 đạt; chờ RC tổng | Đủ thời gian/username/họ tên và đúng thứ tự; filter là phần nội bộ thêm |
 | B3 | Nhóm: sort/filter, thành viên/admin | #122 Khoa | ADMIN.GROUPS.LIST/GET | L: M2 trước đó + packaged; chưa full UI RC | Phân biệt ADMIN hệ thống/nhóm, metadata theo quyền |
 | B4 | Spam: sort thời gian/username, filter, khóa | #110 Khoa | ADMIN.SPAM.LIST/RESOLVE | L: M2 trước đó + packaged; chờ RC | Reason cố định/processed_at, chu kỳ sau unlock |
 | B5 | Người đăng ký mới theo khoảng, sort/filter | #108 Khoa | ADMIN.REGISTRATIONS.LIST | L: code/kiểm local; chờ RC | [from,until), timezone, Unicode |
 | B6 | Biểu đồ đăng ký theo năm/12 tháng | #108 Khoa | ADMIN.STATS.MONTHLY | L: code/kiểm local; chờ RC | Đủ 12 tháng, tháng 0, ranh giới năm |
-| B7 | Bạn trực tiếp/hai bước, sort/filter/comparator | #107 Khoa | ADMIN.FRIEND_STATS.LIST | L: LT/EQ/GT và GE/LE, AdminFinal74 + CodeAUi56; chờ review RC | Quy tắc 2A; `=`, `<`, `>` đúng biên, không đếm trùng/self/deleted |
-| B8 | Hoạt động: mở app, chat người/nhóm, filter | #109 Khoa + #123 Minh | APP.OPEN, ADMIN.ACTIVITY.LIST | L: LT/EQ/GT và GE/LE, AdminFinal74 + CodeAUi56; chờ review RC | Launch không trùng, chat thật, thời gian và `=`, `<`, `>` đúng biên |
+| B7 | Bạn trực tiếp/hai bước, sort/filter/comparator | #107 Khoa | ADMIN.FRIEND_STATS.LIST | L: LT/EQ/GT và GE/LE, AdminFinal74 + CodeAUi56; chờ RC tổng | Quy tắc 2A; `=`, `<`, `>` đúng biên, không đếm trùng/self/deleted |
+| B8 | Hoạt động: mở app, chat người/nhóm, filter | #109 Khoa + #123 Minh | APP.OPEN, ADMIN.ACTIVITY.LIST | L: LT/EQ/GT và GE/LE, AdminFinal74 + CodeAUi56; chờ RC tổng | Launch không trùng, chat thật, thời gian và `=`, `<`, `>` đúng biên |
 | B9 | Biểu đồ người mở app theo năm | #109 Khoa | ADMIN.STATS.MONTHLY | L: code/kiểm local; chờ RC | DISTINCT user theo tháng, đủ 12 tháng |
 
 ## User — đề trang 3
@@ -78,17 +74,17 @@ B7c/B8c ghi bằng/nhỏ hơn/lớn hơn; base cũ chỉ EQ/LE/GE; code 08/12 b�
 | U11b | Offline xem sau | #114/#117 Minh | LIST/ACK | L: DIRECT + restored; chờ full fault RC | Restart/login lại, không mất tin, cursor đơn điệu |
 | U11c | Xem lịch sử | #114/#117 Minh | MESSAGES.LIST | L: DIRECT history/packaged; chờ RC | Keyset, visibility, thứ tự ID |
 | U11d | Xóa toàn bộ lịch sử của mình | #115/#117/#192 Minh | MESSAGES.CLEAR | L:209 đã ghép222; DirectChat39/Ui73 kiểm watermark/trang cũ; chờ RC | Không xóa phía peer; giữ hội thoại từng có tin |
-| U11e | Xóa một/vài dòng của mình | #115/#117 Minh | MESSAGES.HIDE | L: UI ẩn một tin/API≤100; kiểm vài dòng trên RC | Max100 ID, nguyên tử, quyền, retry |
+| U11e | Xóa một/vài dòng của mình | #115/#117 Minh; delta Anh bc47212 | MESSAGES.HIDE / multi-selection | L: chọn nhiều và DirectUi81 đạt hai dòng không liền nhau, giữ peer; chờ review/RC | Tối đa100 ID; actor-local, giữ unselected/peer, callback không lẫn chat |
 | U11f | Tìm trong hội thoại và định vị | #116/#117 Minh | SEARCH/AROUND | L: API/UI; chờ RC | Đúng message/conversation; không thấy tin ẩn |
 | U11g | Tìm toàn bộ và định vị | #116/#117/#191 Minh | SEARCH/AROUND | L:209 đã ghép222; DirectChatUi73 kiểm hit ngoài trang/bộ lọc; chờ RC | Không vượt visibility, Unicode/wildcard/cursor |
-| U11h | LLM sửa/gợi ý chat | #129–#131 Anh | LLM.CONTEXT/REWRITE/SUGGEST / composer | L: Gemini API thật + UI40 local; chờ E04/RC | Provider thật; timeout/quota; giữ draft; E2EE bị tắt |
+| U11h | LLM sửa/gợi ý chat | #129–#131 Anh | LLM.CONTEXT/REWRITE/SUGGEST / composer | L: live UserApp40 đạt rewrite/suggest/consent/cancel/apply; chờ review/RC | Không tự SEND, giữ draft/stale; nhóm mã hóa chặn LLM |
 | U12a | Tạo nhóm tối thiểu một người khác | #120 Khoa | GROUPS.CREATE | L: code/kiểm local; chờ RC | Nhóm/member/participant nguyên tử |
 | U12b | Đổi tên | #120 Khoa | GROUPS.RENAME | L: code/kiểm local; chờ RC | Quyền, tên hợp lệ, event sau commit |
 | U12c | Thêm thành viên | #121 Khoa | GROUPS.ADD_MEMBERS | L: interval005/packaged; chờ RC | Không trùng, ACTIVE, biên lịch sử khi vào lại |
 | U12d | Gán admin nhóm | #121 Khoa | GROUPS.SET_ROLE | L: code/kiểm local; chờ RC | Không giả role/OWNER hoặc tự nâng quyền |
 | U12e | Xóa thành viên đúng quyền | #121/#124 Khoa | GROUPS.REMOVE_MEMBER | L: quyền có; G06 WIP chưa tích hợp | MEMBER bị từ chối, send/kick race |
 | U12f | Chat nhóm | #123 Minh + #122 Khoa | MESSAGES.SEND / group event | L: GROUP thường packaged; chờ RC | Membership/history, offline/broadcast, leave/kick |
-| U12g | Mã hóa nhóm | #125–#128 Khoa + Minh | Epoch/envelope + encrypted SEND | B: schema/primitive riêng; runtime chưa ghép | Client crypto thật, key/nonce/signature, thiếu khóa fail closed |
+| U12g | Mã hóa nhóm | #125–#128 Khoa/Minh + Anh tích hợp | KeyClient/GroupChatCrypto/epoch/encrypted SEND | L: Device59/Send46/GroupUi117/epoch33/race23/fault6; chờ review/RC | OOB verification; fail closed; rejoin gap; creator-left recovery; rotation/revoke |
 
 ## Kỹ thuật và bản nộp — đề trang 4–5
 
@@ -118,8 +114,3 @@ S01, PR171 code1417e37, 03/12/2026: PG16/TLS Windows SocialDirectoryCheck157 PAS
 PR170 source `ac0f23d`, base tích hợp #169/#154: SessionRevocation81 và RevocationUi38 PASS với PG16/TLS/JavaFX Windows, AccountUi52 PASS. Có no-op/unlock, commit rollback, login mới xen notification, guard mất event và bản nháp riêng theo tài khoản. Maven/Architecture2538 + negative PASS; CI run46905881496 đạt 2/2. Đây là chứng cứ nhánh A07; #154 còn draft, không chuyển các mục B1 hoặc toàn hệ thống sang Done. Chi tiết: [account-session-revocation.md](account-session-revocation.md).
 
 Với mỗi mã: `RC/head — môi trường — lệnh/thao tác — expected/actual — log/ảnh — người kiểm — ngày — pass/fail và lỗi`. Không chỉ ghi “đã xong”. Trạng thái Project theo nghiệm thu/merge thực, có PR chưa đủ Done. Kiểm tay keyboard/resize của Anh còn cần xác nhận riêng trên bản sẵn sàng chạy.
-
-
-## Cập nhật review/ghép220 cuối08/12
-
-217/e3b6a79: source E2eeDevice59 + mutation khóa cũ FAIL40P01 và R03001–007 đạt; chờ/tổng hợp approval đúng head.223/65825ed chưa sửa history recovery nên full202/205/135 vẫn mở.220/35c4d4a đã vào local222 quaff18acb, regression22 đạt; preflight chat thường001–005 đã có trêne960c87. [Chi tiết/evidence](package-e2ee-followup-2026-12-08.md). Không lấy kết quả này thay E2EE UI/RC cuối.

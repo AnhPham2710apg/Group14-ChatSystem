@@ -1,12 +1,12 @@
-# Báo cáo V2 — bản nháp kỹ thuật cập nhật 07/12/2026
+# Báo cáo V2 — bản nháp kỹ thuật cập nhật 08/12/2026
 
 Phục vụ #136, theo [kế hoạch hoàn tất 08/12](v2-finish-plan-2026-12-08.md). Đây là tài liệu theo source tích hợp và kiểm tự động, chưa phải báo cáo nghiệm thu RC cuối hoặc tự đánh giá có xác nhận của sinh viên.
 
 ## Phạm vi và phiên bản
 
-Ứng dụng chat JavaFX có User/Admin và Server riêng, kết nối TLS tới PostgreSQL16 qua server. Baseline ứng dụng là PR185 `0e65f9a`; phần kiểm/setup mới của Anh tại `39677a7` và sửa fixture tại `515a5bc` không thay src/main/java hoặc pom.xml. dev/main chưa nhận toàn bộ chuỗi tích hợp. [Kết quả kiểm thực tế](anh-completion-status.md) ghi lệnh, log, mức đạt và phần chưa nghiệm thu.
+Ứng dụng chat JavaFX có User/Admin và Server riêng, kết nối TLS tới PostgreSQL16 qua server. Bản tích hợp hiện tại là PR222: runtime sau merge8ebf847, recovery/multi-HIDEbc47212 và dependency909f852. Các bản185/39677a7/515a5bc là lịch sử, không đại diện source mới. dev/main chưa nhận toàn bộ chuỗi tích hợp. [Kết quả kiểm thực tế](anh-completion-status.md) ghi lệnh, log, mức đạt và phần chưa nghiệm thu.
 
-Chat DIRECT và GROUP thường, account/social, Admin và activity/spam đã có trong nhánh tích hợp. Không tiếp tục mô tả C07 là preview chưa nối server. Runtime E2EE chưa được ghép; Lượt live sau setup đã xác minh Gemini API thật và SMTP submission/backend reset; người dùng đã xác nhận nhận email, full UI/RC vẫn còn chờ. Tồn tại code crypto/schema ở PR riêng không được tính thành khả năng gửi/đọc encrypted đầu cuối của bản này.
+Chat DIRECT và GROUP thường, account/social, Admin và activity/spam đã có trong nhánh tích hợp. Không tiếp tục mô tả C07 là preview chưa nối server. Runtime E2EE đã được ghép, kiểm source/UI gồm gửi/giải mã/rotation/rejoin và recovery historical signer. Live UserApp40 mới đã đạt Gemini rewrite/suggest và SMTP reset/activation sau opt-in; xác nhận inbox mới và full packaged RC còn riêng. [Kết quả/SHA/giới hạn](e2ee-integration-progress-2026-12-08.md).
 
 ## Kiến trúc, class và luồng thực thi
 
@@ -15,7 +15,7 @@ Chat DIRECT và GROUP thường, account/social, Admin và activity/spam đã c�
 - JavaFX gọi typed client services qua AccountClient/ClientTransport. I/O, JDBC, BCrypt, SMTP và HTTP provider ở ngoài JavaFX thread; callback UI được đưa về JavaFX thread.
 - ServerMain.createDispatcher ghép account, profile/password, Admin, social/block, nhóm, activity/spam, hội thoại/tin nhắn và LLM. Identity/quyền lấy từ session server; client không tự quyết role.
 - Service giữ transaction và gọi DAO với cùng Connection. JdbcDatabase commit/rollback; event chỉ phát sau commit. Khóa liên miền theo users → chat_groups → conversations → participants.
-- PostgreSQL có ledger migrations001–005. History/search/LLM context dùng predicate visible_messages. Nhiều khoảng group_history_intervals giữ tin từng được thấy và ẩn tin lúc vắng mặt khi rời/vào lại nhóm.
+- PostgreSQL có ledger migrations001–007 trên bản tích hợp. History/search/LLM context dùng predicate visible_messages. Nhiều khoảng group_history_intervals giữ tin từng được thấy và ẩn tin lúc vắng mặt khi rời/vào lại nhóm.
 
 ## Phần tài khoản, social và LLM của Anh
 
@@ -31,11 +31,11 @@ LLM có rewrite/suggest qua Gemini REST, giới hạn input/output, timeout/quot
 
 Nguồn server chat C01–C06 của Minh, Admin/M2/GROUP và crypto/schema của Khoa được giữ provenance; phần ghép UI, GROUP send/rejoin mới và các runner do trợ lý thực hiện theo yêu cầu Anh được ghi riêng. Giao task tiếp tục cho Minh/Khoa không thay đổi tác giả phần đã viết trước đây.
 
-Minh bổ sung/xác nhận mục mạng/chat/triển khai, Khoa bổ sung/xác nhận Admin/nhóm/mã hóa/DB theo bản cuối đã review. Chưa mô tả các khoảng thiếu B2, global search, CLEAR/AROUND hoặc E2EE là đã sửa. [Matrix](acceptance-matrix.md) ghi rõ owner, ca nghiệm thu và blocker.
+Minh bổ sung/xác nhận mục mạng/chat/triển khai, Khoa bổ sung/xác nhận Admin/nhóm/mã hóa/DB theo bản cuối đã review. B2/LT-GT/global search/CLEAR đã sửa và kiểm; runtime E2EE/source UI đã ghép và đạt các ca ghi trong report mới, vẫn chờ review/RC. Không gọi source/UI tự động là full acceptance. [Matrix](acceptance-matrix.md) ghi rõ owner, ca nghiệm thu và blocker.
 
 ## Hướng dẫn chạy
 
-1. Chuẩn bị JDK21, PostgreSQL16; dùng script DB theo [release-database.md](release-database.md), schema/seed và migrations001–005. Dùng DB thử riêng cho acceptance; không chạy runner vào DB đang sử dụng.
+1. Chuẩn bị JDK21, PostgreSQL16; dùng script DB theo [release-database.md](release-database.md), schema/seed và migrations001–007. Dùng DB thử riêng cho acceptance; không chạy runner vào DB đang sử dụng.
 2. Build release theo [release.md](release.md), chọn ZIP Server/User/Admin và giữ JAR/lib/certs/config cùng role. Dùng bộ artifact của cùng một SHA/hash.
 3. Sửa config.properties ngoài JAR: Server dùng DB và server host/port; client dùng host/port/truststore. Không chuyển cấu hình DB hoặc server private keystore cho client. Chạy run-server.bat trước rồi run-user.bat/run-admin.bat.
 4. Đăng ký/đăng nhập thật, cập nhật hồ sơ/đổi mật khẩu, bạn bè/lời mời/block; mở DIRECT từ người được chọn hoặc GROUP thường. Admin đăng nhập đúng role để quản lý và xem dữ liệu DB.

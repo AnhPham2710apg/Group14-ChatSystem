@@ -1,17 +1,17 @@
 # Runbook nghiệm thu code V2 — #133/#135/#205
 
-Base hiện tại222/a6a9642, runtime7a47181. Đây là chuẩn bị nghiệm thu; chưa có full E2EE RC. Ghi lại SHA, hash JAR/ZIP, môi trường, lệnh, expected/actual, người kiểm và link evidence ở mỗi bước. Không dùng CI hoặc các lượt test source thay cho cùng artifact cuối.
+Base source tích hợp222: runtime sau ghép8ebf847 và fixbc47212, Gson đồng bộ909f852. Đây chưa phải xác nhận full RC; xem [kết quả](e2ee-integration-progress-2026-12-08.md). Ghi SHA/hash, môi trường, lệnh, actual/log và giới hạn từng lượt.
 
 ## 1. Gate trước RC
 
-- Minh sửa217 rejoin/relogin cùng active device lấy lại key từng có quyền; giữ khoảng vắng/revoked/outsider bị chặn.
-- Kiểm thêm MINE/PREPARE đồng thời: user/group/FK lock order không có40P01. Rejoin57 hoặc UI88 đơn lẻ không thay regression có barrier; đối chiếu PG log deadlock thay vì chỉ nhìn tổng PASS.
-- Minh sửa218 retry cùng id/frame sau đổi mode cả hai chiều và epoch; guards quyền trước duplicate, không tăng rows/events/counter lần nữa. Insert mới sai mode vẫn bị từ chối.
-- Minh sửa220 output cũ/store lạ và containment/reparse; không tự xóa private store của người dùng.
-- Khoa bàn giao213/214/acceptance thành PR với base/source rõ; kiểm UI gửi/giải mã/fingerprint/rotation thật, không chỉ giữ khóa trong RAM của fixture.
-- Review đúng head, ghép theo device/crypto/epoch → send/history → UI → fault221; kiểm xung đột quanh LiveDirectPane, ChatClient, CI và migration. Cần reviewer khác tác giả trước merge dev theo CONTRIBUTING.
-
-Thiếu gate nào ghi BLOCKED, owner và head cần nhận. Không gọi bản chỉ chat thường là full E2EE RC.
+- [x]217/e3b6a79: rejoin/permission/MINE-PREPARE59 và mutation40P01, review APPROVED; đã tích hợp.
+- [x]218/dcf12b1 +221/40cf74c: encrypted SEND46 và fault6 JVM độc lập đạt trên chuỗi tích hợp.
+- [x]220/35c4d4a: đã ghép; package unknown-store/junction22 đạt.
+- [x]UI223 đã ghép nguồn, sửa historical signer tại222/bc47212; GroupUi117 và DirectUi81 đạt theo lượt ghi trong report. Không tự approve223 gốc hoặc delta tự viết.
+- [x]Bổ sung encrypted SEND/kick/leave/OWNER-lock23 với row barrier; G06 thường29/epoch33 đạt.
+- [x]Live UserApp40 với Gemini2 calls/SMTP1 mail được người dùng cho phép đã đạt; không nhận full packaged RC hoặc xác nhận inbox mới.
+- [ ]Reviewer khác tác giả kiểm delta recovery/multi-HIDE/CI/Gson và head222 mới; đối chiếu phần213 đã được đưa qua ancestry217, không ghép lại214 trùng UI.
+- [ ]Cố định RC, nhiều process từ artifact cuối, DB fresh/upgrade/rerun/restore001–007 và live-service scope đúng RC/hash. Không bỏ điều kiện để đủ giờ.
 
 ## 2. Bộ kiểm source và giao diện
 
@@ -32,7 +32,7 @@ py scripts/checks/check-secret-boundaries.py
 ./scripts/checks/PackageInventoryCheck.ps1
 ```
 
-Sau khi ghép E2EE, đối chiếu selector của verify-jdbc.ps1 và chạy E2eeDevice/E2eeSend/E03/G06/RetryOffline cùng regression. Trên base hiện tại các selector đó chưa đủ; không bỏ lỗi compile hoặc tự chép parent đang bị chặn để chạy xanh. Mỗi fix phải được kiểm lại trên đúng integrated SHA.
+Các selector E2eeDevice/E2eeSend/E03Epoch/G06/E2eeRace/RetryOffline hiện có trong verify-jdbc.ps1. Chạy đúng bản tích hợp; provider fixture dùng -UseFixtureProviders, live cần opt-in riêng. Mỗi fix phải được kiểm lại trên đúng integrated SHA.
 
 Giữ layout/màu V1, nút phụ trắng, input/dropdown phân biệt, bảng có thể cuộn tới cột cuối, AI thu gọn mặc định. Kiểm draft/account isolation, consent/cancel/stale callback và thiếu khóa/E2EE chặn plaintext/AI; lưu ảnh không có secret hoặc dữ liệu thật không cần thiết.
 
@@ -56,7 +56,7 @@ Kiểm harness đầy đủ không gọi dịch vụ ngoài: dùng cùng lệnh 
 
 Sau gate220, Minh đóng gói vào output mới/có inventory sạch. Không đưa local config/store/secret vào ZIP. Bảo đảm README tối thiểu ở gốc gói nộp theo rules; role ZIP chạy chứa đúng JAR/lib/cert/config/launcher cần thiết. Ghi SHA256 của artifact đã kiểm, không lấy hash từ bản khác.
 
-Chạy `verify-release-preflight.ps1 -PostgresBin <pg16> -SkipBuild` với bản source đã build ở cùng SHA. Đối chiếu script/schema được ghép tới001–007; baseline hiện tại chỉ001–005 và có thể thiếu fix fixture budget của220. Ghi rõ workaround nếu có, không dùng SkipUi để nhận full UI.
+Chạy `verify-release-preflight.ps1 -PostgresBin <pg16> -SkipBuild` với bản source đã build ở cùng SHA. Đối chiếu script/schema được ghép tới001–007; bản tích hợp đã có001–007 và fix220; vẫn kiểm output đúng SHA cuối. Ghi rõ workaround nếu có, không dùng SkipUi để nhận full UI.
 
 Khoa kiểm fresh, upgrade V1, rollback lỗi, rerun, V1/V2 backup/restore; so sánh ciphertext/sender device/key version/history/intervals/ledger/auth-version/reset state. Đổi DB/cổng ngoài JAR, giữ nguyên hash rồi chạy lại API. Kết quả DB từ Khoa phải có exact RC/hash và evidence, không chỉ ghi số assertions.
 

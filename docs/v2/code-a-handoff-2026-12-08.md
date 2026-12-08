@@ -1,3 +1,5 @@
+> Cập nhật thực thi: #222 đã ghép backend217/e3b6a79,218/dcf12b1,221/40cf74c và UI223/65825ed. Anh sửa historical authorized signer + multi-HIDE ởbc47212; Gson đồng bộ909f852. Contract payload/error/locks hiện thực xem[e2ee-server-contract.md](e2ee-server-contract.md); phần bên dưới là baseline bàn giao ban đầu. [Kết quả và gate review/RC](e2ee-integration-progress-2026-12-08.md).
+
 # Phương án A — base và bàn giao code của Anh
 
 Ngày 08/12/2026, UTC+7. Đây là bản bàn giao kỹ thuật cho CODE-01/#188, không phải xác nhận cả ba thành viên đã duyệt contract hoặc hoàn tất V2.
@@ -21,7 +23,7 @@ Trước khi sửa cùng file: gửi head SHA đã review, danh sách file và d
 - Người rời rồi vào lại giữ tin thuộc những khoảng từng có quyền, ẩn tin trong khoảng vắng mặt. Giữ migration 005 và khoảng lịch sử cũ.
 - Không hạ E2EE thành tùy chọn để kịp hạn. Ưu tiên code; video/báo cáo/slide làm sau.
 
-## Contract có trong source và phần còn phải chốt
+## Contract baseline; phần hiện thực đã cập nhật ở tài liệu server
 
 Đã đọc PR #173 head `472a9bcb97b5eb8260cd35020b6005f6ca1a423f`, `docs/v2/e02-client-crypto.md`, và migration 003 tại base. Đây là contract hiện có, chưa phải runtime đã tích hợp:
 
@@ -30,10 +32,10 @@ Trước khi sửa cùng file: gửi head SHA đã review, danh sách file và d
 - Message: AES-256-GCM, nonce ngẫu nhiên 12 byte, tag 16 byte; AAD gồm group/conversation/key version/sender user/device/client request UUID theo PR #173. Retry cùng request giữ nguyên UUID và ciphertext; không mã hóa lại khi retry.
 - Epoch schema: PENDING/ACTIVE/RETIRED, chỉ một ACTIVE/group, snapshot member/device và envelope theo user. Runtime hiện vẫn chặn gửi/tạo nhóm mã hóa; schema không chứng minh protocol đã chạy.
 
-Minh và Khoa còn cần ghi chung payload/action/error thực tế cho đăng ký/thu hồi device, lấy danh tính/envelope, tạo/rotate epoch và encrypted send/history. Ghi rõ encode base64/giới hạn độ dài; ai xác minh fingerprint qua UI; giới hạn nonce theo key; chính sách offline OWNER; key-version conflict/retry; thứ tự khóa transaction giữa membership/epoch/send và kiểm quyền lịch sử. Không suy đoán tên action hoặc enum chưa có trong code. Bàn giao contract này trước prototype hai client để Anh kiểm độc lập.
+Tại thời điểm baseline, Minh và Khoa cần ghi chung payload/action/error thực tế cho đăng ký/thu hồi device, lấy danh tính/envelope, tạo/rotate epoch và encrypted send/history. Ghi rõ encode base64/giới hạn độ dài; ai xác minh fingerprint qua UI; giới hạn nonce theo key; chính sách offline OWNER; key-version conflict/retry; thứ tự khóa transaction giữa membership/epoch/send và kiểm quyền lịch sử. Không suy đoán tên action hoặc enum chưa có trong code. Bàn giao contract này trước prototype hai client để Anh kiểm độc lập.
 
 ## Cổng tích hợp #202 và nghiệm thu #205
 
-#202 chưa thể hoàn tất khi search/CLEAR, encrypted backend/UI/rotation và G06 chưa có head bàn giao. #205 cần RC đã ghép đủ, hai JVM/client thật, revoke/leave/rejoin/rotate/offline/retry, DB fresh/upgrade/restore và role ZIP. Kết quả Admin/social/secret của Anh chỉ là phần con; không đánh dấu cả hai task Done từ các test này.
+#202 đã có head nguồn/search/CLEAR/backend/UI/rotation/G06 tích hợp; còn reviewer khác tác giả và RC cuối. Các phần bàn giao dưới đây được đối chiếu với contract hiện thực217/218. #205 cần RC đã ghép đủ, hai JVM/client thật, revoke/leave/rejoin/rotate/offline/retry, DB fresh/upgrade/restore và role ZIP. Kết quả Admin/social/secret của Anh chỉ là phần con; không đánh dấu cả hai task Done từ các test này.
 
 Thứ tự: review fix nhỏ → search/CLEAR → device/backend envelope → crypto UI/rotation → race/fault → RC freeze → package/DB → acceptance → code bundle. Nếu hợp đồng hoặc code chưa đến, ghi owner/blocker thực tế và giữ task mở; không tạo bằng chứng giả.

@@ -1,6 +1,6 @@
-# Thiết kế hệ thống theo source tích hợp — 07/12/2026
+# Thiết kế hệ thống theo source tích hợp — 08/12/2026
 
-Đầu vào #136, đối chiếu source baseline #185 `0e65f9a`; phần mở rộng kiểm nghiệm của Anh không thay code nghiệp vụ. Các sơ đồ chỉ mô tả thành phần đang có. Không biểu diễn runtime E2EE như chức năng đã tích hợp.
+Đầu vào #136, đối chiếu source222 sau merge8ebf847 và fixbc47212/Gson909f852. Runtime E2EE đã ghép và kiểm source/UI; reviewer độc lập và full RC còn riêng. Các trạng thái legacy07/12 bên dưới được hiểu theo baseline khi ghi, xem kết quả hiện hành trong e2ee-integration-progress-2026-12-08.md.
 
 ## Phân tầng và runtime
 
@@ -17,6 +17,8 @@ flowchart LR
     R[SessionRegistry / PresencePublisher]
     M[SMTP STARTTLS]
     G[Gemini HTTPS]
+    U --> GC[GroupChatCrypto / DeviceKeys / fingerprint OOB]
+    GC --> KS[DeviceKeyStore PKCS12 cục bộ]
     U --> C
     A --> C
     C --> T
@@ -81,7 +83,7 @@ sequenceDiagram
     Client-->>UI: gộp theo messageId/clientMessageId
 ```
 
-Response và event có thể đến khác thứ tự. UI không giả định gửi thành công chỉ vì đã bấm nút; giữ nonce và draft khi chưa xác nhận. GROUP thường có đường gửi tích hợp; encrypted hiện bị chặn tới khi có khóa/runtime E2EE hoàn chỉnh.
+Response và event có thể đến khác thứ tự. UI không giả định gửi thành công chỉ vì đã bấm nút; giữ nonce và draft khi chưa xác nhận. GROUP thường có đường gửi tích hợp; encrypted dùng KeyClient/GroupChatCrypto, thiếu khóa hợp lệ vẫn chặn gửi plaintext và LLM.
 
 ## LLM và bảo vệ bản nháp
 
@@ -142,3 +144,10 @@ Sơ đồ lược bỏ một số FK/cột để đọc báo cáo; schema SQL v�
 ## Giới hạn cần ghi trong báo cáo
 
 TLS bảo vệ đường truyền không đồng nghĩa E2EE. Có schema/key primitive không đồng nghĩa chat mã hóa hoạt động đầu cuối. Kiểm mail/provider bằng double không chứng nhận thư tới inbox hoặc Gemini hoạt động. Các sơ đồ không thay review độc lập, nghiệm thu ZIP cuối hoặc xác nhận đóng góp của từng thành viên.
+
+
+## Luồng E2EE đã tích hợp
+
+User mở kho khóa riêng → đăng ký device → xác minh fingerprint qua kênh độc lập → OWNER PREPARE/PUBLISH epoch → recipient MINE/verify/unwrap → client AES-GCM seal → server kiểm membership/device/epoch/counter và chỉ lưu ciphertext → recipient decrypt tại client. Historical signer chỉ được liệt kê từ envelope mà MINE đã cấp quyền cho active device; không mở rộng DEVICES.LIST hoặc tự tin fingerprint server. Tin từng có quyền thấy được phục hồi sau rejoin/reopen, khoảng vắng vẫn ẩn. Thay membership/OWNER retire epoch và chờ cấp khóa mới.
+
+006 bổ sung lifecycle/retirement;007 bổ sung sender_device_id và messages_sent. MINE đọc actor/group bằng shared lock tương thích FK key-share; writer giữ khóa ghi. SEND giữ permission guards trước duplicate lookup, insert mới kiểm mode/epoch và quota trong transaction. [Contract hiện thực](e2ee-server-contract.md),[source/UI evidence](e2ee-integration-progress-2026-12-08.md).

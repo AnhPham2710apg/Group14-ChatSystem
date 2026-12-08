@@ -471,3 +471,6 @@ Review cập nhật trong cùng lượt:217/a7c4220 rejoin57 đạt nhưng repro
 
 
 Review/ghép theo yêu cầu tiếp08/12: Codex kiểm217/e3b6a79, E2eeDevice59 PASS, mutation khóa cũ FAIL40P01 và R03 fresh/upgrade/rerun/restore001–007 PASS;223 chưa sửa;220/35c4d4a ghép vào222, inventory22 PASS. [Kết quả và giới hạn](../v2/package-e2ee-followup-2026-12-08.md). Không nhận full E2EE RC hoặc sinh viên tự nghiệm thu.
+
+
+Tiếp tục08–09/12: Codex ghép E2EE217/218/221/223, sửa historical signer recovery và multi-HIDE, thêm encrypted membership race23 + packaged crypto full8/restored6, đồng bộ Gson. Device59/Send46/epoch33/G06 thường29/fault6, GroupUi117/DirectUi81/CodeAUi496 và liveUserApp40 đạt theo scopes riêng; CIcc79fa0 xanh4/4. [Kết quả/nguồn/giới hạn](../v2/e2ee-integration-progress-2026-12-08.md). Chưa tựapprove222/merge dev hoặc nhận full encrypted UserApp RC; đóng góp/đọc hiểu/nghiệm thu tay do thành viên xác nhận.
