@@ -51,6 +51,8 @@ public final class GroupSendCheck {
                     check(await(cb.search("after kick",id,null)).items().isEmpty(),"Search excludes absent interval after rejoin");denied(cb.around(id,after.id()),"NOT_FOUND");
                     await(cb.ack(id,offline.id(),true));check(true,"ACK old authorized interval after rejoin");
                     await(cb.clear(id,offline.id()));check(await(cb.history(id,null)).items().stream().noneMatch(m->m.id()<=offline.id()),"CLEAR still applies across preserved intervals");
+                    await(cb.clear(id));check(await(cb.history(id,null)).items().isEmpty(),"Server CLEAR hides remaining visible history after rejoin");
+                    check(await(ca.history(id,null)).items().stream().anyMatch(m->m.id()==rejoined.id()),"Server CLEAR leaves other group members' history intact");
                     try(var freshOwner=login(server.port(),"groupsend.owner")){
                         var cf=new ChatClient(freshOwner);var gf=new GroupClient(freshOwner);var race=await(gf.createGroup("kick first",List.of(member)));long raceId=Long.parseLong(race.conversationId());
                         // Real send waits for membership transaction, then observes committed removal.

@@ -127,7 +127,7 @@ public final class MessageHandlers {
             var proof=connection.requireSession();
             only(payload, "conversationId", "throughMessageId");
             long conversationId = positiveId(payload.get("conversationId"), "conversationId");
-            long through = positiveId(payload.get("throughMessageId"), "throughMessageId");
+            Long through = optionalId(payload, "throughMessageId");
             long cleared = call(() -> history.clear(proof.userId(), proof.authVersion(), conversationId, through));
             JsonObject result = new JsonObject();
             result.addProperty("clearedBeforeMessageId", Long.toString(cleared));
