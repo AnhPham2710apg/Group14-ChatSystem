@@ -874,7 +874,7 @@
 ---
 
 ### Phiên làm việc #028: CODE-14 (#221), chuẩn bị CODE-17 (#220), sửa #217/#218/#220 theo review của Anh
-- **Thời gian truy cập:** 2026-12-08 17:18 đến 2026-12-08 22:40 (giờ Việt Nam), nghỉ khoảng 18:00–20:43. Giờ prompt lấy từ transcript, giờ lệnh lấy từ `date`.
+- **Thời gian truy cập:** 2026-12-08 17:18 đến 2026-12-08 23:00 (giờ Việt Nam), nghỉ khoảng 18:00–20:43. Giờ prompt lấy từ transcript, giờ lệnh lấy từ `date`.
 - **Công cụ, phiên bản & nền tảng:** Claude Code (Opus 5.5) điều phối, chạy CLI trong Orca trên Windows, dùng `gh`, `git`, Docker. Codex CLI 0.174.0 (gpt-6.2-sol, effort high) thực thi T12, T13, T16, T17 qua Orca. 21:00–22:00 Codex không khởi động được (`account/read failed: workspace routing discovery timed out`), nên điều phối tự sửa T14/T15.
 - **Mục đích sử dụng:**
   - CODE-14 #201: kiểm gửi lại, offline, kết nối lại bằng Server/User JVM riêng.
@@ -892,7 +892,7 @@
     - #221 `e3804f8`: merge #218 mới.
     - #220 `f63f3a3`: `package-release.ps1` dừng khi `certs/` đầu ra có file ngoài allowlist.
   - T16: Codex review chéo phần Claude tự sửa ([kết quả](../ai-evidence/member2_24127079/T16-result.md)). Claude sửa 1 finding ở #220 `35c4d4a` (chặn symlink trong `certs/`), không sửa 2 finding còn lại, lý do ghi ở PR.
-  - T17 (#217, đang chạy lúc ghi log): Codex sửa deadlock `40P01` giữa `GROUP_KEYS.MINE` và `PREPARE` bằng khóa share, thêm regression có barrier.
+  - T17 (#217): Codex sửa deadlock `40P01` giữa `GROUP_KEYS.MINE` và `PREPARE`: MINE khóa `users`/`chat_groups` `FOR SHARE`, thêm regression `mineWhilePreparing` có barrier (commit `e3b6a79`, [báo cáo](../ai-evidence/member2_24127079/T17-result.md)). Claude merge lên #218 (`dcf12b1`, giải xung đột `E2eeDeviceCheck`) và #221 (`40cf74c`).
   - Comment trạng thái ở #186, #201, #204, #217, #218, #220, #221.
 - **Phần đã kiểm chứng (điều phối tự chạy, Windows, JDK 21.0.13, PostgreSQL 16.16 native):**
   - T12 `7fdae32`: `mvn clean verify` (Docker) OK; RetryOffline 6 kịch bản PASS, không còn tiến trình java/postgres.
@@ -902,12 +902,13 @@
   - #218 `e6d21bd`: E2eeSend 46 PASS (bỏ sửa trong `src` thì ca mới fail đúng lỗi Anh báo), E2eeDevice 57, GroupSend 29, DirectChat 39, M2Network 52 PASS.
   - #221 `e3804f8`: RetryOffline 6 PASS.
   - #220 `f63f3a3`/`35c4d4a`: thư mục cũ có file `.p12` giả thì script dừng, file giữ nguyên; symlink tạo bằng `mklink` bị chặn, file đích không đổi; preflight PASS.
+  - T17 `e3b6a79`: E2eeDevice 59, GroupSend 27 PASS; #218 `dcf12b1`: E2eeSend 46, E2eeDevice 59, GroupSend 29 PASS; #221 `40cf74c`: RetryOffline 6 PASS. Ca trả MINE về `FOR UPDATE` thì regression báo `40P01` do Codex chạy, điều phối chưa chạy lại.
   - #215: chỉ đọc diff code, không chạy check UI của head đó.
 - **Nội dung sinh viên tự thực hiện & kiểm chứng:**
   - Theo những gì có trong phiên: Minh yêu cầu làm CODE-14 và chuẩn bị CODE-17, nhắc review PR của Anh, tự chạy lại `codex` trong terminal để kiểm lỗi khởi động.
   - [Minh tự điền]
 - **Kiến thức và kỹ năng Minh tự xác nhận:** [Minh tự điền]
-- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-08-028-prompts.md), [T12-task](../ai-evidence/member2_24127079/T12-task.md), [T12-result](../ai-evidence/member2_24127079/T12-result.md), [T13-task](../ai-evidence/member2_24127079/T13-task.md), [T13-result](../ai-evidence/member2_24127079/T13-result.md), [T14-task](../ai-evidence/member2_24127079/T14-task.md), [T15-task](../ai-evidence/member2_24127079/T15-task.md), [T16-task](../ai-evidence/member2_24127079/T16-task.md), [T16-result](../ai-evidence/member2_24127079/T16-result.md), [T17-task](../ai-evidence/member2_24127079/T17-task.md), PR [#216](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/216), [#217](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217), [#218](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/218), [#220](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/220), [#221](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/221), issue [#186](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/186), [#201](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/201), [#204](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/204).
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-08-028-prompts.md), [T12-task](../ai-evidence/member2_24127079/T12-task.md), [T12-result](../ai-evidence/member2_24127079/T12-result.md), [T13-task](../ai-evidence/member2_24127079/T13-task.md), [T13-result](../ai-evidence/member2_24127079/T13-result.md), [T14-task](../ai-evidence/member2_24127079/T14-task.md), [T15-task](../ai-evidence/member2_24127079/T15-task.md), [T16-task](../ai-evidence/member2_24127079/T16-task.md), [T16-result](../ai-evidence/member2_24127079/T16-result.md), [T17-task](../ai-evidence/member2_24127079/T17-task.md), [T17-result](../ai-evidence/member2_24127079/T17-result.md), PR [#216](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/216), [#217](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217), [#218](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/218), [#220](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/220), [#221](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/221), issue [#186](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/186), [#201](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/201), [#204](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/204).
 
 ---
 
