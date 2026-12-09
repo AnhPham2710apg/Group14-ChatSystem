@@ -16,7 +16,7 @@ Nhóm14, lớp24KTPM2, học phần Lập trình ứng dụng Java, Trường Đ
 
 Ứng dụng chat JavaFX có User/Admin và Server riêng, kết nối TLS tới PostgreSQL16 qua server. Bản tích hợp hiện tại là PR222: runtime sau merge8ebf847, recovery/multi-HIDEbc47212 và dependency909f852. Các bản185/39677a7/515a5bc là lịch sử, không đại diện source mới. dev/main chưa nhận toàn bộ chuỗi tích hợp. [Kết quả kiểm thực tế](anh-completion-status.md) ghi lệnh, log, mức đạt và phần chưa nghiệm thu.
 
-Chat DIRECT và GROUP thường, account/social, Admin và activity/spam đã có trong nhánh tích hợp. Không tiếp tục mô tả C07 là preview chưa nối server. Runtime E2EE đã được ghép, kiểm source/UI gồm gửi/giải mã/rotation/rejoin và recovery historical signer. Live UserApp40 mới đã đạt Gemini rewrite/suggest và SMTP reset/activation sau opt-in; xác nhận inbox mới và full packaged RC còn riêng. [Kết quả/SHA/giới hạn](e2ee-integration-progress-2026-12-08.md).
+Chat DIRECT và GROUP thường, account/social, Admin và activity/spam đã có trong nhánh tích hợp. Không tiếp tục mô tả C07 là preview chưa nối server. Runtime E2EE đã được ghép, kiểm source/UI gồm gửi/giải mã/rotation/rejoin và recovery historical signer. Full RC09/12 và live RC46 trên cùng bộ role ZIP/hash đã đạt tự động; người dùng đã xác nhận nhận email RC. Head kiểm155141a CI4/4; reviewer khác tác giả và bộ nộp cuối còn mở. [Kết quả/SHA/giới hạn](e2ee-integration-progress-2026-12-08.md).
 
 ## Kiến trúc, class và luồng thực thi
 
@@ -33,15 +33,17 @@ Chat DIRECT và GROUP thường, account/social, Admin và activity/spam đã c�
 
 Social đọc danh bạ và quan hệ từ DB, hỗ trợ lời mời/hủy bạn/block. Presence chỉ chia sẻ giữa bạn bè còn hợp lệ, theo socket đầu/cuối; dữ liệu directory vẫn là nguồn xác định khi event bị bỏ lỡ. Các thao tác dùng user_id thật, không gán online từ một nhãn UI giả.
 
-Reset dùng mật khẩu chờ B lưu hash có hạn 10 phút; A còn hiệu lực trước khi kích hoạt B. SMTP chạy ngoài transaction, lỗi gửi không thay A; tài khoản/email/password thay đổi làm vô hiệu pending tương ứng. Lượt live đã kiểm gửi SMTP và kích hoạt qua API bằng B giữ trong RAM; người dùng đã xác nhận nhận thư, còn luồng UI trên RC để nghiệm thu trọn #98; [setup và checklist live](live-services-setup.md) mô tả cách thực hiện.
+Reset dùng mật khẩu chờ B lưu hash có hạn 10 phút; A còn hiệu lực trước khi kích hoạt B. SMTP chạy ngoài transaction, lỗi gửi không thay A; tài khoản/email/password thay đổi làm vô hiệu pending tương ứng. Lượt live đã kiểm gửi SMTP và kích hoạt qua API bằng B giữ trong RAM; người dùng đã xác nhận nhận thư, live RC46 sau đó đã kiểm form/reset/kích hoạt qua UserApp cùng ZIP; #98 vẫn chờ review backend; [setup và checklist live](live-services-setup.md) mô tả cách thực hiện.
 
-LLM có rewrite/suggest qua Gemini REST, giới hạn input/output, timeout/quota và mapping lỗi. Người dùng xem context và xác nhận trước khi gửi; server kiểm quyền/context trước và sau provider. UI không tự gửi tin và không áp callback cũ khi draft/view/session đổi. Chat encrypted bị chặn LLM ở UI/server. Các kiểm double cũ không chứng nhận provider thật. [Lượt live mới](live-services-acceptance-2026-12-07.md) đã gọi rewrite/suggest thật với gemini-3.5-flash-lite; chưa coi là đã nghiệm thu mọi thao tác composer trên RC.
+LLM có rewrite/suggest qua Gemini REST, giới hạn input/output, timeout/quota và mapping lỗi. Người dùng xem context và xác nhận trước khi gửi; server kiểm quyền/context trước và sau provider. UI không tự gửi tin và không áp callback cũ khi draft/view/session đổi. Chat encrypted bị chặn LLM ở UI/server. Các kiểm double cũ không chứng nhận provider thật. [Lượt live mới](live-services-acceptance-2026-12-07.md) đã gọi rewrite/suggest thật với gemini-3.5-flash-lite; live RC46 sau đó đã kiểm consent/cancel/rewrite/suggest/Apply/no SEND từ User JAR. Callback chậm/stale vẫn dẫn source CompletionUi, chờ review #131.
 
 ## Phần nhóm, Admin và chat cần thành viên xác nhận
 
 Nguồn server chat C01–C06 của Minh, Admin/M2/GROUP và crypto/schema của Khoa được giữ provenance; phần ghép UI, GROUP send/rejoin mới và các runner do trợ lý thực hiện theo yêu cầu Anh được ghi riêng. Giao task tiếp tục cho Minh/Khoa không thay đổi tác giả phần đã viết trước đây.
 
 Minh bổ sung/xác nhận mục mạng/chat/triển khai, Khoa bổ sung/xác nhận Admin/nhóm/mã hóa/DB theo bản cuối đã review. B2/LT-GT/global search/CLEAR đã sửa và kiểm; runtime E2EE/source UI đã ghép và đạt các ca ghi trong report mới, vẫn chờ review/RC. Không gọi source/UI tự động là full acceptance. [Matrix](acceptance-matrix.md) ghi rõ owner, ca nghiệm thu và blocker.
+
+[Hướng dẫn có ảnh: tài khoản/social, nhóm mã hóa/thiết bị, AI/reset và Admin spam](user-guide-rc-2026-12-09.md).
 
 ## Hướng dẫn chạy
 
@@ -76,7 +78,7 @@ Tổng tỷ lệ cuối phải 100% sau khi cả ba xác nhận. Từng người
 
 ## Cửa cần đóng trước nộp
 
-- Các chức năng còn thiếu và E2EE phải có kiểm trên cùng bản tích hợp cuối; SMTP đã có xác nhận nhận thư, luồng reset/LLM/composer cần nghiệm thu trên UI/RC cuối; Gemini API và SMTP submission/backend đã có bằng chứng live riêng.
+- Các chức năng còn thiếu và E2EE phải có kiểm trên cùng bản tích hợp cuối; SMTP đã có xác nhận nhận thư, luồng reset/LLM trên UI cùng RC đã kiểm live46 và inbox xác nhận; còn reviewer/kiểm chéo và các ca callback chậm mang scope source.
 - Review độc lập và full RC #135 sau mọi dependency; ảnh/video/báo cáo theo đúng RC đó.
 - Link GitHub: [repo](https://github.com/AnhPham2710apg/Group14-ChatSystem), [Project](https://github.com/users/AnhPham2710apg/projects/2), [điều phối](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/186).
 - Link YouTube/video, bản tự đánh giá có xác nhận và biên nhận nộp: chưa xác minh đầy đủ; không tạo link hoặc kết luận giả.
@@ -111,3 +113,7 @@ Server giữ secret; User/Admin chỉ có host/port/truststore. AI chỉ gửi n
 ### Kiến trúc và giới hạn bàn giao
 
 JavaFX → typed client/transport TLS → dispatcher/session → service/DAO/JDBC giữ như thiết kế hiện hành. E2EE ký/trao khóa và giải mã phía client, lưu ciphertext/device/version; lịch sử dùng khoảng được phép. Role JAR/lib lấy từ cùng RC, config DB/port ngoài JAR, restart/restore giữ hash. Full tự động mới bổ sung được evidence; reviewer khác tác giả, đóng góp100%, video/tự đánh giá và bộ nộp cuối vẫn cần các thành viên xác nhận. Các phần Khoa/Minh giữ nguồn và cần họ đối chiếu, không tự ghi sinh viên đã hiểu bài/nghiệm thu tay.
+
+## Đối chiếu hồ sơ cuối cho #136
+
+[Checklist Final V2](final-v2-checklist.md) giữ17 cửa hồ sơ: bản nháp đã có thông tin nhóm, phân công, kỹ thuật, thiết kế hệ thống/DB, hướng dẫn và ảnh artifact. [Bàn giao09/12](rc-review-handoff-2026-12-09.md) ghi rõ nội dung đã làm và phần cần thành viên xác nhận. Chưa có tỷ lệ đóng góp100%, link video V2, tự đánh giá đúng mẫu, báo cáo được nhóm chốt hoặc ZIP nộp. Những nội dung này không được suy từ số assertions/commits.

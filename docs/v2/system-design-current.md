@@ -1,6 +1,6 @@
 # Thiết kế hệ thống theo source tích hợp — 08/12/2026
 
-Đầu vào #136, đối chiếu source222 sau merge8ebf847 và fixbc47212/Gson909f852. Runtime E2EE đã ghép và kiểm source/UI; reviewer độc lập và full RC còn riêng. Các trạng thái legacy07/12 bên dưới được hiểu theo baseline khi ghi, xem kết quả hiện hành trong e2ee-integration-progress-2026-12-08.md.
+Đầu vào #136, đối chiếu source222 sau merge8ebf847 và fixbc47212/Gson909f852. Runtime E2EE đã ghép và kiểm source/UI; full RC tự động cùng ZIP/live RC46 đã đạt09/12, còn reviewer độc lập/kiểm chéo và hồ sơ. Các trạng thái legacy07/12 bên dưới được hiểu theo baseline khi ghi, xem kết quả hiện hành trong e2ee-integration-progress-2026-12-08.md.
 
 ## Phân tầng và runtime
 

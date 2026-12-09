@@ -2,9 +2,11 @@
 
 Đã hoàn thành lượt tự động mở rộng từ **cùng bộ ZIP Server/User/Admin cố định**, cùng PostgreSQL16 fixture. Account/social/history/Admin/E2EE/fault/restore đạt; live reset/Gemini chạy một lượt riêng trên đúng User/Server ZIP hashes, người dùng đã xác nhận nhận email. Đây chưa là quyết định nghiệm thu chung hoặc approval thay Minh/Khoa.
 
-## Review #222 trên735dfc3
+## Review #222 — đối chiếu head155141a ngày09/12
 
-Đầu lượt: Minh chưa có review; Khoa COMMENTED a6a9642 và CHANGES_REQUESTED1075755, chưa review735dfc3. CI735dfc3 [48220262302](https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48220262302) SUCCESS4/4. Finding220/35c4d4a đã ghép và kiểm trước đó; không tự coi Khoa đã duyệt lại. #223 gốc vẫn65825ed, fix recovery nằm trong222/bc47212.
+Lịch sử đầu lượt735dfc3: Minh chưa có review; Khoa COMMENTED a6a9642 và CHANGES_REQUESTED1075755, chưa review735dfc3. CI735dfc3 [48220262302](https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48220262302) SUCCESS4/4. Finding220/35c4d4a đã ghép và kiểm trước đó; không tự coi Khoa đã duyệt lại. #223 gốc vẫn65825ed, fix recovery nằm trong222/bc47212.
+
+Kiểm lại GitHub09/12: head155141acf024d19963b109a6359dc5f5d712c174, CI [48229777983](https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48229777983) SUCCESS4/4; không có review mới của Minh/Khoa trên head này. Hai review request còn pending, decision CHANGES_REQUESTED. #95/#103 đã CLOSED/completed và Project Done; các task tổng vẫn mở. [Bàn giao cụ thể](rc-review-handoff-2026-12-09.md).
 
 Lượt này chỉ thêm test helpers/CI compile/docs/evidence, không đổi application code, build lại hoặc sửa ZIP/JAR. Runtime hiện thực sau909f852; reference735dfc3 chỉ thêm test/docs so với runtime đó. Các delta recovery/multi-HIDE/Gson và helper/IPC mới vẫn cần reviewer khác tác giả trước merge. Không merge dev/main.
 
@@ -57,8 +59,8 @@ Restore E2EE UI giữ cùng host:port vì kho khóa local gắn endpoint; API ki
 
 ## Task Anh đủ scope bàn giao và phần còn chờ
 
-- **#95/A03:** AuthWorkspace/UserApp/AccountFormController/AccountClient/ClientTransport không đổi blob giữa a6a9642 và735dfc3; Khoa đã review/test AccountUi54 trên a6a9642. Lượt ZIP AccountUi53 mới kiểm lại đăng ký/login/loading/lỗi/logout. F05/#91 đã closed; hành vi A02 đang chạy được trong candidate, không tự đóng #94 hoặc #5. Đủ scope bàn giao UI; chuyển Done sau CI head bổ sung đạt.
-- **#103/S04:** SocialPane/SocialClient không đổi blob so với a6a9642; Khoa review Social/Nhóm tại208/85333a1 và test M2Ui23/M2Workspace34/GroupSend29 trên a6a9642. UserWorkspace chỉ thêm connectKeys ở đường nhóm; không thay social directory/presence/selection. JAR social103/history156, pair11/7 xác nhận real IDs, online/offline, nhiều lần mở/đóng directory và ảnh chỉ1 user sau các event/mutation. Đủ scope S04 thường; chuyển Done sau CI head bổ sung đạt, không đóng #8/#100–102 hoặc nhận review mới cho E2EE.
+- **#95/A03:** AuthWorkspace/UserApp/AccountFormController/AccountClient/ClientTransport không đổi blob giữa a6a9642 và735dfc3; Khoa đã review/test AccountUi54 trên a6a9642. Lượt ZIP AccountUi53 mới kiểm lại đăng ký/login/loading/lỗi/logout. F05/#91 đã closed; hành vi A02 đang chạy được trong candidate, không tự đóng #94 hoặc #5. Đủ scope bàn giao UI; đã CLOSED/completed và Project Done sau CI155141a SUCCESS4/4.
+- **#103/S04:** SocialPane/SocialClient không đổi blob so với a6a9642; Khoa review Social/Nhóm tại208/85333a1 và test M2Ui23/M2Workspace34/GroupSend29 trên a6a9642. UserWorkspace chỉ thêm connectKeys ở đường nhóm; không thay social directory/presence/selection. JAR social103/history156, pair11/7 xác nhận real IDs, online/offline, nhiều lần mở/đóng directory và ảnh chỉ1 user sau các event/mutation. Đủ scope S04 thường; đã CLOSED/completed và Project Done sau CI155141a SUCCESS4/4, không đóng #8/#100–102 hoặc nhận review mới cho E2EE.
 - #96/#97/#98 và các parent khác được tick phần kiểm mới đúng scope; không biến test UI/live của Anh thành review độc lập cho toàn bộ backend. #131 đã có live RC và E2EE AI guard; các ca callback chậm/fault cũ vẫn giữ scope source, không tự đổi nhãn thành packaged.
 - #133/#202/#205/#135 còn review khác tác giả/kiểm chéo RC của Minh/Khoa và các điều kiện riêng. CI xanh/kiểm tự động không tự thay approval toàn PR.
 - #136 có thêm ảnh/hướng dẫn và phần account/LLM/kiến trúc của Anh trong report draft. Còn xác nhận công việc/đóng góp100%, video/tự đánh giá, báo cáo chung/ZIP nộp; không tự điền thay thành viên hoặc nộp bài.

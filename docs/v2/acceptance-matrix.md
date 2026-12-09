@@ -1,6 +1,6 @@
 > Cập nhật09/12: account/social/history/Admin/fault/restore từ cùng ZIP đã đạt; live RC46 đạt một lượt riêng cùng hash và người dùng đã nhận email. [Báo cáo full RC và scope/review](full-rc-progress-2026-12-09.md). Còn review độc lập222 và hồ sơ/kiểm chéo chung.
 
-> Cập nhật09/12: hai UserApp JVM đồng thời từ cùng ZIP candidate đã đạt trao khóa/gửi/giải mã, kick–rejoin, mở JVM mới/cùng kho khóa, creator-left và DB restore/rerun001–007. [nghiệm thu E2EE nhiều UserApp JVM09/12](e2ee-userapp-rc-2026-12-09.md). Chưa có review mới của Minh/Khoa trên222; full RC/live artifact và hồ sơ còn mở.
+> Cập nhật09/12: hai UserApp JVM đồng thời từ cùng ZIP candidate đã đạt trao khóa/gửi/giải mã, kick–rejoin, mở JVM mới/cùng kho khóa, creator-left và DB restore/rerun001–007. [nghiệm thu E2EE nhiều UserApp JVM09/12](e2ee-userapp-rc-2026-12-09.md). Chưa có review Minh/Khoa trên155141a; full RC/live cùng artifact đã đạt tự động, còn review/kiểm chéo và hồ sơ.
 
 > Cập nhật hiện hành: chuỗi backend217/218/221 và UI223 đã ghép vào nhánh222; bản sửa historical signer của Anh ởbc47212, dependency đồng bộ tại909f852. PR223 gốc vẫn65825ed/Changes requested; không tự approve bản sửa do mình viết. [Kết quả, SHA và giới hạn](e2ee-integration-progress-2026-12-08.md).
 >
@@ -20,12 +20,12 @@ Fresh run của Anh: backend account/social/reset/LLM với PG16/TLS; AccountUi5
 
 B7c/B8c ghi bằng/nhỏ hơn/lớn hơn; base cũ chỉ EQ/LE/GE; code 08/12 bổ sung LT/GT, giữ GE/LE tương thích và đã kiểm biên/phân trang trong AdminFinalCheck 74. U8/U9: code 08/12 nối người đang online/kết quả tìm vào form tạo nhóm thật; CodeAUi56 đã kiểm chọn sẵn user, hủy/tạo, nút cũ và giữ nháp. Chờ review và RC. [Audit API key và checklist final](api-key-and-final-v2-audit-2026-12-07.md).
 
-## Khoảng thiếu chặn full RC
+## Gate còn mở sau full RC tự động
 
 | Mức | Yêu cầu | Owner / task | Đầu ra cần bổ sung |
 |---|---|---|---|
 | Review/RC | E2EE và rotation | Khoa/Minh/Anh #125–#128/#202 | Backend và UI đã ghép; recovery/rotation/history source đạt. Cần review delta Anh và nghiệm thu artifact cuối |
-| RC | Live UI/RC cuối | Anh #98/#129–#131 | Live UserApp40 đã đạt Gemini rewrite/suggest và SMTP reset/activation/revoke; chưa full packaged RC, xác nhận inbox của lượt mới còn riêng |
+| RC | Live UI/RC cuối | Anh #98/#129–#131 | Live RC46 cùng User/Server ZIP đã đạt Gemini rewrite/suggest, SMTP reset/activation/revoke; inbox RC đã xác nhận. Còn reviewer chốt tổng |
 | Review | Họ tên trong danh sách đăng nhập | Anh #189, Minh review; cha #106 Khoa | 189 đã Done, source/review/AdminFinal74 đạt; còn RC tổng. Filter tên/thời gian là phần nhóm thêm |
 | Review/RC | So sánh thống kê đúng biên | Anh #190; cha #107/#109 Khoa | Đã có LT/EQ/GT và kiểm biên/phân trang AdminFinal74 trên222; 190 đã Done; còn RC tổng |
 | Review/RC | Search toàn bộ | Minh #116/#191 | #209 đã ghép222; DirectChatUi73 kiểm hit ngoài trang/bộ lọc, draft và quyền; còn RC |
@@ -37,6 +37,10 @@ B7c/B8c ghi bằng/nhỏ hơn/lớn hơn; base cũ chỉ EQ/LE/GE; code 08/12 b�
 | Review/RC | Race/integration cuối | Khoa/Minh/Anh #124/#118/#202 | Regular G06 29 + encrypted SEND/kick/leave/OWNER-lock 23 qua row barrier đạt; fault6 JVM riêng đạt; review/RC còn riêng |
 | P0 | Review và RC | Anh/cả nhóm #135 | Review khác tác giả, đúng dependency; ZIP cuối nhất quán SHA/hash |
 | P1 | Hồ sơ cuối | Anh/Khoa/Minh #136–#138 | Báo cáo/video/tự đánh giá/xác nhận/ZIP và biên nhận thật |
+
+## Evidence hiện hành cho từng chức năng
+
+[Checklist57 dòng](final-v2-checklist.md) hiện đối chiếu từng yêu cầu với UI/API/source đúng scope09/12; ưu tiên cột evidence đó khi đọc các số kiểm lịch sử trong bảng dưới. Bảng dưới giữ contract/ca tối thiểu, không xác nhận mọi ca đã kiểm packaged. Head155141a CI4/4, #95/#103 Done; [bàn giao review và task](rc-review-handoff-2026-12-09.md).
 
 ## Admin — đề trang 2
 

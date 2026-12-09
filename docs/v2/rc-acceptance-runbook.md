@@ -1,6 +1,6 @@
 > Cập nhật09/12: account/social/history/Admin/fault/restore từ cùng ZIP đã đạt; live RC46 đạt một lượt riêng cùng hash và người dùng đã nhận email. [Báo cáo full RC và scope/review](full-rc-progress-2026-12-09.md). Còn review độc lập222 và hồ sơ/kiểm chéo chung.
 
-> Cập nhật09/12: hai UserApp JVM đồng thời từ cùng ZIP candidate đã đạt trao khóa/gửi/giải mã, kick–rejoin, mở JVM mới/cùng kho khóa, creator-left và DB restore/rerun001–007. [nghiệm thu E2EE nhiều UserApp JVM09/12](e2ee-userapp-rc-2026-12-09.md). Chưa có review mới của Minh/Khoa trên222; full RC/live artifact và hồ sơ còn mở.
+> Cập nhật09/12: hai UserApp JVM đồng thời từ cùng ZIP candidate đã đạt trao khóa/gửi/giải mã, kick–rejoin, mở JVM mới/cùng kho khóa, creator-left và DB restore/rerun001–007. [nghiệm thu E2EE nhiều UserApp JVM09/12](e2ee-userapp-rc-2026-12-09.md). Chưa có review trên155141a của Minh/Khoa; full RC/live cùng artifact đã đạt tự động, còn kiểm chéo độc lập và hồ sơ.
 
 # Runbook nghiệm thu code V2 — #133/#135/#205
 
@@ -13,9 +13,9 @@ Base source tích hợp222: runtime sau ghép8ebf847 và fixbc47212, Gson đồn
 - [x]220/35c4d4a: đã ghép; package unknown-store/junction22 đạt.
 - [x]UI223 đã ghép nguồn, sửa historical signer tại222/bc47212; GroupUi117 và DirectUi81 đạt theo lượt ghi trong report. Không tự approve223 gốc hoặc delta tự viết.
 - [x]Bổ sung encrypted SEND/kick/leave/OWNER-lock23 với row barrier; G06 thường29/epoch33 đạt.
-- [x]Live UserApp40 với Gemini2 calls/SMTP1 mail được người dùng cho phép đã đạt; không nhận full packaged RC hoặc xác nhận inbox mới.
+- [x]Live UserApp40 với Gemini2 calls/SMTP1 mail được người dùng cho phép đã đạt; giữ scope source lịch sử; live RC46 cùng ZIP đã đạt sau đó và inbox đã xác nhận.
 - [ ]Reviewer khác tác giả kiểm delta recovery/multi-HIDE/CI/Gson và head222 mới; đối chiếu phần213 đã được đưa qua ancestry217, không ghép lại214 trùng UI.
-- [ ]Cố định RC, nhiều process từ artifact cuối, DB fresh/upgrade/rerun/restore001–007 và live-service scope đúng RC/hash. Không bỏ điều kiện để đủ giờ.
+- [x]Candidate cố định: nhiều process, DB fresh/upgrade/rerun/restore001–007 và live RC46 cùng ZIP/hash đạt09/12; xem full RC report. Không tự lặp live. Một artifact cuối thay đổi vẫn phải kiểm lại phần ảnh hưởng.
 
 ## 2. Bộ kiểm source và giao diện
 
@@ -72,16 +72,20 @@ Trên RC live UI dùng dịch vụ thật, xác nhận inbox riêng; không gử
 
 ## 6. Chốt kết quả
 
-Mỗi hàng matrix có PASS/FAIL/BLOCKED theo phạm vi, không cộng assertions trùng thành scenarios. Fix thay SHA/hash phải build và retest phần ảnh hưởng; cập nhật review cho head mới. #202/#205/#135 còn mở khi thiếu gate. README/AI log/prompt/evidence và thông tin đóng góp do người phụ trách xác nhận; báo cáo/video/slide theo RC đã chốt làm sau code.
+Mỗi hàng matrix có PASS/FAIL/BLOCKED theo phạm vi, không cộng assertions trùng thành scenarios. Fix thay SHA/hash phải build và retest phần ảnh hưởng; cập nhật review cho head mới. #202/#205/#135 còn mở khi thiếu gate. README/AI log/prompt/evidence và thông tin đóng góp do người phụ trách xác nhận; báo cáo/video theo RC đã chốt (PDF không bắt buộc slide) làm sau code.
 
-## 6. E2EE UserApp nhiều JVM từ cùng ZIP candidate
+## 7. E2EE UserApp nhiều JVM từ cùng ZIP candidate
 
 - [x] Hai UserApp cùng lúc, member mở lại qua JVM mới; client classpath chỉ dùng ChatUser.jar/lib của ZIP, Server JAR riêng.
 - [x] Fingerprint sai/đúng, key distribution, SEND/decrypt, kick/rejoin/gap, creator-left/same-store, backup/restore/rerun001–007 đạt.
-- [ ] Independent review và full final RC/live artifact còn riêng.
+- [ ] Independent review/kiểm chéo RC và bộ nộp cuối; live RC46 hiện có đã đạt.
 
 Chạy `scripts/verify-e2ee-userapp-rc.ps1 -PostgresBin <PG16/bin> -UserZip <ZIP> -ServerZip <ZIP> -RuntimeRef <SHA>` trên Windows/JDK21; script tạo database fixture riêng, không gọi live. Đọc [báo cáo09/12](e2ee-userapp-rc-2026-12-09.md) để lấy exact ZIP/JAR hashes và phân biệt restore cùng endpoint với migration endpoint chưa kiểm. CI chỉ compile helper, không chạy desktop UI trong job này.
 
 ## Full RC tiếp tục09/12 và live cùng artifact
 
 Chạy verify-full-rc.ps1 với ba role ZIP và RuntimeRef; đọc [full RC report](full-rc-progress-2026-12-09.md) để phân biệt UI/API, role process và Server test assembler. Report-lock B4d có verify-rc-admin-spam riêng. Lượt live46 đã được cho phép riêng và người dùng xác nhận email; không tự lặp live. Muốn kiểm wrapper không liên hệ provider, dùng verify-rc-services-standalone -UseFixtureProviders; thiếu/cùng bật hai mode bị từ chối. Helper service chỉ chạy qua private wrapper, chặn console trực tiếp để tránh vô tình log IPC. CI chỉ compile/guard.
+
+## 8. Bàn giao review hiện hành
+
+Head kiểm155141a CI4/4; chưa có review Minh/Khoa trên head đó. #95/#103 đã Done theo scope UI; checklist Final RC không tự tick. [Danh sách delta, bằng chứng và task còn lại](rc-review-handoff-2026-12-09.md) giúp reviewer chọn kiểm chéo; lưu SHA/hash/lệnh/actual và phạm vi review thực tế.
