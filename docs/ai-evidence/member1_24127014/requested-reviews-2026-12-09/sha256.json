@@ -1,0 +1,23 @@
+{
+  "scope": "Exact staged documentation/evidence bytes; excludes this manifest; role/source ZIP evidence pinned to848f421",
+  "sha256": {
+    "docs/ai-evidence/member1_24127014/requested-reviews-2026-12-09/.gitattributes": "9d7870ce82310e6ca8a8fb16fdaa635e556d3544abbf9e821a86e8535f1c80e6",
+    "docs/ai-evidence/member1_24127014/requested-reviews-2026-12-09/docs-audit.json": "644879ae8435c5764328cfad182095fbfac5e26c8afc1c79045c762f8cdcef22",
+    "docs/ai-evidence/member1_24127014/requested-reviews-2026-12-09/khoa-review-848f421.json": "e5195c48c011743a9addbfa02beeca9576c89223b12d114b63bc535da24e54cb",
+    "docs/ai-evidence/member1_24127014/requested-reviews-2026-12-09/kit-README.md": "71b420e336225af09d43baf9f1de3f1cc80728ffec2e2a9a8754e71df40de749",
+    "docs/ai-evidence/member1_24127014/requested-reviews-2026-12-09/kit-SHA256SUMS.txt": "ef75056ce0f45cfd13c35470f37e113bd587f414f636db6867411c30ffab18a4",
+    "docs/ai-evidence/member1_24127014/requested-reviews-2026-12-09/kit-kit-validation.txt": "c3f6c8f68bd295dc674921439d9b6afea87d1886b9027916f57c566495512b36",
+    "docs/ai-evidence/member1_24127014/requested-reviews-2026-12-09/kit-manifest.json": "7ffbcd09c5f88815130f0751feb0e802ad712c10d62546e19dcfc399e52061cf",
+    "docs/ai-evidence/member1_24127014/requested-reviews-2026-12-09/kit-review-rc.ps1": "d7e46c3663787c2bec9ebddc282222064b41959d434259ede79baa9c90eee6e4",
+    "docs/ai-evidence/member1_24127014/requested-reviews-2026-12-09/metadata.json": "36f2c677d9bf2d0ca9df46179e5d1fb253fb55ce43ffd3092cc5b1bf66e5ba43",
+    "docs/ai-evidence/member1_24127014/requested-reviews-2026-12-09/posted-reviews.json": "d7cdd0320f98143ba1aa5b92fd653e3413db440de38632e61d2c4479d97feef9",
+    "docs/ai-evidence/member1_24127014/requested-reviews-2026-12-09/reviews.md": "9c833449e058b6a18a41a006bd6796be16017dfc720737f9dbfca82a4afe30a7",
+    "docs/ai-logs/member1_24127014_anh-ai-log.md": "dc56e8dba33fbd88f54b87de954da88c8e644e4d6208195a0c2dad5921c10b22",
+    "docs/v2/acceptance-matrix.md": "169aea2a7eeba933c05a632b9f2dca10a8fc57232453a61e797d8ceb7e6c4822",
+    "docs/v2/anh-completion-status.md": "e5a0b5f961b2b19b37c00685ae12aed264436f14732e17193a76b387d6bb245a",
+    "docs/v2/final-v2-checklist.md": "d99984f70b3702f3395decaf60794207a59374c00583d4b3c6700f01eb24e795",
+    "docs/v2/rc-review-handoff-2026-12-09.md": "4313c7fd6f771d9653609ff508c34fb1b218f925c52c73fe3edee526c5c6fd88",
+    "docs/v2/review-progress-2026-12-09.md": "2770d97c44239e223188719a6a15580ebf85a05ee9cc5b78324c074c8b2b34d9"
+  },
+  "historicalRef": "848f421757c973ec92fb18db0b0368b2fa60922b"
+}

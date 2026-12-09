@@ -1,0 +1,30 @@
+{
+  "files": [
+    {
+      "role": "User",
+      "sha256": "f305ee8b942e845097cbc47cd4365269ad1af86afba5f8711bd627ea8eaa8d1e",
+      "file": "User [RC].zip"
+    },
+    {
+      "role": "Server",
+      "sha256": "598b0a39df71f0cfa4829de658ca3bda5b8536b02cd3e4b24a853c0f368c92ae",
+      "file": "Server [RC].zip"
+    },
+    {
+      "role": "Admin",
+      "sha256": "7181b8386a3168678ece886e9ccb13a0536396be7f9e9d1396841b11552c578e",
+      "file": "Admin [RC].zip"
+    },
+    {
+      "role": "source",
+      "sha256": "350224ee37d71235cde5ab98434fb478a18eb8cac0a75bba768c6074c89dda05",
+      "file": "source-848f421.zip"
+    }
+  ],
+  "ci": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48272421928",
+  "purpose": "Independent RC review candidate; not approved/final submission",
+  "liveServices": false,
+  "appRebuilt": false,
+  "sourceRef": "848f421757c973ec92fb18db0b0368b2fa60922b",
+  "independentDbAcceptancePending": true
+}

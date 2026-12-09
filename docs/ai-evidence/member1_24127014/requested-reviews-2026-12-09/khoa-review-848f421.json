@@ -1,0 +1,8 @@
+{
+  "id": 6259255079,
+  "html_url": "https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/222#pullrequestreview-6259255079",
+  "commit_id": "848f421757c973ec92fb18db0b0368b2fa60922b",
+  "state": "COMMENTED",
+  "submitted_at": "2026-12-09T11:26:42Z",
+  "body": "Mình đã review các thay đổi từ `b6a9bd5` đến `848f421`.\n\n- Bản `4dcd711` dùng `-LiteralPath` để mở ZIP và băm ZIP/JAR trước, sau khi chạy. Phần sửa đáp ứng nhận xét P3 về đường dẫn có dấu ngoặc vuông.\n- Với `848f421`, các lệnh psql trong bộ kiểm giữ `ON_ERROR_STOP=1`. Helper vẫn hiện thông báo, giữ stdout để đọc kết quả SQL và báo lỗi khi psql trả mã thoát khác 0. Mình kiểm riêng hành vi stdout, stderr và mã thoát với tiến trình mẫu trên PowerShell 5.1 và 7.7. Hai shell đều giữ `42` ở stdout khi tiến trình báo NOTICE và thoát 0, đồng thời trả mã 17 ở ca lỗi. Khi đóng bộ code #206, nhớ giữ `scripts/psql-native.ps1` cùng `v2-db.ps1` và các trình kiểm.\n- `CheckMailFailure` chỉ chạy với mailer giả lập. Ca kiểm đối chiếu mật khẩu chưa gửi được bị từ chối, mật khẩu cũ và phiên hiện tại vẫn dùng được. CI của head đạt 4/4.\n\nLượt này là đọc mã, đối chiếu CI và kiểm riêng hành vi PowerShell. Lượt thử PostgreSQL trên máy mình không kết nối được tới DB thử, nên chưa có kết quả kiểm DB độc lập. #203 vẫn chờ đúng ba gói User, Server và Admin để chạy kiểm từ ZIP rồi chốt review tích hợp."
+}
