@@ -1,0 +1,26 @@
+{
+  "regression": "scripts/checks/PackageStagingCheck.ps1",
+  "failure": "Initial positive control stopped at wildcard Push-Location in fixture root containing[RC]; fixed Push-Location and Resolve-Path to LiteralPath",
+  "scope": "Follow-up code after requested reviews",
+  "checksEach": 70,
+  "sqlChanged": false,
+  "baseRef": "f370862fa360d368818495dac7ca3a353fde3240",
+  "modified": [
+    "scripts/package-release.ps1",
+    ".github/workflows/ci.yml"
+  ],
+  "liveCalls": 0,
+  "fixtures": "Synthetic files only; fixed script only; old destructive behavior not executed",
+  "engines": [
+    "PowerShell7",
+    "WindowsPowerShell5.1"
+  ],
+  "positiveCases": 2,
+  "historicalKitSourceRef": "848f421757c973ec92fb18db0b0368b2fa60922b",
+  "applicationChanged": false,
+  "roleZipsChanged": false,
+  "filesPerPositiveCase": 12,
+  "negativeCases": 5,
+  "inventoryChecksEach": 22,
+  "reviewRoundManifestRef": "f370862fa360d368818495dac7ca3a353fde3240"
+}

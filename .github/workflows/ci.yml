@@ -215,6 +215,12 @@ jobs:
       - name: Verify reused package output rejects unexpected stores before writing
         shell: pwsh
         run: ./scripts/checks/PackageInventoryCheck.ps1
+      - name: Verify package staging and literal output on both PowerShell engines
+        shell: pwsh
+        run: |
+          ./scripts/checks/PackageStagingCheck.ps1
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/checks/PackageStagingCheck.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Windows PowerShell package staging regression failed.' }
       - name: Verify live UI runner requires explicit service opt-in
         shell: pwsh
         run: |

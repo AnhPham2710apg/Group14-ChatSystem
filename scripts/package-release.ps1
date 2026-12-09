@@ -13,6 +13,16 @@ $root = [IO.Path]::GetFullPath($root)
 $OutDir = [IO.Path]::GetFullPath($(if([IO.Path]::IsPathRooted($OutDir)){$OutDir}else{Join-Path $root $OutDir})).TrimEnd([IO.Path]::DirectorySeparatorChar)
 $rootPrefix = $root.TrimEnd([IO.Path]::DirectorySeparatorChar)+[IO.Path]::DirectorySeparatorChar
 if(-not $OutDir.StartsWith($rootPrefix,[StringComparison]::OrdinalIgnoreCase)){throw 'Package output must stay inside the project, below its root.'}
+# Reject staging itself, its children and its ancestors before Maven or any write.
+# Otherwise lib replacement can remove the source tree used by Copy-Item.
+$built = [IO.Path]::GetFullPath((Join-Path $root 'target/release')).TrimEnd([IO.Path]::DirectorySeparatorChar)
+$builtPrefix = $built + [IO.Path]::DirectorySeparatorChar
+$outputPrefix = $OutDir + [IO.Path]::DirectorySeparatorChar
+if ($OutDir.Equals($built, [StringComparison]::OrdinalIgnoreCase) -or
+    $OutDir.StartsWith($builtPrefix, [StringComparison]::OrdinalIgnoreCase) -or
+    $built.StartsWith($outputPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+    throw 'Package output must not overlap build staging.'
+}
 $lib = Join-Path $OutDir 'lib'
 $certs = Join-Path $OutDir 'certs'
 foreach ($directory in $lib, $certs) {
@@ -36,7 +46,7 @@ function Assert-CertInventory([string]$dir, [switch]$Exact) {
     if ($Exact -and @($allowedCerts | Where-Object { $names -notcontains $_ }).Count) { throw "certs/ trong goi thieu store: $dir" }
 }
 Assert-CertInventory $certs
-Push-Location $root
+Push-Location -LiteralPath $root
 try {
     if (-not $SkipBuild) {
         # JavaFX ban Windows (classifier win) bat ke may build la gi.
@@ -50,7 +60,6 @@ try {
         }
         if ($LASTEXITCODE -ne 0) { throw 'Maven build failed.' }
     }
-    $built = Join-Path $root 'target/release'
     New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
     foreach ($app in 'Server', 'User', 'Admin') {
         Copy-Item -LiteralPath (Join-Path $built "Chat$app-$($app.ToLower()).jar") -Destination (Join-Path $OutDir "Chat$app.jar") -Force
@@ -68,7 +77,7 @@ try {
     }
     foreach($app in 'server','user','admin'){Copy-Item -LiteralPath (Join-Path $root "release/run-$app.bat") -Destination $OutDir -Force}
     foreach($helper in 'run-server.ps1','server-secret-store.ps1'){Copy-Item -LiteralPath (Join-Path $root ('release/'+$helper)) -Destination $OutDir -Force}
-    Write-Host "Da dong goi vao $((Resolve-Path $OutDir).Path): ChatServer.jar, ChatUser.jar, ChatAdmin.jar, lib/, certs/, config.properties"
+    Write-Host "Da dong goi vao $((Resolve-Path -LiteralPath $OutDir).Path): ChatServer.jar, ChatUser.jar, ChatAdmin.jar, lib/, certs/, config.properties"
 } finally {
     Pop-Location
 }

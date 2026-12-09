@@ -26,3 +26,11 @@ Integrity4hash đạt trên PowerShell7/WindowsPowerShell5.1;32script trong sour
 Minh204 bàn giao bộ ZIP có thể truy cập → Khoa203 kiểm DB độc lập → Anh205 chốt acceptance → Minh206 chốt bundle với psql-native.ps1. Task cha giữ owner, source/reviewer không bị đổi theo assignee. #136/#137/#138 hồ sơ vẫn để sau code. Chưa có task toàn phần mới đủ Done; Anh7 Done/18 In Review/2 In progress.
 
 [Payload/review links và giới hạn](../ai-evidence/member1_24127014/requested-reviews-2026-12-09/reviews.md) · [Metadata kit/review](../ai-evidence/member1_24127014/requested-reviews-2026-12-09/metadata.json) · [Native/fullRC trước](native-psql-acceptance-2026-12-09.md).
+
+## Follow-up code: staging overlap còn trong222
+
+Khi đối chiếu finding163 với packager hiện hành, phát hiện staging-overlap vẫn có trong222, dù hardening reparse/cert inventory đã được ghép từ220. Nhận định chung rằng mọi finding ở PR gốc đều đã có fix trong222 phải được giới hạn lại: fullname154 và interval165 đã có delta, còn staging163 được sửa trong follow-up này.
+
+`package-release.ps1` giờ chuẩn hóa build staging và từ chối output bằng staging, nằm trong staging hoặc bao staging trước Maven và trước ghi/xóa. Positive fixture có root/output `[RC]` phát hiện thêm Push-Location/Resolve-Path còn mặc định wildcard; cả hai đã chuyển LiteralPath. Không sửa Java application/SQL, không build lại hoặc thay3role ZIP. Có thể dùng kit848f421 trước cho fullRC history, nhưng khi bàn giao source/packager phải dùng head có fix mới; kit mới được tạo riêng theo commit mới, không ghi đè kit cũ hoặc nhận hash cũ là build mới.
+
+PackageStagingCheck chạy chính script đã sửa trong repo thử chỉ chứa file giả:70checks PASS trên PS7 và WindowsPowerShell5.1. Kiểm5case output chồng staging (gồm normalized/case variant), Maven canary không được gọi và inventory không đổi;2positivecontrol là output `[RC]` và sibling release-sibling `[RC]` chép đủ12file đúnghash, mọi source fixture giữ nguyên. Không chạy bản cũ có xóa staging để tái hiện. Lượt đầu positivecontrol FAIL ở Push-Location wildcard, giữ fixture thất bại và sửa script; không bỏ kiểm. CI Windows thêm chạy regression ở cả hai shell.
