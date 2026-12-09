@@ -474,3 +474,8 @@ Review/ghép theo yêu cầu tiếp08/12: Codex kiểm217/e3b6a79, E2eeDevice59 
 
 
 Tiếp tục08–09/12: Codex ghép E2EE217/218/221/223, sửa historical signer recovery và multi-HIDE, thêm encrypted membership race23 + packaged crypto full8/restored6, đồng bộ Gson. Device59/Send46/epoch33/G06 thường29/fault6, GroupUi117/DirectUi81/CodeAUi496 và liveUserApp40 đạt theo scopes riêng; CIcc79fa0 xanh4/4. [Kết quả/nguồn/giới hạn](../v2/e2ee-integration-progress-2026-12-08.md). Chưa tựapprove222/merge dev hoặc nhận full encrypted UserApp RC; đóng góp/đọc hiểu/nghiệm thu tay do thành viên xác nhận.
+
+
+## E2EE UserApp ZIP — 09/12/2026
+
+Codex theo yêu cầu tiếp tục phần Anh, đọc lại review222/223 và task gates; tạo helper nhiều UserApp JVM từ cùng ZIP, Server JAR/PG16 riêng. Hai JVM đồng thời, recipient restart và restore đạt owner46/member24/reopen17/creator-left27/restored22 theo phase; không cộng thành chức năng riêng. Lượt đầu restore fail vì ListView virtualized cells ngoài viewport, giữ log/ảnh, sửa fixture cuộn từng row và thêm ciphertext/count guards; runtime/ZIP không đổi. Không gọi lại SMTP/Gemini. [Actual/hash/log/ảnh/repro](../v2/e2ee-userapp-rc-2026-12-09.md). Minh chưa review222; Khoa còn Changes requested trên head cũ. Tick tiêu chí nhiều-JVM/restore, giữ202/205/135/133/136 mở; không self-approve/merge hay xác nhận nghiệm thu tay/đọc hiểu/đóng góp thay sinh viên.

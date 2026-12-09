@@ -1,10 +1,19 @@
 # Checklist hiện hành đối chiếu Final V2 — 08–09/12/2026
 
-Nguồn: Final Project.pdf trang2–5 trong workspace LTUDJ; kế hoạch tổng11/27 và chỉ đạo code-first #186. Bản tích hợp222/cc79fa0 (runtime909f852), CI4/4; source, UI và packaged checks có scope riêng. [Kết quả/SHA/log/giới hạn](e2ee-integration-progress-2026-12-08.md),[matrix](acceptance-matrix.md),[runbook](rc-acceptance-runbook.md).
+Nguồn: Final Project.pdf trang2–5 trong workspace LTUDJ; kế hoạch tổng11/27 và chỉ đạo code-first #186. Bản tích hợp222/ebe5e00 (runtime909f852), CI4/4; source, UI và packaged checks có scope riêng. [Kết quả/SHA/log/giới hạn](e2ee-integration-progress-2026-12-08.md),[matrix](acceptance-matrix.md),[runbook](rc-acceptance-runbook.md).
 
 57 dòng chức năng =28 Admin +29 User, không là57 task độc lập. Ô RC cuối để trống đến khi có cùng RC/hash và reviewer khác tác giả; task con Done không tự tích cả mục Final V2. Mục hồ sơ vẫn bắt buộc dù đã được hoãn sau code. PDF không ghi ngày giờ hạn nộp cụ thể; mốc12/12 cần đối chiếu hệ thống môn học. Slide không được liệt kê là đầu ra bắt buộc trong PDF này.
 
 Các blocker lỗi thời đã bỏ:217/e3b6a79 APPROVED và đã ghép;220/35c4d4a đã ghép.223 gốc vẫn65825ed; delta recovery đã được Anh sửa trong222/bc47212, GroupUi117 đạt nhưng phải được người khác review. Live UserApp40 đạt sau opt-in, không tự nhận full live packaged RC.
+
+## Tiêu chí E2EE bổ sung đã nghiệm thu09/12
+
+- [x] Hai UserApp JVM đồng thời từ cùng ZIP User; Server JAR/PG16 riêng; trao khóa, gửi/giải mã và giữ nháp.
+- [x] Kick/rejoin/rotate, mở JVM mới cùng kho khóa; creator-left/historical signer xác minh fingerprint sai/đúng.
+- [x] DB backup/restore/rerun001–007, UserApp mới giải mã5 tin có quyền, không thấy gap; ZIP/JAR hash không đổi.
+- [ ] Reviewer khác tác giả kiểm head222 mới; full RC/live UI đúng artifact và các phần còn lại.
+
+[Actual từng phase, hash, log/ảnh và giới hạn](e2ee-userapp-rc-2026-12-09.md). Đây là tick tiêu chí kiểm tự động;57 ô Final RC bên dưới còn chờ nghiệm thu tổng có reviewer. Không có task toàn phần mới đủ Done trong lượt này.
 
 ## Admin — trang2
 
@@ -73,7 +82,7 @@ B2 không bắt buộc filter tên/thời gian; chỉ yêu cầu thứ tự th�
 | [ ] | U12d | Gán admin nhóm | G03 #121 Khoa | Có role/API/UI; RC không nâng quyền trái phép |
 | [ ] | U12e | Xóa thành viên chỉ admin được làm | G03/G06 #121/#124 Khoa | Có server guard/UI; RC race/send/kick/OWNER |
 | [ ] | U12f | Chat nhóm | G05 #123 Minh | GROUP thường packaged đạt; RC encrypted/offline/broadcast |
-| [ ] | U12g | Mã hóa nhóm | E01–E04 Khoa/Minh + Anh tích hợp | Device59/Send46/GroupUi117/epoch33/encrypted races23/fault6 đạt; packaged crypto8/restored6 đạt; chờ review delta và full encrypted UserApp RC |
+| [ ] | U12g | Mã hóa nhóm | E01–E04 Khoa/Minh + Anh tích hợp | Device59/Send46/GroupUi117/epoch33/encrypted races23/fault6 đạt; packaged crypto8/restored6 đạt; hai UserApp JVM từ cùng ZIP/restore đạt09/12; chờ review delta/full RC |
 
 ## Hồ sơ/ZIP nộp — trang4–5
 
@@ -101,4 +110,4 @@ B2 không bắt buộc filter tên/thời gian; chỉ yêu cầu thứ tự th�
 
 Code/review task con193/194 có review/test khác tác giả ở207/208 và các kiểm mới:CodeAUi496, ProviderBoundary12, ServerSecret27, live40 và scan theo phạm vi. Các điều kiện bàn giao được ghi riêng khi cập nhật issue; COMMENTED không bị đổi thành APPROVED toànPR.195/197/201 có review độc lập và primitive/backend/fault checks tương ứng. Parents account/social/LLM và188/133/202/205/135/136 vẫn cần scope review/RC/hồ sơ của mình.
 
-Ưu tiên còn lại: reviewer độc lập cho delta recovery/multi-HIDE/Gson/CI/acceptance222 → kiểm encrypted UserApp từ2–3 JVM cùng ZIP cuối và final live scope → chốt code bundle → report/ảnh/git/video/tự đánh giá → ZIP nộp/hash. Không tự approve222, merge dev/main, điền đóng góp hoặc nộp bài.
+Ưu tiên còn lại: reviewer độc lập cho delta recovery/multi-HIDE/Gson/CI/acceptance222 → encrypted UserApp hai JVM cùng ZIP candidate đã đạt; còn final live scope/RC được reviewer chốt → chốt code bundle → report/ảnh/git/video/tự đánh giá → ZIP nộp/hash. Không tự approve222, merge dev/main, điền đóng góp hoặc nộp bài.

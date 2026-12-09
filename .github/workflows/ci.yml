@@ -184,7 +184,7 @@ jobs:
       - name: Compile packaged crypto acceptance against client JAR only
         run: |
           mkdir -p target/packaged-checks
-          javac --release 21 -encoding UTF-8 -cp 'target/release/ChatUser-user.jar:target/release/lib/*' -d target/packaged-checks scripts/checks/ReleaseApiCheck.java scripts/checks/ReleaseE2eeCheck.java
+          javac --release 21 -encoding UTF-8 -cp 'target/release/ChatUser-user.jar:target/release/lib/*' -d target/packaged-checks scripts/checks/ReleaseApiCheck.java scripts/checks/ReleaseE2eeCheck.java scripts/checks/ReleaseE2eePairUiCheck.java
       - name: Check role JARs and entrypoints
         run: |
           java scripts/checks/ReleaseArtifactCheck.java target/release

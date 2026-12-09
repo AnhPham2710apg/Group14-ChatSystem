@@ -1,3 +1,5 @@
+> Cập nhật09/12: hai UserApp JVM đồng thời từ cùng ZIP candidate đã đạt trao khóa/gửi/giải mã, kick–rejoin, mở JVM mới/cùng kho khóa, creator-left và DB restore/rerun001–007. [nghiệm thu E2EE nhiều UserApp JVM09/12](e2ee-userapp-rc-2026-12-09.md). Chưa có review mới của Minh/Khoa trên222; full RC/live artifact và hồ sơ còn mở.
+
 # Tiếp tục tích hợp E2EE và phần việc của Anh — 08–09/12/2026
 
 Nhánh222 `integration/v2-reviewed-code-20261208`; source head trước docs `cc79fa0283720f0efc5e83606506ada7e875bb76`, CI run48113737356 SUCCESS4/4. Runtime sau recovery/multi-HIDEbc47212 và Gson909f852. Chưa merge dev/main; không tự approve222 hoặc gọi đây là full RC đã nghiệm thu.
@@ -51,7 +53,7 @@ Phân biệt tiêu chí task bàn giao với merge: checklist CODE yêu cầu re
 
 - #188/#87: contract hiện thực và owner/file map đã cập nhật; còn review/đối chiếu chung trên bản cuối, không tự ghi cả3 đã duyệt.
 - #133/#202: matrix/runbook/DAG/source tích hợp đã cập nhật; chờ reviewer khác tác giả kiểmbc47212/Gson/CI/new acceptance code trên head mới. Không tựapprove222.
-- #205/#135: còn full encrypted UserApp từ2–3 JVM trên cùng RC/ZIP, final live scope đúng artifact và review độc lập. Các runner trên chứng minh các lát cắt, chưa đáp ứng mọi điều kiện một RC cuối.
+- #205/#135: encrypted UserApp hai JVM từ cùng ZIP candidate đã đạt09/12, gồm restart/creator-left/restore. Còn final live scope đúng artifact, full chức năng RC và review độc lập. [Actual/hash/log](e2ee-userapp-rc-2026-12-09.md).
 - #98/#129–#131 và account/social parents: live40 không còn FAIL503 ở lượt mới, nhưng scope review/task cha và final RC còn phải đối chiếu; không đóng hàng loạt.
 - #136: technical report/design đã sửa theo source mới; bảng đóng góp100%, ảnh/video/bản tự đánh giá đúng mẫu và xác nhận từng người vẫn chưa tự điền. Theo code-first, phần trình bày cuối làm sau acceptance.
 - #203/#204/#206: đã có package/DB/crypto restore candidate và hashes cho Minh/Khoa kiểm chéo; code bundle cuối cần reviewer/RC, không tự nhận đây là gói nộp đủsrc/release/script/git/report.

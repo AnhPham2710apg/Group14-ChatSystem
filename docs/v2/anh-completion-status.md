@@ -1,3 +1,5 @@
+> Cập nhật09/12: hai UserApp JVM đồng thời từ cùng ZIP candidate đã đạt trao khóa/gửi/giải mã, kick–rejoin, mở JVM mới/cùng kho khóa, creator-left và DB restore/rerun001–007. [nghiệm thu E2EE nhiều UserApp JVM09/12](e2ee-userapp-rc-2026-12-09.md). Chưa có review mới của Minh/Khoa trên222; full RC/live artifact và hồ sơ còn mở.
+
 # Anh V2 — kết quả thực hiện và kiểm chứng 07/12/2026
 
 Phạm vi 19 task giao cho Anh trong [kế hoạch #186](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/186), mục tiêu 08/12. Thực hiện sớm ngày 07/12 theo yêu cầu chủ repo. Không có task nào được đóng hoặc coi toàn hệ thống đã nghiệm thu từ báo cáo này.

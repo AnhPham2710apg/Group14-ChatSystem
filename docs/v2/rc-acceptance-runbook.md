@@ -1,3 +1,5 @@
+> Cập nhật09/12: hai UserApp JVM đồng thời từ cùng ZIP candidate đã đạt trao khóa/gửi/giải mã, kick–rejoin, mở JVM mới/cùng kho khóa, creator-left và DB restore/rerun001–007. [nghiệm thu E2EE nhiều UserApp JVM09/12](e2ee-userapp-rc-2026-12-09.md). Chưa có review mới của Minh/Khoa trên222; full RC/live artifact và hồ sơ còn mở.
+
 # Runbook nghiệm thu code V2 — #133/#135/#205
 
 Base source tích hợp222: runtime sau ghép8ebf847 và fixbc47212, Gson đồng bộ909f852. Đây chưa phải xác nhận full RC; xem [kết quả](e2ee-integration-progress-2026-12-08.md). Ghi SHA/hash, môi trường, lệnh, actual/log và giới hạn từng lượt.
@@ -69,3 +71,11 @@ Trên RC live UI dùng dịch vụ thật, xác nhận inbox riêng; không gử
 ## 6. Chốt kết quả
 
 Mỗi hàng matrix có PASS/FAIL/BLOCKED theo phạm vi, không cộng assertions trùng thành scenarios. Fix thay SHA/hash phải build và retest phần ảnh hưởng; cập nhật review cho head mới. #202/#205/#135 còn mở khi thiếu gate. README/AI log/prompt/evidence và thông tin đóng góp do người phụ trách xác nhận; báo cáo/video/slide theo RC đã chốt làm sau code.
+
+## 6. E2EE UserApp nhiều JVM từ cùng ZIP candidate
+
+- [x] Hai UserApp cùng lúc, member mở lại qua JVM mới; client classpath chỉ dùng ChatUser.jar/lib của ZIP, Server JAR riêng.
+- [x] Fingerprint sai/đúng, key distribution, SEND/decrypt, kick/rejoin/gap, creator-left/same-store, backup/restore/rerun001–007 đạt.
+- [ ] Independent review và full final RC/live artifact còn riêng.
+
+Chạy `scripts/verify-e2ee-userapp-rc.ps1 -PostgresBin <PG16/bin> -UserZip <ZIP> -ServerZip <ZIP> -RuntimeRef <SHA>` trên Windows/JDK21; script tạo database fixture riêng, không gọi live. Đọc [báo cáo09/12](e2ee-userapp-rc-2026-12-09.md) để lấy exact ZIP/JAR hashes và phân biệt restore cùng endpoint với migration endpoint chưa kiểm. CI chỉ compile helper, không chạy desktop UI trong job này.

@@ -1,3 +1,5 @@
+> Cập nhật09/12: hai UserApp JVM đồng thời từ cùng ZIP candidate đã đạt trao khóa/gửi/giải mã, kick–rejoin, mở JVM mới/cùng kho khóa, creator-left và DB restore/rerun001–007. [nghiệm thu E2EE nhiều UserApp JVM09/12](e2ee-userapp-rc-2026-12-09.md). Chưa có review mới của Minh/Khoa trên222; full RC/live artifact và hồ sơ còn mở.
+
 > Cập nhật hiện hành: chuỗi backend217/218/221 và UI223 đã ghép vào nhánh222; bản sửa historical signer của Anh ởbc47212, dependency đồng bộ tại909f852. PR223 gốc vẫn65825ed/Changes requested; không tự approve bản sửa do mình viết. [Kết quả, SHA và giới hạn](e2ee-integration-progress-2026-12-08.md).
 >
 > Source: Device59, Send46, E03 33, G06 thường29, encrypted races23, RetryOffline6 JVM riêng, GroupUi117, DirectUi81 đạt theo từng lượt. Live UserApp Gemini+SMTP40 đạt sau một lượt được người dùng cho phép. Các kết quả này chưa thay reviewer độc lập hoặc full RC/ZIP cuối. Các số07/12 bên dưới là lịch sử theo đúng scope.
@@ -27,7 +29,7 @@ B7c/B8c ghi bằng/nhỏ hơn/lớn hơn; base cũ chỉ EQ/LE/GE; code 08/12 b�
 | Review/RC | Search toàn bộ | Minh #116/#191 | #209 đã ghép222; DirectChatUi73 kiểm hit ngoài trang/bộ lọc, draft và quyền; còn RC |
 | Review/RC | CLEAR phạm vi toàn bộ | Minh #115/#192 | #209 đã ghép222; DirectChat39/Ui73 kiểm snapshot server, trang cũ và phía peer; còn RC |
 | Đã sửa/source đạt | Khóa đồng thời MINE/PREPARE | Minh #196, PR217/e3b6a79 | APPROVED; Device59 + mutation khóa cũ FAIL40P01; đã vào222. Không tiếp tục xem head a7c4220 là blocker hiện hành |
-| Review/RC | Phục hồi khóa lịch sử trong UI | Khoa #198; delta tích hợp Anh bc47212 | MINE-authorized historical signer + OOB fingerprint; GroupUi117 đạt creator-left/reopen/same-device, sai fingerprint/ẩn gap/rotate. Chờ reviewer khác tác giả |
+| Review/RC | Phục hồi khóa lịch sử trong UI | Khoa #198; delta tích hợp Anh bc47212 | MINE-authorized historical signer + OOB fingerprint; GroupUi117 và09/12 hai UserApp JVM cùngZIP/restore đạt creator-left/reopen/same-device, sai fingerprint/ẩn gap/rotate. Chờ reviewer khác tác giả |
 | RC | Retry sau đổi mode | Minh #197, PR218/dcf12b1 | Send46 và RetryOffline6 trên chuỗi tích hợp đạt; không tăng row/quota. Cần cùng RC/hash cuối |
 | Review/RC | Inventory gói khi tái sử dụng output | Minh #204, PR220/35c4d4a | Đã mergeff18acb trong222, regression22 đạt. Khoa cần re-review head mới sau finding1075755 |
 | Review/RC | Race/integration cuối | Khoa/Minh/Anh #124/#118/#202 | Regular G06 29 + encrypted SEND/kick/leave/OWNER-lock 23 qua row barrier đạt; fault6 JVM riêng đạt; review/RC còn riêng |
