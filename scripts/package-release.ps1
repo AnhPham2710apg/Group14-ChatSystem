@@ -13,6 +13,9 @@ $root = [IO.Path]::GetFullPath($root)
 $OutDir = [IO.Path]::GetFullPath($(if([IO.Path]::IsPathRooted($OutDir)){$OutDir}else{Join-Path $root $OutDir})).TrimEnd([IO.Path]::DirectorySeparatorChar)
 $rootPrefix = $root.TrimEnd([IO.Path]::DirectorySeparatorChar)+[IO.Path]::DirectorySeparatorChar
 if(-not $OutDir.StartsWith($rootPrefix,[StringComparison]::OrdinalIgnoreCase)){throw 'Package output must stay inside the project, below its root.'}
+# target/ la staging cua Maven: clean xoa no, va lib/ trong target/release la nguon se chep.
+$target = Join-Path $root 'target'
+if($OutDir -ieq $target -or $OutDir.StartsWith($target+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)){throw 'Package output cannot be target/ or inside it (Maven build staging).'}
 $lib = Join-Path $OutDir 'lib'
 $certs = Join-Path $OutDir 'certs'
 foreach ($directory in $lib, $certs) {
