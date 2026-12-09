@@ -23,6 +23,12 @@ if ($OutDir.Equals($built, [StringComparison]::OrdinalIgnoreCase) -or
     $built.StartsWith($outputPrefix, [StringComparison]::OrdinalIgnoreCase)) {
     throw 'Package output must not overlap build staging.'
 }
+# Maven clean deletes all of target/, so a build must not write output there:
+# an existing config.properties in e.g. target/release-sibling would be lost.
+$target = [IO.Path]::GetFullPath((Join-Path $root 'target')).TrimEnd([IO.Path]::DirectorySeparatorChar)
+if (-not $SkipBuild -and $OutDir.StartsWith($target + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
+    throw 'Package output must not be inside target/ when building (Maven clean deletes it).'
+}
 $lib = Join-Path $OutDir 'lib'
 $certs = Join-Path $OutDir 'certs'
 foreach ($directory in $lib, $certs) {
