@@ -1,6 +1,6 @@
 # Nhật ký sử dụng AI của Phạm Nhựt Anh
 
-**MSSV:** 24127014. **Tuyên bố B:** Có sử dụng AI. **Cập nhật:** 01/12/2026.
+**MSSV:** 24127014. **Tuyên bố B:** Có sử dụng AI. **Cập nhật:** 09/12/2026.
 
 ## Cách đọc và đính chính
 
@@ -29,6 +29,35 @@ Hai chuyên đề #001/#002 dùng Codex/ChatGPT theo xác nhận trực tiếp c
 | #015 | 30/11/2026 theo hội thoại, không gán giờ từng prompt | OpenAI Codex/ChatGPT trong Codex Desktop | Review #139/#142–#146, migration auth_version, TLS handlers và UI thật #94/#95 | [session-2026-11-30-auth-integration.md](../ai-evidence/member1_24127014/session-2026-11-30-auth-integration.md) |
 | #016 | 01/12/2026 theo hội thoại, không gán giờ từng prompt | OpenAI Codex/ChatGPT trong Codex Desktop | Re-review F04/F05, sửa #147, kiểm EOF sớm và deadlock client, chuẩn bị JDBC review | [session-2026-12-01-auth-rereview.md](../ai-evidence/member1_24127014/session-2026-12-01-auth-rereview.md) |
 | #017 | 01/12/2026 theo hội thoại, không gán giờ từng prompt | OpenAI Codex/ChatGPT trong Codex Desktop | ProfileService/DAO/API, async profile UI và kiểm quyền/rollback/concurrency #96 | [session-2026-12-01-profile.md](../ai-evidence/member1_24127014/session-2026-12-01-profile.md) |
+| #018 | 02/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex/ChatGPT trong Codex Desktop | Sửa review auth #142/#147, race đổi username và chuẩn bị #97 | [session-2026-12-02-auth-review.md](../ai-evidence/member1_24127014/session-2026-12-02-auth-review.md) |
+| #019 | 02/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex/ChatGPT trong Codex Desktop | Đổi mật khẩu thật A05 (#97), revoke sau commit và UI nhiều socket | [session-2026-12-02-password.md](../ai-evidence/member1_24127014/session-2026-12-02-password.md) |
+| #020 | 02/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex/ChatGPT trong Codex Desktop | Lý thuyết Java, kiểm kiến trúc bytecode và nền nghiệm thu #87/#133 | [session-2026-12-02-theory-readiness.md](../ai-evidence/member1_24127014/session-2026-12-02-theory-readiness.md) |
+| #021 | 02/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex/ChatGPT trong Codex Desktop | Thu hồi phiên liên phân hệ giữa Admin và User (#99) | [session-2026-12-02-session-revocation.md](../ai-evidence/member1_24127014/session-2026-12-02-session-revocation.md) |
+| #022 | 03/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex/ChatGPT trong Codex Desktop | Tìm người, danh sách bạn và lời mời từ DB S01 (#100) | [session-2026-12-03-social-directory.md](../ai-evidence/member1_24127014/session-2026-12-03-social-directory.md) |
+| #023 | 03/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex/ChatGPT trong Codex Desktop | Gửi/nhận/từ chối lời mời và hủy kết bạn S02 (#101) | [session-2026-12-03-friendship-actions.md](../ai-evidence/member1_24127014/session-2026-12-03-friendship-actions.md) |
+| #024 | 04/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex/ChatGPT | Sửa review gate phân tầng DTO/persistence/session | [session-2026-12-04-architecture-review.md](../ai-evidence/member1_24127014/session-2026-12-04-architecture-review.md) |
+| #025 | 04/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex/ChatGPT | Quyền online chỉ bạn bè ACCEPTED (#100/#171) | [session-2026-12-04-presence-privacy.md](../ai-evidence/member1_24127014/session-2026-12-04-presence-privacy.md) |
+| #026 | 04/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex/ChatGPT | Block/unblock nguyên tử S03 (#102) và kiểm tích hợp chat | [session-2026-12-04-blocking.md](../ai-evidence/member1_24127014/session-2026-12-04-blocking.md) |
+| #027 | 04/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex/ChatGPT | Hoàn thiện Social UI, pending SMTP reset và LLM consent (#177) | [session-2026-12-04-anh-completion.md](../ai-evidence/member1_24127014/session-2026-12-04-anh-completion.md) |
+| #028 | 04/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Tích hợp Admin/session với completion và kiểm tương tác (#178) | [session-2026-12-04-integration-acceptance.md](../ai-evidence/member1_24127014/session-2026-12-04-integration-acceptance.md) |
+| #029 | 05/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Release preflight 3 role ZIP, DB restore và nháp báo cáo (#179) | [release-preflight-2026-12-05/](../ai-evidence/member1_24127014/release-preflight-2026-12-05/) |
+| #030 | 05/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Nối chat DIRECT thật và kiểm C07 nhiều JVM (#180) | [live-direct-2026-12-05/](../ai-evidence/member1_24127014/live-direct-2026-12-05/) |
+| #031 | 06/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Fault acceptance DIRECT dưới lỗi TLS và contract M2 (#181) | [direct-failure-2026-12-06/](../ai-evidence/member1_24127014/direct-failure-2026-12-06/) |
+| #032 | 06/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Ghép M2 quản lý nhóm, hoạt động và spam vào workspace (#182) | [m2-workspace-2026-12-06/](../ai-evidence/member1_24127014/m2-workspace-2026-12-06/) |
+| #033 | 07/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Chat GROUP thường và bảo toàn khoảng lịch sử rejoin (#184) | [group-send-2026-12-07/](../ai-evidence/member1_24127014/group-send-2026-12-07/) |
+| #034 | 07/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Đồng bộ giao diện User/Admin V2 về thiết kế V1 (#185) | [ui-unification-2026-12-07/](../ai-evidence/member1_24127014/ui-unification-2026-12-07/) |
+| #035 | 08/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Rà rules và cải thiện khả năng sử dụng UI (#215) | [ui-usability-2026-12-08/](../ai-evidence/member1_24127014/ui-usability-2026-12-08/) |
+| #036 | 08/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Rà bổ sung User/Admin, recheck #217/#223 và consistency UI | [deadlock-ui-recheck-2026-12-08/](../ai-evidence/member1_24127014/deadlock-ui-recheck-2026-12-08/) |
+| #037 | 08/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Review #209/#216/#217/#218/#220/#221 và tích hợp có điều kiện | [review-216-220-221-2026-12-08/](../ai-evidence/member1_24127014/review-216-220-221-2026-12-08/) |
+| #038 | 08/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Thực hiện V2 phần Anh, review #217/#218/#220/#221/#223 và tích hợp E2EE | [anh-v2-execution-2026-12-08/](../ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/) |
+| #039 | 09/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Kiểm E2EE nhiều UserApp JVM từ cùng ZIP và sửa race CI | [e2ee-userapp-rc-2026-12-09/](../ai-evidence/member1_24127014/e2ee-userapp-rc-2026-12-09/) |
+| #040 | 09/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Full RC từ 3 role ZIP và live RC46 (Gemini/SMTP có phép) | [full-rc-2026-12-09/](../ai-evidence/member1_24127014/full-rc-2026-12-09/) |
+| #041 | 09/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Đồng bộ checklist 57 dòng Final V2 và cập nhật nháp báo cáo | [checklist-sync-2026-12-09/](../ai-evidence/member1_24127014/checklist-sync-2026-12-09/) |
+| #042 | 09/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Kiểm callback chậm L03 (#131) trên User ZIP (135 assertions) | [llm-composer-rc-2026-12-09/](../ai-evidence/member1_24127014/llm-composer-rc-2026-12-09/) |
+| #043 | 09/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Sửa P3 LiteralPath cho runner ZIP và đồng bộ review Khoa `b6a9bd5` | [literal-rc-2026-12-09/](../ai-evidence/member1_24127014/literal-rc-2026-12-09/) |
+| #044 | 09/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Chốt scope L03 (#131) và sửa runner native `psql` | [anh-scope-native-2026-12-09/](../ai-evidence/member1_24127014/anh-scope-native-2026-12-09/) |
+| #045 | 09/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Xử lý 14 review request, kit `848f421` và fix staging overlap `#222` | [requested-reviews-2026-12-09/](../ai-evidence/member1_24127014/requested-reviews-2026-12-09/) |
+| #046 | 2026-12-09 20:50–21:48 ICT | Antigravity (Google DeepMind) | Kiểm tra repo/`Final Project.pdf`/Project #2, dọn issue/board, duyệt PR `#219`, tạo Prerelease `v2-rc-4ce7b0b`, điều phối `#206`/`#186` và chuẩn hóa AI log/Phụ lục | Phiên hiện tại (`PR #219`, `#222`, `#186`, `#206`, `v2-rc-4ce7b0b`) |
 
 ## Chi tiết từng phiên
 
@@ -446,23 +475,23 @@ Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chi�
 ## Bàn giao nội dung V1 và kiểm tra gallery cuối
 Đặc tả miền A được đồng bộ schema tích hợp; nguồn báo cáo dùng data-contract-a.md. Bộ kiểm tra gallery mở rộng101 phát hiện/sửa metadata menu sau điều hướng nội bộ. Compile29, gallery101/shared32/composer21/appflow42/account16/spam7/AdminStats PASS. Nội dung báo cáo dùng câu mô tả V1, hướng dẫn review/phát hành lưu riêng trong tài liệu bàn giao.
 
-## 08/12/2026 — Rules và cải thiện khả năng sử dụng UI
+### Phiên #035 — 08/12/2026 — Rules và cải thiện khả năng sử dụng UI
 
 AI hỗ trợ rà đề/rules và sửa UI tiếp nối #208: chia cột/cuộn ngang, icon AI thu gọn, phân biệt button/input/dropdown. Mã mới và điều chỉnh do AI hỗ trợ tạo/sửa, kiểm bằng runner JavaFX/PG16 và ảnh render; không nhận là Anh tự tay làm các thao tác tự động. [Prompt trích chọn](../ai-evidence/member1_24127014/ui-usability-2026-12-08/prompts.md), [kết quả/phạm vi](../v2/ui-usability-2026-12-08.md). Sinh viên còn cần review/giải thích resize policy, visible/managed, revision và consent; chưa tự điền việc đã hiểu bài hoặc nghiệm thu tay. Không thay tỷ lệ đóng góp.
-# Rà bổ sung User/Admin ngày 08/12/2026
+### Phiên #036 — Rà bổ sung User/Admin ngày 08/12/2026
 
 Review tiếp217/223 theo yêu cầu người dùng: [report](../v2/deadlock-ui-recheck-2026-12-08.md), [prompt/log/repro](../ai-evidence/member1_24127014/deadlock-ui-recheck-2026-12-08/). Codex fetch và chạy source223/65825ed: Maven/compile141, DirectUi73/GroupUi93/M2Ui22 PASS; aggregate dừng ở picker fixture. Ca bổ sung real UI/TLS/PG16 creator-leaves/reopen/same-device FAIL: backend còn envelope, UI không cho xác minh old creator. Đã request changes223;217 chưa push fix40P01. Không ghép parent lỗi, không tự nhận sinh viên đã nghiệm thu/hiểu bài.
 
 Theo phản hồi muốn button trắng hơn và rà toàn UI, AI hỗ trợ đổi nền nút phụ, hoàn thiện cuộn/padding, phân biệt thao tác và nhãn enum, bổ sung kiểm bảng/dialog và tạo/sửa qua form với PostgreSQL tạm. Báo cáo: `docs/v2/ui-consistency-followup-2026-12-08.md`. Log giữ cả thất bại và lượt cuối, không nhận build là nghiệm thu chức năng; sinh viên vẫn cần tự review/đọc hiểu/nghiệm thu tay trước nộp.
 
-## Review209/217/218 và tích hợp có điều kiện — 08/12/2026
+### Phiên #037 — Review #209/#216/#217/#218/#220/#221 và tích hợp có điều kiện — 08/12/2026
 
 Lượt tiếp theo theo yêu cầu review216/220/221: Codex đọc rules/diff, build từng exact head, chạy UI thật qua fixture TLS/PG16/JavaFX, xem ảnh và chạy packaged preflight. [Báo cáo](../v2/review-216-220-221-2026-12-08.md), [prompt/log/ảnh/repro/hash](../ai-evidence/member1_24127014/review-216-220-221-2026-12-08/). Approve216 và test221 theo phạm vi, request changes220 về cert tồn dư; chỉ merge216 vào222. Giữ hai timeout đầu221 và hai lượt đủ6 PASS, chưa xác định nguyên nhân timeout. Sinh viên còn cần tự đọc/giải thích logic visible/managed, consent/revision, output inventory, barrier/idempotency và các giới hạn parent E2EE; không tự xác nhận thay hoặc coi full202/205 Done.
 
 AI/Codex đọc rules/source, pin từng head, chạy build/compile/check TLS/PG16/JavaFX, thêm expectation từ fixture của tác giả để kiểm policy rejoin và retry mode. Đã post approve209, request changes217/218 với repro FAIL; ghép UI215+209 và sửa đồng bộ/tra cứu fixture trong test, không sửa runtime sau merge9930074. [Báo cáo](../v2/review-and-integration-2026-12-08.md), [evidence trích chọn/log/repro/hash](../ai-evidence/member1_24127014/review-integration-2026-12-08/). Chưa tự xác nhận phần sinh viên hiểu bài/nghiệm thu tay hoặc full202/205, không self-approve/merge dev/main.
 
 
-## Thực hiện V2 phần Anh — 08/12/2026
+### Phiên #038 — Thực hiện V2 phần Anh — 08/12/2026
 
 Codex hỗ trợ kiểm checklist/source, bổ sung runner live UI opt-in và fixture, CI compile/guard, matrix/handoff/runbook. [Kết quả thực tế](../v2/anh-v2-execution-2026-12-08.md). SMTP UI thật đạt và người dùng xác nhận nhận email; Gemini live chưa đạt (probe503/UNAVAILABLE). Fixture40/CodeAUi496/AdminFinal74/ProviderBoundary12/ServerSecret27 PASS theo scope. Giữ log FAIL và provenance, không nhận sinh viên tự kiểm/hiểu bài hoặc full RC. Review nguồn mới217/218/220/221/223 và gate phụ thuộc được ghi trong report/evidence.
 
@@ -476,7 +505,7 @@ Review/ghép theo yêu cầu tiếp08/12: Codex kiểm217/e3b6a79, E2eeDevice59 
 Tiếp tục08–09/12: Codex ghép E2EE217/218/221/223, sửa historical signer recovery và multi-HIDE, thêm encrypted membership race23 + packaged crypto full8/restored6, đồng bộ Gson. Device59/Send46/epoch33/G06 thường29/fault6, GroupUi117/DirectUi81/CodeAUi496 và liveUserApp40 đạt theo scopes riêng; CIcc79fa0 xanh4/4. [Kết quả/nguồn/giới hạn](../v2/e2ee-integration-progress-2026-12-08.md). Chưa tựapprove222/merge dev hoặc nhận full encrypted UserApp RC; đóng góp/đọc hiểu/nghiệm thu tay do thành viên xác nhận.
 
 
-## E2EE UserApp ZIP — 09/12/2026
+### Phiên #039 — E2EE UserApp ZIP — 09/12/2026
 
 Codex theo yêu cầu tiếp tục phần Anh, đọc lại review222/223 và task gates; tạo helper nhiều UserApp JVM từ cùng ZIP, Server JAR/PG16 riêng. Hai JVM đồng thời, recipient restart và restore đạt owner46/member24/reopen17/creator-left27/restored22 theo phase; không cộng thành chức năng riêng. Lượt đầu restore fail vì ListView virtualized cells ngoài viewport, giữ log/ảnh, sửa fixture cuộn từng row và thêm ciphertext/count guards; runtime/ZIP không đổi. Không gọi lại SMTP/Gemini. [Actual/hash/log/ảnh/repro](../v2/e2ee-userapp-rc-2026-12-09.md). Minh chưa review222; Khoa còn Changes requested trên head cũ. Tick tiêu chí nhiều-JVM/restore, giữ202/205/135/133/136 mở; không self-approve/merge hay xác nhận nghiệm thu tay/đọc hiểu/đóng góp thay sinh viên.
 
@@ -484,23 +513,23 @@ Codex theo yêu cầu tiếp tục phần Anh, đọc lại review222/223 và ta
 CI follow-up09/12: c8e5426 fail ở assertion race OWNER-lock, không phải UserApp ZIP. Codex đối chiếu SQL transfer-owner và idempotency contract, sửa fixture chặn nhầm duplicate đã commit của successor còn quyền; thêm deterministic precommit duplicate ID/frame và fresh-nonce retired-epoch rejection, row/quota không đổi. Local E2eeRace32/3 scenarios đạt; giữ CI fail excerpt và log retest. Không sửa runtime/ZIP hoặc tự nhận CI head sửa đạt trước khi chạy xong.
 
 
-## Full RC tiếp tục — 09/12/2026
+### Phiên #040 — Full RC tiếp tục — 09/12/2026
 
 Codex kiểm lại222/735dfc3: chưa có review mới Minh/Khoa. Chuyển AccountUi/CodeAUi và RetryOffline (nguồn Minh/221) sang helper role-JAR; thêm history/social/Admin semantic/report-lock, script pipeline ba ZIP và private IPC service. [Actual/hash/repro/review provenance](../v2/full-rc-progress-2026-12-09.md): account53/social103/history156/Admin427/API43/spam27/fault6, ba role và2 encrypted UserApp đồng thời, DB/restore/port đạt theo scope. Một lượt live mới được người dùng cho phép riêng: RC46, Gemini2/SMTP1, người dùng xác nhận “Đã nhận email RC”; không retry/live thêm. Secret/password chỉ trong process/private pipes, không log. Giữ sáu fixture FAIL và cách sửa, không sửa runtime/ZIP/tăng timeout/bỏ assertion.95/103 đủ scope handoff dựa review Khoa trên source không đổi cộng artifact checks; chờ CI head bổ sung trước chuyển Done. Task tổng/review222/hồ sơ vẫn riêng; không tự approve/merge hoặc xác nhận đóng góp/đọc hiểu/nghiệm thu tay.
 
-## Đồng bộ checklist và tiếp tục hồ sơ — 09/12/2026
+### Phiên #041 — Đồng bộ checklist và tiếp tục hồ sơ — 09/12/2026
 
 Theo yêu cầu Anh, Codex đọc lại review222 đúng155141a, CI và Project; Minh chưa review, Khoa vẫn COMMENTED a6a9642/CHANGES_REQUESTED1075755, không tự coi đã approve head mới. #95/#103 đã CLOSED/completed và Project Done; tổng27 task chi tiết của Anh:6 Done/14 In Review/7 In progress. Không tự đóng thêm task/parent do thiếu review riêng.
 
 Đã đối chiếu57 dòng Final V2 với artifact UI/API/source, cập nhật runbook/matrix/report và tình trạng live RC46/inbox đã nhận. Tiếp tục #133/#136 bằng bàn giao review theo delta/tiêu chí và hướng dẫn có ảnh account/social/E2EE/reset/LLM/Admin, giữ nguồn code/ảnh của từng lượt. Không sửa application/helpers/ZIP, không gọi thêm live, không nhận mọi API check là GUI hoặc source callback là packaged. Bằng chứng review/task snapshot và kiểm tài liệu xem docs/ai-evidence/member1_24127014/checklist-sync-2026-12-09. Giữ đóng góp/video/tự đánh giá/nghiệm thu tay chờ sinh viên xác nhận; không ghi giả thay người học.
 
-## Tiếp tục In progress — L03 callback chậm từ ZIP09/12
+### Phiên #042 — Tiếp tục In progress: L03 callback chậm từ ZIP — 09/12/2026
 
 Người dùng hỏi phần In progress có tiếp tục làm được; Codex thực hiện phần không phụ thuộc reviewer của #131. Thêm flag fixture-only CheckStaleCallbacks, gate provider và5 ca real UserApp từ ZIP (draft edit/chat switch/cancel/provider failure/UserApp.stop-start khác account). 135 assertions PASS; default fixture46 regression PASS,4 guard stale+live bị từ chối trước setup. Không sửa application/ZIP/JAR, không thêm Gemini/SMTP thật. Một Server JVM + một User JVM, không nhận là nhiều User process; chỉ đọc pending-future bằng reflection, response/PING/FX fence xác lập ordering, không thay future hoặc dùng sleep đoán callback.
 
 Nguồn test service/IPC trước của Anh/Codex được giữ; nguồn runtime của thành viên không đổi. Cập nhật evidence/log/ảnh/hash/report/matrix/runbook/guide. LlmComposer/LlmClient/UserApp/AccountClient/Transport blob không đổi từ Khoa review a6a9642; không suy approval của LiveDirectPane/E2EE mới. #131 bàn giao In Review, chưa Done; còn reviewer khác tác giả/phụ thuộc. Không tự approve222/merge dev/main, điền đóng góp hoặc nhận nghiệm thu tay thay sinh viên. Manifest full-RC154 giữ pin155141a, manifest mới riêng helpers/evidence lượt này.
 
-## P3 LiteralPath và đồng bộ review Khoa — 09/12/2026
+### Phiên #043 — P3 LiteralPath và đồng bộ review Khoa — 09/12/2026
 
 Theo yêu cầu người dùng, Codex sửa sáu runner dùng LiteralPath cho ZIP/hash trước-sau/đọc kết quả liên quan. Giữ BOM/encoding; không sửa Java/SQL/IPC hoặc rebuild application/ZIP. Thêm regression thực thi AST commands của chính runner với valid ZIP và decoy khác nội dung: mỗi PowerShell7.6.9 và Windows PowerShell5.1.26100.9818 đạt354 checks/87 command executions/87 negative wildcard controls. Fixture đầu đánh giá PSScriptRoot ngoài file bị lỗi; sửa phạm vi anonymous snippet, vẫn static-policy kiểm root và kiểm mọi ZIP/JAR expression. Không tăng timeout hoặc bỏ assertion đường dẫn.
 
@@ -510,13 +539,13 @@ Lượt full RC7 đầu chạm watchdog history110s; giữ log. Lượt chẩn �
 
 Khoa đã COMMENTED đúng b6a9bd5 về recovery/multi-HIDE/Gson/CI, nêu P3 và giữ independent203; đồng bộ checklist/matrix/handoff/runbook/report/task. Không nhận APPROVED hoặc Khoa đã kiểm3 ZIP. Task tổng và131 vẫn mở theo scope; không tự merge/dismiss review/điền đóng góp/nghiệm thu tay thay sinh viên. Manifest154 pin155141a và29 pinb6a9bd5 giữ riêng; evidence fix mới có manifest riêng.
 
-## Tiếp tục task: scope L03 và native psql — 09/12/2026
+### Phiên #044 — Tiếp tục task: scope L03 và native psql — 09/12/2026
 
 Theo yêu cầu Anh tiếp tục và Done khi đủ điều kiện, Codex đối chiếu lại tiêu chí task, review215 của Minh/review222-a6 của Khoa, source blobs không đổi và artifact135/default46/live46/E2EE guard đã có. Chốt131 theo scope UI L03, không suy approval222/đóng backend hoặc cha16/E04. Tick các bước triển khai/ca source có evidence ở các backend còn In Review; không đổi nhãn source thành packaged hoặc nhận đã kiểm tay.
 
 Sửa runner native psql: helper chung giữ stderr riêng, chỉ Continue quanh native invocation, khôi phục preference và throw khi exit khác0; executable thiếu fail trước gọi, ON_ERROR_STOP giữ nguyên. CodeDom fixture tạo native stub có NOTICE/exit17/23 để kiểm thật hai PowerShell:37 checks/12 child scenarios, không phải SQL schema test. Fixture đầu Add-Type output wildcard [RC] fail; chuyển compiler fixture sang CodeDom literal, giữ log riêng; không sửa application/SQL hoặc giấu lỗi để xanh. Full RC5.1 PG16 thật chạy riêng với cùng3 ZIP [RC], không thêm live. Xem native report/evidence cho actual và giới hạn; đóng góp/tự đánh giá/nghiệm thu tay vẫn do sinh viên xác nhận.
 
-## Review request và bàn giao portable RC — 09/12/2026
+### Phiên #045 — Review request, bàn giao portable RC và follow-up packager — 09/12/2026
 
 Prompt nguyên văn: “check repo, review các phần được request, và làm những task nào có thể tiếp tục”. Codex đọc request/diff/head/CI/nhận xét cũ của14PR, đối chiếu1539link local trong8PRlog (có lặp), xem4ảnh174. Auto-review chặn post batch vì ảnh hưởng điều kiện merge; chủ repo xác nhận riêng “Cho phép đăng 14 review”, sau đó mới đăng8APPROVE scope log,3REQUEST_CHANGES154/163/165,3COMMENT155/156/212 đúng head. Không tự approve222 hoặc merge/close PR/task cha, không nhận đã tự chạy lại PG/UI của các head cũ. Các finding ở bản gốc không bị ghi thành bug mới trong222 nơi đã có fix/hardening/interval; ý kiến212 phân biệt phương án sản phẩm cũ với215/216.
 
@@ -529,3 +558,32 @@ Chuẩn bị portable kit ngoài Git: source archive848f421,3ZIPnguyênbyte/hash
 Codex đối chiếu finding163 sang222 và phát hiện guard source/output overlap vẫn thiếu; sửa nhận định phạm vi trong technical report. Thêm guard output bằng/con/cha của target/release trước Maven/write/remove, giữ guard root/reparse/cert có sẵn. Positive fixture root/output[RC] bắt lỗi Push-Location wildcard; chuyển Push-Location và Resolve-Path sang LiteralPath. Không chạy bản cũ để xóa build thật; mọi regression dùng script đã sửa trong root fixture riêng với file giả, không app/DB/provider. PackageStaging70checks PASS mỗiPS7/5.1 sau fix; CI Windows chạy cảhai. Fixture FAIL đầu giữ riêng, không tăng timeout/bỏassertion.
 
 Nguồn packager của Minh/hardening220 giữ tác giả; delta guard/literal này do Codex hỗ trợ Anh trong222, cần reviewer khác Anh. Java/SQL/runtimeZIP không đổi; kit source848 trước là lịch sử, kit tiếp theo phải ghi đúng commit mới. Không tự approve delta, merge dev/main hoặc tick task204/206 của Minh Done từ kiểm fixture này.
+
+### Phiên #046 — Kiểm tra repo/Final Project, dọn Project #2, Prerelease RC và chuẩn hóa AI log (09/12/2026)
+- **Công cụ, phiên bản và nền tảng:** Antigravity (Google DeepMind).
+- **Thời gian truy cập:** 2026-12-09 lúc 20:50–21:48 (Giờ Việt Nam, ICT).
+- **Mục đích sử dụng:** Kiểm tra toàn bộ hiện trạng repo/nhánh/PR/Project #2 so với `Final Project.pdf` và `Quy định sử dụng AI.pdf`; dọn dẹp issue/board cũ, xử lý review request PR `#219`, phát hành Prerelease tạm cho Khoa chạy `#203`, điều phối `#206`/`#186` và chuẩn hóa AI log/Phụ lục báo cáo V2.
+- **Câu Prompt đã dùng (trích chọn):**
+  > `"check repo chatsystem và kiểm tra tình hình hiện tại, liệt kê tasks trong V2, và so với checklist final của V2"` → `"check cả git project của chatsystem nữa"` → `"Check lại file final project, và kiểm tra danh sách task, issue của V2 cho chính xác"` → `"OK thực hiện giúp tôi đi, cái nào cần thủ công thì dừng lại hướng dẫn tôi..."` → `"có up lên github được không"` / `"OK thế thực hiện giúp tôi"` → `"ok các task thủ công khác tôi nghĩ bạn cũng có thể làm giúp tôi"` → `"Bạn kiểm tra các phần AI log giúp tôi"` → `"Kiểm tra xem có đúng và đủ như các rules hay nguyên tắc chưa"` → `"OK thwujc hiện đi"`.
+- **Nội dung do AI tạo ra / hỗ trợ:**
+  - Đối chiếu 57 chức năng + 17 cổng nộp bài của `Final Project.pdf`, phát hiện sai lệch nhãn `Version` của 13 issue (`#1, #4, #5, #8, #10–#18`), 5 issue V1 treo (`#19, #42, #43, #46, #47`), thiếu `Target date`/`Module` và Project #1 trống.
+  - Thực hiện qua `gh` CLI theo xác nhận của Anh: đóng 5 issue V1, cập nhật Project #2 (`Version`, `Target date`, `Module`), đóng Project #1, kiểm tra 80/80 link và approve phạm vi nhật ký AI của PR `#219`.
+  - Tạo GitHub Prerelease `v2-rc-4ce7b0b` đính kèm 4 file ZIP đúng SHA-256 báo cáo RC, comment hướng dẫn Khoa tại PR `#222`, xác nhận với Minh trên `#206` và đăng checkpoint trên `#186`.
+  - Chuẩn hóa bảng `#018–#046` trong file này, đồng bộ `README.md` mục 4.1 và thêm khung Phụ lục AI vào `docs/v2/report-v2-draft.md`.
+- **Nội dung sinh viên trực tiếp thực hiện & kiểm chứng:**
+  - Anh trực tiếp rà soát đề xuất, phê duyệt từng đợt thao tác trên GitHub (`Project #2`, đóng issue V1, tạo Prerelease, cập nhật điều phối và chuẩn hóa AI log), xác nhận hướng chốt bundle `#206` có E2EE và giữ quyền tự xác nhận phần tự đánh giá V2 bên dưới.
+- **Minh chứng:**
+  - Prerelease [v2-rc-4ce7b0b](https://github.com/AnhPham2710apg/Group14-ChatSystem/releases/tag/v2-rc-4ce7b0b), comment [PR #222](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/222#issuecomment-7554588733), [issue #206](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/206#issuecomment-7554687564), [issue #186](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/186#issuecomment-7554693427), review [PR #219](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/219).
+
+---
+
+## PHẦN TỰ ĐÁNH GIÁ V2 (Chờ Phạm Nhựt Anh tự điền và xác nhận)
+
+*(Mục bắt buộc theo `template-ai-log.md` và `Quy định sử dụng AI.pdf` trang 4 — AI không tự điền hoặc tự xác nhận thay sinh viên trước khi nộp bài.)*
+
+1. **Kiến thức kỹ thuật mới đã lĩnh hội được trong V2:**
+   - `[Anh tự điền và xác nhận trước khi nộp: ví dụ kiến trúc phân tầng JavaFX–TLS–Dispatcher–Service–DAO, JDBC transaction & row locking tránh deadlock, authVersion revocation, SMTP pending reset, LLM guard/consent, E2EE key epoch & device envelope...]`
+2. **Kỹ năng đã cải thiện:**
+   - `[Anh tự điền và xác nhận trước khi nộp: ví dụ review PR/CI, đọc hiểu & kiểm thử độc lập role JAR/ZIP, điều phối task/Project #2, kiểm soát phạm vi AI...]`
+3. **Giá trị thời gian tiết kiệm được:**
+   - `[Anh tự điền và xác nhận trước khi nộp]`
