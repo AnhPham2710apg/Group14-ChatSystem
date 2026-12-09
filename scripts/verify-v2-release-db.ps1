@@ -8,7 +8,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
+. (Join-Path $PSScriptRoot 'psql-native.ps1')
 if (-not $env:PGHOST -or -not $env:PGUSER -or -not $env:PGDATABASE) {
     throw 'Set PGHOST, PGUSER and PGDATABASE for a disposable PostgreSQL 16 test cluster.'
 }
@@ -32,8 +33,7 @@ $maintenanceDatabase = $env:PGDATABASE
 $runner = Join-Path $PSScriptRoot 'v2-db.ps1'
 
 function Invoke-Psql {
-    & $Psql -X -w -v ON_ERROR_STOP=1 @args
-    if ($LASTEXITCODE -ne 0) { throw "psql failed: $args" }
+    Invoke-CheckedPsql -Psql $Psql -Arguments (@('-X','-w','-v','ON_ERROR_STOP=1')+$args) -FailureMessage 'R03 psql failed.'
 }
 
 function Assert-Equal($Actual, $Expected, [string]$Failure) {

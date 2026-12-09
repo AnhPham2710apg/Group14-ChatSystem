@@ -1,3 +1,6 @@
+<!-- CURRENT-ANH-SCOPE-20261209 -->
+> Ưu tiên code theo chỉ đạo mới: #131 Done theo scope composer, #133/#135/#202/#205 In Review; #136/báo cáo/video/tự đánh giá/slide để sau, không chặn task code. Anh7 Done/18 In Review/2 In progress. [Tiêu chí Done L03](anh-scope-done-2026-12-09.md) · [Native psql và kiểm lỗi SMTP từ JAR](native-psql-acceptance-2026-12-09.md). Không đóng cha/E04/RC tổng hoặc nhận hồ sơ đã xong; số cũ bên dưới giữ lịch sử.
+<!-- /CURRENT-ANH-SCOPE-20261209 -->
 # P3: đường dẫn ZIP chứa [RC] — 09/12/2026
 
 Theo [review6255228153 của Khoa trên b6a9bd5](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/222#pullrequestreview-6255228153), đã sửa các runner đọc tên đường dẫn đúng nghĩa literal. Khoa đã đọc recovery historical signer, multi-HIDE/giới hạn100/actor-local, Gson2.13.2 và role-helper CI/opt-in; review là **COMMENTED**, chưa APPROVED. Khoa chờ kiểm độc lập đúng ba ZIP tại #203; Minh chưa review. Review request đang chờ hiện chỉ còn Minh.

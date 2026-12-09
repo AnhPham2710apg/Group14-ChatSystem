@@ -39,3 +39,7 @@ Tạo `chat_restore_test` rỗng trước khi chạy ví dụ.
 ```
 
 `verify-v2-release-db.ps1` dùng chung trong CI và trên máy cá nhân. Runner dựng bốn database thử để kiểm cài mới không nạp demo, cài demo, nâng cấp và phục hồi. Bài kiểm tạo một bảng xung đột trong database thử để buộc migration 003 lỗi sau khi đã bắt đầu tạo bảng, rồi đối chiếu schema, lịch sử migration và dữ liệu trước khi cho chạy lại. Nó cũng kiểm cài lại bị từ chối trên database đã có dữ liệu, và dữ liệu demo chưa có khóa thật vẫn được nhận diện là dữ liệu minh họa.
+
+## Native psql trên PowerShell
+
+Khi mang v2-db.ps1 hoặc runner R03/RC ra khỏi checkout, kèm scripts/psql-native.ps1 trong cùng thư mục scripts. Helper giữ stderr/NOTICE nhìn thấy, tách scalar stdout và bắt native exit khác0, không nuốt lỗi SQL. [Ca kiểm và full RC5.1](native-psql-acceptance-2026-12-09.md). Không cần rebuild hoặc thay role JAR/ZIP để dùng fix runner.

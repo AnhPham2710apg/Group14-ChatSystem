@@ -3,10 +3,12 @@
 param([Parameter(Mandatory=$true)][string]$PostgresBin,
       [Parameter(Mandatory=$true)][string]$UserZip,
       [Parameter(Mandatory=$true)][string]$ServerZip,
-      [switch]$AllowLiveServices,[switch]$UseFixtureProviders,[switch]$CheckStaleCallbacks,
+      [switch]$AllowLiveServices,[switch]$UseFixtureProviders,[switch]$CheckStaleCallbacks,[switch]$CheckMailFailure,
       [string]$RuntimeRef='735dfc311fa970dc2c6d9494a9655a9351f29b3e')
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'psql-native.ps1')
 if($CheckStaleCallbacks -and (-not $UseFixtureProviders -or $AllowLiveServices)){throw 'Stale callback checks require fixture providers only; live mode is forbidden'}
+if($CheckMailFailure -and (-not $UseFixtureProviders -or $AllowLiveServices)){throw 'Mail failure checks require fixture providers only; live mode is forbidden'}
 if($AllowLiveServices -eq $UseFixtureProviders){throw 'Choose fixture mode or explicit AllowLiveServices; never default to live'}
 $root=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $windowsHost=[Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT
@@ -35,8 +37,7 @@ function Write-Config([string]$Path,[Collections.IDictionary]$Values){
     [IO.File]::WriteAllLines($Path,$lines,[Text.UTF8Encoding]::new($false))
 }
 function Run-Psql([string[]]$PgArguments){
-    & $psql -X -w -v ON_ERROR_STOP=1 @PgArguments
-    if($LASTEXITCODE -ne 0){throw 'Preflight psql failed; inspect evidence.'}
+    Invoke-CheckedPsql -Psql $psql -Arguments (@('-X','-w','-v','ON_ERROR_STOP=1')+$PgArguments) -FailureMessage 'Preflight psql failed; inspect evidence.'
 }
 function Start-Java([string[]]$JavaArguments,[string]$Directory,[string]$Log){
     $parameters=@{FilePath=$java;ArgumentList=$JavaArguments;WorkingDirectory=$Directory;PassThru=$true;RedirectStandardOutput=($Log+'.out');RedirectStandardError=($Log+'.err')}
@@ -137,8 +138,9 @@ try {
     $jarHashes=@{};foreach($role in 'Server','User'){$jarHashes[$role]=(Get-FileHash -LiteralPath (Join-Path (Join-Path $extracted $role) "Chat$role.jar")).Hash}
     Set-RuntimeConfig $database
     if($AllowLiveServices){. (Join-Path $root 'release/server-secret-store.ps1');$null=Import-ChatServerSecrets -Required}
-    & (Join-Path $PSScriptRoot 'verify-rc-services.ps1') -Extracted $extracted -Checks $checks -Evidence (Join-Path $evidence 'services') -AllowLiveServices:$AllowLiveServices -UseFixtureProviders:$UseFixtureProviders -CheckStaleCallbacks:$CheckStaleCallbacks
-    $lines=@(('Runtime ref: '+$RuntimeRef),('Provider mode: '+$(if($UseFixtureProviders){'fixture'}else{'live'})),$(if($CheckStaleCallbacks){'PASS separate RC Server/User JVMs; seven fixture generations (one failure), five negative scenarios, one fixture reset'}else{'PASS separate RC Server/User JVMs; bounded two generation requests and one reset submission'}),'LIMIT private test assembler delegates RC ServerMain; production executable startup covered by full RC suite','LIMIT inbox receipt requires separate human confirmation')
+    & (Join-Path $PSScriptRoot 'verify-rc-services.ps1') -Extracted $extracted -Checks $checks -Evidence (Join-Path $evidence 'services') -AllowLiveServices:$AllowLiveServices -UseFixtureProviders:$UseFixtureProviders -CheckStaleCallbacks:$CheckStaleCallbacks -CheckMailFailure:$CheckMailFailure
+    $lines=@(('Runtime ref: '+$RuntimeRef),('Provider mode: '+$(if($UseFixtureProviders){'fixture'}else{'live'})),$(if($CheckStaleCallbacks){'PASS separate RC Server/User JVMs; seven fixture generations (one failure), five AI negative scenarios, one accepted fixture reset'}else{'PASS separate RC Server/User JVMs; bounded two generation requests and one accepted reset submission'}),'LIMIT private test assembler delegates RC ServerMain; production executable startup covered by full RC suite','LIMIT inbox receipt requires separate human confirmation')
+    if($CheckMailFailure){$lines+='PASS one injected fixture mail failure: disabled pending/old credentials and session preserved; no real mail'}
     foreach($role in 'User','Server'){
         if((Get-FileHash -LiteralPath $zipPaths[$role]).Hash -ne $initialHashes[$role]){throw 'ZIP mutated'}
         if((Get-FileHash -LiteralPath (Join-Path (Join-Path $extracted $role) "Chat$role.jar")).Hash -ne $jarHashes[$role]){throw 'JAR mutated'}

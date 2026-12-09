@@ -1,0 +1,42 @@
+{
+  "applicationRef": "4dcd711dab0251eb1f44a4dc284bd6339cb5bfc4",
+  "applicationChanged": false,
+  "sqlChanged": false,
+  "jarZipChanged": false,
+  "liveCalls": 0,
+  "nativeStubChecks": 37,
+  "nativeStubScenarios": 12,
+  "nativeStubEngines": [
+    "PowerShell7",
+    "Windows PowerShell5.1"
+  ],
+  "nativeStubScope": "Native C# process stderr/exit contract; no PG server",
+  "fullWindows51": "dist/full-rc-e72040b028f642e588f072b8a143843d",
+  "fullScope": "Real PG16 R03 fresh/upgrade/rollback/rerun/backup/restore and role ZIP User/Admin/E2EE/fault/services fixture",
+  "combined": "dist/rc-services-7a6b3228f67a4914bab5296c20a3cc95",
+  "combinedChecks": 150,
+  "negativeCases": [
+    "draft edit",
+    "chat switch",
+    "cancel in flight",
+    "provider failure",
+    "stop UserApp/log into different account",
+    "mail delivery failure"
+  ],
+  "combinedFixtureGenerations": 7,
+  "combinedFixtureProviderFailures": 1,
+  "combinedFixtureMailFailures": 1,
+  "combinedFixtureAcceptedMail": 1,
+  "defaultRun": "C:\\Users\\admin\\.codex\\worktrees\\v2-reviewed-code-20261208\\Group14-ChatSystem\\dist\\rc-services-0d88c148958c4f6bb8993bf65d61716e",
+  "defaultChecks": 46,
+  "mailOnlyRun": "C:\\Users\\admin\\.codex\\worktrees\\v2-reviewed-code-20261208\\Group14-ChatSystem\\dist\\rc-services-94762334a9634a6081486c40d5dd50d7",
+  "mailOnlyChecks": 61,
+  "fixtureMailLiveGuards": 4,
+  "knownFixtureFailures": [
+    "First stub compiler Add-Type OutputAssembly treated [RC] as wildcard; fixture compiler changed to CodeDom without changing test scenarios",
+    "Authoring parse check caught a quoted summary string before running DB",
+    "First combined run deliberately stopped after static review found ACCOUNT.GET shape assumption; typed ProfileClient assertion fixed; wrapper cleanup checked; not an application failure"
+  ],
+  "codeFirst": "Report/video/self-evaluation/slides deferred by user; not code Done gates",
+  "l03DoneBasis": "Independent UI/completion reviews plus unchanged source blobs and packaged evidence; no whole222 approval inferred"
+}

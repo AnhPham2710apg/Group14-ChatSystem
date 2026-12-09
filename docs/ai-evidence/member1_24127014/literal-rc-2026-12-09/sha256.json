@@ -1,5 +1,6 @@
 {
-  "scope": "Git index blobs of the LiteralPath fix/evidence; excludes self; previous manifests pinned to their original commits",
+  "scope": "Git blobs at4dcd711 of the LiteralPath fix/evidence; excludes self; previous manifests pinned to their original commits",
+  "sourceRef": "4dcd711dab0251eb1f44a4dc284bd6339cb5bfc4",
   "sha256": {
     ".github/workflows/ci.yml": "55dbb7181dca05e9c338163f8832bf3c57998d0a3aa53a065948f468aac30d58",
     "docs/ai-evidence/member1_24127014/literal-rc-2026-12-09/.gitattributes": "eeb3a4361c6fcddcf36776d43acbd2e9c01a6c52502b1c0195fea49f59d71526",

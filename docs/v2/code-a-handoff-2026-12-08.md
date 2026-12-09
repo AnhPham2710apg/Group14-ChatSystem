@@ -1,3 +1,5 @@
+Cập nhật scope09/12: runtime ứng dụng vẫn sau909f852, source/ref4dcd711; native psql runner sửa riêng không đổi Java/SQL/ZIP. [L03 Done theo scope](anh-scope-done-2026-12-09.md), [native psql và các gate còn mở](native-psql-acceptance-2026-12-09.md). Phần bàn giao/base ban đầu dưới đây là lịch sử.
+
 > Cập nhật thực thi: #222 đã ghép backend217/e3b6a79,218/dcf12b1,221/40cf74c và UI223/65825ed. Anh sửa historical authorized signer + multi-HIDE ởbc47212; Gson đồng bộ909f852. Contract payload/error/locks hiện thực xem[e2ee-server-contract.md](e2ee-server-contract.md); phần bên dưới là baseline bàn giao ban đầu. [Kết quả và gate review/RC](e2ee-integration-progress-2026-12-08.md).
 
 # Phương án A — base và bàn giao code của Anh

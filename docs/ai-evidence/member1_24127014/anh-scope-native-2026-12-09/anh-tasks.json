@@ -1,0 +1,137 @@
+[
+  {
+    "status": "In Review",
+    "number": 87,
+    "title": "[V2][F01] Chốt kiến trúc phân tầng, giao thức và ranh giới tích hợp"
+  },
+  {
+    "status": "In Review",
+    "number": 88,
+    "title": "[V2][F02] JDBC connection factory, transaction và mapping dữ liệu"
+  },
+  {
+    "status": "In Review",
+    "number": 93,
+    "title": "[V2][A01] Đăng ký tài khoản thật và BCrypt"
+  },
+  {
+    "status": "In Review",
+    "number": 94,
+    "title": "[V2][A02] Đăng nhập, đăng xuất, session và lịch sử đăng nhập"
+  },
+  {
+    "status": "Done",
+    "number": 95,
+    "title": "[V2][A03] Kết nối UI đăng nhập và đăng ký với server"
+  },
+  {
+    "status": "In Review",
+    "number": 96,
+    "title": "[V2][A04] Đọc và cập nhật hồ sơ cá nhân thật"
+  },
+  {
+    "status": "In Review",
+    "number": 97,
+    "title": "[V2][A05] Đổi mật khẩu và xử lý phiên bị thu hồi"
+  },
+  {
+    "status": "In Review",
+    "number": 98,
+    "title": "[V2][A06] Reset mật khẩu qua SMTP và xử lý lỗi gửi email"
+  },
+  {
+    "status": "In Review",
+    "number": 99,
+    "title": "[V2][A07] Thu hồi phiên khi khóa, xóa hoặc đổi mật khẩu"
+  },
+  {
+    "status": "In Review",
+    "number": 100,
+    "title": "[V2][S01] Tìm người, danh sách bạn và lời mời từ DB"
+  },
+  {
+    "status": "In Review",
+    "number": 101,
+    "title": "[V2][S02] Gửi, chấp nhận, từ chối lời mời và hủy kết bạn"
+  },
+  {
+    "status": "In Review",
+    "number": 102,
+    "title": "[V2][S03] Block, unblock và kiểm tra quyền chat"
+  },
+  {
+    "status": "Done",
+    "number": 103,
+    "title": "[V2][S04] Kết nối UI social và trạng thái online/offline"
+  },
+  {
+    "status": "In Review",
+    "number": 129,
+    "title": "[V2][L01] LLM adapter, cấu hình provider và xử lý lỗi"
+  },
+  {
+    "status": "In Review",
+    "number": 130,
+    "title": "[V2][L02] API sửa văn phong và gợi ý phản hồi có kiểm quyền"
+  },
+  {
+    "status": "Done",
+    "number": 131,
+    "title": "[V2][L03] Kết nối LLM vào composer và bảo vệ bản nháp"
+  },
+  {
+    "status": "In Review",
+    "number": 133,
+    "title": "[V2][R02] Ma trận nghiệm thu V2 và bằng chứng end-to-end"
+  },
+  {
+    "status": "In Review",
+    "number": 135,
+    "title": "[V2][R04] Nghiệm thu độc lập ZIP và JAR với nhiều client"
+  },
+  {
+    "status": "In progress",
+    "number": 136,
+    "title": "[V2][R05] Tổng hợp báo cáo V2, kiến trúc và hướng dẫn có ảnh"
+  },
+  {
+    "status": "In progress",
+    "number": 186,
+    "title": "[V2][Điều phối] Hoàn tất checklist trong ngày 08/12/2026"
+  },
+  {
+    "status": "In Review",
+    "number": 188,
+    "title": "[V2][CODE-01] Chốt base, contract E2EE và quyền sửa file"
+  },
+  {
+    "status": "Done",
+    "number": 189,
+    "title": "[V2][CODE-02] Bổ sung họ tên trong lịch sử đăng nhập Admin"
+  },
+  {
+    "status": "Done",
+    "number": 190,
+    "title": "[V2][CODE-03] Thêm bộ lọc LT/EQ/GT cho bạn bè và hoạt động Admin"
+  },
+  {
+    "status": "Done",
+    "number": 193,
+    "title": "[V2][CODE-06] Nối online/search đến tạo nhóm bằng user_id thật"
+  },
+  {
+    "status": "Done",
+    "number": 194,
+    "title": "[V2][CODE-07] Cấp secret riêng Server và siết endpoint provider"
+  },
+  {
+    "status": "In Review",
+    "number": 202,
+    "title": "[V2][CODE-15] Review độc lập và tích hợp code theo dependency"
+  },
+  {
+    "status": "In Review",
+    "number": 205,
+    "title": "[V2][CODE-18] Nghiệm thu toàn bộ code từ ZIP RC"
+  }
+]

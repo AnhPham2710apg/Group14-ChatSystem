@@ -1,3 +1,6 @@
+<!-- CURRENT-ANH-SCOPE-20261209 -->
+> Ưu tiên code theo chỉ đạo mới: #131 Done theo scope composer, #133/#135/#202/#205 In Review; #136/báo cáo/video/tự đánh giá/slide để sau, không chặn task code. Anh7 Done/18 In Review/2 In progress. [Tiêu chí Done L03](anh-scope-done-2026-12-09.md) · [Native psql và kiểm lỗi SMTP từ JAR](native-psql-acceptance-2026-12-09.md). Không đóng cha/E04/RC tổng hoặc nhận hồ sơ đã xong; số cũ bên dưới giữ lịch sử.
+<!-- /CURRENT-ANH-SCOPE-20261209 -->
 # LLM composer: callback chậm từ ZIP RC — 09/12/2026
 
 Tiếp tục #131/#133/#135/#205 sau bàn giao1eaef76. **135 assertions PASS,5 ca âm có kiểm soát**, không sửa application code hoặc build lại role ZIP. Chỉ gọi provider/mailer fixture:7 generation (1 lỗi chủ động) và1 reset submission giả; không gọi Gemini/SMTP thật. Bộ fixture mặc định kiểm lại **46 PASS**, vẫn2 generation và1 reset giả. Bốn tổ hợp stale+live bị chặn trước setup; CI chỉ compile helpers và guard, không chạy desktop/live.
@@ -36,7 +39,7 @@ Bỏ `-CheckStaleCallbacks` để chạy lại fixture mặc định46. Không d
 
 ![Tài khoản mới giữ draft sau khi thả generation cũ](../ai-evidence/member1_24127014/llm-composer-rc-2026-12-09/fixture-stale-new-account.png)
 
-## Review và trạng thái
+## Review và trạng thái tại lượt b6a9bd5 (lịch sử)
 
 LlmComposer/LlmClient/UserApp/AccountClient/ClientTransport có blob không đổi giữa Khoa COMMENTED a6a9642 (CompletionUi46) và candidate1eaef76; file blobs lưu riêng. UserWorkspace có thêm connectKeys trong đường nhóm; LiveDirectPane tích hợp crypto đã thay đổi, không suy review toàn bộ delta mới từ review source cũ. E2EE pair RC trước kiểm AI entry disabled khi có encrypted DTO thật; không chia sẻ plaintext với provider trong nhóm mã hóa.
 

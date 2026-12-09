@@ -7,6 +7,7 @@ param(
     [switch]$SkipUi
 )
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'psql-native.ps1')
 $root=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $windowsHost=[Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT
 $suffix=if($windowsHost){'.exe'}else{''}
@@ -40,8 +41,7 @@ function Write-Config([string]$Path,[Collections.IDictionary]$Values){
     [IO.File]::WriteAllLines($Path,$lines,[Text.UTF8Encoding]::new($false))
 }
 function Run-Psql([string[]]$PgArguments){
-    & $psql -X -w -v ON_ERROR_STOP=1 @PgArguments
-    if($LASTEXITCODE -ne 0){throw 'Preflight psql failed; inspect evidence.'}
+    Invoke-CheckedPsql -Psql $psql -Arguments (@('-X','-w','-v','ON_ERROR_STOP=1')+$PgArguments) -FailureMessage 'Preflight psql failed; inspect evidence.'
 }
 function Start-Java([string[]]$JavaArguments,[string]$Directory,[string]$Log){
     $parameters=@{FilePath=$java;ArgumentList=$JavaArguments;WorkingDirectory=$Directory;PassThru=$true;RedirectStandardOutput=($Log+'.out');RedirectStandardError=($Log+'.err')}

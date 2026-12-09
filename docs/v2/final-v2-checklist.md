@@ -1,3 +1,6 @@
+<!-- CURRENT-ANH-SCOPE-20261209 -->
+> Ưu tiên code theo chỉ đạo mới: #131 Done theo scope composer, #133/#135/#202/#205 In Review; #136/báo cáo/video/tự đánh giá/slide để sau, không chặn task code. Anh7 Done/18 In Review/2 In progress. [Tiêu chí Done L03](anh-scope-done-2026-12-09.md) · [Native psql và kiểm lỗi SMTP từ JAR](native-psql-acceptance-2026-12-09.md). Không đóng cha/E04/RC tổng hoặc nhận hồ sơ đã xong; số cũ bên dưới giữ lịch sử.
+<!-- /CURRENT-ANH-SCOPE-20261209 -->
 <!-- CURRENT-P3-LITERAL-20261209 -->
 > Review mới: Khoa COMMENTED đúng b6a9bd5 (recovery/multi-HIDE/Gson/CI); P3 LiteralPath đã sửa và kiểm354 trên mỗi PowerShell7/5.1, full RC PowerShell7 với3 ZIP [RC] đạt. [Fix/log/giới hạn](literal-rc-paths-2026-12-09.md). Khoa còn chờ independent RC203 để chốt; Minh chưa review. Lượt full legacy5.1 dừng ở native psql NOTICE, giữ FAIL riêng. Không thêm live/đổi runtime; task tổng chưa Done.
 <!-- /CURRENT-P3-LITERAL-20261209 -->
@@ -34,7 +37,7 @@ Các blocker lỗi thời đã bỏ:217/e3b6a79 APPROVED và đã ghép;220/35c4
 
 Khoa đã COMMENTED thêm tại b6a9bd5 ngày09/12, đọc recovery/multi-HIDE/Gson/CI và nêu P3 đường dẫn ZIP. P3 đã sửa/kiểm theo báo cáo mới; Khoa vẫn chờ independent RC203 trước khi chốt. Hai review cũ a6a9642/1075755 giữ lịch sử; quyết định PR vẫn CHANGES_REQUESTED. Minh chưa review và request đang pending. Không gọi COMMENTED là APPROVED hoặc suy Khoa đã kiểm3 ZIP.
 
-27 task chi tiết `[V2]` của Anh: **Done6 / In Review15 / In progress6**. Done: #95, #103, #189, #190, #193, #194. Không dùng tỷ lệ task này làm phần trăm57 chức năng. [Bàn giao kiểm chéo và việc còn lại](rc-review-handoff-2026-12-09.md).
+27 task chi tiết `[V2]` của Anh: **Done7 / In Review18 / In progress2**. Done: #95, #103, #131, #189, #190, #193, #194. Không dùng tỷ lệ task này làm phần trăm57 chức năng. [Bàn giao kiểm chéo và việc còn lại](rc-review-handoff-2026-12-09.md).
 
 Các ô dưới là **Final RC có reviewer**, chưa phải cột “đã có code”. Evidence09/12 được đối chiếu từng hàng; phần source/fixture/API/GUI được ghi riêng. Những biên chưa có kiểm packaged riêng vẫn giữ điều kiện kiểm chéo, không tự nhận đã đạt.
 
@@ -98,7 +101,7 @@ B2 không bắt buộc filter tên/thời gian; chỉ yêu cầu thứ tự th�
 | [ ] | U11e | Xóa một hoặc vài dòng | C05/C07 Minh + Anh tích hợp | History156 HIDE hai dòng không liền nhau giữ dòng giữa/peer83; max100/callback nguồn riêng; Khoa đã đọc delta b6a9bd5; còn chốt RC203 |
 | [ ] | U11f | Tìm trong cuộc chat và định vị | C06/C07 #116/#117 Minh | History156 hit ngoài50 dòng, AROUND và giữ draft; hidden/permission nguồn riêng, chờ reviewer |
 | [ ] | U11g | Tìm tất cả cuộc chat và định vị | C06/CODE04 #116/#191 Minh | History156 global search xuyên filter/định vị/giữ nháp; #191 Done, chờ review tổng |
-| [ ] | U11h | LLM chỉnh/gợi ý chat | L01–L03 #129–#131 Anh | Live RC46 Gemini2: consent/cancel/rewrite/suggest/Apply/no SEND, encrypted guard có source/E2EE. Callback chậm/cũ có fixture135 trên ZIP; #131 In Review |
+| [ ] | U11h | LLM chỉnh/gợi ý chat | L01–L03 #129–#131 Anh | Live RC46 Gemini2: consent/cancel/rewrite/suggest/Apply/no SEND, encrypted guard có source/E2EE. Callback chậm/cũ có fixture135 trên ZIP; #131 Done theo scope L03, backend/RC tổng còn mở |
 | [ ] | U12a | Tạo nhóm có tối thiểu1 người khác | G02 #120 Khoa | Social103 chọn đúng real IDs/cancel/create; E2EE nhiều JVM nhóm có thành viên khác; chờ review tổng |
 | [ ] | U12b | Đổi tên nhóm | G02 #120 Khoa | GroupUi117/source kiểm rename/event; RC mới không chứng nhận riêng mọi peer/state; reviewer kiểm chéo |
 | [ ] | U12c | Thêm thành viên | G03 #121 Khoa | E2EE cùng ZIP cấp epoch/kick/rejoin/history intervals; chờ review delta/reviewer tổng |

@@ -252,3 +252,19 @@ jobs:
       - name: Verify RC literal ZIP paths on Windows PowerShell 5.1
         shell: powershell
         run: ./scripts/checks/LiteralRcPathsCheck.ps1
+      - name: Verify psql NOTICE and failure exit status with native stubs on both PowerShell engines
+        shell: pwsh
+        run: ./scripts/checks/PsqlNativeExitCheck.ps1
+      - name: Verify packaged mail failure scenarios cannot select real services
+        shell: pwsh
+        run: |
+          foreach ($fixture in @($false, $true)) {
+            foreach ($standalone in @($false, $true)) {
+              $rejected = $false
+              try {
+                if ($standalone) { ./scripts/verify-rc-services-standalone.ps1 -PostgresBin unused -UserZip unused -ServerZip unused -CheckMailFailure -AllowLiveServices -UseFixtureProviders:$fixture }
+                else { ./scripts/verify-rc-services.ps1 -Extracted unused -Checks unused -Evidence unused -CheckMailFailure -AllowLiveServices -UseFixtureProviders:$fixture }
+              } catch { if ($_.Exception.Message -like 'Mail failure checks require fixture providers only*') { $rejected = $true } else { throw } }
+              if (-not $rejected) { throw 'Mail failure fixture accepted live mode.' }
+            }
+          }

@@ -4,19 +4,18 @@ param(
     [string]$Psql = 'psql'
 )
 $ErrorActionPreference = 'Stop'
-$root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 if (-not $env:PGDATABASE -or -not $env:PGHOST -or -not $env:PGUSER) {
     throw 'Set PGDATABASE, PGHOST and PGUSER explicitly; never default to a database.'
 }
 if ($Demo -and $Mode -ne 'Fresh') { throw '-Demo is for a fresh demo database only.' }
 $connection = @('-X', '-w', '-v', 'ON_ERROR_STOP=1')
+. (Join-Path $PSScriptRoot 'psql-native.ps1')
 function Invoke-PsqlFile([string]$path) {
-    & $Psql @connection -f $path
-    if ($LASTEXITCODE -ne 0) { throw "PostgreSQL script failed: $path" }
+    Invoke-CheckedPsql -Psql $Psql -Arguments ($connection + @('-f',$path)) -FailureMessage "PostgreSQL script failed: $path"
 }
 function Invoke-PsqlScalar([string]$query) {
-    $result = & $Psql @connection -At -c $query
-    if ($LASTEXITCODE -ne 0) { throw 'PostgreSQL preflight failed.' }
+    $result = Invoke-CheckedPsql -Psql $Psql -Arguments ($connection + @('-At','-c',$query)) -FailureMessage 'PostgreSQL preflight failed.'
     return [string]($result | Select-Object -Last 1)
 }
 $major = Invoke-PsqlScalar "SELECT current_setting('server_version_num')::int / 10000"
