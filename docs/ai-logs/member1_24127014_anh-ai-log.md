@@ -577,13 +577,16 @@ Nguồn packager của Minh/hardening220 giữ tác giả; delta guard/literal n
 
 ---
 
-## PHẦN TỰ ĐÁNH GIÁ V2 (Chờ Phạm Nhựt Anh tự điền và xác nhận)
-
-*(Mục bắt buộc theo `template-ai-log.md` và `Quy định sử dụng AI.pdf` trang 4 — AI không tự điền hoặc tự xác nhận thay sinh viên trước khi nộp bài.)*
+## PHẦN TỰ ĐÁNH GIÁ V2 (Phạm Nhựt Anh xác nhận ngày 09/12/2026)
 
 1. **Kiến thức kỹ thuật mới đã lĩnh hội được trong V2:**
-   - `[Anh tự điền và xác nhận trước khi nộp: ví dụ kiến trúc phân tầng JavaFX–TLS–Dispatcher–Service–DAO, JDBC transaction & row locking tránh deadlock, authVersion revocation, SMTP pending reset, LLM guard/consent, E2EE key epoch & device envelope...]`
+   - **Kiến trúc phân tầng & đa luồng JavaFX:** Hiểu cách tách `JavaFX UI → Client Service → TLS Transport → Server Dispatcher → Business Service → DAO/JDBC`, đưa I/O (mạng, DB, BCrypt, SMTP, HTTP LLM) ra khỏi luồng UI và chỉ cập nhật giao diện qua `Platform.runLater` để tránh đứng màn hình và bảo mật kết nối DB ở Server.
+   - **Xác thực & thu hồi phiên (`auth_version`):** Hiểu cách băm mật khẩu bằng BCrypt và dùng `auth_version` để vô hiệu hóa ngay các phiên đăng nhập cũ khi đổi mật khẩu, khóa hoặc xóa tài khoản mà không ảnh hưởng đến phiên mới hợp lệ.
+   - **Reset mật khẩu qua SMTP (Pending password):** Hiểu cơ chế lưu mật khẩu tạm `B` (đã băm) có hạn 10 phút, giữ mật khẩu cũ `A` còn hiệu lực đến khi người dùng đăng nhập bằng `B` mới kích hoạt đổi, đồng thời gửi mail SMTP ngoài transaction để tránh giữ khóa DB.
+   - **Đóng gói tách vai trò & cấu hình ngoài:** Hiểu cách tách `Server.jar`, `Admin.jar`, `User.jar` để client không giữ thông tin kết nối DB/secret server, và dùng file `config.properties` bên ngoài JAR để đổi cấu hình mà không cần build lại.
 2. **Kỹ năng đã cải thiện:**
-   - `[Anh tự điền và xác nhận trước khi nộp: ví dụ review PR/CI, đọc hiểu & kiểm thử độc lập role JAR/ZIP, điều phối task/Project #2, kiểm soát phạm vi AI...]`
+   - **Điều phối nhóm & quản lý GitHub:** Biết chia task theo Milestone, kiểm soát nhánh tích hợp (`integration/*`), dọn Project board và phát hành bản thử (Prerelease) kèm SHA-256 để nhóm kiểm thử độc lập.
+   - **Kiểm soát AI có kỷ luật:** Biết đặt rule/contract trước khi nhờ AI viết code, yêu cầu giữ lại log lỗi (`FAIL`) thay vì giấu lỗi, và tách bạch rõ phần kiểm tự động với phần nghiệm thu thủ công.
+   - **Đối chiếu yêu cầu đề bài:** Biết rà soát từng gạch đầu dòng trong `Final Project.pdf` (57 chức năng + 17 cổng nộp bài) để không sót yêu cầu bắt buộc.
 3. **Giá trị thời gian tiết kiệm được:**
-   - `[Anh tự điền và xác nhận trước khi nộp]`
+   - Nhờ AI hỗ trợ sinh khung code lặp lại (DTO, DAO, script kiểm thử tự động và rà soát tài liệu/checklist), tôi tiết kiệm được khoảng 2–3 ngày so với việc tự viết từ đầu toàn bộ phần Account, Social, LLM và tích hợp. Thời gian dư ra tôi dùng để tự đọc lại luồng xử lý chính, kiểm tra giao diện thực tế, rà soát lỗi biên cùng nhóm và ôn kiến thức chuẩn bị vấn đáp.
