@@ -67,3 +67,11 @@ Runner tạo cluster riêng, ghi config fixture trong bản giải nén rồi kh
 #202/#205/#135/#133/#136 giữ mở. Không có task toàn phần mới đủ điều kiện Done; #193/#194 của Anh và #195/#197/#201 vẫn Done theo scope đã được review trước đó. Không self-approve222, merge dev/main hoặc xác nhận nghiệm thu tay thay thành viên.
 
 [Raw logs/ảnh/hash/provenance](../ai-evidence/member1_24127014/e2ee-userapp-rc-2026-12-09/) · [Checklist Final V2](final-v2-checklist.md)
+
+## CI follow-up: expectation của race sau khóa OWNER
+
+CI run48219019363 trên c8e5426 đạt build/release-boundary/Windows-store, nhưng fail E2eeMembershipRaceCheck ở assertion buộc mọi retry sau OWNER-lock phải bị chặn. Device59/Send46/RetryOffline6, epoch33/G06 regular30 và kick/leave contention đã đạt trước assertion này. Giữ excerpt lỗi trong evidence; không gọi cả lượt CI này xanh.
+
+Đối chiếu SQL change_account_state/resolve_group_owner và SendMessageService: khóa A chuyển OWNER cho B còn hoạt động. B còn membership nên được nhận duplicate của tin đã commit trước lock, không phải gửi tin mới. Fixture cũ chỉ tình cờ đạt nếu SEND thua race; assertion sai khi SEND đã commit. Đã sửa fixture: thêm một tin chắc chắn commit trước OWNER-lock, kiểm duplicate=true/đúng ID/ciphertext/content=null; kiểm B là successor OWNER; nonce mới với epoch retired luôn bị từ chối; mọi retry giữ nguyên row/quota. Kick/leave vẫn chặn retry do mất membership. Không sửa runtime hoặc ZIP, không nới timeout.
+
+Lượt sửa local PG16/TLS đạt32 assertions/3 contention scenarios: kick0/0, leave0/0, owner-lock1/1 (owner-lock có baseline1 tin precommitted; SEND tranh chấp chưa commit trong lượt này). Seed precommitted và fresh-nonce đảm bảo cả hai semantics được kiểm ở mỗi lượt, độc lập việc SEND thắng/thua. [Log sửa](../ai-evidence/member1_24127014/e2ee-userapp-rc-2026-12-09/race-owner-retry-fixed.log). CI của head sửa phải được theo dõi riêng; không lấy green của ebe5e00 hoặc UserApp acceptance thay CI head mới.

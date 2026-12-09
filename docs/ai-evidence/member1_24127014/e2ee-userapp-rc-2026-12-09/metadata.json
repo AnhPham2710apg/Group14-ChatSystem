@@ -21,5 +21,16 @@
     "restore keeps endpoint; endpoint migration not tested",
     "phase transitions use authenticated membership fixture API",
     "post-run orchestrator adds Windows/PG16 version guards; final file parser/guards checked separately"
-  ]
+  ],
+  "ci_failure": {
+    "run": 48219019363,
+    "head": "c8e5426",
+    "kind": "owner-lock race fixture incorrectly rejected a committed duplicate from still-authorized successor"
+  },
+  "race_retest": {
+    "checks": 32,
+    "scenarios": 3,
+    "owner_lock_precommitted_baseline": 1,
+    "runtime_changed": false
+  }
 }

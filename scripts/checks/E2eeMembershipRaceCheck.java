@@ -56,6 +56,14 @@ public final class E2eeMembershipRaceCheck {
                             new GroupMessageCipher.Context(id,conversation,prepared.keyVersion(),b,kb.identity().deviceId(),nonce),
                             ("fixture encrypted race "+mode).getBytes(StandardCharsets.UTF_8));
                     var chat=new ChatClient(member);CompletableFuture<ChatClient.Message> send;
+                    // Force coverage of an already committed message before the owner-lock race.
+                    // Locking A transfers ownership to active B; B may fetch its old committed result.
+                    UUID committedNonce=UUID.randomUUID();ChatClient.Message committed=null;
+                    byte[] committedFrame=GroupMessageCipher.encrypt(key,
+                            new GroupMessageCipher.Context(id,conversation,prepared.keyVersion(),b,kb.identity().deviceId(),committedNonce),
+                            "pre-lock committed fixture".getBytes(StandardCharsets.UTF_8));
+                    if(mode.equals("owner-lock"))committed=await(chat.sendEncrypted(conversation,committedNonce,committedFrame,prepared.keyVersion(),kb.identity().deviceId()));
+                    long baseline=committed==null?0:1;
                     try(var barrier=db.openConnection()){
                         DatabaseBarriers.lockUsers(barrier,a,b);
                         send=chat.sendEncrypted(conversation,nonce,frame,prepared.keyVersion(),kb.identity().deviceId());
@@ -70,17 +78,41 @@ public final class E2eeMembershipRaceCheck {
                     boolean sent=sendSucceeded(send);
                     long rows=scalar(db,"SELECT count(*) FROM messages WHERE conversation_id=?",conversation);
                     long counter=scalar(db,"SELECT messages_sent FROM group_key_epochs WHERE group_id=? AND key_version=?",id,prepared.keyVersion());
-                    check(rows==(sent?1:0)&&counter==rows,mode+": committed row count and epoch counter agree");
+                    check(rows==baseline+(sent?1:0)&&counter==rows,mode+": committed row count and epoch counter agree");
                     check(scalar(db,"SELECT count(*) FROM messages WHERE conversation_id=? AND (content IS NOT NULL OR ciphertext IS NULL)",conversation)==0,
                             mode+": no plaintext fallback or incomplete encrypted row");
                     check(scalar(db,"SELECT count(*) FROM group_key_epochs WHERE group_id=? AND state='ACTIVE'",id)==0,
                             mode+": membership/owner mutation retires the active epoch");
                     var retry=chat.sendEncrypted(conversation,nonce,frame,prepared.keyVersion(),kb.identity().deviceId());
-                    check(!sendSucceeded(retry),mode+": permission/epoch guards reject a post-change retry");
+                    if(mode.equals("owner-lock")&&sent){
+                        var original=await(send);var duplicate=await(retry);
+                        check(duplicate.id()==original.id()&&duplicate.content()==null
+                                &&Arrays.equals(duplicate.encryptedContent().ciphertext(),frame),
+                                "Still-authorized successor receives exactly the committed result, not a new send");
+                    }else check(!sendSucceeded(retry),mode+": removed actor or uncommitted retired-epoch retry is denied");
+                    if(committed!=null){
+                        check(scalar(db,"SELECT count(*) FROM group_members WHERE group_id=? AND user_id=? AND role='OWNER'",id,b)==1,
+                                "Owner lock transfers the role to the still-authorized member");
+                        var duplicate=await(member.request("MESSAGES.SEND",E2eeDeviceCheck.json(Map.of(
+                                "conversationId",Long.toString(conversation),"clientMessageId",committedNonce,
+                                "encryptedContent",Map.of("ciphertext",Base64.getEncoder().encodeToString(committedFrame),
+                                        "keyVersion",prepared.keyVersion(),"senderDeviceId",kb.identity().deviceId())))));
+                        var message=duplicate.getAsJsonObject("message");
+                        check(duplicate.get("duplicate").getAsBoolean()&&message.get("messageId").getAsLong()==committed.id()
+                                &&message.get("content").isJsonNull()
+                                &&message.getAsJsonObject("encryptedContent").get("ciphertext").getAsString().equals(Base64.getEncoder().encodeToString(committedFrame)),
+                                "Precommitted retry after owner lock returns duplicate=true with the original ID/ciphertext");
+                    }
+                    UUID freshNonce=UUID.randomUUID();
+                    byte[] freshFrame=GroupMessageCipher.encrypt(key,
+                            new GroupMessageCipher.Context(id,conversation,prepared.keyVersion(),b,kb.identity().deviceId(),freshNonce),
+                            "fresh send after membership change".getBytes(StandardCharsets.UTF_8));
+                    check(!sendSucceeded(chat.sendEncrypted(conversation,freshNonce,freshFrame,prepared.keyVersion(),kb.identity().deviceId())),
+                            mode+": fresh send with the retired epoch is always denied");
                     check(scalar(db,"SELECT count(*) FROM messages WHERE conversation_id=?",conversation)==rows,
-                            mode+": rejected retry inserts no row");
+                            mode+": retries/fresh rejection insert no additional row");
                     check(scalar(db,"SELECT messages_sent FROM group_key_epochs WHERE group_id=? AND key_version=?",id,prepared.keyVersion())==counter,
-                            mode+": rejected retry consumes no additional quota");
+                            mode+": retries/fresh rejection consume no additional quota");
                     System.out.println("PASS encrypted SEND/"+mode+" barrier: rows="+rows+", counter="+counter);
                 }
             }

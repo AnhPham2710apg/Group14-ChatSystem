@@ -479,3 +479,6 @@ Tiếp tục08–09/12: Codex ghép E2EE217/218/221/223, sửa historical signer
 ## E2EE UserApp ZIP — 09/12/2026
 
 Codex theo yêu cầu tiếp tục phần Anh, đọc lại review222/223 và task gates; tạo helper nhiều UserApp JVM từ cùng ZIP, Server JAR/PG16 riêng. Hai JVM đồng thời, recipient restart và restore đạt owner46/member24/reopen17/creator-left27/restored22 theo phase; không cộng thành chức năng riêng. Lượt đầu restore fail vì ListView virtualized cells ngoài viewport, giữ log/ảnh, sửa fixture cuộn từng row và thêm ciphertext/count guards; runtime/ZIP không đổi. Không gọi lại SMTP/Gemini. [Actual/hash/log/ảnh/repro](../v2/e2ee-userapp-rc-2026-12-09.md). Minh chưa review222; Khoa còn Changes requested trên head cũ. Tick tiêu chí nhiều-JVM/restore, giữ202/205/135/133/136 mở; không self-approve/merge hay xác nhận nghiệm thu tay/đọc hiểu/đóng góp thay sinh viên.
+
+
+CI follow-up09/12: c8e5426 fail ở assertion race OWNER-lock, không phải UserApp ZIP. Codex đối chiếu SQL transfer-owner và idempotency contract, sửa fixture chặn nhầm duplicate đã commit của successor còn quyền; thêm deterministic precommit duplicate ID/frame và fresh-nonce retired-epoch rejection, row/quota không đổi. Local E2eeRace32/3 scenarios đạt; giữ CI fail excerpt và log retest. Không sửa runtime/ZIP hoặc tự nhận CI head sửa đạt trước khi chạy xong.
