@@ -1,5 +1,6 @@
 {
-  "scope": "Git index blob bytes of this change; excludes self; old full-RC manifest remains pinned to155141a",
+  "scope": "Git index blob bytes at b6a9bd5; excludes self; old full-RC manifest remains pinned to155141a",
+  "sourceRef": "b6a9bd52c9e26c3bb784e41308f6305be520a511",
   "sha256": {
     ".github/workflows/ci.yml": "4d4f0445f07b631eb429723cd25a437d697a9f1a57c315b8735987fde67b9e3a",
     "docs/ai-evidence/member1_24127014/full-rc-2026-12-09/sha256.json": "42048b5d7be0c8c221fb4d92f10165ca6abc5f1819088c221c60bf6c1528e75e",

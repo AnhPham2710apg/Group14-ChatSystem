@@ -1,3 +1,6 @@
+<!-- CURRENT-P3-LITERAL-20261209 -->
+> Review mới: Khoa COMMENTED đúng b6a9bd5 (recovery/multi-HIDE/Gson/CI); P3 LiteralPath đã sửa và kiểm354 trên mỗi PowerShell7/5.1, full RC PowerShell7 với3 ZIP [RC] đạt. [Fix/log/giới hạn](literal-rc-paths-2026-12-09.md). Khoa còn chờ independent RC203 để chốt; Minh chưa review. Lượt full legacy5.1 dừng ở native psql NOTICE, giữ FAIL riêng. Không thêm live/đổi runtime; task tổng chưa Done.
+<!-- /CURRENT-P3-LITERAL-20261209 -->
 > Tiếp tục #131 ngày09/12: [callback chậm trên ZIP RC](llm-composer-rc-2026-12-09.md) đạt135 assertions/5 ca âm bằng fixture, default fixture46 vẫn đạt; không thêm live, không đổi ứng dụng/ZIP. #131 chuyển In Review, chưa Done; tổng task chi tiết Anh6 Done/15 In Review/6 In progress. Các snapshot review/CI/count trước đó giữ đúng head/lượt đã ghi.
 > Cập nhật09/12: account/social/history/Admin/fault/restore từ cùng ZIP đã đạt; live RC46 đạt một lượt riêng cùng hash và người dùng đã nhận email. [Báo cáo full RC và scope/review](full-rc-progress-2026-12-09.md). Còn review độc lập222 và hồ sơ/kiểm chéo chung.
 
@@ -25,14 +28,14 @@ B7c/B8c ghi bằng/nhỏ hơn/lớn hơn; base cũ chỉ EQ/LE/GE; code 08/12 b�
 
 | Mức | Yêu cầu | Owner / task | Đầu ra cần bổ sung |
 |---|---|---|---|
-| Review/RC | E2EE và rotation | Khoa/Minh/Anh #125–#128/#202 | Backend và UI đã ghép; recovery/rotation/history source đạt. Cần review delta Anh và nghiệm thu artifact cuối |
+| Review/RC | E2EE và rotation | Khoa/Minh/Anh #125–#128/#202 | Backend và UI đã ghép; recovery/rotation/history source đạt. Khoa đã đọc delta recovery tại b6a9bd5; còn fix P3 được chốt và independent artifact203 |
 | RC | Live UI/RC cuối | Anh #98/#129–#131 | Live RC46 cùng User/Server ZIP đã đạt Gemini rewrite/suggest, SMTP reset/activation/revoke; inbox RC đã xác nhận. Còn reviewer chốt tổng |
 | Review | Họ tên trong danh sách đăng nhập | Anh #189, Minh review; cha #106 Khoa | 189 đã Done, source/review/AdminFinal74 đạt; còn RC tổng. Filter tên/thời gian là phần nhóm thêm |
 | Review/RC | So sánh thống kê đúng biên | Anh #190; cha #107/#109 Khoa | Đã có LT/EQ/GT và kiểm biên/phân trang AdminFinal74 trên222; 190 đã Done; còn RC tổng |
 | Review/RC | Search toàn bộ | Minh #116/#191 | #209 đã ghép222; DirectChatUi73 kiểm hit ngoài trang/bộ lọc, draft và quyền; còn RC |
 | Review/RC | CLEAR phạm vi toàn bộ | Minh #115/#192 | #209 đã ghép222; DirectChat39/Ui73 kiểm snapshot server, trang cũ và phía peer; còn RC |
 | Đã sửa/source đạt | Khóa đồng thời MINE/PREPARE | Minh #196, PR217/e3b6a79 | APPROVED; Device59 + mutation khóa cũ FAIL40P01; đã vào222. Không tiếp tục xem head a7c4220 là blocker hiện hành |
-| Review/RC | Phục hồi khóa lịch sử trong UI | Khoa #198; delta tích hợp Anh bc47212 | MINE-authorized historical signer + OOB fingerprint; GroupUi117 và09/12 hai UserApp JVM cùngZIP/restore đạt creator-left/reopen/same-device, sai fingerprint/ẩn gap/rotate. Chờ reviewer khác tác giả |
+| Review/RC | Phục hồi khóa lịch sử trong UI | Khoa #198; delta tích hợp Anh bc47212 | MINE-authorized historical signer + OOB fingerprint; GroupUi117 và09/12 hai UserApp JVM cùngZIP/restore đạt creator-left/reopen/same-device, sai fingerprint/ẩn gap/rotate. Khoa đã đọc delta b6a9bd5; còn chốt RC203 |
 | RC | Retry sau đổi mode | Minh #197, PR218/dcf12b1 | Send46 và RetryOffline6 trên chuỗi tích hợp đạt; không tăng row/quota. Cần cùng RC/hash cuối |
 | Review/RC | Inventory gói khi tái sử dụng output | Minh #204, PR220/35c4d4a | Đã mergeff18acb trong222, regression22 đạt. Khoa cần re-review head mới sau finding1075755 |
 | Review/RC | Race/integration cuối | Khoa/Minh/Anh #124/#118/#202 | Regular G06 29 + encrypted SEND/kick/leave/OWNER-lock 23 qua row barrier đạt; fault6 JVM riêng đạt; review/RC còn riêng |

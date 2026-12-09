@@ -7,7 +7,7 @@ param(
     [switch]$SkipUi
 )
 $ErrorActionPreference='Stop'
-$root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$root=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $windowsHost=[Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT
 $suffix=if($windowsHost){'.exe'}else{''}
 $comparison=if($windowsHost){[StringComparison]::OrdinalIgnoreCase}else{[StringComparison]::Ordinal}
@@ -65,7 +65,7 @@ function Client-Check([string]$Role,[string]$Class,[string[]]$CheckArguments,[st
     $argsList=@('-cp',('"'+$classpath+'"'),$Class)+$CheckArguments
     $process=Start-Java -JavaArguments $argsList -Directory $directory -Log (Join-Path $evidence $Label)
     Wait-Child -Process $process -Seconds 110 -Label $Label
-    Get-Content (Join-Path $evidence ($Label+'.out'))
+    Get-Content -LiteralPath (Join-Path $evidence ($Label+'.out'))
 }
 function Fingerprint([string]$Database){
     $query=@'
@@ -129,8 +129,8 @@ try {
             if($role -eq 'Server' -and @($entries|Where-Object{$_ -match '^com/group14/(user|admin|preview|common/ui)/'}).Count){throw 'Server JAR contains presentation classes'}
         }finally{$zip.Dispose()}
         if($role -ne 'Server'){
-            if(Test-Path (Join-Path $folder 'certs/server-keystore.p12')){throw 'Client package contains server key'}
-            if((Get-Content (Join-Path $folder 'config.properties')) -match '^(db\.|mail\.|llm\.|server\.tls\.keystore\.)'){throw 'Client config contains server-only settings'}
+            if(Test-Path -LiteralPath (Join-Path $folder 'certs/server-keystore.p12')){throw 'Client package contains server key'}
+            if((Get-Content -LiteralPath (Join-Path $folder 'config.properties')) -match '^(db\.|mail\.|llm\.|server\.tls\.keystore\.)'){throw 'Client config contains server-only settings'}
         }
         $missing=& $jdeps --multi-release 21 --missing-deps --class-path (Join-Path $folder 'lib/*') $jarPath 2>&1
         $missing|Out-File -LiteralPath (Join-Path $evidence ('jdeps-'+$role+'.log')) -Encoding utf8
@@ -171,7 +171,7 @@ try {
             Write-Config -Path (Join-Path (Join-Path $extracted $role) 'config.properties') -Values $values
         }
     }
-    $jarHashes=@{};foreach($role in 'Server','User','Admin'){$jarHashes[$role]=(Get-FileHash (Join-Path (Join-Path $extracted $role) "Chat$role.jar")).Hash}
+    $jarHashes=@{};foreach($role in 'Server','User','Admin'){$jarHashes[$role]=(Get-FileHash -LiteralPath (Join-Path (Join-Path $extracted $role) "Chat$role.jar")).Hash}
     Set-RuntimeConfig -Port $port -Database $database
     $serverProcess=Start-Java -JavaArguments @('-jar',('"'+(Join-Path $serverFolder 'ChatServer.jar')+'"')) -Directory $serverFolder -Log (Join-Path $evidence 'server-main')
     Client-Check -Role User -Class ReleaseApiCheck -CheckArguments @('ping') -Label 'api-startup'
@@ -181,13 +181,13 @@ try {
     $directClasspath=(Join-Path $userFolder 'ChatUser.jar')+[IO.Path]::PathSeparator+(Join-Path $userFolder 'lib/*')+[IO.Path]::PathSeparator+$checks
     $peer=Start-Java -JavaArguments @('-cp',('"'+$directClasspath+'"'),'ReleaseDirectCheck','peer',('"'+$sync+'"')) -Directory $userFolder -Log (Join-Path $evidence 'direct-peer')
     Client-Check -Role User -Class ReleaseDirectCheck -CheckArguments @('sender',('"'+$sync+'"')) -Label 'direct-sender'
-    Wait-Child -Process $peer -Seconds 45 -Label 'direct-peer';Get-Content (Join-Path $evidence 'direct-peer.out')
+    Wait-Child -Process $peer -Seconds 45 -Label 'direct-peer';Get-Content -LiteralPath (Join-Path $evidence 'direct-peer.out')
     if(-not $SkipUi){
         if(-not $windowsHost){throw 'Use SkipUi for a non-Windows classifier preflight.'}
         $pairSync=Join-Path $evidence 'pair-ui-sync';New-Item -ItemType Directory -Path $pairSync|Out-Null
         $uiPeer=Start-Java -JavaArguments @('-cp',('"'+$directClasspath+'"'),'ReleasePairUiCheck','peer',('"'+$pairSync+'"')) -Directory $userFolder -Log (Join-Path $evidence 'pair-ui-peer')
         Client-Check -Role User -Class ReleasePairUiCheck -CheckArguments @('sender',('"'+$pairSync+'"')) -Label 'pair-ui-sender'
-        Wait-Child -Process $uiPeer -Seconds 45 -Label 'pair-ui-peer';Get-Content (Join-Path $evidence 'pair-ui-peer.out')
+        Wait-Child -Process $uiPeer -Seconds 45 -Label 'pair-ui-peer';Get-Content -LiteralPath (Join-Path $evidence 'pair-ui-peer.out')
     }
     # Independent fixtures share one loopback IP. Reset the Server's in-memory authentication budget between groups.
     Stop-Child $serverProcess
@@ -224,13 +224,13 @@ try {
     Client-Check -Role User -Class ReleaseM2Check -CheckArguments @('restored') -Label 'm2-restored'
     Client-Check -Role User -Class ReleaseGroupCheck -CheckArguments @('restored') -Label 'group-restored'
     Client-Check -Role User -Class ReleaseE2eeCheck -CheckArguments @('restored') -Label 'e2ee-restored'
-    foreach($role in 'Server','User','Admin'){if((Get-FileHash (Join-Path (Join-Path $extracted $role) "Chat$role.jar")).Hash -ne $jarHashes[$role]){throw 'Configuration test rebuilt or changed a JAR'}}
+    foreach($role in 'Server','User','Admin'){if((Get-FileHash -LiteralPath (Join-Path (Join-Path $extracted $role) "Chat$role.jar")).Hash -ne $jarHashes[$role]){throw 'Configuration test rebuilt or changed a JAR'}}
     Write-Output 'PASS V2 backup/restore/fingerprint/rerun and external DB/port change without JAR rebuild'
     Write-Output "PASS release preflight; evidence $evidence"
 } finally {
     foreach($child in $children){Stop-Child $child}
-    if(Test-Path (Join-Path $data 'postmaster.pid')){& $pgctl -D $data -m fast -w stop;if($LASTEXITCODE -ne 0){Write-Warning "Inspect preflight PostgreSQL: $data"}}
+    if(Test-Path -LiteralPath (Join-Path $data 'postmaster.pid')){& $pgctl -D $data -m fast -w stop;if($LASTEXITCODE -ne 0){Write-Warning "Inspect preflight PostgreSQL: $data"}}
     foreach($role in $configTemplates.Keys){[IO.File]::WriteAllText((Join-Path (Join-Path $extracted $role) 'config.properties'),$configTemplates[$role],[Text.UTF8Encoding]::new($false))}
-    if(Test-Path $passwordFile){Remove-Item -LiteralPath $passwordFile}
+    if(Test-Path -LiteralPath $passwordFile){Remove-Item -LiteralPath $passwordFile}
     foreach($name in $savedEnvironment.Keys){[Environment]::SetEnvironmentVariable($name,$savedEnvironment[$name],'Process')}
 }

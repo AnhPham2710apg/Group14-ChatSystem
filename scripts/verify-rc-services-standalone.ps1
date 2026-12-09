@@ -8,7 +8,7 @@ param([Parameter(Mandatory=$true)][string]$PostgresBin,
 $ErrorActionPreference='Stop'
 if($CheckStaleCallbacks -and (-not $UseFixtureProviders -or $AllowLiveServices)){throw 'Stale callback checks require fixture providers only; live mode is forbidden'}
 if($AllowLiveServices -eq $UseFixtureProviders){throw 'Choose fixture mode or explicit AllowLiveServices; never default to live'}
-$root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$root=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $windowsHost=[Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT
 $suffix=if($windowsHost){'.exe'}else{''}
 $evidence=Join-Path $root ('dist/rc-services-'+[guid]::NewGuid().ToString('N'))
@@ -24,7 +24,7 @@ $data=Join-Path $evidence 'pgdata'
 $passwordFile=Join-Path $evidence 'pg-password.tmp'
 $children=[Collections.Generic.List[Diagnostics.Process]]::new()
 $configTemplates=@{};$savedEnvironment=@{}
-$names=@('PGHOST','PGPORT','PGUSER','PGPASSWORD','PGDATABASE','CHAT_LLM_KEY','CHAT_LLM_MODEL','CHAT_SMTP_PASSWORD','CHAT_SMTP_HOST','CHAT_SMTP_PORT','CHAT_SMTP_USER','CHAT_TEST_INBOX')+@((Get-ChildItem Env:|Where-Object Name -match '^(CHAT_|JDBC_|JAVA_TOOL_OPTIONS$|JDK_JAVA_OPTIONS$|_JAVA_OPTIONS$)').Name)
+$names=@('PGHOST','PGPORT','PGUSER','PGPASSWORD','PGDATABASE','CHAT_LLM_KEY','CHAT_LLM_MODEL','CHAT_SMTP_PASSWORD','CHAT_SMTP_HOST','CHAT_SMTP_PORT','CHAT_SMTP_USER','CHAT_TEST_INBOX')+@((Get-ChildItem -LiteralPath Env:|Where-Object Name -match '^(CHAT_|JDBC_|JAVA_TOOL_OPTIONS$|JDK_JAVA_OPTIONS$|_JAVA_OPTIONS$)').Name)
 foreach($name in $names){$savedEnvironment[$name]=[Environment]::GetEnvironmentVariable($name,'Process')}
 function Free-Port {
     $listener=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0);$listener.Start()
@@ -64,7 +64,7 @@ function Client-Check([string]$Role,[string]$Class,[string[]]$CheckArguments,[st
     $argsList=@('-cp',('"'+$classpath+'"'),$Class)+$CheckArguments
     $process=Start-Java -JavaArguments $argsList -Directory $directory -Log (Join-Path $evidence $Label)
     Wait-Child -Process $process -Seconds 110 -Label $Label
-    Get-Content (Join-Path $evidence ($Label+'.out'))
+    Get-Content -LiteralPath (Join-Path $evidence ($Label+'.out'))
 }
 function Fingerprint([string]$Database){
     $query=@'
@@ -98,10 +98,10 @@ try {
     foreach($n in $names|Where-Object{$_ -notlike 'PG*'}){[Environment]::SetEnvironmentVariable($n,$null,'Process')}
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $extracted=Join-Path $evidence 'extracted'
-    $zipPaths=@{User=(Resolve-Path $UserZip).Path;Server=(Resolve-Path $ServerZip).Path}
+    $zipPaths=@{User=(Resolve-Path -LiteralPath $UserZip).Path;Server=(Resolve-Path -LiteralPath $ServerZip).Path}
     $initialHashes=@{}
     foreach($role in 'User','Server'){
-        $initialHashes[$role]=(Get-FileHash $zipPaths[$role]).Hash
+        $initialHashes[$role]=(Get-FileHash -LiteralPath $zipPaths[$role]).Hash
         $folder=Join-Path $extracted $role
         [IO.Compression.ZipFile]::ExtractToDirectory($zipPaths[$role],$folder)
         $configTemplates[$role]=[IO.File]::ReadAllText((Join-Path $folder 'config.properties'))
@@ -134,21 +134,21 @@ try {
             Write-Config -Path (Join-Path (Join-Path $extracted $role) 'config.properties') -Values $values
         }
     }
-    $jarHashes=@{};foreach($role in 'Server','User'){$jarHashes[$role]=(Get-FileHash (Join-Path (Join-Path $extracted $role) "Chat$role.jar")).Hash}
+    $jarHashes=@{};foreach($role in 'Server','User'){$jarHashes[$role]=(Get-FileHash -LiteralPath (Join-Path (Join-Path $extracted $role) "Chat$role.jar")).Hash}
     Set-RuntimeConfig $database
     if($AllowLiveServices){. (Join-Path $root 'release/server-secret-store.ps1');$null=Import-ChatServerSecrets -Required}
     & (Join-Path $PSScriptRoot 'verify-rc-services.ps1') -Extracted $extracted -Checks $checks -Evidence (Join-Path $evidence 'services') -AllowLiveServices:$AllowLiveServices -UseFixtureProviders:$UseFixtureProviders -CheckStaleCallbacks:$CheckStaleCallbacks
     $lines=@(('Runtime ref: '+$RuntimeRef),('Provider mode: '+$(if($UseFixtureProviders){'fixture'}else{'live'})),$(if($CheckStaleCallbacks){'PASS separate RC Server/User JVMs; seven fixture generations (one failure), five negative scenarios, one fixture reset'}else{'PASS separate RC Server/User JVMs; bounded two generation requests and one reset submission'}),'LIMIT private test assembler delegates RC ServerMain; production executable startup covered by full RC suite','LIMIT inbox receipt requires separate human confirmation')
     foreach($role in 'User','Server'){
-        if((Get-FileHash $zipPaths[$role]).Hash -ne $initialHashes[$role]){throw 'ZIP mutated'}
-        if((Get-FileHash (Join-Path (Join-Path $extracted $role) "Chat$role.jar")).Hash -ne $jarHashes[$role]){throw 'JAR mutated'}
+        if((Get-FileHash -LiteralPath $zipPaths[$role]).Hash -ne $initialHashes[$role]){throw 'ZIP mutated'}
+        if((Get-FileHash -LiteralPath (Join-Path (Join-Path $extracted $role) "Chat$role.jar")).Hash -ne $jarHashes[$role]){throw 'JAR mutated'}
         $lines+=('ZIP '+$role+' SHA256 '+$initialHashes[$role]);$lines+=('JAR '+$role+' SHA256 '+$jarHashes[$role])
     }
-    $lines|Set-Content (Join-Path $evidence 'result.txt') -Encoding utf8;$lines
+    $lines|Set-Content -LiteralPath (Join-Path $evidence 'result.txt') -Encoding utf8;$lines
 } finally {
     foreach($child in $children){Stop-Child $child}
-    if(Test-Path (Join-Path $data 'postmaster.pid')){& $pgctl -D $data -m fast -w stop}
+    if(Test-Path -LiteralPath (Join-Path $data 'postmaster.pid')){& $pgctl -D $data -m fast -w stop}
     foreach($role in $configTemplates.Keys){[IO.File]::WriteAllText((Join-Path (Join-Path $extracted $role) 'config.properties'),$configTemplates[$role],[Text.UTF8Encoding]::new($false))}
-    if(Test-Path $passwordFile){Remove-Item -LiteralPath $passwordFile}
+    if(Test-Path -LiteralPath $passwordFile){Remove-Item -LiteralPath $passwordFile}
     foreach($n in $savedEnvironment.Keys){[Environment]::SetEnvironmentVariable($n,$savedEnvironment[$n],'Process')}
 }

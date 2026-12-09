@@ -1,0 +1,11 @@
+Evidence: C:\Users\admin\.codex\worktrees\v2-reviewed-code-20261208\Group14-ChatSystem\dist\full-rc-379c94fe9a9a46bdb2eab8d4d9ad74b2
+waiting for server to shut down......... done
+server stopped
+psql.exe : psql:C:/Users/admin/.codex/worktrees/v2-reviewed-code-20261208/Group14-ChatSystem/script/v2-migrations/002_m
+essage_client_id.sql:11: NOTICE:  relation "v2_schema_migrations" already exists, skipping
+At C:\Users\admin\.codex\worktrees\v2-reviewed-code-20261208\Group14-ChatSystem\scripts\v2-db.ps1:14 char:5
++     & $Psql @connection -f $path
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (psql:C:/Users/a...xists, skipping:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

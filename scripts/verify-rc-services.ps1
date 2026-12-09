@@ -21,7 +21,7 @@ try {
     $user=[RcPrivateServiceBridge]::Start($java,('-cp "'+$cpUser+'" ReleaseServicesUiCheck '+$mode+' "'+$Evidence+'"'),$userFolder,$false)
     [RcPrivateServiceBridge]::Finish($server,$user,$Evidence)
     Write-Output ('Service processes: Server='+$server.Id+'; User='+$user.Id)
-    Get-Content (Join-Path $Evidence 'services-user.out')
+    Get-Content -LiteralPath (Join-Path $Evidence 'services-user.out')
     Write-Output ('PASS services RC: mode='+$mode+'; Server/User role JARs in separate JVMs; private IPC never logged; inbox receipt remains separate')
 } finally {
     if($null -ne $user -and -not $user.HasExited){$user.Kill();$user.WaitForExit()}

@@ -1,3 +1,6 @@
+<!-- CURRENT-P3-LITERAL-20261209 -->
+> Review mới: Khoa COMMENTED đúng b6a9bd5 (recovery/multi-HIDE/Gson/CI); P3 LiteralPath đã sửa và kiểm354 trên mỗi PowerShell7/5.1, full RC PowerShell7 với3 ZIP [RC] đạt. [Fix/log/giới hạn](literal-rc-paths-2026-12-09.md). Khoa còn chờ independent RC203 để chốt; Minh chưa review. Lượt full legacy5.1 dừng ở native psql NOTICE, giữ FAIL riêng. Không thêm live/đổi runtime; task tổng chưa Done.
+<!-- /CURRENT-P3-LITERAL-20261209 -->
 > Tiếp tục #131 ngày09/12: [callback chậm trên ZIP RC](llm-composer-rc-2026-12-09.md) đạt135 assertions/5 ca âm bằng fixture, default fixture46 vẫn đạt; không thêm live, không đổi ứng dụng/ZIP. #131 chuyển In Review, chưa Done; tổng task chi tiết Anh6 Done/15 In Review/6 In progress. Các snapshot review/CI/count trước đó giữ đúng head/lượt đã ghi.
 # Báo cáo V2 — bản nháp kỹ thuật cập nhật 09/12/2026
 
@@ -118,3 +121,7 @@ JavaFX → typed client/transport TLS → dispatcher/session → service/DAO/JDB
 ## Đối chiếu hồ sơ cuối cho #136
 
 [Checklist Final V2](final-v2-checklist.md) giữ17 cửa hồ sơ: bản nháp đã có thông tin nhóm, phân công, kỹ thuật, thiết kế hệ thống/DB, hướng dẫn và ảnh artifact. [Bàn giao09/12](rc-review-handoff-2026-12-09.md) ghi rõ nội dung đã làm và phần cần thành viên xác nhận. Chưa có tỷ lệ đóng góp100%, link video V2, tự đánh giá đúng mẫu, báo cáo được nhóm chốt hoặc ZIP nộp. Những nội dung này không được suy từ số assertions/commits.
+
+## Kiểm runner theo review09/12
+
+Khoa đã đọc recovery/multi-HIDE/Gson/CI tại b6a9bd5; finding P3 đường dẫn ZIP đã được sửa bằng LiteralPath. [Regression và full RC cùng3 ZIP [RC]](literal-rc-paths-2026-12-09.md) giữ hash application/ZIP, không đổi hành vi sản phẩm hoặc thêm live. Phân biệt354 checks đường dẫn ở mỗi shell với full RC7 và failure native NOTICE của full5.1. Review chốt và hồ sơ xác nhận của nhóm còn riêng.

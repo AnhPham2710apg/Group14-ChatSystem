@@ -1,0 +1,4 @@
+*.log -text -whitespace
+*.out -text -whitespace
+*.err -text -whitespace
+*.txt -text -whitespace

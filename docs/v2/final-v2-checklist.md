@@ -1,11 +1,14 @@
+<!-- CURRENT-P3-LITERAL-20261209 -->
+> Review mới: Khoa COMMENTED đúng b6a9bd5 (recovery/multi-HIDE/Gson/CI); P3 LiteralPath đã sửa và kiểm354 trên mỗi PowerShell7/5.1, full RC PowerShell7 với3 ZIP [RC] đạt. [Fix/log/giới hạn](literal-rc-paths-2026-12-09.md). Khoa còn chờ independent RC203 để chốt; Minh chưa review. Lượt full legacy5.1 dừng ở native psql NOTICE, giữ FAIL riêng. Không thêm live/đổi runtime; task tổng chưa Done.
+<!-- /CURRENT-P3-LITERAL-20261209 -->
 > Tiếp tục #131 ngày09/12: [callback chậm trên ZIP RC](llm-composer-rc-2026-12-09.md) đạt135 assertions/5 ca âm bằng fixture, default fixture46 vẫn đạt; không thêm live, không đổi ứng dụng/ZIP. #131 chuyển In Review, chưa Done; tổng task chi tiết Anh6 Done/15 In Review/6 In progress. Các snapshot review/CI/count trước đó giữ đúng head/lượt đã ghi.
 # Checklist hiện hành đối chiếu Final V2 — 08–09/12/2026
 
-Nguồn: Final Project.pdf trang2–5 trong workspace LTUDJ; kế hoạch tổng11/27 và chỉ đạo code-first #186. Head kiểm chứng222/155141a (runtime909f852, ZIP/JAR không đổi), CI4/4 tại [run48229777983](https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48229777983); source, UI và packaged checks có scope riêng. [Kết quả/SHA/log/giới hạn hiện hành](full-rc-progress-2026-12-09.md),[matrix](acceptance-matrix.md),[runbook](rc-acceptance-runbook.md).
+Nguồn: Final Project.pdf trang2–5 trong workspace LTUDJ; kế hoạch tổng11/27 và chỉ đạo code-first #186. Head đã được Khoa review222/b6a9bd5 (runtime909f852, ZIP/JAR không đổi), CI4/4 trước bản sửa P3 tại [run48238028003](https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48238028003); source, UI và packaged checks có scope riêng. [Kết quả/SHA/log/giới hạn hiện hành](full-rc-progress-2026-12-09.md),[matrix](acceptance-matrix.md),[runbook](rc-acceptance-runbook.md).
 
 57 dòng chức năng =28 Admin +29 User, không là57 task độc lập. Ô RC cuối để trống đến khi có cùng RC/hash và reviewer khác tác giả; task con Done không tự tích cả mục Final V2. Mục hồ sơ vẫn bắt buộc dù đã được hoãn sau code. PDF không ghi ngày giờ hạn nộp cụ thể; mốc12/12 cần đối chiếu hệ thống môn học. Slide không được liệt kê là đầu ra bắt buộc trong PDF này.
 
-Các blocker lỗi thời đã bỏ:217/e3b6a79 APPROVED và đã ghép;220/35c4d4a đã ghép.223 gốc vẫn65825ed; delta recovery đã được Anh sửa trong222/bc47212, GroupUi117 đạt nhưng phải được người khác review. Live source40 giữ scope cũ; live RC46 trên cùng ZIP đã đạt09/12 và inbox đã được xác nhận.
+Các blocker lỗi thời đã bỏ:217/e3b6a79 APPROVED và đã ghép;220/35c4d4a đã ghép.223 gốc vẫn65825ed; delta recovery đã được Anh sửa trong222/bc47212, GroupUi117 đạt; Khoa đã đọc delta tại b6a9bd5, còn chốt RC độc lập203. Live source40 giữ scope cũ; live RC46 trên cùng ZIP đã đạt09/12 và inbox đã được xác nhận.
 
 ## Tiêu chí E2EE bổ sung đã nghiệm thu09/12
 
@@ -22,13 +25,14 @@ Các blocker lỗi thời đã bỏ:217/e3b6a79 APPROVED và đã ghép;220/35c4
 - [x] Admin UI427 + semantic API43; bổ sung report-lock/revoke/unlock UI27 từ Admin ZIP.
 - [x] Admin và hai UserApp E2EE JVM đồng thời, fault6 từ role JARs, DB001–007/restore/port; hashes giữ nguyên.
 - [x] Live RC46: Gemini2/SMTP1, reset/activation/revoke và người dùng xác nhận nhận email RC.
-- [ ] Minh/Khoa review delta mới và kiểm chéo RC; hồ sơ/đóng góp/video/tự đánh giá/ZIP cuối.
+- [x] Khoa đã review đọc mã delta recovery/multi-HIDE/Gson/CI trên b6a9bd5; P3 đã có fix và kiểm LiteralPath.
+- [ ] Chốt review fix P3 và kiểm chéo RC203; Minh review; hồ sơ/đóng góp/video/tự đánh giá/ZIP cuối.
 
 [Expected/actual, nguồn review và điều kiện Done95/103](full-rc-progress-2026-12-09.md). Live/fault có Server test assembler từ cùng JAR; nhiều API semantic checks không bị gọi là mọi control UI đã được bấm. Các ô Final RC bên dưới vẫn chờ reviewer nghiệm thu tổng.
 
 ## Review và trạng thái task đối chiếu09/12
 
-GitHub vẫn có đúng hai review của Khoa: COMMENTED a6a9642 và CHANGES_REQUESTED1075755; Minh chưa có review. Không có review trên155141a, hai request còn pending. Finding220 đã ghép nhưng chưa được Khoa duyệt lại. Snapshot này không thay review trên head sau các cập nhật tài liệu.
+Khoa đã COMMENTED thêm tại b6a9bd5 ngày09/12, đọc recovery/multi-HIDE/Gson/CI và nêu P3 đường dẫn ZIP. P3 đã sửa/kiểm theo báo cáo mới; Khoa vẫn chờ independent RC203 trước khi chốt. Hai review cũ a6a9642/1075755 giữ lịch sử; quyết định PR vẫn CHANGES_REQUESTED. Minh chưa review và request đang pending. Không gọi COMMENTED là APPROVED hoặc suy Khoa đã kiểm3 ZIP.
 
 27 task chi tiết `[V2]` của Anh: **Done6 / In Review15 / In progress6**. Done: #95, #103, #189, #190, #193, #194. Không dùng tỷ lệ task này làm phần trăm57 chức năng. [Bàn giao kiểm chéo và việc còn lại](rc-review-handoff-2026-12-09.md).
 
@@ -91,7 +95,7 @@ B2 không bắt buộc filter tên/thời gian; chỉ yêu cầu thứ tự th�
 | [ ] | U11b | Gửi offline, xem sau | C04/C07 #114/#117 Minh | Fault6 role JAR kiểm offline/unread/ACK/restart/kill-reopen; chờ review tổng |
 | [ ] | U11c | Xem lịch sử | C04/C07 #114/#117 Minh | History156/search/AROUND; restored crypto UI22 đọc5 tin có quyền/ẩn gap. Biên cursor nguồn riêng, chờ review tổng |
 | [ ] | U11d | Xóa toàn bộ lịch sử phía mình | C05/CODE05 #115/#192 Minh | History156 CLEAR từ AROUND xóa cả80 tin actor/giữ peer; #192 Done, chờ review tổng |
-| [ ] | U11e | Xóa một hoặc vài dòng | C05/C07 Minh + Anh tích hợp | History156 HIDE hai dòng không liền nhau giữ dòng giữa/peer83; max100/callback nguồn riêng; delta còn review |
+| [ ] | U11e | Xóa một hoặc vài dòng | C05/C07 Minh + Anh tích hợp | History156 HIDE hai dòng không liền nhau giữ dòng giữa/peer83; max100/callback nguồn riêng; Khoa đã đọc delta b6a9bd5; còn chốt RC203 |
 | [ ] | U11f | Tìm trong cuộc chat và định vị | C06/C07 #116/#117 Minh | History156 hit ngoài50 dòng, AROUND và giữ draft; hidden/permission nguồn riêng, chờ reviewer |
 | [ ] | U11g | Tìm tất cả cuộc chat và định vị | C06/CODE04 #116/#191 Minh | History156 global search xuyên filter/định vị/giữ nháp; #191 Done, chờ review tổng |
 | [ ] | U11h | LLM chỉnh/gợi ý chat | L01–L03 #129–#131 Anh | Live RC46 Gemini2: consent/cancel/rewrite/suggest/Apply/no SEND, encrypted guard có source/E2EE. Callback chậm/cũ có fixture135 trên ZIP; #131 In Review |
@@ -101,7 +105,7 @@ B2 không bắt buộc filter tên/thời gian; chỉ yêu cầu thứ tự th�
 | [ ] | U12d | Gán admin nhóm | G03 #121 Khoa | GroupUi117/source role guards, Admin API43 phân biệt OWNER; reviewer kiểm thao tác gán admin trên RC |
 | [ ] | U12e | Xóa thành viên chỉ admin được làm | G03/G06 #121/#124 Khoa | E2EE cùng ZIP kick/rejoin; races source/CI riêng kiểm SEND/kick/leave/OWNER-lock; chờ reviewer delta |
 | [ ] | U12f | Chat nhóm | G05 #123 Minh | Social103 nhóm thường; E2EE owner46/member24/reopen17/creator-left27/restored22; fault6 retry/offline; chờ reviewer |
-| [ ] | U12g | Mã hóa nhóm | E01–E04 Khoa/Minh + Anh tích hợp | Hai UserApp JVM đồng thời, sai/đúng fingerprint, rotate/rejoin/creator-left/restore đạt cùng ZIP; review recovery/Gson/helper và RC tổng còn mở |
+| [ ] | U12g | Mã hóa nhóm | E01–E04 Khoa/Minh + Anh tích hợp | Hai UserApp JVM đồng thời, sai/đúng fingerprint, rotate/rejoin/creator-left/restore đạt cùng ZIP; Khoa đã đọc recovery/Gson/CI tại b6a9bd5; review fix P3/RC tổng còn mở |
 
 ## Hồ sơ/ZIP nộp — trang4–5
 

@@ -5,7 +5,7 @@ param([Parameter(Mandatory=$true)][string]$PostgresBin,
       [Parameter(Mandatory=$true)][string]$ServerZip,
       [string]$RuntimeRef='ebe5e0004a8174402b0949826f819cca664409b6')
 $ErrorActionPreference='Stop'
-$root=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$root=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $windowsHost=[Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT
 $suffix=if($windowsHost){'.exe'}else{''}
 $evidence=Join-Path $root ('dist/e2ee-userapp-rc-'+[guid]::NewGuid().ToString('N'))
@@ -21,7 +21,7 @@ $data=Join-Path $evidence 'pgdata'
 $passwordFile=Join-Path $evidence 'pg-password.tmp'
 $children=[Collections.Generic.List[Diagnostics.Process]]::new()
 $configTemplates=@{};$savedEnvironment=@{}
-$names=@('PGHOST','PGPORT','PGUSER','PGPASSWORD','PGDATABASE')+@((Get-ChildItem Env:|Where-Object Name -match '^(CHAT_|JDBC_|JAVA_TOOL_OPTIONS$|JDK_JAVA_OPTIONS$|_JAVA_OPTIONS$)').Name)
+$names=@('PGHOST','PGPORT','PGUSER','PGPASSWORD','PGDATABASE')+@((Get-ChildItem -LiteralPath Env:|Where-Object Name -match '^(CHAT_|JDBC_|JAVA_TOOL_OPTIONS$|JDK_JAVA_OPTIONS$|_JAVA_OPTIONS$)').Name)
 foreach($name in $names){$savedEnvironment[$name]=[Environment]::GetEnvironmentVariable($name,'Process')}
 function Free-Port {
     $listener=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0);$listener.Start()
@@ -61,7 +61,7 @@ function Client-Check([string]$Role,[string]$Class,[string[]]$CheckArguments,[st
     $argsList=@('-cp',('"'+$classpath+'"'),$Class)+$CheckArguments
     $process=Start-Java -JavaArguments $argsList -Directory $directory -Log (Join-Path $evidence $Label)
     Wait-Child -Process $process -Seconds 110 -Label $Label
-    Get-Content (Join-Path $evidence ($Label+'.out'))
+    Get-Content -LiteralPath (Join-Path $evidence ($Label+'.out'))
 }
 function Fingerprint([string]$Database){
     $query=@'
@@ -95,10 +95,10 @@ try {
     foreach($n in $names|Where-Object{$_ -notlike 'PG*'}){[Environment]::SetEnvironmentVariable($n,$null,'Process')}
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $extracted=Join-Path $evidence 'extracted'
-    $zipPaths=@{User=(Resolve-Path $UserZip).Path;Server=(Resolve-Path $ServerZip).Path}
+    $zipPaths=@{User=(Resolve-Path -LiteralPath $UserZip).Path;Server=(Resolve-Path -LiteralPath $ServerZip).Path}
     $initialHashes=@{}
     foreach($role in 'User','Server'){
-        $initialHashes[$role]=(Get-FileHash $zipPaths[$role]).Hash
+        $initialHashes[$role]=(Get-FileHash -LiteralPath $zipPaths[$role]).Hash
         $folder=Join-Path $extracted $role
         [IO.Compression.ZipFile]::ExtractToDirectory($zipPaths[$role],$folder)
         $configTemplates[$role]=[IO.File]::ReadAllText((Join-Path $folder 'config.properties'))
@@ -128,7 +128,7 @@ try {
             Write-Config -Path (Join-Path (Join-Path $extracted $role) 'config.properties') -Values $values
         }
     }
-    $jarHashes=@{};foreach($role in 'Server','User'){$jarHashes[$role]=(Get-FileHash (Join-Path (Join-Path $extracted $role) "Chat$role.jar")).Hash}
+    $jarHashes=@{};foreach($role in 'Server','User'){$jarHashes[$role]=(Get-FileHash -LiteralPath (Join-Path (Join-Path $extracted $role) "Chat$role.jar")).Hash}
     Set-RuntimeConfig $database
     $serverProcess=Start-Java -JavaArguments @('-jar',('"'+(Join-Path $serverFolder 'ChatServer.jar')+'"')) -Directory $serverFolder -Log (Join-Path $evidence 'server-main')
     Client-Check -Role User -Class ReleaseApiCheck -CheckArguments @('ping') -Label 'startup'
@@ -140,9 +140,9 @@ try {
     $owner=Start-Actor 'owner' 'store-owner'
     foreach($phase in 'member1','member2','member3'){
         $peer=Start-Actor $phase 'store-member';Wait-Child $peer 230 $phase
-        Get-Content (Join-Path $evidence ($phase+'.out'))
+        Get-Content -LiteralPath (Join-Path $evidence ($phase+'.out'))
     }
-    Wait-Child $owner 30 'owner';Get-Content (Join-Path $evidence 'owner.out')
+    Wait-Child $owner 30 'owner';Get-Content -LiteralPath (Join-Path $evidence 'owner.out')
     Stop-Child $serverProcess
     $backup=Join-Path $evidence 'fixture.dump';$before=Fingerprint $database
     & $dump -w -Fc -f $backup $database
@@ -158,20 +158,20 @@ try {
     Set-RuntimeConfig $restored
     $serverProcess=Start-Java -JavaArguments @('-jar',('"'+(Join-Path $serverFolder 'ChatServer.jar')+'"')) -Directory $serverFolder -Log (Join-Path $evidence 'server-restored')
     Client-Check -Role User -Class ReleaseApiCheck -CheckArguments @('ping') -Label 'restored-startup'
-    $peer=Start-Actor 'restored' 'store-member';Wait-Child $peer 230 'restored';Get-Content (Join-Path $evidence 'restored.out')
+    $peer=Start-Actor 'restored' 'store-member';Wait-Child $peer 230 'restored';Get-Content -LiteralPath (Join-Path $evidence 'restored.out')
     $lines=@(('Runtime ref: '+$RuntimeRef),'PASS separate UserApp JVMs from identical extracted ZIP; no app source classpath','PASS authorized history; absence gap denied; creator-left; local store reopen; DB backup/restore/rerun','Restore retains original host:port; endpoint migration not claimed')
     foreach($role in 'User','Server'){
-        if((Get-FileHash $zipPaths[$role]).Hash -ne $initialHashes[$role]){throw 'ZIP mutated'}
-        if((Get-FileHash (Join-Path (Join-Path $extracted $role) "Chat$role.jar")).Hash -ne $jarHashes[$role]){throw 'JAR mutated'}
+        if((Get-FileHash -LiteralPath $zipPaths[$role]).Hash -ne $initialHashes[$role]){throw 'ZIP mutated'}
+        if((Get-FileHash -LiteralPath (Join-Path (Join-Path $extracted $role) "Chat$role.jar")).Hash -ne $jarHashes[$role]){throw 'JAR mutated'}
         $lines+=('ZIP '+$role+' SHA256 '+$initialHashes[$role]);$lines+=('JAR '+$role+' SHA256 '+$jarHashes[$role])
     }
-    foreach($f in Get-ChildItem $sync -Filter '*.pid'){$lines+=($f.Name+' '+(Get-Content $f.FullName))}
-    $lines|Set-Content (Join-Path $evidence 'result.txt') -Encoding utf8
+    foreach($f in Get-ChildItem -LiteralPath $sync -Filter '*.pid'){$lines+=($f.Name+' '+(Get-Content -LiteralPath $f.FullName))}
+    $lines|Set-Content -LiteralPath (Join-Path $evidence 'result.txt') -Encoding utf8
     $lines;Write-Output "PASS E2EE multi-JVM acceptance: $evidence"
 } finally {
     foreach($child in $children){Stop-Child $child}
-    if(Test-Path (Join-Path $data 'postmaster.pid')){& $pgctl -D $data -m fast -w stop}
+    if(Test-Path -LiteralPath (Join-Path $data 'postmaster.pid')){& $pgctl -D $data -m fast -w stop}
     foreach($role in $configTemplates.Keys){[IO.File]::WriteAllText((Join-Path (Join-Path $extracted $role) 'config.properties'),$configTemplates[$role],[Text.UTF8Encoding]::new($false))}
-    if(Test-Path $passwordFile){Remove-Item -LiteralPath $passwordFile}
+    if(Test-Path -LiteralPath $passwordFile){Remove-Item -LiteralPath $passwordFile}
     foreach($n in $savedEnvironment.Keys){[Environment]::SetEnvironmentVariable($n,$savedEnvironment[$n],'Process')}
 }

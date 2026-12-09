@@ -1,3 +1,6 @@
+<!-- CURRENT-P3-LITERAL-20261209 -->
+> Review mới: Khoa COMMENTED đúng b6a9bd5 (recovery/multi-HIDE/Gson/CI); P3 LiteralPath đã sửa và kiểm354 trên mỗi PowerShell7/5.1, full RC PowerShell7 với3 ZIP [RC] đạt. [Fix/log/giới hạn](literal-rc-paths-2026-12-09.md). Khoa còn chờ independent RC203 để chốt; Minh chưa review. Lượt full legacy5.1 dừng ở native psql NOTICE, giữ FAIL riêng. Không thêm live/đổi runtime; task tổng chưa Done.
+<!-- /CURRENT-P3-LITERAL-20261209 -->
 > Tiếp tục #131 ngày09/12: [callback chậm trên ZIP RC](llm-composer-rc-2026-12-09.md) đạt135 assertions/5 ca âm bằng fixture, default fixture46 vẫn đạt; không thêm live, không đổi ứng dụng/ZIP. #131 chuyển In Review, chưa Done; tổng task chi tiết Anh6 Done/15 In Review/6 In progress. Các snapshot review/CI/count trước đó giữ đúng head/lượt đã ghi.
 > Cập nhật09/12: account/social/history/Admin/fault/restore từ cùng ZIP đã đạt; live RC46 đạt một lượt riêng cùng hash và người dùng đã nhận email. [Báo cáo full RC và scope/review](full-rc-progress-2026-12-09.md). Còn review độc lập222 và hồ sơ/kiểm chéo chung.
 
@@ -90,3 +93,7 @@ Chạy verify-full-rc.ps1 với ba role ZIP và RuntimeRef; đọc [full RC repo
 ## 8. Bàn giao review hiện hành
 
 Head kiểm155141a CI4/4; chưa có review Minh/Khoa trên head đó. #95/#103 đã Done theo scope UI; checklist Final RC không tự tick. [Danh sách delta, bằng chứng và task còn lại](rc-review-handoff-2026-12-09.md) giúp reviewer chọn kiểm chéo; lưu SHA/hash/lệnh/actual và phạm vi review thực tế.
+
+## P3 LiteralPath và shell tái lập
+
+Các runner đọc input/hash/đọc kết quả theo LiteralPath; xem [regression/full run](literal-rc-paths-2026-12-09.md). Dùng pwsh7 cho full RC đã được kiểm; Windows PowerShell5.1 mới chứng nhận phần đường dẫn, full suite dừng ở native psql NOTICE của v2-db.ps1. Không gọi NOTICE đó là lỗi đường dẫn hoặc full5.1 PASS. Khoa đã COMMENTED delta b6a9bd5; còn independent203/fix P3 được chốt, Minh chưa review.

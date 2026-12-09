@@ -1,0 +1,33 @@
+{
+  "fullRcResult": "PASS on PowerShell7 with actual3 role ZIPs containing [RC]",
+  "pathRegressionPerEngine": 354,
+  "actualRunnerCommandExecutionsPerEngine": 87,
+  "oldWildcardControlsPerEngine": 87,
+  "engines": [
+    "7.6.9",
+    "5.1.26100.9818"
+  ],
+  "historicalManifestHashesVerified": {
+    "b6a9bd52c9e26c3bb784e41308f6305be520a511": 29,
+    "155141acf024d19963b109a6359dc5f5d712c174": 154
+  },
+  "linksChecked": 70,
+  "missingLinks": 0,
+  "finalAdminRowsUnchecked": 28,
+  "finalUserRowsUnchecked": 29,
+  "ownTasks": 27,
+  "taskStatuses": {
+    "Done": 6,
+    "In progress": 6,
+    "In Review": 15
+  },
+  "fixtureClustersStopped": 3,
+  "temporaryPasswordFilesRemoved": 3,
+  "liveCalls": 0,
+  "newWholeTaskDone": 0,
+  "limits": [
+    "Windows PowerShell5.1 full suite fails at existing psql NOTICE handling",
+    "First PowerShell7 full run hit110s history watchdog; unchanged rerun passed156 with same timeout/assertions; diagnostic thread dumps retained",
+    "Khoa COMMENTED code review atb6a9bd5; independent203 and final approval remain separate"
+  ]
+}

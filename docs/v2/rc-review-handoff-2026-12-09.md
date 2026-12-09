@@ -1,3 +1,6 @@
+<!-- CURRENT-P3-LITERAL-20261209 -->
+> Review mới: Khoa COMMENTED đúng b6a9bd5 (recovery/multi-HIDE/Gson/CI); P3 LiteralPath đã sửa và kiểm354 trên mỗi PowerShell7/5.1, full RC PowerShell7 với3 ZIP [RC] đạt. [Fix/log/giới hạn](literal-rc-paths-2026-12-09.md). Khoa còn chờ independent RC203 để chốt; Minh chưa review. Lượt full legacy5.1 dừng ở native psql NOTICE, giữ FAIL riêng. Không thêm live/đổi runtime; task tổng chưa Done.
+<!-- /CURRENT-P3-LITERAL-20261209 -->
 > Tiếp tục #131 ngày09/12: [callback chậm trên ZIP RC](llm-composer-rc-2026-12-09.md) đạt135 assertions/5 ca âm bằng fixture, default fixture46 vẫn đạt; không thêm live, không đổi ứng dụng/ZIP. #131 chuyển In Review, chưa Done; tổng task chi tiết Anh6 Done/15 In Review/6 In progress. Các snapshot review/CI/count trước đó giữ đúng head/lượt đã ghi.
 # Bàn giao kiểm chéo RC và checklist — 09/12/2026
 
@@ -5,7 +8,7 @@ Phục vụ #133/#135/#136/#202/#205. Head được kiểm là **155141acf024d19
 
 ## Review thực tế
 
-Minh chưa có review trên #222. Khoa có [COMMENTED a6a9642](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/222#pullrequestreview-6242290489) và [CHANGES_REQUESTED1075755](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/222#pullrequestreview-6243678370), chưa review155141a. Hai review request vẫn pending. Finding certificate inventory35c4d4a đã tích hợp; việc đã sửa không tự thay quyết định reviewer. Không merge dev/main trong lượt đồng bộ.
+Minh chưa có review trên #222. Khoa đã [COMMENTED b6a9bd5](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/222#pullrequestreview-6255228153), đọc recovery/multi-HIDE/Gson/CI và nêu P3 LiteralPath. P3 được sửa/kiểm trong lượt này; Khoa chờ independent RC203 trước khi chốt. Review cũ1075755 vẫn CHANGES_REQUESTED, không tự dismiss; request còn pending hiện là Minh. Không merge dev/main.
 
 ## Delta để reviewer đối chiếu
 
@@ -18,7 +21,7 @@ Minh chưa có review trên #222. Khoa có [COMMENTED a6a9642](https://github.co
 | Helpers/IPC155141a | Compile đúng role, fixture46, direct invocation bị guard trước settings/DB/services | Private IPC không log reset password; chỉ Server giữ secret; fixture/live mode tường minh; source của Minh được dẫn |
 | Full RC/Final V2 | [Report/hash/expected-actual](full-rc-progress-2026-12-09.md), [57 dòng](final-v2-checklist.md) | Chọn kiểm chéo đúng cùng ZIP/hash, ghi ca thực tế và giới hạn; không biến API check thành GUI hoặc source check thành packaged |
 
-Đây là đề nghị phạm vi kiểm, chưa phải xác nhận Minh/Khoa đã thực hiện. Reviewer dùng exact head lúc review; nếu application/ZIP đổi thì build lại và kiểm phần ảnh hưởng. Các log FAIL fixture cũ vẫn giữ, không sửa thành PASS.
+Khoa đã đọc các delta recovery/multi-HIDE/Gson/CI tại b6a9bd5 đúng phạm vi review6255228153; việc kiểm chéo artifact trong bảng vẫn chờ203. Không nhận Minh đã kiểm hoặc Khoa đã approve. Reviewer dùng exact head lúc review; nếu application/ZIP đổi thì build lại và kiểm phần ảnh hưởng. Các log FAIL fixture cũ vẫn giữ, không sửa thành PASS.
 
 ## Kiểm chéo artifact không gọi dịch vụ thật
 

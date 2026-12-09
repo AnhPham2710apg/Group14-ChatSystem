@@ -1,9 +1,12 @@
+<!-- CURRENT-P3-LITERAL-20261209 -->
+> Review mới: Khoa COMMENTED đúng b6a9bd5 (recovery/multi-HIDE/Gson/CI); P3 LiteralPath đã sửa và kiểm354 trên mỗi PowerShell7/5.1, full RC PowerShell7 với3 ZIP [RC] đạt. [Fix/log/giới hạn](literal-rc-paths-2026-12-09.md). Khoa còn chờ independent RC203 để chốt; Minh chưa review. Lượt full legacy5.1 dừng ở native psql NOTICE, giữ FAIL riêng. Không thêm live/đổi runtime; task tổng chưa Done.
+<!-- /CURRENT-P3-LITERAL-20261209 -->
 > Tiếp tục #131 ngày09/12: [callback chậm trên ZIP RC](llm-composer-rc-2026-12-09.md) đạt135 assertions/5 ca âm bằng fixture, default fixture46 vẫn đạt; không thêm live, không đổi ứng dụng/ZIP. #131 chuyển In Review, chưa Done; tổng task chi tiết Anh6 Done/15 In Review/6 In progress. Các snapshot review/CI/count trước đó giữ đúng head/lượt đã ghi.
 # Full RC: kiểm từ ZIP và phần việc Anh — 09/12/2026
 
 Đã hoàn thành lượt tự động mở rộng từ **cùng bộ ZIP Server/User/Admin cố định**, cùng PostgreSQL16 fixture. Account/social/history/Admin/E2EE/fault/restore đạt; live reset/Gemini chạy một lượt riêng trên đúng User/Server ZIP hashes, người dùng đã xác nhận nhận email. Đây chưa là quyết định nghiệm thu chung hoặc approval thay Minh/Khoa.
 
-## Review #222 — đối chiếu head155141a ngày09/12
+## Snapshot review155141a (lịch sử; review b6a9bd5 ở báo cáo P3)
 
 Lịch sử đầu lượt735dfc3: Minh chưa có review; Khoa COMMENTED a6a9642 và CHANGES_REQUESTED1075755, chưa review735dfc3. CI735dfc3 [48220262302](https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48220262302) SUCCESS4/4. Finding220/35c4d4a đã ghép và kiểm trước đó; không tự coi Khoa đã duyệt lại. #223 gốc vẫn65825ed, fix recovery nằm trong222/bc47212.
 

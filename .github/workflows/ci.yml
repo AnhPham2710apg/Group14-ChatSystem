@@ -246,3 +246,9 @@ jobs:
             catch { if ($_.Exception.Message -like 'Stale callback checks require fixture providers only*') { $rejected = $true } else { throw } }
             if (-not $rejected) { throw 'Stale callback wrapper accepted live mode.' }
           }
+      - name: Verify RC literal ZIP paths on PowerShell 7
+        shell: pwsh
+        run: ./scripts/checks/LiteralRcPathsCheck.ps1
+      - name: Verify RC literal ZIP paths on Windows PowerShell 5.1
+        shell: powershell
+        run: ./scripts/checks/LiteralRcPathsCheck.ps1
