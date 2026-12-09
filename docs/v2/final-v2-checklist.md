@@ -1,3 +1,4 @@
+> Tiếp tục #131 ngày09/12: [callback chậm trên ZIP RC](llm-composer-rc-2026-12-09.md) đạt135 assertions/5 ca âm bằng fixture, default fixture46 vẫn đạt; không thêm live, không đổi ứng dụng/ZIP. #131 chuyển In Review, chưa Done; tổng task chi tiết Anh6 Done/15 In Review/6 In progress. Các snapshot review/CI/count trước đó giữ đúng head/lượt đã ghi.
 # Checklist hiện hành đối chiếu Final V2 — 08–09/12/2026
 
 Nguồn: Final Project.pdf trang2–5 trong workspace LTUDJ; kế hoạch tổng11/27 và chỉ đạo code-first #186. Head kiểm chứng222/155141a (runtime909f852, ZIP/JAR không đổi), CI4/4 tại [run48229777983](https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48229777983); source, UI và packaged checks có scope riêng. [Kết quả/SHA/log/giới hạn hiện hành](full-rc-progress-2026-12-09.md),[matrix](acceptance-matrix.md),[runbook](rc-acceptance-runbook.md).
@@ -29,7 +30,7 @@ Các blocker lỗi thời đã bỏ:217/e3b6a79 APPROVED và đã ghép;220/35c4
 
 GitHub vẫn có đúng hai review của Khoa: COMMENTED a6a9642 và CHANGES_REQUESTED1075755; Minh chưa có review. Không có review trên155141a, hai request còn pending. Finding220 đã ghép nhưng chưa được Khoa duyệt lại. Snapshot này không thay review trên head sau các cập nhật tài liệu.
 
-27 task chi tiết `[V2]` của Anh: **Done6 / In Review14 / In progress7**. Done: #95, #103, #189, #190, #193, #194. Không dùng tỷ lệ task này làm phần trăm57 chức năng. [Bàn giao kiểm chéo và việc còn lại](rc-review-handoff-2026-12-09.md).
+27 task chi tiết `[V2]` của Anh: **Done6 / In Review15 / In progress6**. Done: #95, #103, #189, #190, #193, #194. Không dùng tỷ lệ task này làm phần trăm57 chức năng. [Bàn giao kiểm chéo và việc còn lại](rc-review-handoff-2026-12-09.md).
 
 Các ô dưới là **Final RC có reviewer**, chưa phải cột “đã có code”. Evidence09/12 được đối chiếu từng hàng; phần source/fixture/API/GUI được ghi riêng. Những biên chưa có kiểm packaged riêng vẫn giữ điều kiện kiểm chéo, không tự nhận đã đạt.
 
@@ -93,7 +94,7 @@ B2 không bắt buộc filter tên/thời gian; chỉ yêu cầu thứ tự th�
 | [ ] | U11e | Xóa một hoặc vài dòng | C05/C07 Minh + Anh tích hợp | History156 HIDE hai dòng không liền nhau giữ dòng giữa/peer83; max100/callback nguồn riêng; delta còn review |
 | [ ] | U11f | Tìm trong cuộc chat và định vị | C06/C07 #116/#117 Minh | History156 hit ngoài50 dòng, AROUND và giữ draft; hidden/permission nguồn riêng, chờ reviewer |
 | [ ] | U11g | Tìm tất cả cuộc chat và định vị | C06/CODE04 #116/#191 Minh | History156 global search xuyên filter/định vị/giữ nháp; #191 Done, chờ review tổng |
-| [ ] | U11h | LLM chỉnh/gợi ý chat | L01–L03 #129–#131 Anh | Live RC46 Gemini2: consent/cancel/rewrite/suggest/Apply/no SEND, encrypted guard có source/E2EE. Callback chậm vẫn source; #131 còn mở |
+| [ ] | U11h | LLM chỉnh/gợi ý chat | L01–L03 #129–#131 Anh | Live RC46 Gemini2: consent/cancel/rewrite/suggest/Apply/no SEND, encrypted guard có source/E2EE. Callback chậm/cũ có fixture135 trên ZIP; #131 In Review |
 | [ ] | U12a | Tạo nhóm có tối thiểu1 người khác | G02 #120 Khoa | Social103 chọn đúng real IDs/cancel/create; E2EE nhiều JVM nhóm có thành viên khác; chờ review tổng |
 | [ ] | U12b | Đổi tên nhóm | G02 #120 Khoa | GroupUi117/source kiểm rename/event; RC mới không chứng nhận riêng mọi peer/state; reviewer kiểm chéo |
 | [ ] | U12c | Thêm thành viên | G03 #121 Khoa | E2EE cùng ZIP cấp epoch/kick/rejoin/history intervals; chờ review delta/reviewer tổng |

@@ -1,3 +1,4 @@
+> Tiếp tục #131 ngày09/12: [callback chậm trên ZIP RC](llm-composer-rc-2026-12-09.md) đạt135 assertions/5 ca âm bằng fixture, default fixture46 vẫn đạt; không thêm live, không đổi ứng dụng/ZIP. #131 chuyển In Review, chưa Done; tổng task chi tiết Anh6 Done/15 In Review/6 In progress. Các snapshot review/CI/count trước đó giữ đúng head/lượt đã ghi.
 > Cập nhật09/12: account/social/history/Admin/fault/restore từ cùng ZIP đã đạt; live RC46 đạt một lượt riêng cùng hash và người dùng đã nhận email. [Báo cáo full RC và scope/review](full-rc-progress-2026-12-09.md). Còn review độc lập222 và hồ sơ/kiểm chéo chung.
 
 > Cập nhật09/12: hai UserApp JVM đồng thời từ cùng ZIP candidate đã đạt trao khóa/gửi/giải mã, kick–rejoin, mở JVM mới/cùng kho khóa, creator-left và DB restore/rerun001–007. [nghiệm thu E2EE nhiều UserApp JVM09/12](e2ee-userapp-rc-2026-12-09.md). Chưa có review Minh/Khoa trên155141a; full RC/live cùng artifact đã đạt tự động, còn review/kiểm chéo và hồ sơ.

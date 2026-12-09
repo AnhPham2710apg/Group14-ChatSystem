@@ -1,3 +1,4 @@
+> Tiếp tục #131 ngày09/12: [callback chậm trên ZIP RC](llm-composer-rc-2026-12-09.md) đạt135 assertions/5 ca âm bằng fixture, default fixture46 vẫn đạt; không thêm live, không đổi ứng dụng/ZIP. #131 chuyển In Review, chưa Done; tổng task chi tiết Anh6 Done/15 In Review/6 In progress. Các snapshot review/CI/count trước đó giữ đúng head/lượt đã ghi.
 # Báo cáo V2 — bản nháp kỹ thuật cập nhật 09/12/2026
 
 Phục vụ #136, theo [kế hoạch hoàn tất 08/12](v2-finish-plan-2026-12-08.md). Đây là tài liệu theo source tích hợp và kiểm tự động, chưa phải báo cáo nghiệm thu RC cuối hoặc tự đánh giá có xác nhận của sinh viên.
@@ -35,7 +36,7 @@ Social đọc danh bạ và quan hệ từ DB, hỗ trợ lời mời/hủy bạ
 
 Reset dùng mật khẩu chờ B lưu hash có hạn 10 phút; A còn hiệu lực trước khi kích hoạt B. SMTP chạy ngoài transaction, lỗi gửi không thay A; tài khoản/email/password thay đổi làm vô hiệu pending tương ứng. Lượt live đã kiểm gửi SMTP và kích hoạt qua API bằng B giữ trong RAM; người dùng đã xác nhận nhận thư, live RC46 sau đó đã kiểm form/reset/kích hoạt qua UserApp cùng ZIP; #98 vẫn chờ review backend; [setup và checklist live](live-services-setup.md) mô tả cách thực hiện.
 
-LLM có rewrite/suggest qua Gemini REST, giới hạn input/output, timeout/quota và mapping lỗi. Người dùng xem context và xác nhận trước khi gửi; server kiểm quyền/context trước và sau provider. UI không tự gửi tin và không áp callback cũ khi draft/view/session đổi. Chat encrypted bị chặn LLM ở UI/server. Các kiểm double cũ không chứng nhận provider thật. [Lượt live mới](live-services-acceptance-2026-12-07.md) đã gọi rewrite/suggest thật với gemini-3.5-flash-lite; live RC46 sau đó đã kiểm consent/cancel/rewrite/suggest/Apply/no SEND từ User JAR. Callback chậm/stale vẫn dẫn source CompletionUi, chờ review #131.
+LLM có rewrite/suggest qua Gemini REST, giới hạn input/output, timeout/quota và mapping lỗi. Người dùng xem context và xác nhận trước khi gửi; server kiểm quyền/context trước và sau provider. UI không tự gửi tin và không áp callback cũ khi draft/view/session đổi. Chat encrypted bị chặn LLM ở UI/server. Các kiểm double cũ không chứng nhận provider thật. [Lượt live mới](live-services-acceptance-2026-12-07.md) đã gọi rewrite/suggest thật với gemini-3.5-flash-lite; live RC46 sau đó đã kiểm consent/cancel/rewrite/suggest/Apply/no SEND từ User JAR. Callback chậm/cũ đã kiểm thêm5 ca trên ZIP bằng fixture135; #131 chờ review.
 
 ## Phần nhóm, Admin và chat cần thành viên xác nhận
 

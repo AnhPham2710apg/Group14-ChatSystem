@@ -1,0 +1,32 @@
+[
+  {
+    "candidate1eaef76Blob": "ebe01790a7fc2176b21062ed5068e9a48b384e30",
+    "path": "src/main/java/com/group14/user/LlmComposer.java",
+    "identical": true,
+    "reviewedA6a9642Blob": "ebe01790a7fc2176b21062ed5068e9a48b384e30"
+  },
+  {
+    "candidate1eaef76Blob": "fc9a9e3383d59f62fd41020880800a371c5807f2",
+    "path": "src/main/java/com/group14/user/services/LlmClient.java",
+    "identical": true,
+    "reviewedA6a9642Blob": "fc9a9e3383d59f62fd41020880800a371c5807f2"
+  },
+  {
+    "candidate1eaef76Blob": "3ae0f854904d3119a76134f6de5974da73a78a31",
+    "path": "src/main/java/com/group14/user/UserApp.java",
+    "identical": true,
+    "reviewedA6a9642Blob": "3ae0f854904d3119a76134f6de5974da73a78a31"
+  },
+  {
+    "candidate1eaef76Blob": "4a07bb5a6e4e0c8fdc56830dc6da7cb6dd7fd8c1",
+    "path": "src/main/java/com/group14/user/services/AccountClient.java",
+    "identical": true,
+    "reviewedA6a9642Blob": "4a07bb5a6e4e0c8fdc56830dc6da7cb6dd7fd8c1"
+  },
+  {
+    "candidate1eaef76Blob": "89de4d039724109e48f1c7e0746443632debaeef",
+    "path": "src/main/java/com/group14/user/transport/ClientTransport.java",
+    "identical": true,
+    "reviewedA6a9642Blob": "89de4d039724109e48f1c7e0746443632debaeef"
+  }
+]

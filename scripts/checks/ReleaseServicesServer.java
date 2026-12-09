@@ -14,7 +14,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class ReleaseServicesServer {
     public static void main(String[]args)throws Exception{
         if(!"1".equals(System.getenv("RC_PRIVATE_SERVICE_IPC"))||System.console()!=null)throw new IllegalStateException("Use the guarded private-process wrapper; never log Server stdout");
-        boolean fixture=args.length==1&&args[0].equals("fixture");
+        boolean staleChecks=args.length==1&&args[0].equals("fixture-stale");
+        boolean fixture=staleChecks||args.length==1&&args[0].equals("fixture");
         if(!fixture&&!(args.length==1&&args[0].equals("live")))throw new IllegalArgumentException("Explicit provider mode required");
         try{Class.forName("com.group14.user.UserApp");throw new AssertionError("User application in Server role");}catch(ClassNotFoundException expected){}
         if(!Path.of(ServerMain.class.getProtectionDomain().getCodeSource().getLocation().toURI()).getFileName().toString().equals("ChatServer.jar"))throw new AssertionError("Server runtime not from RC JAR");
@@ -26,25 +27,42 @@ public final class ReleaseServicesServer {
         var registration=new RegistrationService(db);
         int actor=registration.register(new RegistrationRequest(user,password,"RC services fixture",inbox,"",null,"OTHER"));
         int peer=registration.register(new RegistrationRequest("rc.peer."+suffix,password,"Synthetic peer","peer."+suffix+"@example.test","",null,"OTHER"));
+        int thirdPeer=staleChecks?registration.register(new RegistrationRequest("rc.third."+suffix,password,"Synthetic third peer","third."+suffix+"@example.test","",null,"OTHER")):0;
         ResetMailer mailer=fixture?(e,p)->{}:new SmtpResetMailer();
         LlmProvider provider=fixture?prompt->"Fixture suggestion for the synthetic draft.":GeminiProvider.fromConfig();
         var calls=new AtomicInteger();var mail=new AtomicInteger();
+        var gate=new java.util.concurrent.atomic.AtomicReference<java.util.concurrent.CountDownLatch>();
+        var failNext=new java.util.concurrent.atomic.AtomicBoolean();
         java.util.function.Consumer<JsonObject> publish=o->{synchronized(control){control.println(o);control.flush();}};
         var dispatcher=ServerMain.createDispatcher(db,new SessionRegistry(),(email,pw)->{
             mailer.send(email,pw);var o=new JsonObject();o.addProperty("type","mail");o.addProperty("count",mail.incrementAndGet());o.addProperty("password",pw);publish.accept(o);
         },prompt->{
             var o=new JsonObject();o.addProperty("type","call");o.addProperty("count",calls.incrementAndGet());publish.accept(o);
-            try{String value=provider.generate(prompt);o=new JsonObject();o.addProperty("type","success");publish.accept(o);return value;}
+            try{
+                var held=gate.get();
+                if(held!=null){
+                    if(!held.await(30,java.util.concurrent.TimeUnit.SECONDS))throw new AssertionError("Fixture generation gate timed out");
+                    if(!gate.compareAndSet(held,null))throw new AssertionError("Fixture gate changed during generation");
+                    if(failNext.getAndSet(false))throw new LlmException("DEPENDENCY_UNAVAILABLE","Injected fixture failure");
+                }
+                String value=provider.generate(prompt);o=new JsonObject();o.addProperty("type","success");publish.accept(o);return value;}
             catch(Exception e){o=new JsonObject();o.addProperty("type","failure");o.addProperty("code",e instanceof LlmException x?x.code():e.getClass().getSimpleName());publish.accept(o);throw e;}
         });
         try(var server=new ChatServer(TLSUtil.createSSLServerSocket(0),dispatcher,ChatServer.Settings.fromConfig())){
             server.start();control.println(server.port());control.flush();
-            var settings=new JsonObject();settings.addProperty("type","settings");settings.addProperty("username",user);settings.addProperty("password",password);settings.addProperty("inbox",inbox);settings.addProperty("actor",actor);settings.addProperty("peer",peer);publish.accept(settings);password=null;
+            var settings=new JsonObject();settings.addProperty("type","settings");settings.addProperty("username",user);settings.addProperty("password",password);settings.addProperty("inbox",inbox);settings.addProperty("actor",actor);settings.addProperty("peer",peer);if(staleChecks)settings.addProperty("thirdPeer",thirdPeer);settings.addProperty("peerUsername","rc.peer."+suffix);publish.accept(settings);password=null;
             try(var input=new BufferedReader(new InputStreamReader(System.in,java.nio.charset.StandardCharsets.UTF_8))){String line;while((line=input.readLine())!=null){
+                if(staleChecks&&(line.equals("ARM")||line.equals("ARM_FAIL"))){
+                    if(!gate.compareAndSet(null,new java.util.concurrent.CountDownLatch(1)))throw new AssertionError("Generation gate already armed");
+                    failNext.set(line.equals("ARM_FAIL"));var o=new JsonObject();o.addProperty("type","armed");publish.accept(o);continue;
+                }
+                if(staleChecks&&line.equals("RELEASE")){
+                    var held=gate.get();if(held==null)throw new AssertionError("No generation gate to release");held.countDown();continue;
+                }
                 if(!line.equals("CHECK_PENDING"))throw new IllegalArgumentException("Unknown IPC request");
                 try(var c=db.openConnection();var q=c.prepareStatement("SELECT count(*) FROM password_reset_pending WHERE user_id=?")){q.setInt(1,actor);try(var r=q.executeQuery()){r.next();var o=new JsonObject();o.addProperty("type","pending");o.addProperty("count",r.getInt(1));publish.accept(o);}}
             }}
-            if(calls.get()!=2||mail.get()!=1)throw new AssertionError("Service budget differs from exactly two generation requests and one accepted mail");
+            if(calls.get()!=(staleChecks?7:2)||mail.get()!=1)throw new AssertionError("Service budget differs from explicit fixture/live mode");
         }
     }
 }

@@ -24,7 +24,7 @@ Giữ kho khóa local nếu mở lại cùng thiết bị. Candidate đã kiểm
 
 ## AI và reset mật khẩu
 
-Trong chat thường, chọn sửa văn phong hoặc gợi ý trả lời, kiểm ngữ cảnh ở bước consent trước khi đồng ý gửi provider. Hủy consent giữ draft. Kết quả xuất hiện để xem; chỉ chọn Dùng gợi ý mới chép vào draft, người dùng vẫn tự quyết định Gửi. Chat mã hóa chặn LLM. Không nhận kết quả cũ cho chat/draft/session mới.
+Trong chat thường, chọn sửa văn phong hoặc gợi ý trả lời, kiểm ngữ cảnh ở bước consent trước khi đồng ý gửi provider. Hủy consent giữ draft. Kết quả xuất hiện để xem; chỉ chọn Dùng gợi ý mới chép vào draft, người dùng vẫn tự quyết định Gửi. Chat mã hóa chặn LLM. Khi đang chờ, có thể chọn Hủy AI, sửa draft hoặc đổi chat; kết quả cũ không được áp vào draft/chat mới. Đóng phiên cũ rồi đăng nhập tài khoản khác giữ nội dung theo tài khoản mới. [Kết quả kiểm5 ca fixture trên ZIP](llm-composer-rc-2026-12-09.md).
 
 ![Giao diện AI trên User JAR](../ai-evidence/member1_24127014/full-rc-2026-12-09/live-ai.png)
 

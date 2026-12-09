@@ -235,3 +235,14 @@ jobs:
             catch { if ($_.Exception.Message -like 'Choose fixture mode*') { $rejected = $true } else { throw } }
             if (-not $rejected) { throw 'RC service opt-in guard failed.' }
           }
+          # Negative callback scenarios must never select a real provider, even with live opt-in.
+          foreach ($fixtureAlso in @($false, $true)) {
+            $rejected = $false
+            try { ./scripts/verify-rc-services-standalone.ps1 -PostgresBin unused -UserZip unused -ServerZip unused -CheckStaleCallbacks -AllowLiveServices -UseFixtureProviders:$fixtureAlso }
+            catch { if ($_.Exception.Message -like 'Stale callback checks require fixture providers only*') { $rejected = $true } else { throw } }
+            if (-not $rejected) { throw 'Stale callback runner accepted live mode.' }
+            $rejected = $false
+            try { ./scripts/verify-rc-services.ps1 -Extracted unused -Checks unused -Evidence unused -CheckStaleCallbacks -AllowLiveServices -UseFixtureProviders:$fixtureAlso }
+            catch { if ($_.Exception.Message -like 'Stale callback checks require fixture providers only*') { $rejected = $true } else { throw } }
+            if (-not $rejected) { throw 'Stale callback wrapper accepted live mode.' }
+          }

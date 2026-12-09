@@ -1,5 +1,6 @@
 {
-  "scope": "Git index blob bytes; excludes self; helpers/scripts included",
+  "scope": "Git index blob bytes at the original full-RC commit; excludes self; helpers/scripts included",
+  "sourceRef": "155141acf024d19963b109a6359dc5f5d712c174",
   "sha256": {
     "docs/ai-evidence/member1_24127014/full-rc-2026-12-09/.gitattributes": "31671abe4edb9afe3af0637b7e00c312740a51b70aedf715546337f7f5b71342",
     "docs/ai-evidence/member1_24127014/full-rc-2026-12-09/account-password.png": "f750ced5828506a5967ce2bfbc60721bb08ee83112e5c75992eba40e8c4188c2",

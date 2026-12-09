@@ -18,7 +18,9 @@ import javafx.stage.*;
  */
 public final class ReleaseServicesUiCheck  {
     private static final AtomicReference<Throwable> backgroundFailure = new AtomicReference<>();
-    private static boolean fixtureProviders;
+    private static boolean fixtureProviders, staleChecks;
+    private volatile ClientTransport observedTransport;
+    private final AtomicBoolean armed = new AtomicBoolean();
     private final AtomicInteger providerCalls = new AtomicInteger(), mailCalls = new AtomicInteger();
     private final AtomicInteger providerSuccesses = new AtomicInteger();
     private final AtomicReference<String> providerFailure = new AtomicReference<>();
@@ -68,7 +70,7 @@ public final class ReleaseServicesUiCheck  {
         var p = new JsonObject(); p.addProperty("username", user); p.addProperty("password", password); return p;
     }
     private AccountClient client(){return new AccountClient(Runnable::run,x->{});}
-    private void startApp()throws Exception{if(app!=null)app.stop();app=new UserApp();app.start(stage);root();}
+    private void startApp()throws Exception{if(app!=null)app.stop();app=staleChecks?new UserApp(callbacks->{var t=ClientTransport.connect(callbacks);observedTransport=t;return t;}):new UserApp();app.start(stage);root();}
     private void loginUi(String user, String password) {
         input("username", user); input("password", password); button("Đăng nhập").fire();
         waitFor(() -> root().lookup("#liveDirectChat") != null);
@@ -99,6 +101,88 @@ public final class ReleaseServicesUiCheck  {
         button("Dùng gợi ý").fire();
         check(draft().getText().equals(suggestion), "Explicit Apply copies the displayed result into draft");
     }
+    // Read-only observation of the real pending generation future. No field/future is modified.
+    // Its completion + a subsequent same-reader PING + FX queue fence makes late-callback checks
+    // independent of sleeps or guessed callback ordering. The production transport factory is used.
+    private List<CompletableFuture<?>> pending(ClientTransport transport) {
+        try {
+            var field=ClientTransport.class.getDeclaredField("pending");field.setAccessible(true);
+            var values=((Map<?,?>)field.get(transport)).values();var futures=new ArrayList<CompletableFuture<?>>();
+            for(var value:values){var accessor=value.getClass().getDeclaredMethod("future");accessor.setAccessible(true);futures.add((CompletableFuture<?>)accessor.invoke(value));}
+            return futures;
+        } catch(ReflectiveOperationException e){throw new AssertionError("RC pending-future observer no longer matches transport",e);}
+    }
+    private void fxFence(){var reached=new AtomicBoolean();Platform.runLater(()->reached.set(true));waitFor(reached::get);}
+    private void selectConversation(long id){
+        @SuppressWarnings("unchecked") var rows=(ListView<ChatClient.Conversation>)root().lookup("#liveConversations");
+        waitFor(()->rows.getItems().stream().anyMatch(c->c.id()==id));
+        rows.getSelectionModel().select(rows.getItems().stream().filter(c->c.id()==id).findFirst().orElseThrow());
+        waitFor(()->((LiveDirectPane)root().lookup("#liveDirectChat")).conversation()==id);
+    }
+    private CompletableFuture<?> holdGeneration(String text,boolean fail){
+        waitFor(()->System.nanoTime()-nextProviderAt.get()>=0);
+        waitFor(()->pending(observedTransport).isEmpty());
+        providerFailure.set(null);armed.set(false);System.out.println("RC_TO_SERVER "+(fail?"ARM_FAIL":"ARM"));System.out.flush();waitFor(armed::get);
+        draft().setText(text);
+        var toggle=(ToggleButton)root().lookup("#llmToggle");if(!toggle.isSelected())toggle.fire();
+        int before=providerCalls.get();button("Sửa văn phong").fire();waitFor(()->consent()!=null);
+        check(providerCalls.get()==before,"Held generation still requires consent");
+        ((Button)consent().lookupButton(ButtonType.OK)).fire();waitFor(()->providerCalls.get()==before+1);
+        waitFor(()->pending(observedTransport).size()==1);var response=pending(observedTransport).getFirst();
+        check(!response.isDone(),"Real TLS generation request remains pending behind fixture gate");return response;
+    }
+    private void releaseAndDrain(CompletableFuture<?> response,ClientTransport transport,boolean failure){
+        System.out.println("RC_TO_SERVER RELEASE");System.out.flush();waitFor(response::isDone);
+        check(response.isCompletedExceptionally()==failure,"Generation has expected success/failure outcome");
+        // Reader processes this response only after the generation response and its callback enqueue.
+        await(transport.request("SYSTEM.PING",new JsonObject()));fxFence();
+    }
+    private void noApplicableSuggestion(String expected,String scope){
+        check(draft().getText().equals(expected),scope+": draft preserved");
+        check(button("Dùng gợi ý").isDisabled(),scope+": stale result cannot be applied");
+        var result=(TextArea)root().lookup("#llmDetails").lookup(".text-area");
+        check(!result.isVisible()&&result.getText().isEmpty(),scope+": result stays hidden and empty");
+    }
+    private void staleCallbacks(long conversation,long before,String peerUser,String original)throws Exception{
+        var response=holdGeneration("Original held draft",false);
+        draft().setText("Edited while generation is pending");releaseAndDrain(response,observedTransport,false);
+        noApplicableSuggestion("Edited while generation is pending","Draft edit");
+        System.out.println("PASS RC stale scenario: edit draft during held generation");
+
+        int third=settingsThirdPeer;long other=await(new ChatClient(seed).openDirect(third));
+        await(new ChatClient(seed).send(other,UUID.randomUUID(),"Synthetic second conversation"));
+        response=holdGeneration("Old conversation request",false);
+        selectConversation(other);draft().setText("Draft in another conversation");
+        releaseAndDrain(response,observedTransport,false);
+        noApplicableSuggestion("Draft in another conversation","Conversation switch");
+        System.out.println("PASS RC stale scenario: switch real conversation while generation is held");
+
+        selectConversation(conversation);response=holdGeneration("Keep draft after cancel",false);
+        button("Hủy AI").fire();releaseAndDrain(response,observedTransport,false);
+        noApplicableSuggestion("Keep draft after cancel","Cancel in flight");
+        System.out.println("PASS RC stale scenario: cancel in-flight generation");
+
+        response=holdGeneration("Keep draft after provider error",true);
+        releaseAndDrain(response,observedTransport,true);
+        noApplicableSuggestion("Keep draft after provider error","Provider failure");
+        check(root().lookupAll(".label").stream().anyMatch(n->n instanceof Label l&&l.getText().contains("AI chưa khả dụng")),"Fixture provider error has an actionable UI state");
+        System.out.println("PASS RC stale scenario: provider failure preserves draft without Apply");
+
+        response=holdGeneration("Old account request",false);var oldTransport=observedTransport;
+        var oldComposer=(LlmComposer)root().lookup("#llmComposer");
+        startApp();loginUi(peerUser,original);selectConversation(conversation);draft().setText("New account draft");
+        check(!oldTransport.isConnected()&&response.isCompletedExceptionally(),"Stopping UserApp retires pending old-account transport");
+        int finished=providerSuccesses.get();System.out.println("RC_TO_SERVER RELEASE");System.out.flush();
+        waitFor(()->providerSuccesses.get()==finished+1);await(observedTransport.request("SYSTEM.PING",new JsonObject()));fxFence();
+        noApplicableSuggestion("New account draft","New account after UserApp close");
+        check(oldComposer.lookupAll(".button").stream().filter(n->n instanceof Button b&&b.getText().equals("Dùng gợi ý")).allMatch(javafx.scene.Node::isDisabled),"Closed old composer remains unusable");
+        check(await(new ChatClient(seed).history(conversation,null)).items().size()==before,"Original conversation row count unchanged after five negative scenarios");
+        System.out.println("PASS RC stale scenario: close old UserApp and log into another account before release");
+        snapshot("fixture-stale-new-account.png");
+        check(providerCalls.get()==7&&providerSuccesses.get()==6,"Exactly seven fixture generations, one injected failure");
+        providerFailure.set(null);
+    }
+    private int settingsThirdPeer;
     public void start(Stage stage) {
         this.stage = stage;
         Platform.runLater(() -> {
@@ -106,7 +190,7 @@ public final class ReleaseServicesUiCheck  {
                 try{Class.forName("com.group14.server.ServerMain");throw new AssertionError("Server application leaked into User role");}catch(ClassNotFoundException expected){check(true,"User-only role classpath");}
                 check(java.nio.file.Path.of(UserApp.class.getProtectionDomain().getCodeSource().getLocation().toURI()).getFileName().toString().equals("ChatUser.jar"),"UserApp loaded from extracted RC JAR");
                 String user=settings.get("username").getAsString(),original=settings.get("password").getAsString(),inbox=settings.get("inbox").getAsString();
-                int actor=settings.get("actor").getAsInt(),peer=settings.get("peer").getAsInt();settings=null;
+                int actor=settings.get("actor").getAsInt(),peer=settings.get("peer").getAsInt();String peerUser=settings.get("peerUsername").getAsString();if(staleChecks)settingsThirdPeer=settings.get("thirdPeer").getAsInt();settings=null;
                 seed = client(); await(seed.request("AUTH.LOGIN", loginPayload(user, original)));
                 long conversation = await(new ChatClient(seed).openDirect(peer));
                 await(new ChatClient(seed).send(conversation, UUID.randomUUID(), "Can we review the synthetic draft tomorrow?"));
@@ -126,6 +210,7 @@ public final class ReleaseServicesUiCheck  {
                 try {
                     generate("Sửa văn phong", "Please review the synthetic draft tomorrow.", 1, conversation, before);
                     generate("Gợi ý trả lời", "I can review the synthetic draft.", 2, conversation, before);
+                    if(staleChecks)staleCallbacks(conversation,before,peerUser,original);
                     System.out.println("PASS " + (fixtureProviders ? "fixture" : "live") + " UserApp Gemini rewrite/suggest, consent/cancel/apply and no implicit SEND");
                 } catch (Throwable failure) {
                     failures++;
@@ -171,12 +256,13 @@ public final class ReleaseServicesUiCheck  {
     }
     public static void main(String[]args)throws Exception{
         if(!"1".equals(System.getenv("RC_PRIVATE_SERVICE_IPC"))||System.console()!=null)throw new IllegalStateException("Use the guarded private-process wrapper; never log Server stdout");
-        if(args.length!=2||!Set.of("fixture","live").contains(args[0]))throw new IllegalArgumentException("Explicit fixture/live mode and evidence directory required");
-        fixtureProviders=args[0].equals("fixture");evidence=java.nio.file.Path.of(args[1]);java.nio.file.Files.createDirectories(evidence);
+        if(args.length!=2||!Set.of("fixture","fixture-stale","live").contains(args[0]))throw new IllegalArgumentException("Explicit fixture/live mode and evidence directory required");
+        staleChecks=args[0].equals("fixture-stale");fixtureProviders=staleChecks||args[0].equals("fixture");evidence=java.nio.file.Path.of(args[1]);java.nio.file.Files.createDirectories(evidence);
         var ready=new CountDownLatch(1);running=new ReleaseServicesUiCheck();
         Thread.setDefaultUncaughtExceptionHandler((t,e)->backgroundFailure.compareAndSet(null,e));
         Thread.ofPlatform().daemon().start(()->{try(var in=new java.io.BufferedReader(new java.io.InputStreamReader(System.in,java.nio.charset.StandardCharsets.UTF_8))){String line;while((line=in.readLine())!=null){var event=JsonParser.parseString(line).getAsJsonObject();switch(event.get("type").getAsString()){
             case "settings"->{settings=event;ready.countDown();}
+            case "armed"->running.armed.set(true);
             case "mail"->{running.mailCalls.set(event.get("count").getAsInt());running.pendingPassword.set(event.get("password").getAsString());}
             case "call"->{running.providerCalls.set(event.get("count").getAsInt());running.nextProviderAt.set(System.nanoTime()+TimeUnit.SECONDS.toNanos(10));}
             case "success"->running.providerSuccesses.incrementAndGet();

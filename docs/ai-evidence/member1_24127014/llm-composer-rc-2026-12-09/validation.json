@@ -1,0 +1,27 @@
+{
+  "staleAssertions": 135,
+  "negativeScenarios": 5,
+  "defaultFixtureAssertions": 46,
+  "staleLiveGuards": 4,
+  "localLinksChecked": 70,
+  "missingLinks": 0,
+  "oldManifestRef": "155141acf024d19963b109a6359dc5f5d712c174",
+  "oldManifestVerified": 154,
+  "ownTasks": 27,
+  "statuses": {
+    "Done": 6,
+    "In Review": 15,
+    "In progress": 6
+  },
+  "stoppedChildPids": [
+    22020,
+    2600,
+    18948,
+    9152
+  ],
+  "postgresClustersStopped": 2,
+  "temporaryPasswordFilesRemoved": 2,
+  "liveCalls": 0,
+  "applicationChanged": false,
+  "zipJarChanged": false
+}

@@ -1,0 +1,25 @@
+{
+  "runtimeRef": "1eaef766afe47c509f1cb60568e28edb6c2233c3",
+  "applicationChange": false,
+  "roleZipRebuild": false,
+  "staleRun": "dist/rc-services-7327c1173eb94e93b23533f92119047f",
+  "serverPid": 22020,
+  "userPid": 2600,
+  "staleChecks": 135,
+  "negativeScenarios": 5,
+  "fixtureGenerationCalls": 7,
+  "injectedGenerationFailures": 1,
+  "fixtureResetSubmissions": 1,
+  "liveCalls": 0,
+  "defaultRun": "dist/rc-services-5a707568c60a48b8b4e10119ce628812",
+  "defaultChecks": 46,
+  "staleLiveGuardChecks": 4,
+  "limits": [
+    "One User JVM and one Server JVM; UserApp.stop/start inside the User JVM, not a process restart",
+    "Server test assembler delegates production role JAR; provider/mailer doubles only",
+    "Read-only reflection captures pending generation future; no private field/future is mutated",
+    "Response future completion then same-reader SYSTEM.PING then JavaFX queue fence; no guessed sleeps for late callbacks",
+    "Existing live RC46 evidence is historical and not rerun",
+    "No fresh whole-PR or crypto integration approval inferred from Khoa source review"
+  ]
+}

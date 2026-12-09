@@ -1,3 +1,4 @@
+> Tiếp tục #131 ngày09/12: [callback chậm trên ZIP RC](llm-composer-rc-2026-12-09.md) đạt135 assertions/5 ca âm bằng fixture, default fixture46 vẫn đạt; không thêm live, không đổi ứng dụng/ZIP. #131 chuyển In Review, chưa Done; tổng task chi tiết Anh6 Done/15 In Review/6 In progress. Các snapshot review/CI/count trước đó giữ đúng head/lượt đã ghi.
 # Bàn giao kiểm chéo RC và checklist — 09/12/2026
 
 Phục vụ #133/#135/#136/#202/#205. Head được kiểm là **155141acf024d19963b109a6359dc5f5d712c174**; thay đổi tài liệu tiếp theo không sửa ứng dụng hoặc role ZIP. [CI48229777983](https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48229777983) SUCCESS4/4.
@@ -38,15 +39,15 @@ Full run đã chứa E2EE; không cần lặp runner riêng chỉ để tăng s�
 
 ## Những phần Anh đã tiếp tục
 
-- [x] Đối chiếu GitHub review/CI và Project; #95/#103 CLOSED/completed, Done theo scope UI. Cùng #189/#190/#193/#194 tạo6 Done trong27 task chi tiết của Anh;14 In Review,7 In progress.
+- [x] Đối chiếu GitHub review/CI và Project; #95/#103 CLOSED/completed, Done theo scope UI. Cùng #189/#190/#193/#194 tạo6 Done trong27 task chi tiết của Anh;15 In Review,6 In progress.
 - [x] Đồng bộ57 hàng checklist với evidence UI/API/source; giữ57 ô Final RC chờ reviewer,17 cửa bộ nộp chờ gói cuối.
 - [x] #133: nối matrix/checklist/runbook với cùng report/hash; bỏ gate live/inbox cũ và chỉ rõ các biên còn cần kiểm chéo.
 - [x] #136: sửa nội dung nháp lỗi thời về live/RC, thêm hướng dẫn thao tác mã hóa/reset/LLM và ảnh hiện hành; giữ công việc của Minh/Khoa và đóng góp chờ xác nhận.
-- [ ] #131: delayed/stale/fault callbacks đang có bằng chứng source CompletionUi; không nhận là đã chạy ca chậm từ ZIP. Cần đối chiếu review/phụ thuộc E04 trước khi chốt task.
+- [ ] #131: đã bổ sung5 ca callback chậm/lỗi từ ZIP,135 PASS/default46 PASS; chuyển In Review. Còn review/phụ thuộc E04 trước khi Done.
 - [ ] #133/#135/#202/#205: kiểm chéo/review độc lập cho delta và RC tổng; CI/runner của tác giả chưa thay approval.
 - [ ] #136: thành viên xác nhận nội dung và đóng góp tổng100%, video V2, tự đánh giá đúng mẫu, báo cáo chung được chốt.
 
-Không task mới nào đủ Done chỉ nhờ cập nhật tài liệu. #95/#103 giữ Done đã có; các backend account/social/LLM còn14 In Review, task tổng còn7 In progress. Không chuyển task cha Done theo task con.
+Không task mới nào đủ Done chỉ nhờ cập nhật tài liệu. #95/#103 giữ Done đã có; các backend account/social/LLM còn15 In Review, task tổng còn6 In progress. Không chuyển task cha Done theo task con.
 
 ## Thứ tự hoàn tất còn lại
 
