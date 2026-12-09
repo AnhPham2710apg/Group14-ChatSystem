@@ -834,7 +834,7 @@
   - #207/#208: chỉ đọc code và CI 4/4; không chạy PostgreSQL local, không mở Admin app.
 - **Nội dung sinh viên tự thực hiện & kiểm chứng:**
   - Theo những gì có trong phiên: Minh quyết định sửa #163/#149, cho phép push, chọn model Codex, tự xử lý màn hình "Hooks need review" của worker, yêu cầu áp dụng hết gợi ý thay vì hỏi lựa chọn.
-  - Theo Minh trả lời ngày 2026-12-09 qua câu hỏi của Claude Code: Minh đọc diff trước khi cho push, tự chạy lại check và tự chạy thử app.
+  - Theo Minh trả lời ngày 2026-12-09 qua câu hỏi của Claude Code: Minh đọc diff trước khi cho push, tự chạy lại check (`scripts/verify-jdbc.ps1`, `mvn clean verify`, chạy bản JAR vừa đóng gói) và tự chạy thử app.
 - **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-09 qua câu hỏi của Claude Code)
   - Mở kết quả tìm kiếm ở hội thoại chưa tải: `CONVERSATIONS.LIST` rồi `MESSAGES.AROUND`.
   - `MESSAGES.CLEAR` lấy mốc ở server, không tin mốc client gửi lên.
@@ -871,7 +871,7 @@
   - #211, #215: chỉ đọc code và CI 4/4, không chạy check E02 hay UI của PR đó.
 - **Nội dung sinh viên tự thực hiện & kiểm chứng:**
   - Theo những gì có trong phiên: Minh chốt 7 điểm của contract E2EE (fingerprint server tự tính, phải thu hồi mới đăng ký lại, thành viên mới không lấy khóa cũ, chủ nhóm phải cấp khóa, thêm migration, giới hạn 2^32 tin mỗi khóa vẫn phải có); quyết định đổi khung AI sang hướng #215 và yêu cầu làm đẹp giống trang Cài đặt; yêu cầu đưa quy tắc dùng lại worktree vào hook; đồng ý xóa worktree cũ.
-  - Theo Minh trả lời ngày 2026-12-09 qua câu hỏi của Claude Code: Minh đọc diff trước khi cho push, tự chạy lại check và tự chạy thử app.
+  - Theo Minh trả lời ngày 2026-12-09 qua câu hỏi của Claude Code: Minh đọc diff trước khi cho push, tự chạy lại check (`scripts/verify-jdbc.ps1`, `mvn clean verify`, chạy bản JAR vừa đóng gói) và tự chạy thử app.
 - **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-09 qua câu hỏi của Claude Code)
   - Đổi thành viên thì sinh epoch khoá nhóm mới, thành viên mới không đọc được khoá cũ.
   - Khoá nhóm được mã hoá riêng cho từng thiết bị (envelope), server chỉ chuyển tiếp.
@@ -914,7 +914,7 @@
   - #215: chỉ đọc diff code, không chạy check UI của head đó.
 - **Nội dung sinh viên tự thực hiện & kiểm chứng:**
   - Theo những gì có trong phiên: Minh yêu cầu làm CODE-14 và chuẩn bị CODE-17, nhắc review PR của Anh, tự chạy lại `codex` trong terminal để kiểm lỗi khởi động.
-  - Theo Minh trả lời ngày 2026-12-09 qua câu hỏi của Claude Code: Minh đọc diff trước khi cho push, tự chạy lại check và tự chạy thử app.
+  - Theo Minh trả lời ngày 2026-12-09 qua câu hỏi của Claude Code: Minh đọc diff trước khi cho push, tự chạy lại check (`scripts/verify-jdbc.ps1`, `mvn clean verify`, chạy bản JAR vừa đóng gói) và tự chạy thử app.
 - **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-09 qua câu hỏi của Claude Code)
   - `FOR UPDATE` đụng với `FOR KEY SHARE` của khoá ngoại nên `MINE` và `PREPARE` deadlock `40P01`; đọc thì dùng `FOR SHARE`.
   - Gửi lại idempotent: tra tin đã lưu theo `clientId` trước khi kiểm chế độ mã hoá.
@@ -933,6 +933,10 @@
    - Xóa mềm bằng `deleted_at` kết hợp FK `RESTRICT` để giữ lịch sử tin nhắn.
    - Dùng trigger DB để cập nhật `updated_at`.
    - Gói ZIP phải giải nén ra build/chạy được (Maven và thư mục `lib/` JavaFX).
+   - (V2, Minh chọn ngày 2026-12-09) E2EE nhóm: epoch khóa, envelope theo thiết bị, fingerprint.
+   - (V2) Khóa dòng PostgreSQL: `FOR SHARE` và `FOR UPDATE`, deadlock `40P01`.
+   - (V2) Gửi lại idempotent theo `clientId`.
+   - (V2) Đóng gói an toàn: allowlist `certs/`, chặn symlink, chặn `OutDir` sai.
 2. **Kỹ năng đã cải thiện:**
    - Nêu yêu cầu rõ ràng, cụ thể cho AI.
    - Review code và kết quả AI tạo ra.
@@ -941,4 +945,7 @@
    - Kiểm thử giao diện thủ công theo kịch bản (Tab/Esc, DPI, thu nhỏ cửa sổ).
    - Review PR của người khác: chạy thử, phân biệt approve / comment / request changes.
    - Phối hợp nhóm trên GitHub: issue, Project board, tick tiêu chí và xác nhận quyết định có nguồn.
+   - (V2, Minh chọn ngày 2026-12-09) Điều phối nhiều AI: giao việc cho Codex bằng spec, mỗi agent một worktree, AI review chéo.
+   - (V2) Chốt contract API trước khi cho AI viết code.
+   - (V2) Đọc review của bạn cùng nhóm và sửa theo, kèm test hồi quy.
 3. **Giá trị thời gian tiết kiệm được:** Phần giao diện chat (#25, #26) nếu tự làm ước mất khoảng 2-3 ngày; làm cùng AI xong trong một buổi tối.
