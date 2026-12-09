@@ -1,0 +1,1 @@
+PASS ReleaseAdminUiCheck: 427 (extracted Admin JAR; tables/charts/forms/password/state/spam; held during two encrypted UserApp JVMs)

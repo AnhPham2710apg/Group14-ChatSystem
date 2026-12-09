@@ -1,5 +1,7 @@
 # ĐỒ ÁN CUỐI KỲ: HỆ THỐNG CHAT (CHAT SYSTEM) - NHÓM 14
 
+> **Full RC09/12:** [account/social/history/Admin/E2EE/fault/restore/live từ cùng ZIP](docs/v2/full-rc-progress-2026-12-09.md). Live RC46 đã đạt và inbox được người dùng xác nhận; còn review độc lập222 và hồ sơ/kiểm chéo chung.
+
 > **V2 hiện hành09/12:** [Checklist Final V2](docs/v2/final-v2-checklist.md), [kết quả E2EE hai UserApp JVM cùng ZIP/restore](docs/v2/e2ee-userapp-rc-2026-12-09.md), [runbook](docs/v2/rc-acceptance-runbook.md). Backend/UI đã nối trong candidate222. Còn review độc lập head mới, full RC/live đúng artifact và hồ sơ nộp; phần V1/lượt kiểm cũ bên dưới giữ provenance theo thời điểm.
 
 > Nhánh V2 Anh completion: xem [trạng thái kiểm chứng và phần còn chờ](docs/v2/anh-completion-status.md). Trước khi dùng script SDK/server, chạy `mvn dependency:copy-dependencies '-DexcludeGroupIds=org.openjfx' '-DoutputDirectory=target/dependency'`. Server reset-enabled cần schema V1 tích hợp và migration canonical `001_auth_version.sql`, `004_password_reset_pending.sql`; không chạy lại script tạo schema trên DB có dữ liệu. SMTP/Gemini thật và chat C07 chưa được nghiệm thu chỉ từ bản build này.

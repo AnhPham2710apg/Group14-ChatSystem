@@ -1,6 +1,16 @@
-# Báo cáo V2 — bản nháp kỹ thuật cập nhật 08/12/2026
+# Báo cáo V2 — bản nháp kỹ thuật cập nhật 09/12/2026
 
 Phục vụ #136, theo [kế hoạch hoàn tất 08/12](v2-finish-plan-2026-12-08.md). Đây là tài liệu theo source tích hợp và kiểm tự động, chưa phải báo cáo nghiệm thu RC cuối hoặc tự đánh giá có xác nhận của sinh viên.
+
+## Thông tin nhóm
+
+Nhóm14, lớp24KTPM2, học phần Lập trình ứng dụng Java, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM. Thông tin đối chiếu README của repo.
+
+| Thành viên | MSSV |
+|---|---|
+| Phạm Nhựt Anh |24127014|
+| Nguyễn Tiến Minh |24127079|
+| Bùi Nguyễn Đăng Khoa |24127421|
 
 ## Phạm vi và phiên bản
 
@@ -71,3 +81,33 @@ Tổng tỷ lệ cuối phải 100% sau khi cả ba xác nhận. Từng người
 - Link GitHub: [repo](https://github.com/AnhPham2710apg/Group14-ChatSystem), [Project](https://github.com/users/AnhPham2710apg/projects/2), [điều phối](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/186).
 - Link YouTube/video, bản tự đánh giá có xác nhận và biên nhận nộp: chưa xác minh đầy đủ; không tạo link hoặc kết luận giả.
 - #138 đóng ZIP/tag/hash sau khi cả ba đối chiếu; artifact preflight không tự trở thành bộ nộp cuối.
+
+## Phần Anh bổ sung theo artifact09/12
+
+Đã kiểm bằng bộ ZIP role cố định, không dùng application target/classes. [Bảng expected/actual và hash](full-rc-progress-2026-12-09.md) ghi riêng UserApp/GUI/API peer, live/fixture, production executable/test assembler; không nhận nghiệm thu tay thay thành viên.
+
+### Tài khoản và hồ sơ
+
+Tạo tài khoản từ form Đăng ký, kiểm xác nhận mật khẩu và phản hồi lỗi. Login thành công mới vào workspace; logout xóa session/draft theo quy tắc. Chọn avatar mở hồ sơ, sửa dữ liệu rồi Lưu thông tin; Hủy không ghi thay đổi. Email trùng bị từ chối và giá trị đã lưu không bị ghi đè. Đổi mật khẩu cần mật khẩu hiện tại và xác nhận, sau commit phiên cũ bị thu hồi và dùng mật khẩu mới để đăng nhập. Khi mất kết nối, UserApp về login với giải thích.
+
+![Hồ sơ từ User JAR, dữ liệu giả](../ai-evidence/member1_24127014/full-rc-2026-12-09/account-profile.png)
+
+### Social, lịch sử và giao diện Admin
+
+Bạn bè có lọc/online, mời/đồng ý/từ chối/hủy bạn, block/unblock và mở chat/tạo nhóm bằng user_id thực. Block làm server từ chối lời mời tiếp theo; bỏ block không tự khôi phục quan hệ cũ. Search có thể định vị tin ngoài trang hiện tại; CLEAR từ AROUND vẫn xóa toàn bộ lịch sử phía mình, HIDE hai dòng giữ dòng giữa và lịch sử peer.
+
+![Social sau nhiều mutation, chỉ một kết quả đúng](../ai-evidence/member1_24127014/full-rc-2026-12-09/social-mutations.png)
+
+Admin quản lý user qua form thật, xem audit/fullname, thống kê, nhóm/thành viên/OWNER và biểu đồ12 tháng. Khóa từ báo spam có xác nhận, đổi state/report và revoke sau commit; mở khóa không khôi phục session/report cũ. Các sort/filter/count biên được kiểm thêm qua API artifact, không gọi mọi API check là thao tác UI.
+
+![Admin sau xử lý report-lock và mở khóa](../ai-evidence/member1_24127014/full-rc-2026-12-09/spam-target-unlocked.png)
+
+### Reset/LLM trên RC
+
+Server giữ secret; User/Admin chỉ có host/port/truststore. AI chỉ gửi nội dung sau consent, rewrite/suggest không tự SEND; Dùng gợi ý mới chép vào draft. Nhóm E2EE chặn AI. Lượt live09/12 dùng đúng2 yêu cầu Gemini với câu giả và1 email reset sau phép riêng. UserApp kiểm A trước activation, B kích hoạt rồi A bị từ chối/phiên cũ revoke/pending bị tiêu thụ; người dùng xác nhận nhận email RC. Password reset chỉ đi qua pipe riêng trong RAM của test assembler, không xuất bằng chứng. Đây là cách quan sát test, không phải cơ chế của sản phẩm cho người dùng đọc mật khẩu nội bộ.
+
+![AI từ User JAR trước khi gửi câu thử](../ai-evidence/member1_24127014/full-rc-2026-12-09/live-ai.png)
+
+### Kiến trúc và giới hạn bàn giao
+
+JavaFX → typed client/transport TLS → dispatcher/session → service/DAO/JDBC giữ như thiết kế hiện hành. E2EE ký/trao khóa và giải mã phía client, lưu ciphertext/device/version; lịch sử dùng khoảng được phép. Role JAR/lib lấy từ cùng RC, config DB/port ngoài JAR, restart/restore giữ hash. Full tự động mới bổ sung được evidence; reviewer khác tác giả, đóng góp100%, video/tự đánh giá và bộ nộp cuối vẫn cần các thành viên xác nhận. Các phần Khoa/Minh giữ nguồn và cần họ đối chiếu, không tự ghi sinh viên đã hiểu bài/nghiệm thu tay.

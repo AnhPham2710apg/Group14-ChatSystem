@@ -1,3 +1,5 @@
+> Cập nhật09/12: account/social/history/Admin/fault/restore từ cùng ZIP đã đạt; live RC46 đạt một lượt riêng cùng hash và người dùng đã nhận email. [Báo cáo full RC và scope/review](full-rc-progress-2026-12-09.md). Còn review độc lập222 và hồ sơ/kiểm chéo chung.
+
 # Nghiệm thu E2EE UserApp từ cùng ZIP — 09/12/2026
 
 **Đã đạt lượt tự động với hai UserApp JVM đồng thời từ cùng ZIP candidate**, Server JAR riêng và PostgreSQL16 fixture. Runtime tương ứng #222/ebe5e00 (code ứng dụng sau909f852); lượt này chỉ thêm helper/CI/evidence, không sửa runtime hoặc rebuild ZIP. Đây là bước nghiệm thu E2EE của #205/#135, chưa là toàn bộ Final V2 được reviewer độc lập duyệt.

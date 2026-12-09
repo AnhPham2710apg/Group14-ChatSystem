@@ -1,3 +1,5 @@
+> Cập nhật09/12: account/social/history/Admin/fault/restore từ cùng ZIP đã đạt; live RC46 đạt một lượt riêng cùng hash và người dùng đã nhận email. [Báo cáo full RC và scope/review](full-rc-progress-2026-12-09.md). Còn review độc lập222 và hồ sơ/kiểm chéo chung.
+
 > Cập nhật09/12: hai UserApp JVM đồng thời từ cùng ZIP candidate đã đạt trao khóa/gửi/giải mã, kick–rejoin, mở JVM mới/cùng kho khóa, creator-left và DB restore/rerun001–007. [nghiệm thu E2EE nhiều UserApp JVM09/12](e2ee-userapp-rc-2026-12-09.md). Chưa có review mới của Minh/Khoa trên222; full RC/live artifact và hồ sơ còn mở.
 
 # Runbook nghiệm thu code V2 — #133/#135/#205
@@ -79,3 +81,7 @@ Mỗi hàng matrix có PASS/FAIL/BLOCKED theo phạm vi, không cộng assertion
 - [ ] Independent review và full final RC/live artifact còn riêng.
 
 Chạy `scripts/verify-e2ee-userapp-rc.ps1 -PostgresBin <PG16/bin> -UserZip <ZIP> -ServerZip <ZIP> -RuntimeRef <SHA>` trên Windows/JDK21; script tạo database fixture riêng, không gọi live. Đọc [báo cáo09/12](e2ee-userapp-rc-2026-12-09.md) để lấy exact ZIP/JAR hashes và phân biệt restore cùng endpoint với migration endpoint chưa kiểm. CI chỉ compile helper, không chạy desktop UI trong job này.
+
+## Full RC tiếp tục09/12 và live cùng artifact
+
+Chạy verify-full-rc.ps1 với ba role ZIP và RuntimeRef; đọc [full RC report](full-rc-progress-2026-12-09.md) để phân biệt UI/API, role process và Server test assembler. Report-lock B4d có verify-rc-admin-spam riêng. Lượt live46 đã được cho phép riêng và người dùng xác nhận email; không tự lặp live. Muốn kiểm wrapper không liên hệ provider, dùng verify-rc-services-standalone -UseFixtureProviders; thiếu/cùng bật hai mode bị từ chối. Helper service chỉ chạy qua private wrapper, chặn console trực tiếp để tránh vô tình log IPC. CI chỉ compile/guard.

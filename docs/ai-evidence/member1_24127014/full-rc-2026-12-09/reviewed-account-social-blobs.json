@@ -1,0 +1,30 @@
+{
+  "src/main/java/com/group14/user/AuthWorkspace.java": {
+    "a6a9642dab9207d5bc4bc5494105600e3019094c": "a1968bdd4559825f7e7be826d4689e2e6b0791b9",
+    "735dfc311fa970dc2c6d9494a9655a9351f29b3e": "a1968bdd4559825f7e7be826d4689e2e6b0791b9"
+  },
+  "src/main/java/com/group14/user/UserApp.java": {
+    "a6a9642dab9207d5bc4bc5494105600e3019094c": "3ae0f854904d3119a76134f6de5974da73a78a31",
+    "735dfc311fa970dc2c6d9494a9655a9351f29b3e": "3ae0f854904d3119a76134f6de5974da73a78a31"
+  },
+  "src/main/java/com/group14/preview/anh/AccountFormController.java": {
+    "a6a9642dab9207d5bc4bc5494105600e3019094c": "5f1d341fd51945965314758eb3b527dd66d0fb3d",
+    "735dfc311fa970dc2c6d9494a9655a9351f29b3e": "5f1d341fd51945965314758eb3b527dd66d0fb3d"
+  },
+  "src/main/java/com/group14/user/services/AccountClient.java": {
+    "a6a9642dab9207d5bc4bc5494105600e3019094c": "4a07bb5a6e4e0c8fdc56830dc6da7cb6dd7fd8c1",
+    "735dfc311fa970dc2c6d9494a9655a9351f29b3e": "4a07bb5a6e4e0c8fdc56830dc6da7cb6dd7fd8c1"
+  },
+  "src/main/java/com/group14/user/transport/ClientTransport.java": {
+    "a6a9642dab9207d5bc4bc5494105600e3019094c": "89de4d039724109e48f1c7e0746443632debaeef",
+    "735dfc311fa970dc2c6d9494a9655a9351f29b3e": "89de4d039724109e48f1c7e0746443632debaeef"
+  },
+  "src/main/java/com/group14/user/SocialPane.java": {
+    "a6a9642dab9207d5bc4bc5494105600e3019094c": "2a8ece986f002f2800d5406d811d9ac6dc92cd1f",
+    "735dfc311fa970dc2c6d9494a9655a9351f29b3e": "2a8ece986f002f2800d5406d811d9ac6dc92cd1f"
+  },
+  "src/main/java/com/group14/user/services/SocialClient.java": {
+    "a6a9642dab9207d5bc4bc5494105600e3019094c": "7b6f7fae7936421efa8368a98ee9280cde8ae8d7",
+    "735dfc311fa970dc2c6d9494a9655a9351f29b3e": "7b6f7fae7936421efa8368a98ee9280cde8ae8d7"
+  }
+}

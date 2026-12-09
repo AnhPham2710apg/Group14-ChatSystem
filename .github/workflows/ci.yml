@@ -184,7 +184,12 @@ jobs:
       - name: Compile packaged crypto acceptance against client JAR only
         run: |
           mkdir -p target/packaged-checks
-          javac --release 21 -encoding UTF-8 -cp 'target/release/ChatUser-user.jar:target/release/lib/*' -d target/packaged-checks scripts/checks/ReleaseApiCheck.java scripts/checks/ReleaseE2eeCheck.java scripts/checks/ReleaseE2eePairUiCheck.java
+          javac --release 21 -encoding UTF-8 -cp 'target/release/ChatUser-user.jar:target/release/lib/*' -d target/packaged-checks scripts/checks/ReleaseApiCheck.java scripts/checks/ReleaseE2eeCheck.java scripts/checks/ReleaseE2eePairUiCheck.java scripts/checks/ReleaseAccountUiCheck.java scripts/checks/ReleaseCodeAUiCheck.java scripts/checks/ReleaseHistoryUiCheck.java scripts/checks/ReleaseFinalApiCheck.java scripts/checks/ReleaseFaultUser.java scripts/checks/ReleaseServicesUiCheck.java
+      - name: Compile RC Admin and Server helpers against their own role
+        run: |
+          javac --release 21 -encoding UTF-8 -cp 'target/release/ChatAdmin-admin.jar:target/release/lib/*' -d target/packaged-checks scripts/checks/ReleaseAdminUiCheck.java scripts/checks/ReleaseSpamLockUiCheck.java
+          javac --release 21 -encoding UTF-8 -cp 'target/release/ChatServer-server.jar:target/release/lib/*' -d target/packaged-checks scripts/checks/ReleaseFaultServer.java scripts/checks/ReleaseServicesServer.java
+          javac --release 21 -encoding UTF-8 -cp 'target/release/ChatServer-server.jar:target/release/ChatUser-user.jar:target/release/lib/*' -d target/packaged-checks scripts/checks/ReleaseFaultCheck.java scripts/checks/DatabaseBarriers.java scripts/checks/TlsFaultRelay.java
       - name: Check role JARs and entrypoints
         run: |
           java scripts/checks/ReleaseArtifactCheck.java target/release
@@ -220,3 +225,13 @@ jobs:
             $rejected = $true
           }
           if (-not $rejected) { throw 'Live UI runner accepted missing opt-in.' }
+      - name: Compile private RC IPC bridge and verify packaged live guards
+        shell: pwsh
+        run: |
+          Add-Type -Path scripts/checks/PrivateServiceBridge.cs
+          foreach ($both in @($false, $true)) {
+            $rejected = $false
+            try { ./scripts/verify-rc-services-standalone.ps1 -PostgresBin unused -UserZip unused -ServerZip unused -AllowLiveServices:$both -UseFixtureProviders:$both }
+            catch { if ($_.Exception.Message -like 'Choose fixture mode*') { $rejected = $true } else { throw } }
+            if (-not $rejected) { throw 'RC service opt-in guard failed.' }
+          }

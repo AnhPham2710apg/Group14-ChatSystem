@@ -1,0 +1,10 @@
+Exception in thread "main" java.nio.file.InvalidPathException: Illegal char <*> at index 4: lib/*
+	at java.base/sun.nio.fs.WindowsPathParser.normalize(WindowsPathParser.java:204)
+	at java.base/sun.nio.fs.WindowsPathParser.parse(WindowsPathParser.java:175)
+	at java.base/sun.nio.fs.WindowsPathParser.parse(WindowsPathParser.java:77)
+	at java.base/sun.nio.fs.WindowsPath.parse(WindowsPath.java:92)
+	at java.base/sun.nio.fs.WindowsFileSystem.getPath(WindowsFileSystem.java:231)
+	at java.base/java.nio.file.Path.resolve(Path.java:516)
+	at ReleaseFaultCheck$Child.start(ReleaseFaultCheck.java:350)
+	at ReleaseFaultCheck.exercise(ReleaseFaultCheck.java:55)
+	at ReleaseFaultCheck.main(ReleaseFaultCheck.java:48)

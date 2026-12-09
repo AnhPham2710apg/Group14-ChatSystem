@@ -482,3 +482,8 @@ Codex theo yêu cầu tiếp tục phần Anh, đọc lại review222/223 và ta
 
 
 CI follow-up09/12: c8e5426 fail ở assertion race OWNER-lock, không phải UserApp ZIP. Codex đối chiếu SQL transfer-owner và idempotency contract, sửa fixture chặn nhầm duplicate đã commit của successor còn quyền; thêm deterministic precommit duplicate ID/frame và fresh-nonce retired-epoch rejection, row/quota không đổi. Local E2eeRace32/3 scenarios đạt; giữ CI fail excerpt và log retest. Không sửa runtime/ZIP hoặc tự nhận CI head sửa đạt trước khi chạy xong.
+
+
+## Full RC tiếp tục — 09/12/2026
+
+Codex kiểm lại222/735dfc3: chưa có review mới Minh/Khoa. Chuyển AccountUi/CodeAUi và RetryOffline (nguồn Minh/221) sang helper role-JAR; thêm history/social/Admin semantic/report-lock, script pipeline ba ZIP và private IPC service. [Actual/hash/repro/review provenance](../v2/full-rc-progress-2026-12-09.md): account53/social103/history156/Admin427/API43/spam27/fault6, ba role và2 encrypted UserApp đồng thời, DB/restore/port đạt theo scope. Một lượt live mới được người dùng cho phép riêng: RC46, Gemini2/SMTP1, người dùng xác nhận “Đã nhận email RC”; không retry/live thêm. Secret/password chỉ trong process/private pipes, không log. Giữ sáu fixture FAIL và cách sửa, không sửa runtime/ZIP/tăng timeout/bỏ assertion.95/103 đủ scope handoff dựa review Khoa trên source không đổi cộng artifact checks; chờ CI head bổ sung trước chuyển Done. Task tổng/review222/hồ sơ vẫn riêng; không tự approve/merge hoặc xác nhận đóng góp/đọc hiểu/nghiệm thu tay.

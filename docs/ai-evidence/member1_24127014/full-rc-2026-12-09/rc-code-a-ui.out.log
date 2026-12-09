@@ -1,0 +1,2 @@
+PASS UI online selection/cancel/stale action/draft
+PASS ReleaseCodeAUiCheck: 103 (packaged UserApp; social selection/group/cancel/revoke/draft/spam; API peer fixture)

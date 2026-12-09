@@ -1,0 +1,13 @@
+Dec 09, 2026 10:52:12 AM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @41cf53f9'
+java.lang.NullPointerException: Cannot invoke "javafx.scene.Scene.getRoot()" because the return value of "javafx.stage.Stage.getScene()" is null
+	at ReleaseAccountUiCheck.root(ReleaseAccountUiCheck.java:27)
+	at ReleaseAccountUiCheck.waitFor(ReleaseAccountUiCheck.java:49)
+	at ReleaseAccountUiCheck.lambda$start$26(ReleaseAccountUiCheck.java:59)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$10(PlatformImpl.java:456)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$11(PlatformImpl.java:455)
+	at com.sun.glass.ui.InvokeLaterDispatcher$Future.run(InvokeLaterDispatcher.java:95)
+	at com.sun.glass.ui.win.WinApplication._runLoop(Native Method)
+	at com.sun.glass.ui.win.WinApplication.lambda$runLoop$3(WinApplication.java:185)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
