@@ -834,8 +834,12 @@
   - #207/#208: chỉ đọc code và CI 4/4; không chạy PostgreSQL local, không mở Admin app.
 - **Nội dung sinh viên tự thực hiện & kiểm chứng:**
   - Theo những gì có trong phiên: Minh quyết định sửa #163/#149, cho phép push, chọn model Codex, tự xử lý màn hình "Hooks need review" của worker, yêu cầu áp dụng hết gợi ý thay vì hỏi lựa chọn.
-  - [Minh tự điền]
-- **Kiến thức và kỹ năng Minh tự xác nhận:** [Minh tự điền]
+  - Theo Minh trả lời ngày 2026-12-09 qua câu hỏi của Claude Code: Minh đọc diff trước khi cho push, tự chạy lại check và tự chạy thử app.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-09 qua câu hỏi của Claude Code)
+  - Mở kết quả tìm kiếm ở hội thoại chưa tải: `CONVERSATIONS.LIST` rồi `MESSAGES.AROUND`.
+  - `MESSAGES.CLEAR` lấy mốc ở server, không tin mốc client gửi lên.
+  - Script đóng gói chặn `OutDir` nguy hiểm trước khi xoá thư mục.
+  - Mỗi agent làm trong worktree riêng để các nhánh không đụng nhau.
 - **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-07-08-prompts.md), [review và comment](../ai-evidence/member2_24127079/reviews-prs-2026-12-07-08.md), [T8-task.md](../ai-evidence/member2_24127079/T8-task.md), [T8-result.md](../ai-evidence/member2_24127079/T8-result.md), PR [#163](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/163), [#149](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/149), [#207](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/207), [#208](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/208), [#209](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/209), issue [#186](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/186), [#188](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/188).
 
 ---
@@ -867,8 +871,12 @@
   - #211, #215: chỉ đọc code và CI 4/4, không chạy check E02 hay UI của PR đó.
 - **Nội dung sinh viên tự thực hiện & kiểm chứng:**
   - Theo những gì có trong phiên: Minh chốt 7 điểm của contract E2EE (fingerprint server tự tính, phải thu hồi mới đăng ký lại, thành viên mới không lấy khóa cũ, chủ nhóm phải cấp khóa, thêm migration, giới hạn 2^32 tin mỗi khóa vẫn phải có); quyết định đổi khung AI sang hướng #215 và yêu cầu làm đẹp giống trang Cài đặt; yêu cầu đưa quy tắc dùng lại worktree vào hook; đồng ý xóa worktree cũ.
-  - [Minh tự điền]
-- **Kiến thức và kỹ năng Minh tự xác nhận:** [Minh tự điền]
+  - Theo Minh trả lời ngày 2026-12-09 qua câu hỏi của Claude Code: Minh đọc diff trước khi cho push, tự chạy lại check và tự chạy thử app.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-09 qua câu hỏi của Claude Code)
+  - Đổi thành viên thì sinh epoch khoá nhóm mới, thành viên mới không đọc được khoá cũ.
+  - Khoá nhóm được mã hoá riêng cho từng thiết bị (envelope), server chỉ chuyển tiếp.
+  - Server tự tính fingerprint; thiết bị bị thu hồi phải đăng ký lại.
+  - Gọi `requireSendEpoch` trong giao dịch gửi có thể gây deadlock vì sai thứ tự khoá.
 - **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-08-027-prompts.md), [review](../ai-evidence/member2_24127079/reviews-prs-2026-12-08-027.md), [contract](../ai-evidence/member2_24127079/e2ee-server-contract-2026-12-08.md), [T9-task](../ai-evidence/member2_24127079/T9-task.md), [T9-result](../ai-evidence/member2_24127079/T9-result.md), [T10-task](../ai-evidence/member2_24127079/T10-task.md), [T10-result](../ai-evidence/member2_24127079/T10-result.md), [T11-task](../ai-evidence/member2_24127079/T11-task.md), [T11-result](../ai-evidence/member2_24127079/T11-result.md), PR [#211](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/211), [#212](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/212), [#215](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/215), [#216](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/216), [#217](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217), [#218](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/218), issue [#131](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/131), [#188](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/188), [#196](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/196), [#197](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/197).
 
 ---
@@ -906,8 +914,12 @@
   - #215: chỉ đọc diff code, không chạy check UI của head đó.
 - **Nội dung sinh viên tự thực hiện & kiểm chứng:**
   - Theo những gì có trong phiên: Minh yêu cầu làm CODE-14 và chuẩn bị CODE-17, nhắc review PR của Anh, tự chạy lại `codex` trong terminal để kiểm lỗi khởi động.
-  - [Minh tự điền]
-- **Kiến thức và kỹ năng Minh tự xác nhận:** [Minh tự điền]
+  - Theo Minh trả lời ngày 2026-12-09 qua câu hỏi của Claude Code: Minh đọc diff trước khi cho push, tự chạy lại check và tự chạy thử app.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-09 qua câu hỏi của Claude Code)
+  - `FOR UPDATE` đụng với `FOR KEY SHARE` của khoá ngoại nên `MINE` và `PREPARE` deadlock `40P01`; đọc thì dùng `FOR SHARE`.
+  - Gửi lại idempotent: tra tin đã lưu theo `clientId` trước khi kiểm chế độ mã hoá.
+  - Tách Server và User thành JVM riêng để thử offline và kết nối lại giống thật.
+  - Allowlist file trong `certs/` và chặn symlink khi đóng gói.
 - **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-08-028-prompts.md), [T12-task](../ai-evidence/member2_24127079/T12-task.md), [T12-result](../ai-evidence/member2_24127079/T12-result.md), [T13-task](../ai-evidence/member2_24127079/T13-task.md), [T13-result](../ai-evidence/member2_24127079/T13-result.md), [T14-task](../ai-evidence/member2_24127079/T14-task.md), [T15-task](../ai-evidence/member2_24127079/T15-task.md), [T16-task](../ai-evidence/member2_24127079/T16-task.md), [T16-result](../ai-evidence/member2_24127079/T16-result.md), [T17-task](../ai-evidence/member2_24127079/T17-task.md), [T17-result](../ai-evidence/member2_24127079/T17-result.md), PR [#216](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/216), [#217](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217), [#218](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/218), [#220](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/220), [#221](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/221), issue [#186](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/186), [#201](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/201), [#204](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/204).
 
 ---
