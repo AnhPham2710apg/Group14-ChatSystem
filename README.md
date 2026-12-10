@@ -217,6 +217,11 @@ Anh đã xác nhận đọc/test UI và kiến thức FXML/controller/CSS, respo
 - **Minh chứng văn bản:** [Prompt và kết quả đến 09/11](docs/ai-evidence/member3_24127421/khoa-ai-evidence-v1-conversation.md), [mốc giờ, prompt và review từ 15–20/11](docs/ai-evidence/member3_24127421/session-2026-11-15-20-prompts.md).
 - **Kiến thức và kỹ năng đã tiếp thu:** Khoa hiểu thêm cấu trúc FXML/controller/CSS, sắp xếp theo kiểu dữ liệu, thiết kế khóa và ràng buộc SQL, OWNER, xóa mềm và ý nghĩa thống kê. Kỹ năng cải thiện gồm đối chiếu yêu cầu, kiểm soát phạm vi V1, đánh giá UI, cân nhắc phương án dữ liệu, làm việc theo nhánh/PR và kiểm chứng kết quả AI. Khoa xác nhận bổ sung phần tự đánh giá ngày 20/11/2026. Chi tiết trong nhật ký cá nhân, gồm mức thực hành bước đầu về lập trình và kiểm thử độc lập.
 
+**Bổ sung V2 (02–10/12/2026)**
+
+- **Phạm vi Codex hỗ trợ.** Quyền nhóm, lưu khóa thiết bị, vòng đời khóa nhóm, migration PostgreSQL, kiểm thử giao dịch đồng thời, kiểm gói User/Server/Admin và review PR. Nhật ký ghi phần Codex thực hiện và nguồn đối chiếu theo từng phiên.
+- **Tự đánh giá của Khoa.** Em đã tự đọc mã hoặc phần thay đổi trên PR, đối chiếu với yêu cầu của task và xem kết quả kiểm thử liên quan. Em hiểu rõ hơn quá trình thực hiện từng phần việc và nhận ra kiến thức đã học được áp dụng ở đâu trong dự án. [Tự đánh giá V2](docs/ai-evidence/member3_24127421/r06-self-assessment-draft.md)
+- **Nghiệm thu.** Codex chạy kiểm độc lập PostgreSQL và ca ba ứng dụng User trên ZIP chính thức, kiểm lại sau khi sửa góp ý và gửi review theo yêu cầu Khoa. [Kết quả review #222](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/222#pullrequestreview-6278026433)
 
 ---
 
