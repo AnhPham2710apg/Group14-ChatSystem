@@ -11,7 +11,9 @@ with zipfile.ZipFile(sys.argv[2]) as archive:
     entries = archive.namelist()
     assert len(entries) == len(set(entries)) and all("\\" not in name for name in entries)
     print(f"ZIP: {len(entries)} unique entries with / paths")
-assertions = (root / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines()
+manifest = (root / "SHA256SUMS.txt").read_bytes()
+assert b"\r" not in manifest, "SHA256SUMS.txt must use LF line endings"
+assertions = manifest.decode("utf-8").splitlines()
 expected = {}
 for line in assertions:
     digest, name = line.split("  ", 1)
