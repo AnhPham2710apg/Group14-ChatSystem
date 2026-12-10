@@ -1,0 +1,76 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< com.group14:Group14-ChatSystem >-------------------
+[INFO] Building Group14-ChatSystem 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] 6 problems were encountered while building the effective model for org.openjfx:javafx-controls:jar:21.0.2 during dependency collection step for project (use -X to see details)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.13.2/gson-2.13.2.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.13.2/gson-2.13.2.pom (13 kB at 2.1 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/google/code/gson/gson-parent/2.13.2/gson-parent-2.13.2.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/google/code/gson/gson-parent/2.13.2/gson-parent-2.13.2.pom (27 kB at 48 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.41.0/error_prone_annotations-2.41.0.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.41.0/error_prone_annotations-2.41.0.pom (4.3 kB at 13 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_parent/2.41.0/error_prone_parent-2.41.0.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_parent/2.41.0/error_prone_parent-2.41.0.pom (16 kB at 70 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/google/crypto/tink/tink/1.24.0/tink-1.24.0.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/google/crypto/tink/tink/1.24.0/tink-1.24.0.pom (4.5 kB at 17 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.pom (4.3 kB at 13 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java/4.33.6/protobuf-java-4.33.6.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java/4.33.6/protobuf-java-4.33.6.pom (1.6 kB at 3.9 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-parent/4.33.6/protobuf-parent-4.33.6.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-parent/4.33.6/protobuf-parent-4.33.6.pom (9.3 kB at 27 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-bom/4.33.6/protobuf-bom-4.33.6.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-bom/4.33.6/protobuf-bom-4.33.6.pom (3.7 kB at 16 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar (290 kB at 370 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java/4.33.6/protobuf-java-4.33.6.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.41.0/error_prone_annotations-2.41.0.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/com/google/crypto/tink/tink/1.24.0/tink-1.24.0.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar (20 kB at 69 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.41.0/error_prone_annotations-2.41.0.jar (20 kB at 24 kB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java/4.33.6/protobuf-java-4.33.6.jar (1.9 MB at 2.2 MB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/com/google/crypto/tink/tink/1.24.0/tink-1.24.0.jar (3.0 MB at 1.9 MB/s)
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ Group14-ChatSystem ---
+[INFO] Copying 23 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ Group14-ChatSystem ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 139 source files with javac [debug target 21] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ Group14-ChatSystem ---
+[INFO] skip non existing resourceDirectory C:\Users\admin\.codex\worktrees\review-217-20261208\Group14-ChatSystem\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ Group14-ChatSystem ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ Group14-ChatSystem ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ Group14-ChatSystem ---
+[INFO] Building jar: C:\Users\admin\.codex\worktrees\review-217-20261208\Group14-ChatSystem\target\Group14-ChatSystem-1.0.0.jar
+[INFO] 
+[INFO] --- dependency:3.8.1:copy-dependencies (release-lib) @ Group14-ChatSystem ---
+[INFO] 
+[INFO] --- jar:3.4.2:jar (server) @ Group14-ChatSystem ---
+[WARNING]  Parameter 'finalName' is read-only, must not be used in configuration
+[INFO] Building jar: C:\Users\admin\.codex\worktrees\review-217-20261208\Group14-ChatSystem\target\release\ChatServer-server.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (user) @ Group14-ChatSystem ---
+[WARNING]  Parameter 'finalName' is read-only, must not be used in configuration
+[INFO] Building jar: C:\Users\admin\.codex\worktrees\review-217-20261208\Group14-ChatSystem\target\release\ChatUser-user.jar
+[INFO] 
+[INFO] --- jar:3.4.2:jar (admin) @ Group14-ChatSystem ---
+[WARNING]  Parameter 'finalName' is read-only, must not be used in configuration
+[INFO] Building jar: C:\Users\admin\.codex\worktrees\review-217-20261208\Group14-ChatSystem\target\release\ChatAdmin-admin.jar
+[INFO] 
+[INFO] --- dependency:3.8.1:copy-dependencies (default-cli) @ Group14-ChatSystem ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:05 min
+[INFO] Finished at: 2026-12-08T17:46:16+07:00
+[INFO] ------------------------------------------------------------------------

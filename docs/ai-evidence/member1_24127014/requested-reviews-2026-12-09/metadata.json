@@ -1,0 +1,33 @@
+{
+  "appChanged": false,
+  "missingLinks": 0,
+  "kitGuardChecks": 4,
+  "reviewKitSha256": "c0a55f1612e59f5d3e4d6d1926ca0a01ab59bce2ba5d0511891c3f3fcbdc2133",
+  "sqlChanged": false,
+  "localDocLinkOccurrencesChecked": 1539,
+  "changesRequestedCode": 3,
+  "sourcePowerShellFilesParsed": 32,
+  "reviewedIntegrationRef": "848f421757c973ec92fb18db0b0368b2fa60922b",
+  "reviewsPosted": 14,
+  "authoringFailures": [
+    "Git archive first attempted from workspace sandbox owner and stopped at safe-directory check; retried from trusted repo workdir without changing global Git config",
+    "PowerShell native --output expression parsed as archive object name; corrected explicit --output argument",
+    "WindowsPowerShell default policy rejected file; process-only ExecutionPolicy Bypass used, machine/user policy unchanged",
+    "Guard fixture output redirection treated [RC] as wildcard; changed only test harness to Set-Content -LiteralPath"
+  ],
+  "reviewKitZip": "V2-RC-review-848f421-[RC].zip",
+  "kitIntegrityEngines": [
+    "PowerShell7",
+    "WindowsPowerShell5.1"
+  ],
+  "historicalNativeManifestRef": "848f421757c973ec92fb18db0b0368b2fa60922b",
+  "kitSharedToOtherMachine": false,
+  "liveCalls": 0,
+  "roleZipsChanged": false,
+  "imagesViewed": 4,
+  "commentedDrafts": 3,
+  "approvedLogs": 8,
+  "reviewKitBytes": 68502485,
+  "pendingRequestedReviewsForAnhAfter": 0,
+  "independentDbAcceptance": false
+}

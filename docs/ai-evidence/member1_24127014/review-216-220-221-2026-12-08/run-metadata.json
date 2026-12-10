@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Bangkok",
+  "productionMerge": "7a47181ce8af5a0637d1b9f5fd4c03d90edbec0e",
+  "sourceHeads": {
+    "216": "33dae3ecb0c7661dc3fcf628c66f31d5d136f725",
+    "220": "94653f2bbfc3d6d3c5062e601ff4acc7363e7743",
+    "221": "7fdae32c3c64497949f0eda87f5a7d482c2070da"
+  },
+  "reviews": {
+    "216": 6241047948,
+    "220": 6241068796,
+    "221": 6241127887
+  },
+  "retryRuns": [
+    "FAIL AUTH.REGISTER await12s",
+    "FAIL AUTH.REGISTER await12s",
+    "PASS6 with external startup thread dumps",
+    "PASS6 normal no source modifications"
+  ],
+  "limitations": [
+    "No live SMTP/Gemini",
+    "No demo DB/process mutation",
+    "221 not integrated because blocked parent217/218",
+    "220 packaging security inventory incomplete; not integrated",
+    "No full E2EE/RC205 acceptance",
+    "Student self-learning/manual acceptance not verified by AI"
+  ],
+  "integratedAncestry": {
+    "216": true,
+    "217": false,
+    "218": false,
+    "220": false,
+    "221": false
+  },
+  "integrationChecks": {
+    "compile": 128,
+    "commonUi": {
+      "Account": 54,
+      "Direct": 73,
+      "Group": 29,
+      "M2Ui": 23,
+      "Workspace": 34,
+      "AI": 46,
+      "DirectFailure": 40
+    },
+    "targetedCodeAUi": 496,
+    "architectureEdges": 5186,
+    "roleJars": 3,
+    "privateAudit": "0 matches/candidates/skipped within metadata scope"
+  }
+}

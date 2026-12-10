@@ -1,0 +1,16 @@
+﻿Runtime ref: 4dcd711dab0251eb1f44a4dc284bd6339cb5bfc4
+PASS Admin and two encrypted UserApp JVMs from fixed role ZIPs; no source classpath
+PASS authorized history; absence gap denied; creator-left; local store reopen; DB backup/restore/rerun
+UserApp crypto restore keeps endpoint; separate API verifies new port; no crypto endpoint migration claim
+PENDING independent review, live packaged SMTP/Gemini and any remaining RC matrix/manual gates; not final RC approval
+ZIP User SHA256 F305EE8B942E845097CBC47CD4365269AD1AF86AFBA5F8711BD627EA8EAA8D1E
+JAR User SHA256 D5E61C639C21876C4B7D5511DA17B41FB52F917C38935027741EDDB20C01581C
+ZIP Server SHA256 598B0A39DF71F0CFA4829DE658CA3BDA5B8536B02CD3E4B24A853C0F368C92AE
+JAR Server SHA256 934AAE85C327FAC41E3487758F30BCB24BE2892F267D1053ED317F805B5B8D61
+ZIP Admin SHA256 7181B8386A3168678ECE886E9CCB13A0536396BE7F9E9D1396841B11552C578E
+JAR Admin SHA256 4CF0EB92EFA532A56C34C573A5250E570FC64A62D29474E36410FA2862DC79B7
+member1.pid 10160
+member2.pid 22880
+member3.pid 18552
+owner.pid 17396
+restored.pid 10900

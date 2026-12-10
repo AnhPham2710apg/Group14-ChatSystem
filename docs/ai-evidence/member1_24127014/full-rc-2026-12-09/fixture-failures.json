@@ -1,0 +1,38 @@
+[
+  {
+    "run": "dist/full-rc-b3c67095eda843849f676797a6a02aeb",
+    "log": "fixture-failure-1.log",
+    "cause": "restore block accidentally inserted into config writer; fixed helper order",
+    "runtime_changed": false
+  },
+  {
+    "run": "dist/full-rc-b4cf55f29ad849bab3b6fd1da864f15c",
+    "log": "fixture-failure-2.log",
+    "cause": "fixture attempted layout before Stage Scene; guard added",
+    "runtime_changed": false
+  },
+  {
+    "run": "dist/full-rc-e6c14fecd051410e97c8f00da28c0f6e",
+    "log": "fixture-failure-3.log",
+    "cause": "dismissal does not open confirmation; fixture now uses direct action",
+    "runtime_changed": false
+  },
+  {
+    "run": "dist/full-rc-ee65b9b848244c8ba3fcc2f1ac280291",
+    "log": "fixture-failure-4.log",
+    "cause": "fixture expected all pending reports empty; now tracks only selected report",
+    "runtime_changed": false
+  },
+  {
+    "run": "dist/full-rc-aa9230cdaffe427db654ac3a8e491501",
+    "log": "fixture-failure-5.log",
+    "cause": "Windows Path cannot contain wildcard; classpath wildcard built as string",
+    "runtime_changed": false
+  },
+  {
+    "run": "dist/full-rc-d2876cbf06e34ddcbc63eaf06b8d4034",
+    "log": "fixture-failure-6.log",
+    "cause": "recipient must open DIRECT or receive first message before SEND; fixture opens peer conversation",
+    "runtime_changed": false
+  }
+]

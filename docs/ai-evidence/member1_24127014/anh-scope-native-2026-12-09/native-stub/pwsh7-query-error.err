@@ -1,0 +1,6 @@
+ERROR: controlled native query failure
+Exception: C:\Users\admin\.codex\worktrees\v2-reviewed-code-20261208\Group14-ChatSystem\scripts\psql-native.ps1:26
+Line |
+  26 |          throw "$FailureMessage (native exit $nativeExit)"
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | PostgreSQL preflight failed. (native exit 17)

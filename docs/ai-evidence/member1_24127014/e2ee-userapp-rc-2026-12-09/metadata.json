@@ -1,0 +1,36 @@
+{
+  "runtime_ref": "ebe5e0004a8174402b0949826f819cca664409b6",
+  "runtime_unchanged": true,
+  "passed_run": "dist/e2ee-userapp-rc-a09da004d127434a9fcb16f5886e9cff",
+  "first_run": "dist/e2ee-userapp-rc-3aac579eaefc4affacba3d61fe9a1af9",
+  "checks": {
+    "owner": 46,
+    "restored": 22,
+    "member2": 17,
+    "member3": 27,
+    "member1": 24
+  },
+  "max_concurrent_userapp_jvms": 2,
+  "distinct_user_accounts": 2,
+  "java": "21.0.12",
+  "postgres": "16.16",
+  "live_services_called": false,
+  "limits": [
+    "not independent member review or manual acceptance",
+    "not full Final V2 RC acceptance",
+    "restore keeps endpoint; endpoint migration not tested",
+    "phase transitions use authenticated membership fixture API",
+    "post-run orchestrator adds Windows/PG16 version guards; final file parser/guards checked separately"
+  ],
+  "ci_failure": {
+    "run": 48219019363,
+    "head": "c8e5426",
+    "kind": "owner-lock race fixture incorrectly rejected a committed duplicate from still-authorized successor"
+  },
+  "race_retest": {
+    "checks": 32,
+    "scenarios": 3,
+    "owner_lock_precommitted_baseline": 1,
+    "runtime_changed": false
+  }
+}

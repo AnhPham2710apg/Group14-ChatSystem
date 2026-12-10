@@ -1,0 +1,70 @@
+{
+  "finished_snapshot": "2026-12-09T00:10:13.360513+07:00",
+  "git_head": "cc79fa0283720f0efc5e83606506ada7e875bb76",
+  "runtime": "909f852; subsequent25eb6a6/cc79fa0 only acceptance scripts/CI",
+  "source_merge_backend": "46b7708",
+  "source_merge_ui": "8ebf847",
+  "own_fix": "bc47212",
+  "gson_alignment": "909f852",
+  "checks": {
+    "Device": 59,
+    "EncryptedSend": 46,
+    "Epoch": 33,
+    "G06_regular": 29,
+    "EncryptedMembershipRace": 23,
+    "RetryOffline_scenarios": 6,
+    "GroupUi": 117,
+    "DirectUi_final": 81,
+    "CodeAUi": 496,
+    "Architecture_edges": 5874,
+    "PackageInventory": 22,
+    "ServerSecret": 27,
+    "LiveServicesUi": 40,
+    "E02Cipher": 17,
+    "E02Envelope": 26,
+    "PackagedE2ee_full": 8,
+    "PackagedE2ee_restored": 6
+  },
+  "providers": {
+    "mode": "one explicitly authorized live UserApp run",
+    "gemini_requests": 2,
+    "smtp_accepted": 1,
+    "new_inbox_confirmation": "not claimed",
+    "fixture": "not substituted for live"
+  },
+  "artifacts": {
+    "preflight-4e4b6fc2dbc846daa2a1ea9eb84eeda7": {
+      "jars_sha256": {
+        "Server": "934aae85c327fac41e3487758f30bcb24be2892f267d1053ed317f805b5b8d61",
+        "User": "d5e61c639c21876c4b7d5511da17b41fb52f917c38935027741eddb20c01581c",
+        "Admin": "4cf0eb92efa532a56c34c573a5250e570fc64a62d29474e36410fa2862dc79b7"
+      },
+      "zips_sha256": {
+        "Group14-Admin-preflight.zip": "813ed00ceaf0f2342bbcf2908e56bda29c3ca5b5f9529c15f51c765592618c7c",
+        "Group14-Server-preflight.zip": "8f85f100cada052fd2c9dbc057880e36f9e0275526d7cc2697ce5542b4d248f1",
+        "Group14-User-preflight.zip": "ecf3a1caf81996ccfb756fdc8861d18e736555ec7e45e401dde8ee9f3c604607"
+      },
+      "scope": "full regular UI preflight"
+    },
+    "preflight-5eb94b261c59460399a072dd81f0bb15": {
+      "jars_sha256": {
+        "Server": "934aae85c327fac41e3487758f30bcb24be2892f267d1053ed317f805b5b8d61",
+        "User": "d5e61c639c21876c4b7d5511da17b41fb52f917c38935027741eddb20c01581c",
+        "Admin": "4cf0eb92efa532a56c34c573a5250e570fc64a62d29474e36410fa2862dc79b7"
+      },
+      "zips_sha256": {
+        "Group14-Admin-preflight.zip": "7181b8386a3168678ece886e9ccb13a0536396be7f9e9d1396841b11552c578e",
+        "Group14-Server-preflight.zip": "598b0a39df71f0cfa4829de658ca3bda5b8536b02cd3e4b24a853c0f368c92ae",
+        "Group14-User-preflight.zip": "f305ee8b942e845097cbc47cd4365269ad1af86afba5f8711bd627ea8eaa8d1e"
+      },
+      "scope": "SkipUi crypto API+restore supplement"
+    }
+  },
+  "limits": [
+    "GroupUi is multiple windows in one source JVM.",
+    "RetryOffline uses separate Server/User JVMs from source classpath.",
+    "ReleaseE2ee uses extracted User JAR crypto/two TLS sessions and separate Server JAR, not two encrypted UserApp JVMs.",
+    "Full review/RC205/135 and final submission remain separate.",
+    "No keystore fixture files, DB dumps, role archives or secrets are added as evidence."
+  ]
+}

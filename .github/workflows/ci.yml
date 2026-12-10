@@ -6,7 +6,6 @@ on:
   push:
     branches: [main, dev]
   pull_request:
-    branches: [main, dev]
   workflow_dispatch:
 
 permissions:
@@ -29,11 +28,16 @@ jobs:
           java-version: '21'
           cache: maven
 
+      - name: Check tracked secret boundaries
+        run: python3 scripts/checks/check-secret-boundaries.py
+
       - name: Build check (compile only, no tests yet)
         run: mvn --batch-mode --no-transfer-progress clean verify
+      - name: Verify compiled layer dependencies
+        run: java scripts/checks/ArchitectureCheck.java target/classes --self-test
 
   database:
-    name: PostgreSQL 16 schema and seed
+    name: PostgreSQL 16 and V2 account/network checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
@@ -46,7 +50,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "pg_isready -U postgres -d chat_v1_ci"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -66,3 +70,207 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f script/01_create_database_postgres.sql
           psql -X -v ON_ERROR_STOP=1 -f script/02_dummy_data_postgres.sql
           psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v1-schema-check.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/001_auth_version.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/001_auth_version.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/002_message_client_id.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/003_group_key_epochs.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/004_password_reset_pending.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/004_password_reset_pending.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/005_group_history_intervals.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/005_group_history_intervals.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/006_group_epoch_lifecycle.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/006_group_epoch_lifecycle.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/007_message_sender_device.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/v2-migrations/007_message_sender_device.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/checks/group-history-interval-check.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v2-schema-check.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/checks/v2-demo-check.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/checks/group-key-schema-check.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/checks/r03-release-check.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/checks/release-migration-check.sql
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compile application and copy backend dependencies
+        run: mvn --batch-mode --no-transfer-progress compile dependency:copy-dependencies -DexcludeGroupIds=org.openjfx -DoutputDirectory=target/dependency
+      - name: Compile and run V2 backend regressions
+        env:
+          JDBC_CHECK_URL: jdbc:postgresql://localhost:5432/chat_v1_ci
+          JDBC_CHECK_USER: postgres
+          JDBC_CHECK_PASSWORD: ci_only_password
+        run: |
+          mkdir -p target/backend-check
+          javac --release 21 -encoding UTF-8 -cp 'lib/*:target/dependency/*' -d target/backend-check \
+            $(find src/main/java/com/group14/server src/main/java/com/group14/common/protocol src/main/java/com/group14/user/crypto -name '*.java') \
+            src/main/java/com/group14/common/config/AppConfig.java \
+            src/main/java/com/group14/common/security/TLSUtil.java \
+            src/main/java/com/group14/user/transport/ClientTransport.java \
+            src/main/java/com/group14/user/services/AccountClient.java \
+            src/main/java/com/group14/user/services/ProfileClient.java \
+            src/main/java/com/group14/user/services/PasswordClient.java \
+            src/main/java/com/group14/user/services/SocialClient.java \
+            src/main/java/com/group14/user/services/LlmClient.java \
+            src/main/java/com/group14/user/services/ChatClient.java \
+            src/main/java/com/group14/user/services/GroupClient.java \
+            src/main/java/com/group14/user/services/KeyClient.java \
+            src/main/java/com/group14/user/services/SpamClient.java \
+            scripts/checks/DatabaseBarriers.java scripts/checks/TlsFaultRelay.java scripts/checks/{JdbcFoundation,Registration,Authentication,AccountClientLifecycle,AccountNetwork,Profile,PasswordChange,AdminM1,AdminNetwork,AdminFinal,ProviderBoundary,SessionRevocation,SocialDirectory,Friendship,Block,Tls,ServerNetwork,ClientTransport,Completion,Acceptance,DirectChat,DirectFailure,M2Network,GroupSend,E2eeDevice,E2eeSend,E03Epoch,G06Network,E2eeMembershipRace}Check.java
+          for check in JdbcFoundation Registration Authentication AccountClientLifecycle AccountNetwork Profile PasswordChange AdminM1 AdminNetwork AdminFinal ProviderBoundary SessionRevocation SocialDirectory Friendship Block Tls ServerNetwork ClientTransport Completion Acceptance DirectChat DirectFailure M2Network GroupSend E2eeDevice E2eeSend; do
+            java -cp 'target/backend-check:lib/*:target/dependency/*' "${check}Check"
+          done
+          retry_cp='target/classes:target/backend-check:lib/*:target/dependency/*'
+          javac --release 21 -encoding UTF-8 -cp "$retry_cp" -d target/backend-check scripts/checks/RetryOfflineCheck.java
+          java -cp "$retry_cp" RetryOfflineCheck
+      - name: Verify epoch and encrypted membership contention in a fresh database
+        env:
+          PGDATABASE: chat_v2_race_ci
+          JDBC_CHECK_URL: jdbc:postgresql://localhost:5432/chat_v2_race_ci
+          JDBC_CHECK_USER: postgres
+          JDBC_CHECK_PASSWORD: ci_only_password
+        run: |
+          createdb --maintenance-db=postgres chat_v2_race_ci
+          psql -X -v ON_ERROR_STOP=1 -f script/01_create_database_postgres.sql
+          psql -X -v ON_ERROR_STOP=1 -f script/02_dummy_data_postgres.sql
+          for migration in script/v2-migrations/*.sql; do psql -X -v ON_ERROR_STOP=1 -f "$migration"; done
+          for check in E03Epoch G06Network E2eeMembershipRace; do
+            java -cp 'target/backend-check:lib/*:target/dependency/*' "${check}Check"
+          done
+      - name: Verify block and tracked chat integration
+        env:
+          JDBC_CHECK_URL: jdbc:postgresql://localhost:5432/chat_v1_ci
+          JDBC_CHECK_USER: postgres
+          JDBC_CHECK_PASSWORD: ci_only_password
+        run: |
+          chat_ref=$(tr -d '\r\n' < scripts/checks/chat-integration-ref.txt)
+          [[ "$chat_ref" =~ ^[0-9a-f]{40}$ ]]
+          git fetch --no-tags origin "$chat_ref"
+          mkdir -p target/block-chat-source target/block-chat-check
+          extras=()
+          while IFS= read -r path || [[ -n "$path" ]]; do
+            path=${path%$'\r'}
+            [[ -n "$path" ]] || continue
+            if [[ ! -f "$path" ]]; then
+              mkdir -p "target/block-chat-source/$(dirname "$path")"
+              git show "$chat_ref:$path" > "target/block-chat-source/$path"
+              if [[ "$path" == *.java ]]; then extras+=("target/block-chat-source/$path"); fi
+            fi
+          done < scripts/checks/chat-integration-files.txt
+          migration=script/v2-migrations/002_message_client_id.sql
+          [[ -f "$migration" ]] || migration="target/block-chat-source/$migration"
+          psql -X -v ON_ERROR_STOP=1 -f "$migration"
+          psql -X -v ON_ERROR_STOP=1 -f "$migration"
+          javac --release 21 -encoding UTF-8 -cp 'target/backend-check:lib/*:target/dependency/*' -d target/block-chat-check \
+            "${extras[@]}" scripts/checks/BlockChatCheck.java
+          java -cp 'target/block-chat-check:target/backend-check:lib/*:target/dependency/*' BlockChatCheck
+
+  release:
+    name: Release JAR boundaries and dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build Windows release classifiers
+        run: mvn --batch-mode --no-transfer-progress -Prelease -Djavafx.platform=win clean package
+      - name: Compile opt-in live UI acceptance without contacting services
+        run: |
+          mkdir -p target/live-ui-compile
+          javac --release 21 -encoding UTF-8 -cp 'target/classes:target/release/lib/*' -d target/live-ui-compile scripts/checks/LiveServicesUiCheck.java
+      - name: Compile packaged crypto acceptance against client JAR only
+        run: |
+          mkdir -p target/packaged-checks
+          javac --release 21 -encoding UTF-8 -cp 'target/release/ChatUser-user.jar:target/release/lib/*' -d target/packaged-checks scripts/checks/ReleaseApiCheck.java scripts/checks/ReleaseE2eeCheck.java scripts/checks/ReleaseE2eePairUiCheck.java scripts/checks/ReleaseAccountUiCheck.java scripts/checks/ReleaseCodeAUiCheck.java scripts/checks/ReleaseHistoryUiCheck.java scripts/checks/ReleaseFinalApiCheck.java scripts/checks/ReleaseFaultUser.java scripts/checks/ReleaseServicesUiCheck.java
+      - name: Compile RC Admin and Server helpers against their own role
+        run: |
+          javac --release 21 -encoding UTF-8 -cp 'target/release/ChatAdmin-admin.jar:target/release/lib/*' -d target/packaged-checks scripts/checks/ReleaseAdminUiCheck.java scripts/checks/ReleaseSpamLockUiCheck.java
+          javac --release 21 -encoding UTF-8 -cp 'target/release/ChatServer-server.jar:target/release/lib/*' -d target/packaged-checks scripts/checks/ReleaseFaultServer.java scripts/checks/ReleaseServicesServer.java
+          javac --release 21 -encoding UTF-8 -cp 'target/release/ChatServer-server.jar:target/release/ChatUser-user.jar:target/release/lib/*' -d target/packaged-checks scripts/checks/ReleaseFaultCheck.java scripts/checks/DatabaseBarriers.java scripts/checks/TlsFaultRelay.java
+      - name: Check role JARs and entrypoints
+        run: |
+          java scripts/checks/ReleaseArtifactCheck.java target/release
+          for role in Server User Admin; do
+            classifier=$(printf '%s' "$role" | tr '[:upper:]' '[:lower:]')
+            jdeps --multi-release 21 --missing-deps --class-path 'target/release/lib/*' "target/release/Chat${role}-${classifier}.jar" > "target/jdeps-${role}.log"
+            test ! -s "target/jdeps-${role}.log"
+          done
+
+  windows-secrets:
+    name: Windows Server store and role launchers
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify protected store and actual child JVM environments
+        shell: pwsh
+        run: ./scripts/checks/ServerSecretCheck.ps1
+      - name: Verify reused package output rejects unexpected stores before writing
+        shell: pwsh
+        run: ./scripts/checks/PackageInventoryCheck.ps1
+      - name: Verify package staging and literal output on both PowerShell engines
+        shell: pwsh
+        run: |
+          ./scripts/checks/PackageStagingCheck.ps1
+          & powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./scripts/checks/PackageStagingCheck.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Windows PowerShell package staging regression failed.' }
+      - name: Verify live UI runner requires explicit service opt-in
+        shell: pwsh
+        run: |
+          $rejected = $false
+          try { ./scripts/verify-jdbc.ps1 -PostgresBin . -Check LiveServicesUi -WithUi }
+          catch {
+            if ($_.Exception.Message -notlike '*-AllowLiveServices*') { throw }
+            $rejected = $true
+          }
+          if (-not $rejected) { throw 'Live UI runner accepted missing opt-in.' }
+      - name: Compile private RC IPC bridge and verify packaged live guards
+        shell: pwsh
+        run: |
+          Add-Type -Path scripts/checks/PrivateServiceBridge.cs
+          foreach ($both in @($false, $true)) {
+            $rejected = $false
+            try { ./scripts/verify-rc-services-standalone.ps1 -PostgresBin unused -UserZip unused -ServerZip unused -AllowLiveServices:$both -UseFixtureProviders:$both }
+            catch { if ($_.Exception.Message -like 'Choose fixture mode*') { $rejected = $true } else { throw } }
+            if (-not $rejected) { throw 'RC service opt-in guard failed.' }
+          }
+          # Negative callback scenarios must never select a real provider, even with live opt-in.
+          foreach ($fixtureAlso in @($false, $true)) {
+            $rejected = $false
+            try { ./scripts/verify-rc-services-standalone.ps1 -PostgresBin unused -UserZip unused -ServerZip unused -CheckStaleCallbacks -AllowLiveServices -UseFixtureProviders:$fixtureAlso }
+            catch { if ($_.Exception.Message -like 'Stale callback checks require fixture providers only*') { $rejected = $true } else { throw } }
+            if (-not $rejected) { throw 'Stale callback runner accepted live mode.' }
+            $rejected = $false
+            try { ./scripts/verify-rc-services.ps1 -Extracted unused -Checks unused -Evidence unused -CheckStaleCallbacks -AllowLiveServices -UseFixtureProviders:$fixtureAlso }
+            catch { if ($_.Exception.Message -like 'Stale callback checks require fixture providers only*') { $rejected = $true } else { throw } }
+            if (-not $rejected) { throw 'Stale callback wrapper accepted live mode.' }
+          }
+      - name: Verify RC literal ZIP paths on PowerShell 7
+        shell: pwsh
+        run: ./scripts/checks/LiteralRcPathsCheck.ps1
+      - name: Verify RC literal ZIP paths on Windows PowerShell 5.1
+        shell: powershell
+        run: ./scripts/checks/LiteralRcPathsCheck.ps1
+      - name: Verify psql NOTICE and failure exit status with native stubs on both PowerShell engines
+        shell: pwsh
+        run: ./scripts/checks/PsqlNativeExitCheck.ps1
+      - name: Verify packaged mail failure scenarios cannot select real services
+        shell: pwsh
+        run: |
+          foreach ($fixture in @($false, $true)) {
+            foreach ($standalone in @($false, $true)) {
+              $rejected = $false
+              try {
+                if ($standalone) { ./scripts/verify-rc-services-standalone.ps1 -PostgresBin unused -UserZip unused -ServerZip unused -CheckMailFailure -AllowLiveServices -UseFixtureProviders:$fixture }
+                else { ./scripts/verify-rc-services.ps1 -Extracted unused -Checks unused -Evidence unused -CheckMailFailure -AllowLiveServices -UseFixtureProviders:$fixture }
+              } catch { if ($_.Exception.Message -like 'Mail failure checks require fixture providers only*') { $rejected = $true } else { throw } }
+              if (-not $rejected) { throw 'Mail failure fixture accepted live mode.' }
+            }
+          }

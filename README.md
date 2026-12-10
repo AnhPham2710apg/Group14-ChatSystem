@@ -1,4 +1,10 @@
 # ĐỒ ÁN CUỐI KỲ: HỆ THỐNG CHAT (CHAT SYSTEM) - NHÓM 14
+
+> **Full RC09/12:** [account/social/history/Admin/E2EE/fault/restore/live từ cùng ZIP](docs/v2/full-rc-progress-2026-12-09.md). Live RC46 đã đạt và inbox được người dùng xác nhận; còn review độc lập222 và hồ sơ/kiểm chéo chung.
+
+> **V2 hiện hành09/12:** [Checklist Final V2](docs/v2/final-v2-checklist.md), [kết quả E2EE hai UserApp JVM cùng ZIP/restore](docs/v2/e2ee-userapp-rc-2026-12-09.md), [runbook](docs/v2/rc-acceptance-runbook.md). Backend/UI đã nối trong candidate222. Còn review độc lập head mới, full RC/live đúng artifact và hồ sơ nộp; phần V1/lượt kiểm cũ bên dưới giữ provenance theo thời điểm.
+
+> Nhánh V2 Anh completion: xem [trạng thái kiểm chứng và phần còn chờ](docs/v2/anh-completion-status.md). Trước khi dùng script SDK/server, chạy `mvn dependency:copy-dependencies '-DexcludeGroupIds=org.openjfx' '-DoutputDirectory=target/dependency'`. Server reset-enabled cần schema V1 tích hợp và migration canonical `001_auth_version.sql`, `004_password_reset_pending.sql`; không chạy lại script tạo schema trên DB có dữ liệu. SMTP/Gemini thật và chat C07 chưa được nghiệm thu chỉ từ bản build này.
 > **Chạy bản ZIP V1:** dùng JDK 21 và `mvn clean verify`, rồi `mvn -Puser javafx:run` (hoặc `-Padmin`, `-Panh-preview`). SDK JAR trong `lib/` không bảo đảm có DLL Windows; nếu dùng `.bat`, đặt `JAVAFX_HOME` tới JavaFX Windows x64 SDK 21.0.2 đầy đủ. Xem [hướng dẫn JavaFX](docs/JAVAFX-SETUP.md). Ảnh commit trong ZIP nằm tại `git/<member>/`.
 
 **DB V1 tích hợp:** schema 12 bảng trong `script/01_create_database_postgres.sql`, seed trong `script/02_dummy_data_postgres.sql`; chỉ chạy trên DB mới rỗng. Xem [thiết kế/ERD/từ điển](docs/v1/database-v1.md), [quyết định nhóm 15/11](docs/v1/decisions-2026-11-15.md) và [kiểm chứng](docs/v1/db-verification-2026-11-15.md). Schema khung cũ không được nâng cấp tự động; Compose chỉ init trên volume mới. Backend Java chưa được nối vào schema này.
@@ -102,6 +108,20 @@ Nhật ký [member1](docs/ai-logs/member1_24127014_anh-ai-log.md) tổ chức #0
 | #009 | Kiểm repo, review Minh và đính chính AI | 16/11/2026 theo bản ghi closeout; thiếu giờ từng tin | [session-v1-closeout-prompts.md](docs/ai-evidence/member1_24127014/session-v1-closeout-prompts.md) |
 | #010 | Gallery, báo cáo và sửa package | 17/11/2026 theo phiên hiện tại; thiếu giờ từng tin | [session-2026-11-17-prompts.md](docs/ai-evidence/member1_24127014/session-2026-11-17-prompts.md) |
 | #011 | Rà toàn bộ hồ sơ theo mẫu Minh | 17/11/2026 theo phiên hiện tại; không có giờ/phút tin nhắn | [session-2026-11-17-prompts.md](docs/ai-evidence/member1_24127014/session-2026-11-17-prompts.md) |
+| #012 | Lập kế hoạch V2, tạo task/Project và kiến trúc #87 và JDBC #88 | 27/11/2026 theo hội thoại, không có giờ từng prompt | [evidence](docs/ai-evidence/member1_24127014/session-2026-11-27-v2.md) |
+| #013 | Đăng ký thật, BCrypt và kiểm PostgreSQL16 cho #93 | 29/11/2026 theo hội thoại, không có giờ từng prompt | [evidence](docs/ai-evidence/member1_24127014/session-2026-11-29-registration.md) |
+| #014 | Xác thực và log đăng nhập PostgreSQL16 cho #94 | 29/11/2026 theo hội thoại, không có giờ từng prompt | [evidence](docs/ai-evidence/member1_24127014/session-2026-11-29-authentication.md) |
+| #015 | Review nền mạng, tích hợp session và UI đăng ký/đăng nhập thật #94/#95 | 30/11/2026 theo hội thoại, không gán giờ từng prompt | [evidence](docs/ai-evidence/member1_24127014/session-2026-11-30-auth-integration.md) |
+| #016 | Re-review F04/F05, sửa review #147, EOF và deadlock client | 01/12/2026 theo hội thoại, không gán giờ từng prompt | [evidence](docs/ai-evidence/member1_24127014/session-2026-12-01-auth-rereview.md) |
+| #017 | Hồ sơ cá nhân thật #96, kiểm transaction/quyền và UI | 01/12/2026 theo hội thoại, không gán giờ từng prompt | [evidence](docs/ai-evidence/member1_24127014/session-2026-12-01-profile.md) |
+
+Cập nhật UI 08/12/2026: [prompt và vai trò AI](docs/ai-evidence/member1_24127014/ui-usability-2026-12-08/prompts.md), [kết quả và giới hạn](docs/v2/ui-usability-2026-12-08.md). AI hỗ trợ chỉnh code/CSS và chạy kiểm; không dùng các thao tác tự động để xác nhận sinh viên đã tự làm/hiểu bài. Phần tự giải thích và review thay đổi mới còn cần thành viên xác nhận.
+
+Rà UI bổ sung cùng ngày theo phản hồi button trắng hơn: [thay đổi, phạm vi kiểm và lỗi đã sửa](docs/v2/ui-consistency-followup-2026-12-08.md). AI tiếp tục hỗ trợ code/CSS, kiểm form Admin qua DB tạm và xem ảnh render; không xác nhận thay nghiệm thu tay hoặc việc sinh viên đã đọc hiểu.
+
+Review217/223 tiếp ngày08/12: [kết quả/thực tế](docs/v2/deadlock-ui-recheck-2026-12-08.md), [prompt/log/repro](docs/ai-evidence/member1_24127014/deadlock-ui-recheck-2026-12-08/). Codex kiểm head mới223/65825ed, core UI đạt nhưng ca creator-leaves/reopen FAIL đường xác minh historical sender;217 chưa push sửa deadlock. Chưa ghép chuỗi E2EE, không nhận full suite/RC hoặc sinh viên đã tự kiểm/hiểu bài.
+
+Review tiếp #216/#220/#221 ngày08/12: [kết quả và giới hạn](docs/v2/review-216-220-221-2026-12-08.md), [prompt/log/ảnh/repro](docs/ai-evidence/member1_24127014/review-216-220-221-2026-12-08/). Codex hỗ trợ review, chạy kiểm và ghép riêng thẻ AI #216 vào #222; approve test #221 nhưng chưa ghép do parent E2EE bị chặn; request changes #220 vì output cũ còn store ngoài allowlist. Giữ các log timeout của #221 cạnh hai lượt PASS, không nhận full V2/RC hoặc sinh viên đã tự nghiệm thu/hiểu bài.
 
 Anh đã xác nhận đọc/test UI và kiến thức FXML/controller/CSS, responsive, JDK/JavaFX/Maven, DB và quy trình PR; không nhận lệnh tự động hoặc native test của reviewer là Anh tự làm. Evidence có nhãn trích chọn/tổng hợp, chưa phải full transcript.
 
@@ -292,3 +312,16 @@ Group14-ChatSystem/
 - `.idea/`, `.vscode/`, `out/`: cấu hình IDE/output cá nhân; không phải mã nguồn nộp.
 
 Các file trong `src/` hiện là khung khởi đầu; một số xử lý còn TODO. Cây thư mục mô tả vị trí và mục đích file, không khẳng định mọi chức năng đã hoàn thiện.
+
+Review/tích hợp 08/12: AI/Codex hỗ trợ review đúng head209/217/218, chạy kiểm và thêm ca policy/retry; [kết quả thực tế](docs/v2/review-and-integration-2026-12-08.md), [prompt/log/repro](docs/ai-evidence/member1_24127014/review-integration-2026-12-08/). Approve209; request changes217/218 sau FAIL; bản ghép ở lượt review đó có UI215+209, chưa full V2; lượt tiếp216/220/221 xem cập nhật AI phía trên. Sinh viên cần tự đọc hiểu/review và nghiệm thu tay.
+
+
+## Thực hiện V2 phần Anh — 08/12/2026
+
+Codex hỗ trợ kiểm checklist/source, bổ sung runner live UI opt-in và fixture, CI compile/guard, matrix/handoff/runbook. [Kết quả thực tế](docs/v2/anh-v2-execution-2026-12-08.md). SMTP UI thật đạt và người dùng xác nhận nhận email; Gemini live chưa đạt (probe503/UNAVAILABLE). Fixture40/CodeAUi496/AdminFinal74/ProviderBoundary12/ServerSecret27 PASS theo scope. Giữ log FAIL và provenance, không nhận sinh viên tự kiểm/hiểu bài hoặc full RC. Review nguồn mới217/218/220/221/223 và gate phụ thuộc được ghi trong report/evidence.
+
+
+Review/ghép theo yêu cầu tiếp08/12: Codex kiểm217/e3b6a79, E2eeDevice59 PASS, mutation khóa cũ FAIL40P01 và R03 fresh/upgrade/rerun/restore001–007 PASS;223 chưa sửa;220/35c4d4a ghép vào222, inventory22 PASS. [Kết quả và giới hạn](docs/v2/package-e2ee-followup-2026-12-08.md). Không nhận full E2EE RC hoặc sinh viên tự nghiệm thu.
+
+
+Tiếp tục08–09/12: Codex ghép E2EE217/218/221/223, sửa historical signer recovery và multi-HIDE, thêm encrypted membership race23 + packaged crypto full8/restored6, đồng bộ Gson. Device59/Send46/epoch33/G06 thường29/fault6, GroupUi117/DirectUi81/CodeAUi496 và liveUserApp40 đạt theo scopes riêng; CIcc79fa0 xanh4/4. [Kết quả/nguồn/giới hạn](docs/v2/e2ee-integration-progress-2026-12-08.md). Chưa tựapprove222/merge dev hoặc nhận full encrypted UserApp RC; đóng góp/đọc hiểu/nghiệm thu tay do thành viên xác nhận.

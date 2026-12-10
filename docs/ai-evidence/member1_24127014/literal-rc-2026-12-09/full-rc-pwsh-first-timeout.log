@@ -1,0 +1,15 @@
+Evidence: C:\Users\admin\.codex\worktrees\v2-reviewed-code-20261208\Group14-ChatSystem\dist\full-rc-90f5e616f9f949c38dfb51d62866c1da
+PASS ReleaseApiCheck ping: 2
+PASS ReleaseApiCheck full: 12 (actual Server.jar/client.jar over TLS; no live mail/provider)
+PASS ReleaseDirectCheck sender: 6 (separate client JVM, extracted User.jar/lib only)
+PASS ReleaseDirectCheck peer: 3 (separate client JVM, extracted User.jar/lib only)
+PASS ReleasePairUiCheck sender: 11 (separate UserApp JVM; extracted User.jar/lib; real AUTH/TLS/PG16; no live SMTP/LLM)
+PASS ReleasePairUiCheck peer: 7 (separate UserApp JVM; extracted User.jar/lib; real AUTH/TLS/PG16; no live SMTP/LLM)
+PASS ReleaseApiCheck ping: 2
+PASS ReleaseAccountUiCheck: 53 checks
+PASS ReleaseApiCheck ping: 2
+PASS UI online selection/cancel/stale action/draft
+PASS ReleaseCodeAUiCheck: 103 (packaged UserApp; social selection/group/cancel/revoke/draft/spam; API peer fixture)
+PASS ReleaseApiCheck ping: 2
+waiting for server to shut down.......... done
+server stopped

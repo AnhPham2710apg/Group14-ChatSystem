@@ -18,3 +18,35 @@ Nhật ký hiện hành: [member1](../../ai-logs/member1_24127014_anh-ai-log.md)
 | [V1-task.md](V1-task.md) | Yêu cầu tổng hợp lịch sử |
 
 Evidence văn bản được Anh xác nhận chấp nhận; ảnh chat không bắt buộc. Không dùng ảnh UI để thay ảnh hội thoại, không dựng timestamp/model. Ảnh lịch sử commit #28 là đầu việc riêng. Chỉ có trích chọn và kết quả tổng hợp, chưa đủ nguồn để khẳng định lưu mọi tương tác.
+
+V2 ngày 27/11/2026 xem [session-2026-11-27-v2.md](session-2026-11-27-v2.md), gồm prompt trích chọn, phần trợ lý thực hiện và kết quả kiểm chứng.
+
+V2 ngày 29/11/2026 xem [session-2026-11-29-registration.md](session-2026-11-29-registration.md), phần triển khai và kiểm chứng đăng ký tài khoản #93.
+
+Xác thực V2 ngày 29/11/2026 xem [session-2026-11-29-authentication.md](session-2026-11-29-authentication.md), phần service/DAO và kiểm đồng thời cho #94.
+
+Tích hợp ngày 30/11/2026 xem [session-2026-11-30-auth-integration.md](session-2026-11-30-auth-integration.md), review nền mạng, session có version và UI xác thực thật #94/#95.
+
+Re-review ngày 01/12/2026 xem [session-2026-12-01-auth-rereview.md](session-2026-12-01-auth-rereview.md), cập nhật F04/F05 và sửa review/lifecycle client ở #147.
+
+Hồ sơ cá nhân thật #96 xem [session-2026-12-01-profile.md](session-2026-12-01-profile.md), service/DAO/API và UI lưu/hủy với PostgreSQL/TLS thật.
+Sửa review xác thực ngày 02/12/2026: [session-2026-12-02-auth-review.md](session-2026-12-02-auth-review.md).
+
+Đổi mật khẩu thật #97: [session-2026-12-02-password.md](session-2026-12-02-password.md).
+
+Phân tầng theo lý thuyết và kế hoạch toàn nhóm: [session-2026-12-02-theory-readiness.md](session-2026-12-02-theory-readiness.md).
+
+Danh bạ social từ DB #100: [session-2026-12-03-social-directory.md](session-2026-12-03-social-directory.md). Phiên #021 thu hồi phiên được bổ sung riêng tại PR170.
+
+Lời mời và hủy kết bạn #101: [session-2026-12-03-friendship-actions.md](session-2026-12-03-friendship-actions.md).
+Sửa review gate phân tầng #169: [session-2026-12-04-architecture-review.md](session-2026-12-04-architecture-review.md).
+
+Chốt online chỉ bạn bè #171: [session-2026-12-04-presence-privacy.md](session-2026-12-04-presence-privacy.md).
+
+Block/unblock #102 và review chat: [session-2026-12-04-blocking.md](session-2026-12-04-blocking.md).
+
+Thu hồi phiên liên phân hệ #99: [session-2026-12-02-session-revocation.md](session-2026-12-02-session-revocation.md).
+
+Completion #177: [session-2026-12-04-anh-completion.md](session-2026-12-04-anh-completion.md).
+
+Ghép thử Admin/revocation/completion: [session-2026-12-04-integration-acceptance.md](session-2026-12-04-integration-acceptance.md).

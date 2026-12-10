@@ -1,0 +1,211 @@
+{
+  "baseRefName": "feature/v2-e2ee-device-api",
+  "body": "## Mục tiêu\n\n#197 CODE-10: gửi và đọc lịch sử tin nhóm mã hóa ở server, theo contract mục 4 (CHỐT 5, 6, 7) trong `docs/v2/e2ee-server-contract.md`.\n\nRefs #197 #128 #188. Head `9574e86`.\n\n**Phụ thuộc:** dựng trên #217 (T10, `353a87a`). Nhánh đã ghép #209 (`97b4238`, search/CLEAR) ở commit `5340b71` để tránh xung đột `MessageDao`/`MessageHandlers`. Nên merge #209, #217 trước; khi đó diff chỉ còn commit `9574e86`.\n\n## Thay đổi\n\n- `MESSAGES.SEND` nhận đúng một trong `content` hoặc `encryptedContent{ciphertext,keyVersion,senderDeviceId}`.\n  - Kiểm Base64 chuẩn, byte đầu = 1, độ dài 29..16029 byte.\n  - DIRECT nhận bản mã: `VALIDATION_ERROR`.\n  - Nhóm thường nhận bản mã, hoặc nhóm mã hóa nhận `content`: `CONFLICT`.\n- `SendMessageService.groupSend` giữ thứ tự khóa `users → chat_groups FOR SHARE → conversation`. Không gọi `requireSendEpoch` (tránh nâng khóa gây deadlock). Thứ tự xử lý:\n  1. Kiểm gửi lại.\n  2. Gọi `GroupEpochDao.canSend`.\n  3. `countMessage`: tăng `messages_sent`, chặn ở 2^32 thì `CONFLICT`.\n  4. Insert bản mã.\n\n  Thua race insert cùng `clientMessageId` thì rollback bằng `40001` để không tăng bộ đếm thừa.\n- `Message` trong SEND, LIST, AROUND và `MESSAGE.CREATED` có `encryptedContent`, `content=null`. Tìm kiếm và LLM vẫn bỏ qua tin mã hóa.\n- `EncryptedContent` DTO, `ChatClient.sendEncrypted`, docs protocol, `E2eeSendCheck` (`-Check E2eeSend`, thêm vào CI).\n- Không sửa `LiveDirectPane`/`LiveGroupPane`: Khoa nối UI ở #198.\n\n## Kiểm chứng\n\nĐiều phối tự chạy lại trên head `9574e86` (Windows, JDK 21.0.13, PostgreSQL 16.16, JavaFX 21.0.2):\n\n| Lệnh | Kết quả |\n|---|---|\n| `mvn --batch-mode --no-transfer-progress clean verify` (Docker) | OK |\n| `verify-jdbc.ps1 -Check E2eeSend` | 41: PASS (TLS + PG16, `GroupMessageCipher` thật) |\n| `-Check E2eeDevice` / `-Check E03Epoch` / `-Check G06` | 56 / 33 / 29: PASS |\n| `-Check GroupSend` | GroupSend 29, M2Network 52: PASS |\n| `-Check DirectChat -WithUi` | DirectChat 39, DirectChatUi 73: PASS |\n\n`E2eeSendCheck` gồm:\n- A gửi bản mã, B nhận event và giải mã đúng; LIST/AROUND trả cùng bản mã; DB có `content IS NULL`.\n- Sai epoch, thiết bị đã thu hồi, hoặc epoch bị thu hồi khi thêm thành viên: `CONFLICT`, không lưu tin.\n- Sai chế độ (bản mã vào nhóm thường, `content` vào nhóm mã hóa, bản mã vào DIRECT) và khung sai (Base64, byte đầu, độ dài) đều bị từ chối.\n- Gửi lại cùng `clientMessageId`: một tin, bộ đếm tăng 1.\n- Bộ đếm ở 2^32 thì `CONFLICT`.\n- Hai người gửi đồng thời: không deadlock, đếm đúng.\n- Search/LLM bỏ qua tin mã hóa.\n\n## Giới hạn\n\n- Server không kiểm được AAD (cần khóa nhóm). Client tự kiểm khi giải mã.\n- UI gửi/đọc bản mã thuộc #198 của Khoa.\n\n## Khai báo AI\n\nClaude Code (Opus 5.5) điều phối, review, chạy lại kiểm tra; Codex CLI (gpt-6.2-sol, effort high) viết code qua Orca.\n",
+  "comments": [
+    {
+      "id": "IC_kwDOVXbZhM8AAAABwDkIJw",
+      "author": {
+        "login": "NguyenTienMinh2510"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "Đã sửa P2 ở `e6d21bd` (merge #217 mới ở `97ae7e9`): `groupSend` tra `findByClientId` sau guard session/membership/closed và trước kiểm mode; mode/`canSend`/`countMessage` chỉ áp cho tin mới, thứ tự khóa không đổi. `E2eeSendCheck` thêm: retry ciphertext sau tắt mã hóa trả id cũ, rows và `messages_sent` không tăng; retry tin thường sau bật mã hóa trả id cũ; request mới sai mode hai chiều vẫn `CONFLICT`, không lưu dòng. E2eeSend 46 PASS (bỏ sửa src thì fail đúng \"Nhóm này chỉ nhận tin thường\"), E2eeDevice 57, GroupSend 29, DirectChat 39, M2Network 52 PASS. Sửa trực tiếp bởi điều phối (Claude Code) vì Codex không khởi động được 3 lần (`account/read failed: workspace routing discovery`), sát giờ bundle 22:00.",
+      "createdAt": "2026-12-08T14:22:41Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/218#issuecomment-7519930407",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOVXbZhM8AAAABwDvwdg",
+      "author": {
+        "login": "buikhoa130406"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "Kiểm lại tại e6d21bd sau khi dời bước tra tin đã lưu. E2eeSend đạt 46 ca qua TLS/PostgreSQL 16, gồm thử lại tin đã commit khi nhóm chuyển chế độ. #223/head 9deee47 đã ghép bản này và đạt 88 ca UI.",
+      "createdAt": "2026-12-08T14:29:23Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/218#issuecomment-7520120950",
+      "viewerDidAuthor": false
+    }
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "additions": 2,
+      "deletions": 2,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "docs/v2/architecture-and-protocol.md",
+      "additions": 5,
+      "deletions": 3,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "scripts/checks/DirectChatCheck.java",
+      "additions": 18,
+      "deletions": 0,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "scripts/checks/DirectChatUiCheck.java",
+      "additions": 112,
+      "deletions": 1,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "scripts/checks/E2eeDeviceCheck.java",
+      "additions": 14,
+      "deletions": 10,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "scripts/checks/E2eeSendCheck.java",
+      "additions": 295,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "scripts/checks/GroupSendCheck.java",
+      "additions": 3,
+      "deletions": 1,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "scripts/verify-jdbc.ps1",
+      "additions": 4,
+      "deletions": 2,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "src/main/java/com/group14/common/protocol/EncryptedContent.java",
+      "additions": 6,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "src/main/java/com/group14/server/dao/GroupEpochDao.java",
+      "additions": 11,
+      "deletions": 0,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "src/main/java/com/group14/server/dao/MessageDao.java",
+      "additions": 43,
+      "deletions": 6,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "src/main/java/com/group14/server/network/MessageHandlers.java",
+      "additions": 62,
+      "deletions": 5,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "src/main/java/com/group14/server/services/chat/MessageHistoryService.java",
+      "additions": 14,
+      "deletions": 4,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "src/main/java/com/group14/server/services/chat/SendMessageService.java",
+      "additions": 40,
+      "deletions": 9,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "src/main/java/com/group14/user/LiveDirectPane.java",
+      "additions": 77,
+      "deletions": 16,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "src/main/java/com/group14/user/services/ChatClient.java",
+      "additions": 23,
+      "deletions": 2,
+      "changeType": "MODIFIED"
+    }
+  ],
+  "headRefName": "feature/v2-e2ee-encrypted-send",
+  "headRefOid": "e6d21bd621b029e1ef326c1dffe1e22985560fa9",
+  "isDraft": false,
+  "reviews": [
+    {
+      "id": "PRR_kwDOVXbZhM8AAAABc971Ow",
+      "author": {
+        "login": "AnhPham2710apg"
+      },
+      "authorAssociation": "OWNER",
+      "body": "[P2] Tra retry đã commit trước khi kiểm mode cho tin mới\n\nĐã kiểm độc lập head9574e86: Maven release/compile.bat PASS và E2eeSend41 PASS qua TLS/PG16/client crypto thật. Ca bổ sung thất bại: gửi thành công một ciphertext, giữ nguyên conversation/clientMessageId/ciphertext/keyVersion/senderDeviceId; OWNER tắt mã hóa; actor vẫn là thành viên và thiết bị gửi còn hiệu lực; retry cùng request trả CONFLICT “Nhóm này chỉ nhận tin thường” thay vì trả message đã commit.\n\nTrong groupSend, kiểm `state.encrypted() != (encrypted != null)` đang chạy trước findByClientId. Đây là request idempotent đã lưu, không phải tin mới theo mode hiện tại. Nếu response/ACK đầu bị mất rồi mode đổi, client không xác nhận được tin đã gửi dù history vẫn có. Nhánh ngược lại, tin thường đã commit rồi bật mã hóa, cũng cần kiểm.\n\nĐề nghị sau các guard session/membership/closed phù hợp, tìm duplicate và kiểm đúng conversation trước; chỉ áp mode/epoch/counter cho insert mới. Bổ sung retry hai chiều mode, không tăng counter/rows/event và kiểm request mới sai mode vẫn bị chặn. #217 đồng thời còn blocker rejoin đã review riêng; chưa đủ điều kiện ghép full E2EE vào RC.\n\nRepro là bản sao E2eeSendCheck trong target/review-cases, thêm retry sau setEncryption(false) ở cuối; production/source PR không đổi. Test không thực sự làm rơi ACK, mà tái hiện phần retry sau commit/mode change; không nhận là đã nghiệm thu fault nhiều process. Runner DB tạm tự dừng sau FAIL, không gọi SMTP/Gemini. Evidence đi cùng PR review/tích hợp của Anh. Review có AI hỗ trợ; thành viên vẫn cần tự đọc hiểu/nghiệm thu.\n\nĐã lưu [raw PASS/FAIL, script tái hiện, metadata và SHA256](https://github.com/AnhPham2710apg/Group14-ChatSystem/tree/561fd061fd0657a1394b22875f57a54d74e9ac5c/docs/ai-evidence/member1_24127014/review-integration-2026-12-08) trong [PR #222](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/222). Report phân biệt exact head gốc và runtime bản ghép9930074/test-head2302499; không đổi phạm vi review này sang head mới.",
+      "submittedAt": "2026-12-08T10:53:47Z",
+      "includesCreatedEdit": false,
+      "reactionGroups": [],
+      "state": "CHANGES_REQUESTED",
+      "commit": {
+        "oid": "9574e86f9672854ca7835df76ce8030d1bf5029b"
+      }
+    },
+    {
+      "id": "PRR_kwDOVXbZhM8AAAABdBA0Zg",
+      "author": {
+        "login": "buikhoa130406"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "Review CODE-10 tại 9574e86. Chạy độc lập trên branch này: E2eeSend 41, E03Epoch 33, G06 nhóm thường 29, bộ kiểm hai client riêng 40 ca qua TLS/PG16. Ca nhận, LIST/AROUND và gửi lại cùng frame/id đạt trong cùng mode.\n\nĐối chiếu SendMessageService, kiểm mode vẫn chạy trước tra lần gửi đã lưu. Đồng ý giữ vấn đề Anh đã nêu. UI của Khoa đang giữ nguyên gói đã mã hóa khi thử lại; cần kiểm sau đổi mode theo cả hai chiều, rồi kiểm trường hợp nhóm đã đổi khóa để việc thử lại dùng đúng kết quả đã commit. Lượt này review mã và kiểm tự động với hỗ trợ Codex.",
+      "submittedAt": "2026-12-08T14:08:38Z",
+      "includesCreatedEdit": false,
+      "reactionGroups": [],
+      "state": "COMMENTED",
+      "commit": {
+        "oid": "9574e86f9672854ca7835df76ce8030d1bf5029b"
+      }
+    }
+  ],
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T14:23:19Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48080683772/job/147527584693",
+      "name": "Build with Java 21",
+      "startedAt": "2026-12-08T14:22:45Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T14:26:24Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48080683772/job/147527584282",
+      "name": "PostgreSQL 16 and V2 account/network checks",
+      "startedAt": "2026-12-08T14:22:44Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T14:23:16Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48080683772/job/147527584978",
+      "name": "Release JAR boundaries and dependencies",
+      "startedAt": "2026-12-08T14:22:45Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T14:23:10Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48080683772/job/147527584677",
+      "name": "Windows Server store and role launchers",
+      "startedAt": "2026-12-08T14:22:44Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    }
+  ]
+}

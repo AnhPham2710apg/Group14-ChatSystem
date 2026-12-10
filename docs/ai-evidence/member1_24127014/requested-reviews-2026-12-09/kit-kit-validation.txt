@@ -1,0 +1,4 @@
+PASS integrity-only branch uses no DB/provider and creates no run directory
+PASS file hash mismatch rejected before extraction
+PASS manifest path escaping kit rejected
+PASS missing PostgreSQL binary rejected before extraction/cluster creation

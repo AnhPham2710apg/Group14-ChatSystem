@@ -1,0 +1,4 @@
+PASS live UserApp Gemini rewrite/suggest, consent/cancel/apply and no implicit SEND
+PASS live UserApp SMTP reset form, old/new password activation, session revocation and consumed pending reservation
+PASS ReleaseServicesUiCheck: 46 checks; providerMode=live; TLS/PG16 and UserApp controls
+LIMIT: separate RC role JAR JVMs with Server test assembler; SMTP accepted and reset password passes only through private process pipes; inbox delivery needs human confirmation

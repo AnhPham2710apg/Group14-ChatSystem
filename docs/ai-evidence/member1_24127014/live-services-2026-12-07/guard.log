@@ -1,0 +1,1 @@
+PASS live runner rejects missing -AllowLiveServices before starting database or external calls.

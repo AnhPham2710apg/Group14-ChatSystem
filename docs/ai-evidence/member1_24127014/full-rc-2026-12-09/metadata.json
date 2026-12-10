@@ -1,0 +1,62 @@
+{
+  "runtime_ref": "735dfc311fa970dc2c6d9494a9655a9351f29b3e",
+  "application_code_unchanged": true,
+  "full_run": "dist\\full-rc-792f2556700c478d8cf120d94f1cc930",
+  "live_run": "dist\\rc-services-65d4a729550d4caa91829a9ab2c8c081",
+  "spam_run": "dist\\rc-admin-spam-7485186cf49445bdb38343a05514a36c",
+  "checks": {
+    "AccountUi": 53,
+    "SocialGroupUi": 103,
+    "HistorySocialUi": 156,
+    "AdminUi": 427,
+    "AdminFinalApi": 43,
+    "SpamLockUi": 27,
+    "FaultScenarios": 6,
+    "ServicesFixture": 46,
+    "ServicesLive": 46,
+    "EncryptedOwner": 46,
+    "EncryptedMember": 24,
+    "EncryptedReopen": 17,
+    "EncryptedCreatorLeft": 27,
+    "EncryptedRestored": 22
+  },
+  "max_concurrent_role_gui_processes": 3,
+  "gui_pids": {
+    "Admin": 26236,
+    "Owner": 28408,
+    "Member1": 23380,
+    "Member2": 10204,
+    "Member3": 14492,
+    "Restored": 15408
+  },
+  "live_service_pids": {
+    "Server": 1840,
+    "User": 16932
+  },
+  "live_budget": {
+    "gemini_requests": 2,
+    "smtp_submissions": 1,
+    "retries": 0
+  },
+  "user_opt_in": "Cho phép 1 lượt live RC",
+  "user_inbox_confirmation": "Đã nhận email RC",
+  "limitations": [
+    "Independent review of current #222 delta remains pending.",
+    "Fault/services use role-JAR test assemblers delegating ServerMain; executable Server JAR exercised in full run.",
+    "Encrypted UI restore keeps endpoint; external port change is verified separately through API.",
+    "GUI workflow peers in account/social/history/spam checks may be authenticated API fixtures; only explicitly named pair/E2EE phases certify multiple UserApp JVMs.",
+    "CI will compile helpers/guard IPC; it does not run Windows desktop or live providers.",
+    "Not human/manual acceptance, final group contribution confirmation or submission artifact."
+  ],
+  "post_live_helper_hardening": {
+    "changes": [
+      "manual-console IPC interlock; no product behavior change",
+      "remove unused Admin methods from User-only helper",
+      "explicit fixture/live argument validation"
+    ],
+    "fixture_run": "dist/rc-services-4b5d35f82ea6496d9541d7ec2fe0a27f",
+    "fixture_checks": 46,
+    "direct_console_rejected": true,
+    "live_repeated": false
+  }
+}

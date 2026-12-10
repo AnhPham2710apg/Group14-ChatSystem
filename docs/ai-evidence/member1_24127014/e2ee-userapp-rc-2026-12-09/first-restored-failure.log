@@ -1,0 +1,14 @@
+Dec 09, 2026 10:04:24 AM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @5387f9e0'
+java.lang.AssertionError: Departed creator can be independently verified to recover authorized history
+	at ReleaseE2eePairUiCheck.check(ReleaseE2eePairUiCheck.java:24)
+	at ReleaseE2eePairUiCheck.waitFor(ReleaseE2eePairUiCheck.java:27)
+	at ReleaseE2eePairUiCheck.recovered(ReleaseE2eePairUiCheck.java:100)
+	at ReleaseE2eePairUiCheck.lambda$main$44(ReleaseE2eePairUiCheck.java:128)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$10(PlatformImpl.java:456)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$11(PlatformImpl.java:455)
+	at com.sun.glass.ui.InvokeLaterDispatcher$Future.run(InvokeLaterDispatcher.java:95)
+	at com.sun.glass.ui.win.WinApplication._runLoop(Native Method)
+	at com.sun.glass.ui.win.WinApplication.lambda$runLoop$3(WinApplication.java:185)
+	at java.base/java.lang.Thread.run(Thread.java:1583)

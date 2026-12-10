@@ -1,0 +1,9 @@
+PASS RC stale scenario: edit draft during held generation
+PASS RC stale scenario: switch real conversation while generation is held
+PASS RC stale scenario: cancel in-flight generation
+PASS RC stale scenario: provider failure preserves draft without Apply
+PASS RC stale scenario: close old UserApp and log into another account before release
+PASS fixture UserApp Gemini rewrite/suggest, consent/cancel/apply and no implicit SEND
+PASS fixture UserApp SMTP reset form, old/new password activation, session revocation and consumed pending reservation
+PASS ReleaseServicesUiCheck: 135 checks; providerMode=fixture; TLS/PG16 and UserApp controls
+LIMIT: provider fixture only; separate RC role JAR JVMs, not live SMTP/Gemini

@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Bangkok",
+  "base": "85333a1af824463178b4474f5f19a0d32f997a5c",
+  "productionCommit": "98b360015c7c973207246753527b04c368bb60fb",
+  "uiRegression": {
+    "AccountUiCheck": "54",
+    "DirectChatUiCheck": "37",
+    "GroupSendUiCheck": "26",
+    "M2UiCheck": "23",
+    "M2WorkspaceUiCheck": "34",
+    "CompletionUiCheck": "45",
+    "DirectFailureUiCheck": "40"
+  },
+  "uiRegressionTotal": 259,
+  "tablesAndAiFinal": 111,
+  "aiCollapseFinal": 46,
+  "noLiveProviderCalls": true,
+  "serverProtocolSchemaAndLiveDirectPaneUnchanged": true,
+  "fullRcAccepted": false,
+  "scopeNotes": [
+    "Common regression precedes final idle-caption reset; targeted AI46 and tables111 verify final UI behavior.",
+    "Automatic JavaFX/TLS/PG16 checks, not student/manual/native keyboard acceptance.",
+    "Counts overlap; do not sum them into unique scenarios."
+  ],
+  "testGitBlobSha256": {
+    "CodeAUiCheck.java": "d579532f91a13fcea080c413ba362d773ece173786bea81acc99105b406f0d97",
+    "CompletionUiCheck.java": "1531261d19a4d7675cfeb5c0307d339e2311d5ca5b6ce45017f9f6023166080f"
+  }
+}

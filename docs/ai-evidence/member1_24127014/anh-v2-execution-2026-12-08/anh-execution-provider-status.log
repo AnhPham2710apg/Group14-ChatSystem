@@ -1,0 +1,2 @@
+PROBE model=gemini-3.5-flash-lite HTTP=503
+ERROR_STATUS=UNAVAILABLE

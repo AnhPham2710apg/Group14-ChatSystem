@@ -40,6 +40,9 @@ public final class ClientConnection {
     private Integer userId;
     private String role;
 
+    private final java.time.OffsetDateTime acceptedAt=java.time.OffsetDateTime.now();
+    public java.time.OffsetDateTime acceptedAt(){return acceptedAt;}
+
     ClientConnection(Socket socket, ChatServer server) {
         this.socket = socket;
         this.server = server;
@@ -177,11 +180,18 @@ public final class ClientConnection {
 
     /** Gan actor; false neu ket noi da dang nhap hoac da dong. Chi SessionRegistry goi. */
     public synchronized boolean attach(int userId, String role) {
+        return attach(userId, role, 0);
+    }
+
+    private long authVersion;
+
+    public synchronized boolean attach(int userId, String role, long authVersion) {
         if (this.userId != null || closed.get()) {
             return false;
         }
         this.userId = userId;
         this.role = role;
+        this.authVersion = authVersion;
         return true;
     }
 
@@ -190,6 +200,7 @@ public final class ClientConnection {
         Integer previous = userId;
         userId = null;
         role = null;
+        authVersion = 0;
         return previous;
     }
 
@@ -199,6 +210,14 @@ public final class ClientConnection {
 
     public synchronized String role() {
         return role;
+    }
+
+    public synchronized long authVersion() { return authVersion; }
+    public record SessionProof(int userId,long authVersion) {}
+    /** One immutable snapshot: disconnect may detach while a handler is starting. */
+    public synchronized SessionProof requireSession() throws ProtocolException {
+        if(userId==null)throw new ProtocolException("UNAUTHENTICATED","Vui lòng đăng nhập lại.");
+        return new SessionProof(userId,authVersion);
     }
 
     public String sessionId() {

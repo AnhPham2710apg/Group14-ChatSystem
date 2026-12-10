@@ -1,0 +1,207 @@
+The files belonging to this database system will be owned by user "admin".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+creating directory C:/Users/admin/.codex/worktrees/review-221-20261208/Group14-ChatSystem/target/jdbc-check-4ff96dd87c5542bfa80437e842f516d6/data ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... windows
+selecting default max_connections ... 100
+selecting default shared_buffers ... 128MB
+selecting default time zone ... Asia/Bangkok
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+
+Sync to disk skipped.
+The data directory might become corrupt if the operating system crashes.
+
+Success. You can now start the database server using:
+
+    ^"C^:^\Users^\admin^\Downloads^\LTUDJ^\temp^\pg16^-portable^\pgsql^\bin^\pg^_ctl^" -D ^"C^:^\Users^\admin^\^.codex^\worktrees^\review^-221^-20261208^\Group14^-ChatSystem^\target^\jdbc^-check^-4ff96dd87c5542bfa80437e842f516d6^\data^" -l logfile start
+
+BEGIN
+SET
+CREATE EXTENSION
+DO
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE VIEW
+CREATE FUNCTION
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+COMMIT
+BEGIN
+SET
+DO
+SET CONSTRAINTS
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+CREATE TABLE
+psql:C:/Users/admin/.codex/worktrees/review-221-20261208/Group14-ChatSystem/script/v2-migrations/002_message_client_id.sql:11: NOTICE:  relation "v2_schema_migrations" already exists, skipping
+ALTER TABLE
+CREATE INDEX
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+LOCK TABLE
+CREATE TABLE
+CREATE INDEX
+INSERT 0 7
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE INDEX
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+ALTER TABLE
+ALTER TABLE
+INSERT 0 1
+COMMIT
+PASS 1 DIRECT: same message=5, rows=1, B MESSAGE.CREATED=1
+T12 sender in flight: pid=1428 clientMessageId=f82ea5b1-a9e6-4b79-b9ab-0e1a1c10ab29
+PASS 2 sender JVM: restarted pid=23944, message=6, rows=1
+[CONN /127.0.0.1:51747] ket noi loi: Connection reset
+PASS 3 offline B: unread=3 then 0, history=[7, 8, 9], delivered=9, read=9
+PASS 4 server restart: pids=11012->22984, EOF=108ms, history=[5, 6, 7, 8, 9], retry=5, fresh=10
+PASS 5a regular group: message=11, rows=1, B and C MESSAGE.CREATED=1 each
+PASS 5b encrypted group: message=12, rows=1, content=NULL, messages_sent=0->1
+[CONN /127.0.0.1:61928] ket noi loi: Connection reset
+PASS 5c offline removal: old ciphertext retry NOT_FOUND, rows=0, messages_sent unchanged
+PASS 6 CLEAR with SEND queued: retry=5, prior latest=10, B sees only fresh=13
+[CONN /127.0.0.1:61954] ket noi loi: Connection reset
+[CONN /127.0.0.1:61756] ket noi loi: Connection reset
+PASS RetryOffline: 6 scenarios (separate Server/User JVMs, TLS + PostgreSQL 16)
+PASS fresh PostgreSQL 16 JDBC verification; evidence C:\Users\admin\.codex\worktrees\review-221-20261208\Group14-ChatSystem\target\jdbc-check-4ff96dd87c5542bfa80437e842f516d6
+waiting for server to shut down..... done
+server stopped

@@ -1,0 +1,46 @@
+{
+  "nativeStubChecks": 37,
+  "nativeStubCases": 12,
+  "nativeBoundaryEngines": 2,
+  "realWindows51FullRc": "PASS",
+  "realPg16MigrationFailureRollback": "PASS",
+  "combinedFixtureChecks": 150,
+  "mailOnlyFixtureChecks": 61,
+  "defaultFixtureChecks": 46,
+  "mailFailureLiveGuards": 4,
+  "literalChecksPerEngine": 354,
+  "historicalHashesVerified": {
+    "155141acf024d19963b109a6359dc5f5d712c174": 154,
+    "b6a9bd52c9e26c3bb784e41308f6305be520a511": 29,
+    "4dcd711dab0251eb1f44a4dc284bd6339cb5bfc4": 29
+  },
+  "linksChecked": 62,
+  "missingLinks": 0,
+  "applicationJavaOrSqlChanged": false,
+  "roleJarZipChanged": false,
+  "liveCalls": 0,
+  "fixtureClustersStopped": 5,
+  "temporaryPasswordsRemoved": 5,
+  "ownTasks": 27,
+  "taskStatuses": {
+    "In progress": 2,
+    "Done": 7,
+    "In Review": 18
+  },
+  "newDone": [
+    131
+  ],
+  "readyForCodeReview": [
+    133,
+    135,
+    202,
+    205
+  ],
+  "deferredReport": {
+    "issue": 136,
+    "priority": "P2",
+    "blocksCodeDone": false
+  },
+  "finalAdminRowsUnchecked": 28,
+  "finalUserRowsUnchecked": 29
+}

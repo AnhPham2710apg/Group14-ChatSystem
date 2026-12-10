@@ -1,0 +1,23 @@
+2026-12-08 10:47:37.870 +07 [15960] LOG:  starting PostgreSQL 16.16, compiled by Visual C++ build 1944, 64-bit
+2026-12-08 10:47:37.873 +07 [15960] LOG:  listening on IPv4 address "127.0.0.1", port 61370
+2026-12-08 10:47:38.287 +07 [8200] LOG:  database system was shut down at 2026-12-08 10:47:36 +07
+2026-12-08 10:47:38.436 +07 [15960] LOG:  database system is ready to accept connections
+2026-12-08 10:48:13.562 +07 [3588] ERROR:  relation "group_key_envelopes" already exists
+2026-12-08 10:48:13.562 +07 [3588] STATEMENT:  CREATE TABLE public.group_key_envelopes (
+	   group_id integer NOT NULL, key_version integer NOT NULL, user_id integer NOT NULL, device_id uuid NOT NULL,
+	   suite_version smallint NOT NULL DEFAULT 1 CHECK(suite_version=1),
+	   encapsulated_key bytea NOT NULL CHECK(octet_length(encapsulated_key)=32),
+	   wrapped_key bytea NOT NULL CHECK(octet_length(wrapped_key)=48),
+	   signature bytea NOT NULL CHECK(octet_length(signature)=64),
+	   PRIMARY KEY(group_id,key_version,user_id),
+	   FOREIGN KEY(group_id,key_version,user_id,device_id) REFERENCES public.group_epoch_members(group_id,key_version,user_id,device_id) ON DELETE RESTRICT
+	 );
+2026-12-08 10:52:38.121 +07 [4384] LOG:  checkpoint starting: time
+2026-12-08 10:53:08.339 +07 [15960] LOG:  received fast shutdown request
+2026-12-08 10:53:08.343 +07 [15960] LOG:  aborting any active transactions
+2026-12-08 10:53:08.375 +07 [15960] LOG:  background worker "logical replication launcher" (PID 10284) exited with exit code 1
+2026-12-08 10:53:19.858 +07 [4384] LOG:  checkpoint complete: wrote 5529 buffers (33.7%); 0 WAL file(s) added, 0 removed, 2 recycled; write=36.244 s, sync=5.366 s, total=41.737 s; sync files=1938, longest=0.021 s, average=0.003 s; distance=27531 kB, estimate=27531 kB; lsn=0/306F3C8, redo lsn=0/306CC70
+2026-12-08 10:53:20.175 +07 [4384] LOG:  shutting down
+2026-12-08 10:53:20.192 +07 [4384] LOG:  checkpoint starting: shutdown immediate
+2026-12-08 10:53:20.316 +07 [4384] LOG:  checkpoint complete: wrote 1 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.008 s, sync=0.017 s, total=0.133 s; sync files=1, longest=0.017 s, average=0.017 s; distance=9 kB, estimate=24779 kB; lsn=0/306F440, redo lsn=0/306F440
+2026-12-08 10:53:20.409 +07 [15960] LOG:  database system is shut down

@@ -1,0 +1,10 @@
+PASS 1 DIRECT: same message=105, rows=1, B MESSAGE.CREATED=1
+T12 sender in flight: pid=22120 clientMessageId=b188b81c-0629-4705-87df-9fc962bf826d
+PASS 2 sender JVM: restarted pid=12348, message=106, rows=1
+PASS 3 offline B: unread=3 then 0, history=[107, 108, 109], delivered=109, read=109
+PASS 4 server restart: pids=26808->8596, EOF=20ms, history=[105, 106, 107, 108, 109], retry=105, fresh=110
+PASS 5a regular group: message=111, rows=1, B and C MESSAGE.CREATED=1 each
+PASS 5b encrypted group: message=112, rows=1, content=NULL, messages_sent=0->1
+PASS 5c offline removal: old ciphertext retry NOT_FOUND, rows=0, messages_sent unchanged
+PASS 6 CLEAR with SEND queued: retry=105, prior latest=110, B sees only fresh=113
+PASS ReleaseFaultCheck: 6 scenarios (role-specific RC JARs, separate Server/User JVMs, TLS + PostgreSQL 16; server assembler fixture, no live services)

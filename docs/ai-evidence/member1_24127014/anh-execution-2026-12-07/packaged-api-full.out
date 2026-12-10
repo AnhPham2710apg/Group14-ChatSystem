@@ -1,0 +1,1 @@
+PASS ReleaseApiCheck full: 12 (actual Server.jar/client.jar over TLS; no live mail/provider)

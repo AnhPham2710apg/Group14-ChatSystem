@@ -1,0 +1,81 @@
+{
+  "comments": [
+    {
+      "id": "IC_kwDOVXbZhM8AAAABwDgArw",
+      "author": {
+        "login": "buikhoa130406"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "Bổ sung từ lượt kiểm UI thật trên nhánh ghép với #218/9574e86. GroupSendUiCheck đạt 76 ca (gửi/đọc mã hóa, đổi khóa, rejoin và thu hồi thiết bị), nhưng PostgreSQL có ghi một lỗi 40P01 khi UI tải khóa đồng thời chủ nhóm chuẩn bị snapshot. Log PG xác nhận một giao dịch đang chờ khóa nhóm, giao dịch kia đang ghi thành viên của epoch. Cần rà thứ tự khóa user/nhóm ở đường đọc khóa và đường chuẩn bị epoch; bộ kiểm UI vẫn hoàn tất nhờ sự kiện tiếp theo, nên mình giữ đây là lỗi tích hợp mở. @NguyenTienMinh2510",
+      "createdAt": "2026-12-08T14:20:14Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217#issuecomment-7519862959",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOVXbZhM8AAAABwDkFVA",
+      "author": {
+        "login": "NguyenTienMinh2510"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "Đã sửa P1 ở `a7c4220`: `GroupEpochDao.mine` bỏ `e.created_at>=current_member.joined_at`. Vẫn giữ join snapshot `group_epoch_members` + phải là thành viên hiện tại + thiết bị chưa revoke, nên epoch tạo lúc vắng mặt (snapshot không có C) và thành viên mới vẫn bị loại. Test `E2eeDeviceCheck`: sau khi remove C, OWNER publish epoch vắng mặt (assert không có C trong recipients); add lại C thì `MINE` trả đúng `[next]`, không có epoch vắng mặt. Contract CHỐT 3 cập nhật. E2eeDevice 57 PASS (TLS+PG16). Sửa trực tiếp bởi điều phối (Claude Code) vì Codex không khởi động được 3 lần (`account/read failed: workspace routing discovery`), sát giờ bundle 22:00.",
+      "createdAt": "2026-12-08T14:22:39Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217#issuecomment-7519929684",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOVXbZhM8AAAABwDvmRQ",
+      "author": {
+        "login": "buikhoa130406"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "Kiểm lại bản sửa rejoin tại a7c4220 (đã ghép trong #218/e6d21bd). E2eeDevice đạt 57 ca. Trong #223/head 9deee47, Khoa đóng và mở User bằng cùng kho khóa, xác minh lại thiết bị đã cấp khóa rồi đọc được tin đã từng được phép; tin khi vắng mặt vẫn ẩn. Lượt này không thấy 40P01, nhưng phần khóa đồng thời đã ghi ở bình luận trên vẫn cần xác nhận trước khi chốt cùng #202.",
+      "createdAt": "2026-12-08T14:29:17Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217#issuecomment-7520118341",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOVXbZhM8AAAABwE7IWw",
+      "author": {
+        "login": "NguyenTienMinh2510"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "Đã nhận repro 40P01 (MINE khóa `users(C) FOR UPDATE` rồi chờ group, PREPARE giữ group rồi chờ FK `FOR KEY SHARE` trên `users(C)`). Đang sửa: MINE và các đường chỉ đọc dùng `FOR SHARE` theo thứ tự `users → chat_groups`, writer giữ `FOR UPDATE`; thêm regression có barrier, test phải fail khi đổi lại khóa cũ.",
+      "createdAt": "2026-12-08T15:13:03Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217#issuecomment-7521355867",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOVXbZhM8AAAABwGL2Fw",
+      "author": {
+        "login": "NguyenTienMinh2510"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "Đã sửa deadlock ở `e3b6a79` (Codex T17, điều phối review và chạy lại):\n- `GROUP_KEYS.MINE` chỉ đọc nên khóa `users` của actor `FOR SHARE` và `chat_groups FOR SHARE` (`lockOpenMember(..., readOnly=true)`), vẫn theo thứ tự `users → chat_groups`, vẫn kiểm active/authVersion/membership/closed trong cùng transaction. `FOR SHARE` không xung đột với `FOR KEY SHARE` của FK khi PREPARE INSERT `group_epoch_members`. Writer (prepare/publish/setEncryption/revoke/membership) giữ `FOR UPDATE`.\n- `DEVICES.LIST` chỉ khóa `users` rồi đọc `group_members` bằng SELECT thường, không có cặp users→chat_groups nên không sửa.\n- Regression `mineWhilePreparing` trong `E2eeDeviceCheck`: trigger + advisory lock giữ PREPARE sau khi đã khóa group và trước INSERT snapshot; MINE của C chen vào chờ group (`DatabaseBarriers.waiters`); thả barrier thì cả hai commit, MINE trả đúng epoch từng cấp. Worker trả MINE về `FOR UPDATE` thì test báo `SQLSTATE 40P01`, exit 1.\n\nĐiều phối chạy lại trên `e3b6a79`: build OK, E2eeDevice 59, GroupSend 27 PASS. Đã merge lên #218 (`dcf12b1`, giải xung đột `E2eeDeviceCheck`: E2eeSend 46, E2eeDevice 59, GroupSend 29 PASS) và #221 (`40cf74c`, RetryOffline 6 PASS). Nhờ review lại.",
+      "createdAt": "2026-12-08T15:59:13Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217#issuecomment-7522678295",
+      "viewerDidAuthor": false
+    }
+  ],
+  "headRefOid": "e3b6a79301301417748282088aff8ff1598aca8e",
+  "isDraft": false
+}

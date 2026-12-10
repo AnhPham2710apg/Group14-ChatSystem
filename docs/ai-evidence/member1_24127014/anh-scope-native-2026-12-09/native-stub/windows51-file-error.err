@@ -1,0 +1,11 @@
+ERROR: controlled native file failure
+PostgreSQL script failed: 
+C:\Users\admin\.codex\worktrees\v2-reviewed-code-20261208\Group14-ChatSystem\script\v2-migrations\001_auth_version.sql 
+(native exit 23)
+At C:\Users\admin\.codex\worktrees\v2-reviewed-code-20261208\Group14-ChatSystem\scripts\psql-native.ps1:26 char:9
++         throw "$FailureMessage (native exit $nativeExit)"
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (PostgreSQL scri...native exit 23):String) [], RuntimeException
+    + FullyQualifiedErrorId : PostgreSQL script failed: C:\Users\admin\.codex\worktrees\v2-reviewed-code-20261208\Grou 
+   p14-ChatSystem\script\v2-migrations\001_auth_version.sql (native exit 23)
+ 

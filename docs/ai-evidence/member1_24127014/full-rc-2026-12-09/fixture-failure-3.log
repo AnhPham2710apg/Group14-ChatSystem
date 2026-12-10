@@ -1,0 +1,13 @@
+Dec 09, 2026 10:55:25 AM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @531d72ca'
+java.lang.AssertionError: Actual Admin dialog submitted: B? qua báo cáo
+	at ReleaseAdminUiCheck.check(ReleaseAdminUiCheck.java:27)
+	at ReleaseAdminUiCheck.modal(ReleaseAdminUiCheck.java:95)
+	at ReleaseAdminUiCheck.lambda$start$54(ReleaseAdminUiCheck.java:178)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$10(PlatformImpl.java:456)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at com.sun.javafx.application.PlatformImpl.lambda$runLater$11(PlatformImpl.java:455)
+	at com.sun.glass.ui.InvokeLaterDispatcher$Future.run(InvokeLaterDispatcher.java:95)
+	at com.sun.glass.ui.win.WinApplication._runLoop(Native Method)
+	at com.sun.glass.ui.win.WinApplication.lambda$runLoop$3(WinApplication.java:185)
+	at java.base/java.lang.Thread.run(Thread.java:1583)

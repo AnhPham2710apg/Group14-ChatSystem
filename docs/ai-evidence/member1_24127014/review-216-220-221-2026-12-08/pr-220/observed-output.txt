@@ -1,0 +1,10 @@
+Independent observed run on 94653f2:
+New-Item output/certs, synthetic marker private-local-store.p12, package -SkipBuild succeeded.
+Final certs inventory:
+client-truststore.p12
+private-local-store.p12
+server-keystore.p12
+
+Containment: rejected '.', '.\', '..\escape-review'.
+Output/lib junction to target/review-junction-sentinel rejected; keep.txt survives.
+No real credentials/private store used. This proves retention, not actual credential exfiltration.

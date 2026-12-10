@@ -1,0 +1,13 @@
+{
+  "sha256": {
+    ".github/workflows/ci.yml": "5cb184047b0369f6662b8e0da5de5e9d02108737845b4537b7306d95fba709df",
+    "scripts/package-release.ps1": "7995a785b07b233a19689ce98c3dae5093cc26829bd8a3d54b7f2063096c644a",
+    "scripts/checks/PackageStagingCheck.ps1": "98b2880a119c11eca57d845bc64bcfc4bd40aaa9fec4cd76c51144b4011a979b",
+    "docs/v2/review-progress-2026-12-09.md": "01447d18332341c618c50be9f6e5ac747a56afb34281e1dfb741c4ecf8557acd",
+    "docs/ai-logs/member1_24127014_anh-ai-log.md": "2b265da8c7db371f5000d6b0b47de5fe93b6598021bc8358089711e02054d4a9",
+    "docs/ai-evidence/member1_24127014/requested-reviews-2026-12-09/package-staging-followup.json": "4ec093e479f96271508f5697f7b252de564fe4387664e3a0aeaf183011dc3c8c"
+  },
+  "historicalKitSourceRef": "848f421757c973ec92fb18db0b0368b2fa60922b",
+  "scope": "Exact staged bytes of staging guard follow-up, excludes this manifest",
+  "reviewRoundManifestRef": "f370862fa360d368818495dac7ca3a353fde3240"
+}

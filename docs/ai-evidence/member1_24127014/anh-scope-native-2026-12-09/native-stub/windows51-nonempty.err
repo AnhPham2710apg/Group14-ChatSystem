@@ -1,0 +1,7 @@
+Fresh requires an empty public schema; no DROP or reset is performed.
+At C:\Users\admin\.codex\worktrees\v2-reviewed-code-20261208\Group14-ChatSystem\scripts\v2-db.ps1:25 char:31
++ ...  -ne '0') { throw 'Fresh requires an empty public schema; no DROP or  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Fresh requires ...t is performed.:String) [], RuntimeException
+    + FullyQualifiedErrorId : Fresh requires an empty public schema; no DROP or reset is performed.
+ 

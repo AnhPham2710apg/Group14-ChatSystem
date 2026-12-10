@@ -1,0 +1,7 @@
+src/main/java/com/group14/server/dao/ConversationDao.java
+src/main/java/com/group14/server/dao/MessageDao.java
+src/main/java/com/group14/server/network/ConversationHandlers.java
+src/main/java/com/group14/server/network/MessageHandlers.java
+src/main/java/com/group14/server/services/chat/ConversationService.java
+src/main/java/com/group14/server/services/chat/SendMessageService.java
+script/v2-migrations/002_message_client_id.sql

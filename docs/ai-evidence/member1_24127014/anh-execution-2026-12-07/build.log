@@ -1,0 +1,40 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] -------------------< com.group14:Group14-ChatSystem >-------------------
+[INFO] Building Group14-ChatSystem 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] 6 problems were encountered while building the effective model for org.openjfx:javafx-controls:jar:21.0.2 during dependency collection step for project (use -X to see details)
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ Group14-ChatSystem ---
+[INFO] Copying 23 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ Group14-ChatSystem ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 127 source files with javac [debug target 21] to target\classes
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ Group14-ChatSystem ---
+[INFO] skip non existing resourceDirectory C:\Users\admin\.codex\worktrees\v2-anh-execution\Group14-ChatSystem\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ Group14-ChatSystem ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ Group14-ChatSystem ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jar:3.4.1:jar (default-jar) @ Group14-ChatSystem ---
+[INFO] Building jar: C:\Users\admin\.codex\worktrees\v2-anh-execution\Group14-ChatSystem\target\Group14-ChatSystem-1.0.0.jar
+[INFO] 
+[INFO] --- dependency:3.7.0:copy-dependencies (default-cli) @ Group14-ChatSystem ---
+[INFO] Copying artifact 'org.postgresql:postgresql:jar:42.7.2:compile' (C:\Users\admin\.m2\repository\org\postgresql\postgresql\42.7.2\postgresql-42.7.2.jar) to C:\Users\admin\.codex\worktrees\v2-anh-execution\Group14-ChatSystem\target\dependency\postgresql-42.7.2.jar
+[INFO] Copying artifact 'org.checkerframework:checker-qual:jar:3.42.0:runtime' (C:\Users\admin\.m2\repository\org\checkerframework\checker-qual\3.42.0\checker-qual-3.42.0.jar) to C:\Users\admin\.codex\worktrees\v2-anh-execution\Group14-ChatSystem\target\dependency\checker-qual-3.42.0.jar
+[INFO] Copying artifact 'com.google.code.gson:gson:jar:2.10.1:compile' (C:\Users\admin\.m2\repository\com\google\code\gson\gson\2.10.1\gson-2.10.1.jar) to C:\Users\admin\.codex\worktrees\v2-anh-execution\Group14-ChatSystem\target\dependency\gson-2.10.1.jar
+[INFO] Copying artifact 'com.sun.mail:jakarta.mail:jar:2.0.1:compile' (C:\Users\admin\.m2\repository\com\sun\mail\jakarta.mail\2.0.1\jakarta.mail-2.0.1.jar) to C:\Users\admin\.codex\worktrees\v2-anh-execution\Group14-ChatSystem\target\dependency\jakarta.mail-2.0.1.jar
+[INFO] Copying artifact 'com.sun.activation:jakarta.activation:jar:2.0.1:compile' (C:\Users\admin\.m2\repository\com\sun\activation\jakarta.activation\2.0.1\jakarta.activation-2.0.1.jar) to C:\Users\admin\.codex\worktrees\v2-anh-execution\Group14-ChatSystem\target\dependency\jakarta.activation-2.0.1.jar
+[INFO] Copying artifact 'org.mindrot:jbcrypt:jar:0.4:compile' (C:\Users\admin\.m2\repository\org\mindrot\jbcrypt\0.4\jbcrypt-0.4.jar) to C:\Users\admin\.codex\worktrees\v2-anh-execution\Group14-ChatSystem\target\dependency\jbcrypt-0.4.jar
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  37.309 s
+[INFO] Finished at: 2026-12-07T20:07:10+07:00
+[INFO] ------------------------------------------------------------------------

@@ -1,0 +1,13 @@
+--- author/GroupSendUiCheck.java
++++ review-fixture/GroupSendUiCheck.java
+@@ -208,8 +208,8 @@
+             snapshot(demo, "group-keys-missing.png");
+             double regularWidth = demo.getScene().getWidth();
+             double regularHeight = demo.getScene().getHeight();
+-            demo.setWidth(Math.max(870, demo.getMinWidth()));
+-            demo.setHeight(Math.max(640, demo.getMinHeight()));
++            demo.setWidth(Math.max(demo.getMinWidth(), demo.getWidth()-100));
++            demo.setHeight(Math.max(demo.getMinHeight(), demo.getHeight()-80));
+             waitFor(() -> {
+                 var status = keyStatus(demo);
+                 var bounds = status.localToScene(status.getBoundsInLocal());

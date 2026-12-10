@@ -11,9 +11,12 @@ import javafx.stage.Stage;
  * Nhóm 14 - Lớp 24KTPM2
  */
 public class AdminApp extends Application {
+    private LiveAdminWorkspace live;
     @Override
     public void start(Stage primaryStage) throws Exception {
-        Parent root = new AdminWorkspace();
+        Parent root;
+        if (getParameters().getRaw().contains("--preview")) root = new AdminWorkspace();
+        else { live = new LiveAdminWorkspace(); root = live; }
 
         primaryStage.setTitle("Hệ Thống Quản Trị Hệ Thống Chat - Nhóm 14 (Admin Dashboard)");
         primaryStage.setScene(new Scene(root, 1050, 680));
@@ -26,4 +29,5 @@ public class AdminApp extends Application {
     public static void main(String[] args) {
         launch(args);
     }
+    @Override public void stop() { if (live != null) live.close(); }
 }

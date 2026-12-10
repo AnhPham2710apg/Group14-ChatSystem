@@ -1,0 +1,3 @@
+*.out -text -whitespace
+*.err -text -whitespace
+*.png binary

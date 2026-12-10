@@ -1,0 +1,40 @@
+{
+  "reviewedHead": "b6a9bd52c9e26c3bb784e41308f6305be520a511",
+  "reviewId": 6255228153,
+  "reviewState": "COMMENTED",
+  "reviewer": "buikhoa130406",
+  "fullRun": "dist/full-rc-8a433174eadc49d0b1143521e2ee544b",
+  "fullRunShell": "PowerShell7",
+  "windowsPowerShellFullRun": "dist/full-rc-379c94fe9a9a46bdb2eab8d4d9ad74b2",
+  "windowsPowerShellFullResult": "FAIL: existing native psql NOTICE handling in v2-db.ps1; not a path failure",
+  "zipInputs": {
+    "User": {
+      "path": "C:\\Users\\admin\\.codex\\worktrees\\v2-reviewed-code-20261208\\Group14-ChatSystem\\dist\\rc-literal-input-[RC]-a2ab4930d3984534830fb6cc04041cf2\\User [RC].zip",
+      "sha256": "f305ee8b942e845097cbc47cd4365269ad1af86afba5f8711bd627ea8eaa8d1e"
+    },
+    "Server": {
+      "path": "C:\\Users\\admin\\.codex\\worktrees\\v2-reviewed-code-20261208\\Group14-ChatSystem\\dist\\rc-literal-input-[RC]-a2ab4930d3984534830fb6cc04041cf2\\Server [RC].zip",
+      "sha256": "598b0a39df71f0cfa4829de658ca3bda5b8536b02cd3e4b24a853c0f368c92ae"
+    },
+    "Admin": {
+      "path": "C:\\Users\\admin\\.codex\\worktrees\\v2-reviewed-code-20261208\\Group14-ChatSystem\\dist\\rc-literal-input-[RC]-a2ab4930d3984534830fb6cc04041cf2\\Admin [RC].zip",
+      "sha256": "7181b8386a3168678ece886e9ccb13a0536396be7f9e9d1396841b11552c578e"
+    }
+  },
+  "syntheticPathChecksPerEngine": 354,
+  "actualPathHashCommandsPerEngine": 87,
+  "oldWildcardControlsPerEngine": 87,
+  "engines": [
+    "7.6.9",
+    "5.1.26100.9818"
+  ],
+  "liveCalls": 0,
+  "applicationChanged": false,
+  "artifactChanged": false,
+  "limits": [
+    "Synthetic AST path/hash regression passed both PowerShell engines; this does not certify full legacy-shell RC",
+    "Full role ZIP RC passed on PowerShell7; services are fixture, historical live46 not repeated",
+    "Own RC run does not substitute independent Khoa artifact acceptance at203",
+    "One initial regression-fixture error: anonymous AST snippets have no file-bound PSScriptRoot; root remains statically checked, runtime snippets limited to actual ZIP/JAR inputs"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-07",
+  "timezone": "Asia/Bangkok",
+  "runner_commit": "15752ea09e089ca6377738a740dae3b9fbff2095",
+  "application_base": "0e65f9ad4776b9d0e87ab671703fe2fb39290e1d",
+  "model": "gemini-3.5-flash-lite",
+  "live_checks": 10,
+  "failures": 0,
+  "exit_code": 0,
+  "generation_requests": 2,
+  "smtp_submission": "accepted",
+  "human_inbox_receipt": "confirmed by user in this chat after live run",
+  "activation": "automated AUTH.LOGIN using in-memory observation after actual SMTP send",
+  "scope": "source production assembly + real TLS/PG16; not packaged UI or full RC",
+  "human_confirmation": "Đã nhận email",
+  "human_confirmation_scope": "receipt only; automated activation used in-memory password, not a manual UI login"
+}

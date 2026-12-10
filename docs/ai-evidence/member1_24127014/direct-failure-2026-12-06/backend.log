@@ -1,0 +1,169 @@
+The files belonging to this database system will be owned by user "admin".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+creating directory C:/Users/admin/Downloads/LTUDJ/anh-v2-direct-failures/target/jdbc-check-23c0bcd4ac834017af617281bdb7ad57/data ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... windows
+selecting default max_connections ... 100
+selecting default shared_buffers ... 128MB
+selecting default time zone ... Asia/Bangkok
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+
+Sync to disk skipped.
+The data directory might become corrupt if the operating system crashes.
+
+Success. You can now start the database server using:
+
+    ^"C^:^\Users^\admin^\Downloads^\LTUDJ^\temp^\pg16^-portable^\pgsql^\bin^\pg^_ctl^" -D ^"C^:^\Users^\admin^\Downloads^\LTUDJ^\anh^-v2^-direct^-failures^\target^\jdbc^-check^-23c0bcd4ac834017af617281bdb7ad57^\data^" -l logfile start
+
+BEGIN
+SET
+CREATE EXTENSION
+DO
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE VIEW
+CREATE FUNCTION
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+COMMIT
+BEGIN
+SET
+DO
+SET CONSTRAINTS
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+psql:C:/Users/admin/Downloads/LTUDJ/anh-v2-direct-failures/script/v2-migrations/001_auth_version.sql:19: NOTICE:  relation "v2_schema_migrations" already exists, skipping
+Migration 001 already recorded; skipping.
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+Migration 004 already recorded; skipping.
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+CREATE TABLE
+psql:C:/Users/admin/Downloads/LTUDJ/anh-v2-direct-failures/script/v2-migrations/002_message_client_id.sql:11: NOTICE:  relation "v2_schema_migrations" already exists, skipping
+ALTER TABLE
+CREATE INDEX
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+INSERT 0 1
+COMMIT
+PASS JdbcFoundationCheck: 23 checks
+PASS DirectFailureCheck: 18 (TLS frame faults, real AUTH/PG16; no stale-session probes or live services)
+PASS fresh PostgreSQL 16 JDBC verification; evidence C:\Users\admin\Downloads\LTUDJ\anh-v2-direct-failures\target\jdbc-check-23c0bcd4ac834017af617281bdb7ad57
+waiting for server to shut down.... done
+server stopped

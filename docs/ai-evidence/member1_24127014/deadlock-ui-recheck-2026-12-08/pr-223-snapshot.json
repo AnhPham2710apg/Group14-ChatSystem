@@ -1,0 +1,113 @@
+{
+  "baseRefName": "feature/v2-e2ee-encrypted-send",
+  "body": "## Mục tiêu\r\nRefs #198 và #202. Bản nháp ghép trên #218 tại `e6d21bd`, head `9deee47`, thay cho phần giao diện chuẩn bị ở #214 khi nhóm tích hợp. Nhánh này đã chứa các commit giao diện của #214.\r\n\r\n## Thay đổi\r\n- Mở kho khóa thiết bị cục bộ, đăng ký qua API và đối chiếu dấu vân tay do thành viên cung cấp qua kênh tin cậy. Xác minh được giữ trong phiên hiện tại.\r\n- Chủ nhóm cấp khóa, thành viên nhận khóa. Tin mã hóa được gửi và giải mã ở User, thử lại giữ nguyên ID và bản mã. Khi thiếu khóa vẫn giữ nháp và giữ giới hạn AI. Tin V1 thiếu thông tin hoặc khóa giữ thông báo riêng.\r\n- [Ảnh hai trạng thái thật với dữ liệu thử](https://github.com/AnhPham2710apg/Group14-ChatSystem/tree/a83dc89/docs/ai-evidence/member3_24127421/e2ee-ui-2026-12-08).\r\n\r\n## Kiểm thử và phần chờ\r\n- Maven verify với release profile đạt, ArchitectureCheck 5.812, GroupSendUiCheck 88 qua TLS/PostgreSQL 16 với các cửa sổ User thật. Kiểm nhập sai dấu vân tay, phát/nhận khóa, gửi và đọc, đổi khóa, mở lại ứng dụng bằng cùng kho khóa sau rejoin và thu hồi thiết bị. Backend trên cùng base đạt E2eeDevice 57 và E2eeSend 46, gồm dùng lại quyền được cấp trước đó và gửi lại sau đổi chế độ.\r\n- Lượt trước tại `a83dc89` ghi nhận một lần PG `40P01` dù 76 ca UI hoàn tất. Lượt mới 88 ca không ghi lỗi này. Theo dõi tại [review #217](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217#issuecomment-7519862959). Lỗi khóa đồng thời vẫn cần xử lý và chạy lại trên gói cuối #202.\r\n- [Bộ kiểm độc lập #200/#203 và preflight](https://github.com/AnhPham2710apg/Group14-ChatSystem/blob/0ffc0e5/docs/v2/khoa-e2ee-acceptance-2026-12-08.md).\r\n\r\nCodex hỗ trợ viết mã, chạy kiểm tự động và thu ảnh. Nhờ Minh review phần UI sau khi đối chiếu bản sửa ở #217/#218.",
+  "comments": [],
+  "files": [
+    {
+      "path": "docs/ai-evidence/member3_24127421/e2ee-ui-2026-12-08/group-keys-active.png",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/ai-evidence/member3_24127421/e2ee-ui-2026-12-08/group-keys-missing-compact.png",
+      "additions": 0,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "scripts/checks/GroupSendUiCheck.java",
+      "additions": 176,
+      "deletions": 6,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "src/main/java/com/group14/user/LiveDirectPane.java",
+      "additions": 338,
+      "deletions": 24,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "src/main/java/com/group14/user/UserWorkspace.java",
+      "additions": 1,
+      "deletions": 1,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "src/main/java/com/group14/user/crypto/DeviceKeyStore.java",
+      "additions": 29,
+      "deletions": 1,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "src/main/java/com/group14/user/crypto/GroupChatCrypto.java",
+      "additions": 156,
+      "deletions": 0,
+      "changeType": "ADDED"
+    }
+  ],
+  "headRefName": "feature/v2-khoa-code11-e2ee",
+  "headRefOid": "65825edff58b33fcfd4c90c8e491ac7b73681254",
+  "isDraft": true,
+  "reviewRequests": [],
+  "reviews": [
+    {
+      "id": "PRR_kwDOVXbZhM8AAAABdB3ASQ",
+      "author": {
+        "login": "AnhPham2710apg"
+      },
+      "authorAssociation": "OWNER",
+      "body": "Kiểm độc lập draft223/9deee47: Maven release PASS; DirectChatUi73 PASS. Bộ GroupSend UI gốc đi đến ca compact rồi FAIL tại line213. Ảnh regular có scene1106x596; helper đặt Stage height640 nên không bảo đảm sceneHeight nhỏ hơn regularHeight trên màn hình hiện tại.\n\nBản fixture tạm (không sửa production/PR) chỉ đổi target width=max(minWidth,currentWidth-100), height=max(minHeight,currentHeight-80), giữ nguyên assertion giảm kích thước và key-status nằm trong scene; chạy riêng GroupSendUi88 PASS (TLS/PG16/UserApp, keys/fingerprint/send/history/rotation/rejoin/reopen/revocation/placeholder/compact). Không nhận full suite gốc PASS hoặc lấy bản fixture tạm làm head PR mới. Đề nghị điều chỉnh sizing trong harness theo không gian thực tế.\n\nĐã đọc GroupChatCrypto/DeviceKeyStore và wiring/guards, nhưng chưa approve/ghép: PR còn draft và parent217/a7c4220 có deadlock MINE/PREPARE40P01 đã tái hiện bằng service/DAO barrier, xem review mới217. Cần parent fix/review và full integrated UI/ZIP sau khi ghép với style215/216 trong222. Dùng223 thay214 theo bàn giao để tránh ghép trùng. Evidence PASS/FAIL và bản test tạm sẽ dẫn từ222; không coi đây là full RC/security certification.\n\nEvidence đã commit: [source/check logs và repro](https://github.com/AnhPham2710apg/Group14-ChatSystem/tree/1075755ec4bdd6b7bc3348e0e7dd261ac9ea4a7a/docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/revised-pr-223); [report giới hạn/PASS/FAIL](https://github.com/AnhPham2710apg/Group14-ChatSystem/blob/1075755ec4bdd6b7bc3348e0e7dd261ac9ea4a7a/docs/v2/anh-v2-execution-2026-12-08.md).",
+      "submittedAt": "2026-12-08T14:54:20Z",
+      "includesCreatedEdit": false,
+      "reactionGroups": [],
+      "state": "COMMENTED",
+      "commit": {
+        "oid": "9deee476336a70f1ab035b8934ef02d77ecc0c9a"
+      }
+    }
+  ],
+  "state": "OPEN",
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T15:24:20Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48093015034/job/147571491099",
+      "name": "Build with Java 21",
+      "startedAt": "2026-12-08T15:23:49Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "0001-01-01T00:00:00Z",
+      "conclusion": "",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48093015034/job/147571490205",
+      "name": "PostgreSQL 16 and V2 account/network checks",
+      "startedAt": "2026-12-08T15:23:49Z",
+      "status": "IN_PROGRESS",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T15:24:18Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48093015034/job/147571491069",
+      "name": "Release JAR boundaries and dependencies",
+      "startedAt": "2026-12-08T15:23:49Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T15:24:17Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48093015034/job/147571490905",
+      "name": "Windows Server store and role launchers",
+      "startedAt": "2026-12-08T15:23:49Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    }
+  ]
+}

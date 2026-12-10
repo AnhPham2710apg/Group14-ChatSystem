@@ -1,0 +1,1 @@
+PASS ReleasePairUiCheck sender: 11 (separate UserApp JVM; extracted User.jar/lib; real AUTH/TLS/PG16; no live SMTP/LLM)

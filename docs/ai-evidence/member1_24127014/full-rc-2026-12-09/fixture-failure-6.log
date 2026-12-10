@@ -1,0 +1,15 @@
+Dec 09, 2026 11:10:05 AM com.sun.javafx.application.PlatformImpl startup
+WARNING: Unsupported JavaFX configuration: classes were loaded from 'unnamed module @533ddba'
+java.util.concurrent.CompletionException: com.group14.user.transport.ClientTransport$RemoteError: Không tìm th?y h?i tho?i.
+	at java.base/java.util.concurrent.CompletableFuture.encodeRelay(CompletableFuture.java:368)
+	at java.base/java.util.concurrent.CompletableFuture.completeRelay(CompletableFuture.java:377)
+	at java.base/java.util.concurrent.CompletableFuture$UniRelay.tryFire(CompletableFuture.java:1097)
+	at java.base/java.util.concurrent.CompletableFuture.postComplete(CompletableFuture.java:510)
+	at java.base/java.util.concurrent.CompletableFuture.completeExceptionally(CompletableFuture.java:2194)
+	at com.group14.user.transport.ClientTransport.handle(ClientTransport.java:262)
+	at com.group14.user.transport.ClientTransport.readLoop(ClientTransport.java:243)
+	at com.group14.user.transport.ClientTransport.lambda$new$1(ClientTransport.java:139)
+	at java.base/java.lang.VirtualThread.run(VirtualThread.java:329)
+Caused by: com.group14.user.transport.ClientTransport$RemoteError: Không tìm th?y h?i tho?i.
+	at com.group14.user.transport.ClientTransport.handle(ClientTransport.java:263)
+	... 3 more

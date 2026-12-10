@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Bangkok",
+  "integrationBranch": "integration/v2-reviewed-code-20261208",
+  "targetBase": "dev",
+  "devStart": "0abb5ee36c1eb70032f34a0f7982c98e55a206b5",
+  "uiBaseline": "fb7e13fb28a45a09b89010a986488963b8e2b661",
+  "productionMerge": "99300742798d25d23d113d2b4580af167843e04d",
+  "finalUiTestHead": "230249979446409ea8caa3a05031830b31705646",
+  "runtimeSourceTreeUnchangedAfterMerge": true,
+  "reviews": {
+    "209": {
+      "head": "97b4238258b2c6b2740ab59db15db998662afbb6",
+      "decision": "APPROVED",
+      "reviewId": 6239000386,
+      "independentChecks": {
+        "DirectChatCheck": 39,
+        "AccountUiCheck": 54,
+        "DirectChatUiCheck": 73,
+        "GroupSendCheck": 29,
+        "M2NetworkCheck": 52
+      }
+    },
+    "217": {
+      "head": "353a87aba48566b3505f09538aac15ee1abde54e",
+      "decision": "CHANGES_REQUESTED",
+      "reviewId": 6238958293,
+      "baselineDevice": 56,
+      "policyRejoin": "FAIL confirmed, previously authorized epoch3 not returned"
+    },
+    "218": {
+      "head": "9574e86f9672854ca7835df76ce8030d1bf5029b",
+      "decision": "CHANGES_REQUESTED",
+      "reviewId": 6238958907,
+      "baselineEncryptedSend": 41,
+      "retryAfterModeChange": "FAIL confirmed, existing encrypted message rejected by mode guard"
+    }
+  },
+  "integrationUiSuites": {
+    "AccountUiCheck": 54,
+    "DirectChatUiCheck": 73,
+    "GroupSendUiCheck": 29,
+    "M2UiCheck": 23,
+    "M2WorkspaceUiCheck": 34,
+    "CompletionUiCheck": 46,
+    "DirectFailureUiCheck": 40
+  },
+  "integrationUiTotal": 299,
+  "integrationTargeted": 496,
+  "integrationBackend": {
+    "DirectChatCheck": 39,
+    "GroupSendCheck": 29,
+    "M2NetworkCheck": 52
+  },
+  "noLiveProviderCalls": true,
+  "fullRcAccepted": false,
+  "noDevMainMerge": true,
+  "notes": [
+    "Counts overlap and include repeated readiness assertions; do not sum as unique scenarios.",
+    "First common UI failed in GROUP send; send-enabled synchronization was added, runtime unchanged.",
+    "Second common UI failed in member picker after 50 pagination fixtures; driver now searches via the actual memberQuery. Full verified run is separate.",
+    "Baseline source tests and reviewer-added expectations are distinct; the latter reuse author fixtures and do not modify production PR source.",
+    "Review repros use TLS/PG16/real client crypto; retry repro does not actually drop an ACK.",
+    "Build/role artifacts and targeted/backend checks use runtime9930074; final common UI uses2302499 with only test/docs changes.",
+    "Existing user demo was not deployed/restarted or its data reset by this task."
+  ],
+  "testGitBlobSha256": {
+    "GroupSendUiCheck.java": "3fae051f52358538df61809b1396edba539e233cde4ac35bca36eb58e151d125",
+    "M2WorkspaceUiCheck.java": "21a73cf98ec9fa3c747f15315aaecac4e227c7bfc658bd041f81b23227d2027e",
+    "DirectChatUiCheck.java": "7628367e76a15875b827dfc8d36edc2db29210d391a6d7e2a06ac6502fb4cb91",
+    "CodeAUiCheck.java": "5b5f3df0091327686145da2e8a20bd440ed83f896c735c62fd7041aacb3db422"
+  },
+  "roleJarSha256": {
+    "ChatAdmin-admin.jar": "657446880e8a2a880c9a520153f6ac8a1fd62f807ffb7d19b7004b314b036148",
+    "ChatServer-server.jar": "a80f9439305cea511ebfe9de13d0f2c3426736382a8579889c65d121cd0efec0",
+    "ChatUser-user.jar": "909b57d910d5ac4b86de3bb24718c40be3e0fcb71df6d3f04b0a0702a4f3cf69"
+  }
+}

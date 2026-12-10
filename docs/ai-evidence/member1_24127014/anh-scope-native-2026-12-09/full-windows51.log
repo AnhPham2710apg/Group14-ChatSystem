@@ -1,0 +1,70 @@
+Evidence: C:\Users\admin\.codex\worktrees\v2-reviewed-code-20261208\Group14-ChatSystem\dist\full-rc-e72040b028f642e588f072b8a143843d
+PASS ReleaseApiCheck ping: 2
+PASS ReleaseApiCheck full: 12 (actual Server.jar/client.jar over TLS; no live mail/provider)
+PASS ReleaseDirectCheck sender: 6 (separate client JVM, extracted User.jar/lib only)
+PASS ReleaseDirectCheck peer: 3 (separate client JVM, extracted User.jar/lib only)
+PASS ReleasePairUiCheck sender: 11 (separate UserApp JVM; extracted User.jar/lib; real AUTH/TLS/PG16; no live SMTP/LLM)
+PASS ReleasePairUiCheck peer: 7 (separate UserApp JVM; extracted User.jar/lib; real AUTH/TLS/PG16; no live SMTP/LLM)
+PASS ReleaseApiCheck ping: 2
+PASS ReleaseAccountUiCheck: 53 checks
+PASS ReleaseApiCheck ping: 2
+PASS UI online selection/cancel/stale action/draft
+PASS ReleaseCodeAUiCheck: 103 (packaged UserApp; social selection/group/cancel/revoke/draft/spam; API peer fixture)
+PASS ReleaseApiCheck ping: 2
+PASS ReleaseHistoryUiCheck: 156 (RC UserApp controls, social mutations/search/AROUND/CLEAR/multi-HIDE; API peer fixture)
+PASS ReleaseApiCheck ping: 2
+PASS ReleaseM2Check full: 10 (extracted client JARs; real groups/activity/spam, no group send/crypto claim)
+PASS ReleaseGroupCheck full: 7 (extracted client JAR/lib, regular GROUP/rejoin; no crypto claim)
+PASS ReleaseE2eeCheck full: 8 (extracted User JAR crypto/two TLS sessions and separate Server JAR; not two UserApp JVMs)
+PASS ReleaseApiCheck ping: 2
+PASS packaged E2EE UI fixture setup
+PASS ReleaseE2eePairUiCheck member1: 24 (actual extracted UserApp JAR in an independent JVM, TLS/PG16/client crypto; pid=10160)
+PASS ReleaseE2eePairUiCheck member2: 17 (actual extracted UserApp JAR in an independent JVM, TLS/PG16/client crypto; pid=22880)
+PASS ReleaseE2eePairUiCheck member3: 27 (actual extracted UserApp JAR in an independent JVM, TLS/PG16/client crypto; pid=18552)
+PASS ReleaseE2eePairUiCheck owner: 46 (actual extracted UserApp JAR in an independent JVM, TLS/PG16/client crypto; pid=17396)
+PASS ReleaseAdminUiCheck: 427 (extracted Admin JAR; tables/charts/forms/password/state/spam; held during two encrypted UserApp JVMs)
+PASS ReleaseFinalApiCheck: 43 (RC client JAR/TLS, Admin semantic filters/paging/counts/audit/roles; not UI-only claims)
+PASS 1 DIRECT: same message=105, rows=1, B MESSAGE.CREATED=1
+T12 sender in flight: pid=5024 clientMessageId=f7494963-9f97-4cf7-957e-8eab42fd76ab
+PASS 2 sender JVM: restarted pid=8896, message=106, rows=1
+PASS 3 offline B: unread=3 then 0, history=[107, 108, 109], delivered=109, read=109
+PASS 4 server restart: pids=20792->9172, EOF=12ms, history=[105, 106, 107, 108, 109], retry=105, fresh=110
+PASS 5a regular group: message=111, rows=1, B and C MESSAGE.CREATED=1 each
+PASS 5b encrypted group: message=112, rows=1, content=NULL, messages_sent=0->1
+PASS 5c offline removal: old ciphertext retry NOT_FOUND, rows=0, messages_sent unchanged
+PASS 6 CLEAR with SEND queued: retry=105, prior latest=110, B sees only fresh=113
+PASS ReleaseFaultCheck: 6 scenarios (role-specific RC JARs, separate Server/User JVMs, TLS + PostgreSQL 16; server assembler fixture, no live services)
+Service processes: Server=9176; User=27812
+PASS fixture UserApp Gemini rewrite/suggest, consent/cancel/apply and no implicit SEND
+PASS fixture UserApp SMTP reset form, old/new password activation, session revocation and consumed pending reservation
+PASS ReleaseServicesUiCheck: 46 checks; providerMode=fixture; TLS/PG16 and UserApp controls
+LIMIT: provider fixture only; separate RC role JAR JVMs, not live SMTP/Gemini
+PASS services RC: mode=fixture; Server/User role JARs in separate JVMs; private IPC never logged; inbox receipt remains separate
+CREATE DATABASE
+PASS ReleaseApiCheck ping: 2
+PASS ReleaseE2eePairUiCheck restored: 22 (actual extracted UserApp JAR in an independent JVM, TLS/PG16/client crypto; pid=10900)
+PASS ReleaseApiCheck restored: 3
+PASS ReleaseM2Check restored: 4 (extracted client JARs; real groups/activity/spam, no group send/crypto claim)
+PASS ReleaseGroupCheck restored: 5 (extracted client JAR/lib, regular GROUP/rejoin; no crypto claim)
+PASS ReleaseE2eeCheck restored: 6 (extracted User JAR crypto/two TLS sessions and separate Server JAR; not two UserApp JVMs)
+PASS ReleaseApiCheck ping: 2
+PASS ReleaseApiCheck restored: 3
+Runtime ref: 4dcd711dab0251eb1f44a4dc284bd6339cb5bfc4
+PASS Admin and two encrypted UserApp JVMs from fixed role ZIPs; no source classpath
+PASS authorized history; absence gap denied; creator-left; local store reopen; DB backup/restore/rerun
+UserApp crypto restore keeps endpoint; separate API verifies new port; no crypto endpoint migration claim
+PENDING independent review, live packaged SMTP/Gemini and any remaining RC matrix/manual gates; not final RC approval
+ZIP User SHA256 F305EE8B942E845097CBC47CD4365269AD1AF86AFBA5F8711BD627EA8EAA8D1E
+JAR User SHA256 D5E61C639C21876C4B7D5511DA17B41FB52F917C38935027741EDDB20C01581C
+ZIP Server SHA256 598B0A39DF71F0CFA4829DE658CA3BDA5B8536B02CD3E4B24A853C0F368C92AE
+JAR Server SHA256 934AAE85C327FAC41E3487758F30BCB24BE2892F267D1053ED317F805B5B8D61
+ZIP Admin SHA256 7181B8386A3168678ECE886E9CCB13A0536396BE7F9E9D1396841B11552C578E
+JAR Admin SHA256 4CF0EB92EFA532A56C34C573A5250E570FC64A62D29474E36410FA2862DC79B7
+member1.pid 10160
+member2.pid 22880
+member3.pid 18552
+owner.pid 17396
+restored.pid 10900
+PASS expanded full-RC automated scopes: C:\Users\admin\.codex\worktrees\v2-reviewed-code-20261208\Group14-ChatSystem\dist\full-rc-e72040b028f642e588f072b8a143843d
+waiting for server to shut down....... done
+server stopped

@@ -1,0 +1,189 @@
+The files belonging to this database system will be owned by user "admin".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+creating directory C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/target/jdbc-check-64bc032cdb534c4fba82336714644e1b/data ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... windows
+selecting default max_connections ... 100
+selecting default shared_buffers ... 128MB
+selecting default time zone ... Asia/Bangkok
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+
+Sync to disk skipped.
+The data directory might become corrupt if the operating system crashes.
+
+Success. You can now start the database server using:
+
+    ^"C^:^\Users^\admin^\Downloads^\LTUDJ^\temp^\pg16^-portable^\pgsql^\bin^\pg^_ctl^" -D ^"C^:^\Users^\admin^\^.codex^\worktrees^\v2^-anh^-code^-a^\Group14^-ChatSystem^\target^\jdbc^-check^-64bc032cdb534c4fba82336714644e1b^\data^" -l logfile start
+
+BEGIN
+SET
+CREATE EXTENSION
+DO
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE VIEW
+CREATE FUNCTION
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+COMMIT
+BEGIN
+SET
+DO
+SET CONSTRAINTS
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+CREATE TABLE
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/script/v2-migrations/002_message_client_id.sql:11: NOTICE:  relation "v2_schema_migrations" already exists, skipping
+ALTER TABLE
+CREATE INDEX
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+LOCK TABLE
+CREATE TABLE
+CREATE INDEX
+INSERT 0 7
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+INSERT 0 1
+COMMIT
+PASS JdbcFoundationCheck: 23 checks
+PASS RegistrationCheck: 97 checks
+PASS AuthenticationCheck: 100 checks
+PASS AccountClientLifecycleCheck: 18 checks
+PASS AccountNetworkCheck: 171 checks
+PASS ProfileCheck: 75 checks
+[ERROR] password DB access failed, SQLState=42501
+PASS PasswordChangeCheck: 50 checks
+PASS AdminM1Check: 21 checks
+PASS AdminNetworkCheck: 6 checks
+[ERROR] requestId=2011179a-a5e1-40d0-ad47-2b80b482816e database access failed, SQLState=42501
+[ERROR] requestId=8cb5abc0-f7a8-4c9e-8aab-279e3b08d022 database access failed, SQLState=42501
+PASS SessionRevocationCheck: 81 checks
+PASS SocialDirectoryCheck: 169 checks
+[ERROR] requestId=a276ef11-199a-4b76-8ba6-f406a4e6d41c database access failed, SQLState=42501
+[ERROR] requestId=d9170b6c-980f-4706-865a-58f2f6c3d683 database access failed, SQLState=42501
+[ERROR] requestId=5f886eb1-facb-4115-ac44-fa95dae03fa7 database access failed, SQLState=42501
+[ERROR] requestId=e21dd306-0580-4f8c-8052-aff40f85bfb9 database access failed, SQLState=42501
+[WARN] FRIENDS.CHANGED notification skipped; next read will refresh.
+PASS FriendshipCheck: 138 checks
+[ERROR] requestId=305214b9-88c2-4e02-95b1-212fa3c8db7f database access failed, SQLState=42501
+[ERROR] requestId=930eb4de-1326-4591-b5e0-82e5817cf484 database access failed, SQLState=42501
+PASS BlockCheck: 110 checks
+[WARN] Reset delivery unavailable; current password preserved.
+PASS CompletionCheck: 79 checks (local dependencies; no live email/provider claim)
+PASS AcceptanceCheck: 18 checks (production assembly; external dependencies doubled)
+PASS fresh PostgreSQL 16 JDBC verification; evidence C:\Users\admin\.codex\worktrees\v2-anh-code-a\Group14-ChatSystem\target\jdbc-check-64bc032cdb534c4fba82336714644e1b
+waiting for server to shut down..... done
+server stopped

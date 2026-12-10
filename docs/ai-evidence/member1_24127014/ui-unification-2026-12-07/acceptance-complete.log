@@ -1,0 +1,183 @@
+The files belonging to this database system will be owned by user "admin".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "C".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+creating directory C:/Users/admin/.codex/worktrees/v2-ui-unification/Group14-ChatSystem/target/jdbc-check-99f2b3b55ff547559c6eb0eaae16b5ef/data ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... windows
+selecting default max_connections ... 100
+selecting default shared_buffers ... 128MB
+selecting default time zone ... Asia/Bangkok
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+
+Sync to disk skipped.
+The data directory might become corrupt if the operating system crashes.
+
+Success. You can now start the database server using:
+
+    ^"C^:^\Users^\admin^\Downloads^\LTUDJ^\temp^\pg16^-portable^\pgsql^\bin^\pg^_ctl^" -D ^"C^:^\Users^\admin^\^.codex^\worktrees^\v2^-ui^-unification^\Group14^-ChatSystem^\target^\jdbc^-check^-99f2b3b55ff547559c6eb0eaae16b5ef^\data^" -l logfile start
+
+BEGIN
+SET
+CREATE EXTENSION
+DO
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE VIEW
+CREATE FUNCTION
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+COMMIT
+BEGIN
+SET
+DO
+SET CONSTRAINTS
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+CREATE TABLE
+psql:C:/Users/admin/.codex/worktrees/v2-ui-unification/Group14-ChatSystem/script/v2-migrations/002_message_client_id.sql:11: NOTICE:  relation "v2_schema_migrations" already exists, skipping
+ALTER TABLE
+CREATE INDEX
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+LOCK TABLE
+CREATE TABLE
+CREATE INDEX
+INSERT 0 7
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+INSERT 0 1
+COMMIT
+PASS JdbcFoundationCheck: 23 checks
+PASS AccountUiCheck: 54 checks
+PASS DirectChatUiCheck: 37 (two UserApp windows, real AUTH/TLS/PG16; automatic UI check)
+PASS GroupSendUiCheck: 26 (three UserApp windows, regular GROUP send/events, rejoin intervals, encrypted guard)
+PASS M2UiCheck: 22 checks
+PASS M2WorkspaceUiCheck: 34 (UserApp group picker/navigation, real Admin revocation, DIRECT draft/spam/launch)
+Exception in thread "Thread-1" java.lang.NullPointerException
+PASS CompletionUiCheck: 40 checks
+Fault UI login did not complete for fixture failureui.a: [Chat System, K?t n?i b?o m?t TLS � PostgreSQL 16, Ch�o m?ng b?n tr? l?i, Nh?p th�ng tin ?? ti?p t?c., Th�ng tin ??ng nh?p, T�n ??ng nh?p, M?t kh?u hi?n t?i, M?t kh?u, X�c nh?n m?t kh?u, Th�ng tin c� nh�n, H? t�n, Email, ??a ch?, Ng�y sinh, Gi?i t�nh, , , Kh�ng th? ho�n t?t y�u c?u. Ki?m tra k?t n?i v� th? l?i.]
+java.lang.AssertionError: UI condition reached
+	at DirectFailureUiCheck.check(DirectFailureUiCheck.java:24)
+	at DirectFailureUiCheck.waitFor(DirectFailureUiCheck.java:27)
+	at DirectFailureUiCheck.login(DirectFailureUiCheck.java:32)
+	at DirectFailureUiCheck.lambda$start$36(DirectFailureUiCheck.java:49)
+	at javafx.graphics@21.0.2/com.sun.javafx.application.PlatformImpl.lambda$runLater$10(PlatformImpl.java:456)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:400)
+	at javafx.graphics@21.0.2/com.sun.javafx.application.PlatformImpl.lambda$runLater$11(PlatformImpl.java:455)
+	at javafx.graphics@21.0.2/com.sun.glass.ui.InvokeLaterDispatcher$Future.run(InvokeLaterDispatcher.java:95)
+	at javafx.graphics@21.0.2/com.sun.glass.ui.win.WinApplication._runLoop(Native Method)
+	at javafx.graphics@21.0.2/com.sun.glass.ui.win.WinApplication.lambda$runLoop$3(WinApplication.java:185)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+waiting for server to shut down.... done
+server stopped

@@ -1,0 +1,2 @@
+Exception in thread "main" java.lang.IllegalStateException: Use the guarded private-process wrapper; never log Server stdout
+	at ReleaseServicesServer.main(ReleaseServicesServer.java:16)

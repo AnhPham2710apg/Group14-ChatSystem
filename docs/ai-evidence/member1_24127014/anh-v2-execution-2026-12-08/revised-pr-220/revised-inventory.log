@@ -1,0 +1,3 @@
+Rejected unknown store: True
+PASS old output rejected before copying; marker preserved; no JAR written
+PASS fresh output exact two approved stores

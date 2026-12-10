@@ -1,0 +1,1 @@
+PASS ReleaseUiCheck Admin: 3 (login/social or admin smoke; chat has its own acceptance runner)

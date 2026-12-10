@@ -1,0 +1,70 @@
+{
+  "base": "a6a9642dab9207d5bc4bc5494105600e3019094c",
+  "production": "7a47181ce8af5a0637d1b9f5fd4c03d90edbec0e",
+  "date": "2026-12-08",
+  "mode": "source fixture integration; runtime unchanged in Anh delta",
+  "checks": {
+    "AdminFinal": 74,
+    "ProviderBoundary": 12,
+    "CodeAUi": 496,
+    "ServerSecret": 27,
+    "LiveServicesUiFixture": 40,
+    "ArchitectureEdges": 5186,
+    "roleJars": 3
+  },
+  "live": {
+    "uiRun1": "FAIL helper before scene; no provider/mail",
+    "uiRun2": "FAIL after provider invocation; no accepted mail",
+    "uiRun3": "FAIL aggregate: Gemini DEPENDENCY_UNAVAILABLE; SMTP UI PASS",
+    "diagnosticProbe": "HTTP503/UNAVAILABLE; no secret/raw body/output logging",
+    "inbox": "User confirmed received email in current chat"
+  },
+  "finalFixtureCheckSha256": "4063189e75f76e224c15ebd9276e9f7e837e321561e16c15fd6a901c3cec91ef",
+  "limits": [
+    "Single source test JVM for live UI; not packaged/multi-JVM/E2EE RC",
+    "Fixture providers are doubles; not live success",
+    "Student manual acceptance/understanding not asserted"
+  ],
+  "packagingMerge": "633d70acd1825a8077eafb8b3c84f9c8ba51037f",
+  "reviewResults": {
+    "217": {
+      "head": "a7c4220",
+      "baseline": 57,
+      "repro": "40P01 FAIL; service/DAO lock prefix",
+      "state": "CHANGES_REQUESTED",
+      "includedIn222": false
+    },
+    "218": {
+      "head": "e6d21bd",
+      "baseline": 46,
+      "state": "APPROVED delta; blocked parent",
+      "includedIn222": false
+    },
+    "220": {
+      "head": "f63f3a3",
+      "state": "APPROVED and merged",
+      "packageInventoryRegression": 6,
+      "includedIn222": true
+    },
+    "221": {
+      "head": "e3804f8",
+      "runs": [
+        "timeout LOGIN B after5b",
+        "PASS6"
+      ],
+      "state": "APPROVED test; blocked parent",
+      "includedIn222": false
+    },
+    "223": {
+      "head": "9deee47",
+      "runs": [
+        "original compact assertion FAIL",
+        "sizing-adapted targeted UI88 PASS"
+      ],
+      "state": "COMMENTED; draft/parent blocked",
+      "includedIn222": false
+    }
+  },
+  "privateAudit": "0 configured matches/0 pattern candidates/0 skipped within metadata scope; synthetic non-ZIP JAR sentinel scanned raw",
+  "packageInventoryRegression": 6
+}

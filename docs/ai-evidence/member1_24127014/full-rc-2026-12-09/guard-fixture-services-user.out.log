@@ -1,0 +1,4 @@
+PASS fixture UserApp Gemini rewrite/suggest, consent/cancel/apply and no implicit SEND
+PASS fixture UserApp SMTP reset form, old/new password activation, session revocation and consumed pending reservation
+PASS ReleaseServicesUiCheck: 46 checks; providerMode=fixture; TLS/PG16 and UserApp controls
+LIMIT: provider fixture only; separate RC role JAR JVMs, not live SMTP/Gemini

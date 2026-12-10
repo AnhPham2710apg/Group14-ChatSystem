@@ -41,3 +41,15 @@ __pycache__/
 scripts/merge_*.py
 scripts/merge-*.bat
 dist/
+
+# R01 (#132): san pham dong goi, tao bang scripts/package-release.ps1
+release/*.jar
+release/lib/
+release/certs/
+
+# Local credentials; actual secrets belong outside the checkout
+.env
+.env.*
+!.env.example
+config.local.properties
+**/ServerSecrets/

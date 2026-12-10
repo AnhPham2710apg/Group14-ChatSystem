@@ -1,0 +1,366 @@
+{
+  "baseRefName": "integration/v2-anh-code-a-20261207",
+  "body": "## Mục tiêu\n\n#196 CODE-09: API thiết bị và cấp/lấy gói khóa nhóm ở server theo contract Minh đã chốt ([docs/v2/e2ee-server-contract.md](../blob/feature/v2-e2ee-device-api/docs/v2/e2ee-server-contract.md), #188).\n\nRefs #196 #125 #188. Head `353a87a`.\n\n**Phụ thuộc:** nhánh này dựng trên draft #213 của Khoa (`4565fc2`: migration 006, `GroupEpochService`) và merge #211 (`9f276b8`: client crypto). Nên merge #211 và #213 trước, khi đó diff của PR này chỉ còn 3 commit của Minh: `e12a71e`, `413696a`, `353a87a`.\n\n## Thay đổi\n\n- Migration `007_message_sender_device`:\n  - `messages.sender_device_id` (FK `key_devices`, CHECK `NOT VALID` cho tin mã hóa mới);\n  - `group_key_epochs.messages_sent` (0..2^32).\n- `DEVICES.REGISTER/REVOKE/LIST` (`KeyDeviceDao`, `DeviceHandlers`):\n  - Server tự tính fingerprint.\n  - Còn thiết bị hiệu lực khác thì `CONFLICT`. Thiết bị đã thu hồi thì không đăng ký lại được.\n  - `LIST` chỉ trả actor và người chung nhóm.\n- `GROUPS.SET_ENCRYPTION`, `GROUP_KEYS.PREPARE/PUBLISH/MINE` (`GroupKeyHandlers`), bọc `GroupEpochService` của Khoa; event `GROUP_KEYS.CHANGED` sau PUBLISH.\n  - `MINE` chỉ trả gói của thiết bị còn hiệu lực, thuộc epoch có actor trong snapshot và tạo sau khi actor vào nhóm.\n- `KeyProtocol` (DTO), `KeyClient` (client mỏng cho check và UI #198 của Khoa), `docs/v2/architecture-and-protocol.md`.\n- CI, `verify-jdbc.ps1` (`-Check E2eeDevice`), runner R03 và release-migration-check nối thêm 007.\n\n## Kiểm chứng\n\nĐiều phối tự chạy lại trên head `353a87a` (Windows, JDK 21.0.13, PostgreSQL 16.16):\n\n| Lệnh | Kết quả |\n|---|---|\n| `mvn --batch-mode --no-transfer-progress clean verify` (Docker) | OK |\n| `E02CipherCheck` / `E02EnvelopeCheck` | 17 / 26: PASS |\n| `verify-jdbc.ps1 -Check E2eeDevice` | 56: PASS (TLS + PG16, crypto thật của Khoa, không double) |\n| `verify-jdbc.ps1 -Check E03Epoch` | 33: PASS |\n| `verify-jdbc.ps1 -Check G06` | PASS (29 ca; số ca thay đổi theo nhánh race) |\n| `verify-jdbc.ps1 -Check DirectChat` | 32: PASS |\n\nCodex báo thêm (điều phối chưa tự chạy): `verify-v2-release-db.ps1` (cài mới, demo, rerun, backup/restore V1, nâng cấp) và `release-migration-check.sql` 001–007 PASS. Full release preflight chưa chạy.\n\n`E2eeDeviceCheck` gồm:\n- A/B/C đăng ký; gửi lại cùng key thì giữ nguyên; khác key thì `CONFLICT`; REVOKE rồi đăng ký mới thì được, đăng ký lại thiết bị đã thu hồi thì `CONFLICT`.\n- Base64 hoặc độ dài sai: `VALIDATION_ERROR`.\n- OWNER PREPARE, wrap, PUBLISH; B nhận event, MINE, unwrap đúng khóa.\n- Không phải OWNER bị chặn; người ngoài nhóm `NOT_FOUND`, không thấy thiết bị.\n- Thêm C thì epoch cũ bị thu hồi; C chỉ thấy epoch mới.\n- PREPARE thiếu thiết bị, hoặc PUBLISH sai snapshot: `CONFLICT`. PUBLISH lại cùng gói thì idempotent.\n\n## Giới hạn\n\n- `PREPARE` giới hạn 100 thiết bị.\n- `MINE` chưa phân trang; nhóm đổi khóa rất nhiều lần có thể chạm giới hạn frame 1 MiB.\n- Gửi và lịch sử tin mã hóa thuộc #197 (làm tiếp trên nhánh này).\n\n## Khai báo AI\n\nClaude Code (Opus 5.5) điều phối, review, chạy lại kiểm tra; Codex CLI (gpt-6.2-sol, effort high) viết code qua Orca. Contract do Minh chốt.\n",
+  "comments": [
+    {
+      "id": "IC_kwDOVXbZhM8AAAABwDgArw",
+      "author": {
+        "login": "buikhoa130406"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "Bổ sung từ lượt kiểm UI thật trên nhánh ghép với #218/9574e86. GroupSendUiCheck đạt 76 ca (gửi/đọc mã hóa, đổi khóa, rejoin và thu hồi thiết bị), nhưng PostgreSQL có ghi một lỗi 40P01 khi UI tải khóa đồng thời chủ nhóm chuẩn bị snapshot. Log PG xác nhận một giao dịch đang chờ khóa nhóm, giao dịch kia đang ghi thành viên của epoch. Cần rà thứ tự khóa user/nhóm ở đường đọc khóa và đường chuẩn bị epoch; bộ kiểm UI vẫn hoàn tất nhờ sự kiện tiếp theo, nên mình giữ đây là lỗi tích hợp mở. @NguyenTienMinh2510",
+      "createdAt": "2026-12-08T14:20:14Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217#issuecomment-7519862959",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOVXbZhM8AAAABwDkFVA",
+      "author": {
+        "login": "NguyenTienMinh2510"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "Đã sửa P1 ở `a7c4220`: `GroupEpochDao.mine` bỏ `e.created_at>=current_member.joined_at`. Vẫn giữ join snapshot `group_epoch_members` + phải là thành viên hiện tại + thiết bị chưa revoke, nên epoch tạo lúc vắng mặt (snapshot không có C) và thành viên mới vẫn bị loại. Test `E2eeDeviceCheck`: sau khi remove C, OWNER publish epoch vắng mặt (assert không có C trong recipients); add lại C thì `MINE` trả đúng `[next]`, không có epoch vắng mặt. Contract CHỐT 3 cập nhật. E2eeDevice 57 PASS (TLS+PG16). Sửa trực tiếp bởi điều phối (Claude Code) vì Codex không khởi động được 3 lần (`account/read failed: workspace routing discovery`), sát giờ bundle 22:00.",
+      "createdAt": "2026-12-08T14:22:39Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217#issuecomment-7519929684",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOVXbZhM8AAAABwDvmRQ",
+      "author": {
+        "login": "buikhoa130406"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "Kiểm lại bản sửa rejoin tại a7c4220 (đã ghép trong #218/e6d21bd). E2eeDevice đạt 57 ca. Trong #223/head 9deee47, Khoa đóng và mở User bằng cùng kho khóa, xác minh lại thiết bị đã cấp khóa rồi đọc được tin đã từng được phép; tin khi vắng mặt vẫn ẩn. Lượt này không thấy 40P01, nhưng phần khóa đồng thời đã ghi ở bình luận trên vẫn cần xác nhận trước khi chốt cùng #202.",
+      "createdAt": "2026-12-08T14:29:17Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217#issuecomment-7520118341",
+      "viewerDidAuthor": false
+    },
+    {
+      "id": "IC_kwDOVXbZhM8AAAABwE7IWw",
+      "author": {
+        "login": "NguyenTienMinh2510"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "Đã nhận repro 40P01 (MINE khóa `users(C) FOR UPDATE` rồi chờ group, PREPARE giữ group rồi chờ FK `FOR KEY SHARE` trên `users(C)`). Đang sửa: MINE và các đường chỉ đọc dùng `FOR SHARE` theo thứ tự `users → chat_groups`, writer giữ `FOR UPDATE`; thêm regression có barrier, test phải fail khi đổi lại khóa cũ.",
+      "createdAt": "2026-12-08T15:13:03Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217#issuecomment-7521355867",
+      "viewerDidAuthor": false
+    }
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "additions": 8,
+      "deletions": 3,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "docs/v2/architecture-and-protocol.md",
+      "additions": 11,
+      "deletions": 1,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "docs/v2/e02-client-crypto.md",
+      "additions": 36,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/v2/e2ee-server-contract.md",
+      "additions": 61,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "docs/v2/khoa-code-sprint-2026-12-08.md",
+      "additions": 19,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "pom.xml",
+      "additions": 8,
+      "deletions": 1,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "script/v2-migrations/006_group_epoch_lifecycle.sql",
+      "additions": 80,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "script/v2-migrations/007_message_sender_device.sql",
+      "additions": 23,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "scripts/checks/E02CipherCheck.java",
+      "additions": 84,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "scripts/checks/E02EnvelopeCheck.java",
+      "additions": 172,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "scripts/checks/E03EpochCheck.java",
+      "additions": 196,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "scripts/checks/E2eeDeviceCheck.java",
+      "additions": 321,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "scripts/checks/G06NetworkCheck.java",
+      "additions": 226,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "scripts/checks/release-migration-check.sql",
+      "additions": 19,
+      "deletions": 3,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "scripts/verify-jdbc.ps1",
+      "additions": 10,
+      "deletions": 1,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "scripts/verify-release-preflight.ps1",
+      "additions": 5,
+      "deletions": 1,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "scripts/verify-v2-release-db.ps1",
+      "additions": 2,
+      "deletions": 1,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "src/main/java/com/group14/common/protocol/KeyProtocol.java",
+      "additions": 28,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "src/main/java/com/group14/server/ServerMain.java",
+      "additions": 2,
+      "deletions": 0,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "src/main/java/com/group14/server/dao/GroupDao.java",
+      "additions": 8,
+      "deletions": 0,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "src/main/java/com/group14/server/dao/GroupEpochDao.java",
+      "additions": 201,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "src/main/java/com/group14/server/dao/GroupMembershipDao.java",
+      "additions": 24,
+      "deletions": 6,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "src/main/java/com/group14/server/dao/KeyDeviceDao.java",
+      "additions": 118,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "src/main/java/com/group14/server/network/DeviceHandlers.java",
+      "additions": 69,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "src/main/java/com/group14/server/network/GroupEvents.java",
+      "additions": 15,
+      "deletions": 1,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "src/main/java/com/group14/server/network/GroupHandlers.java",
+      "additions": 4,
+      "deletions": 4,
+      "changeType": "MODIFIED"
+    },
+    {
+      "path": "src/main/java/com/group14/server/network/GroupKeyHandlers.java",
+      "additions": 70,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "src/main/java/com/group14/server/network/KeyFields.java",
+      "additions": 60,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "src/main/java/com/group14/server/services/group/GroupEpochService.java",
+      "additions": 210,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "src/main/java/com/group14/user/crypto/DeviceKeyStore.java",
+      "additions": 154,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "src/main/java/com/group14/user/crypto/DeviceKeys.java",
+      "additions": 117,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "src/main/java/com/group14/user/crypto/GroupKeyEnvelope.java",
+      "additions": 106,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "src/main/java/com/group14/user/crypto/GroupMessageCipher.java",
+      "additions": 97,
+      "deletions": 0,
+      "changeType": "ADDED"
+    },
+    {
+      "path": "src/main/java/com/group14/user/services/KeyClient.java",
+      "additions": 77,
+      "deletions": 0,
+      "changeType": "ADDED"
+    }
+  ],
+  "headRefName": "feature/v2-e2ee-device-api",
+  "headRefOid": "a7c4220cf93972a91a2ec0e383dd02b8e5db4c60",
+  "isDraft": false,
+  "reviewRequests": [],
+  "reviews": [
+    {
+      "id": "PRR_kwDOVXbZhM8AAAABc97y1Q",
+      "author": {
+        "login": "AnhPham2710apg"
+      },
+      "authorAssociation": "OWNER",
+      "body": "[P1] Giữ envelope của những epoch người dùng từng có quyền sau rejoin\n\nĐã kiểm độc lập head353a87a: Maven release/compile.bat PASS, E2eeDevice56 PASS qua TLS + PostgreSQL16. Nhưng ca bổ sung theo quyết định của chủ repo “Giữ tin từng có quyền thấy, ẩn tin trong thời gian vắng mặt” thất bại: C đã nhận epoch3, vẫn dùng cùng thiết bị chưa revoke, bị remove rồi add lại; GROUP_KEYS.MINE trả []. Log thực: `previously authorized epoch=3; returned=[]`.\n\nĐiều kiện `e.created_at>=current_member.joined_at` loại mọi epoch trước lần vào gần nhất, dù envelope và group_epoch_members đã chứng minh C từng được cấp quyền. Client cần tải lại khóa sẽ không giải mã được lịch sử vẫn còn quyền xem. Cache cũ không thay được API phục hồi envelope cho cùng thiết bị hợp lệ.\n\nĐề nghị dùng snapshot/envelope của đúng user/device kết hợp membership hiện tại để giữ epoch từng được cấp, vẫn loại epoch lúc vắng mặt và thiết bị đã revoke. Cập nhật contract mục3 và test đang kỳ vọng `rejoin does not restore envelopes...`; thêm kiểm giữ epoch cũ, không thấy epoch lúc vắng, không-member/revoked bị chặn. Chưa đủ điều kiện approve/tích hợp #217 vào RC.\n\nCa review dùng bản sao E2eeDeviceCheck trong target/review-cases, giữ production/source PR nguyên trạng, chỉ đổi expectation rejoin theo quyết định người dùng; runner PostgreSQL tạm tự dừng sau FAIL. Không gọi SMTP/Gemini, không sửa DB demo. Evidence sẽ đi cùng PR tích hợp/review của Anh. Đây là review có AI hỗ trợ và kiểm tự động, không xác nhận thay việc sinh viên đã đọc hiểu/nghiệm thu tay.\n\nĐã lưu [raw PASS/FAIL, script tái hiện, metadata và SHA256](https://github.com/AnhPham2710apg/Group14-ChatSystem/tree/561fd061fd0657a1394b22875f57a54d74e9ac5c/docs/ai-evidence/member1_24127014/review-integration-2026-12-08) trong [PR #222](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/222). Report phân biệt exact head gốc và runtime bản ghép9930074/test-head2302499; không đổi phạm vi review này sang head mới.",
+      "submittedAt": "2026-12-08T10:53:45Z",
+      "includesCreatedEdit": false,
+      "reactionGroups": [],
+      "state": "CHANGES_REQUESTED",
+      "commit": {
+        "oid": "353a87aba48566b3505f09538aac15ee1abde54e"
+      }
+    },
+    {
+      "id": "PRR_kwDOVXbZhM8AAAABdBANSg",
+      "author": {
+        "login": "buikhoa130406"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "Review phần Minh tại `353a87a` so với `e12a71e`. Phần DTO và đăng ký/cấp khóa dùng được để nối UI. Mình đã chạy bộ kiểm riêng trên nhánh kế tiếp #218, đạt 40 ca qua hai phiên TLS và PostgreSQL, gồm cấp khóa, nhận sự kiện, đổi khóa và vào lại với khóa cũ vẫn còn trong tiến trình thử.\n\nMình đồng ý giữ lỗi rejoin đang mở ở review của Anh. Khi mở lại ứng dụng trên cùng thiết bị còn hiệu lực, API cần trả lại gói khóa của những giai đoạn đã được cấp trước đó, đồng thời giữ ranh giới lúc vắng mặt và thiết bị đã thu hồi. Nhờ bổ sung ca rejoin rồi đăng nhập lại cùng device vào E2eeDeviceCheck, để kết quả không dựa vào khóa còn trong bộ nhớ. Lượt này review mã và chạy tự động với hỗ trợ Codex.",
+      "submittedAt": "2026-12-08T14:08:02Z",
+      "includesCreatedEdit": false,
+      "reactionGroups": [],
+      "state": "COMMENTED",
+      "commit": {
+        "oid": "353a87aba48566b3505f09538aac15ee1abde54e"
+      }
+    },
+    {
+      "id": "PRR_kwDOVXbZhM8AAAABdBrV2w",
+      "author": {
+        "login": "AnhPham2710apg"
+      },
+      "authorAssociation": "OWNER",
+      "body": "Review lại exact head a7c4220: bản sửa rejoin đã qua E2eeDevice57 và giữ epoch từng được cấp/ẩn epoch lúc vắng. Tuy nhiên chưa thể approve toàn PR vì lỗi khóa đồng thời Khoa báo còn tái hiện được.\n\nRepro độc lập dựa fixture E2eeDeviceCheck của tác giả, không sửa production: ở nhóm vừa rejoin, giữ production MINE user-lock prefix bằng GroupMembershipDao.lockUsers(C) (FOR UPDATE); chạy GroupEpochService.prepareDevices(A) thực; dùng DatabaseBarriers.waiters đợi PREPARE chờ FK users(C) khi INSERT group_epoch_members; sau đó tiếp tục lockGroup(C). PostgreSQL abort PREPARE với SQLSTATE40P01; expectation no-deadlock FAIL. Đây là service/DAO lock-prefix repro có barrier, không phải tuyên bố đã chạy cả hai MINE/PREPARE qua TLS trong ca bổ sung. Baseline57 vẫn PASS.\n\nNhờ sửa thứ tự/mức khóa chung giữa đọc key, prepare/publish và các đường revoke/membership, giữ auth-version/membership atomic. Có thể dùng shared locks phù hợp cho read, nhưng cần kiểm cả FK/user locks và các writer; không chỉ retry/mask SQL error trong UI. Thêm regression có barrier và kiểm PG log/40P01; UI88 PASS đơn lẻ không thay regression đồng thời. Evidence/repro sẽ được commit và dẫn từ222. Chưa ghép217/218/221/223 vào222 khi parent còn lỗi này.\n\nEvidence đã commit: [source/check logs và repro](https://github.com/AnhPham2710apg/Group14-ChatSystem/tree/1075755ec4bdd6b7bc3348e0e7dd261ac9ea4a7a/docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/revised-pr-217); [report giới hạn/PASS/FAIL](https://github.com/AnhPham2710apg/Group14-ChatSystem/blob/1075755ec4bdd6b7bc3348e0e7dd261ac9ea4a7a/docs/v2/anh-v2-execution-2026-12-08.md).",
+      "submittedAt": "2026-12-08T14:45:34Z",
+      "includesCreatedEdit": false,
+      "reactionGroups": [],
+      "state": "CHANGES_REQUESTED",
+      "commit": {
+        "oid": "a7c4220cf93972a91a2ec0e383dd02b8e5db4c60"
+      }
+    }
+  ],
+  "state": "OPEN",
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T14:23:11Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48080674424/job/147527550621",
+      "name": "Build with Java 21",
+      "startedAt": "2026-12-08T14:22:41Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T14:26:32Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48080674424/job/147527550734",
+      "name": "PostgreSQL 16 and V2 account/network checks",
+      "startedAt": "2026-12-08T14:22:41Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T14:23:14Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48080674424/job/147527550629",
+      "name": "Release JAR boundaries and dependencies",
+      "startedAt": "2026-12-08T14:22:41Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-08T14:23:04Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48080674424/job/147527550177",
+      "name": "Windows Server store and role launchers",
+      "startedAt": "2026-12-08T14:22:41Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    }
+  ]
+}

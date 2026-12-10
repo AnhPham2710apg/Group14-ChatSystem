@@ -5,13 +5,26 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
-/** V1 navigation preserves the loaded chat tree, composer and social mock state. */
+/** Shared navigation: standalone gallery keeps previews, authenticated UserApp installs live chat. */
 public final class UserWorkspace {
  private final BorderPane root;
  private final Node chat, details, sidebar;
  private final Parent social;
  private final MainChatController controller;
  private final Runnable logout;
+ private com.group14.user.services.SocialClient socialClient;
+ private SocialPane liveSocial;
+ private LlmComposer llmComposer;
+ private LiveDirectPane liveDirect;
+ private LiveGroupPane liveGroups;
+ private com.group14.user.services.AccountClient groupAccount;
+ private int groupActor;
+ private java.util.function.Consumer<com.group14.user.services.SocialClient.Person> openLiveChat;
+ private boolean authenticatedProfile;
+ private com.group14.user.services.ProfileClient profileClient;
+ private com.group14.user.services.PasswordClient passwordClient;
+ private Runnable passwordChanged=()->{};
+ private java.util.function.Consumer<com.group14.user.services.ProfileClient.Profile> profileChanged=ignored -> {};
  private PreviewPage currentAccountPage;
  public PreviewPage currentAccountPage(){return currentAccountPage;}
  private AccountFormController.FormData account = new AccountFormController.FormData("minh.nguyen","Nguyễn Tiến Minh","minh@example.test","TP. Hồ Chí Minh",java.time.LocalDate.of(2005,6,15),"Khác / không cung cấp");
@@ -24,15 +37,70 @@ public final class UserWorkspace {
   FXMLLoader friends=new FXMLLoader(getClass().getResource("/com/group14/user/views/social-view.fxml"));social=friends.load();
   SocialPreviewController sc=friends.getController();
   sc.setNavigation((id,name)->{showChat();controller.openPreviewPerson(id,name);},(id,name)->{showChat();controller.createPreviewGroup(id,name);});
-  controller.setNavigation(()->{currentAccountPage=null;showContent(social,"Bạn bè");},()->showAccount(PreviewPage.PROFILE),this::showChat);
+  controller.setNavigation(this::showSocial,()->showAccount(PreviewPage.PROFILE),this::showChat);
   root.widthProperty().addListener((o,old,width)->{
    if(root.getCenter()==chat)controller.fitPreviewWidth(width.doubleValue());
   });
  }
+ public void setAuthenticatedProfile(AccountFormController.FormData profile){account=profile;authenticatedProfile=true;updateIdentity(profile.fullName());}
+ public void updateIdentity(String fullName){
+  if(root.lookup(".rail-avatar") instanceof Button avatar){
+   String name=fullName==null?"":fullName.strip();String[] words=name.isEmpty()?new String[0]:name.split("\\s+");
+   String initials=words.length==0?"?":new String(Character.toChars(words[0].codePointAt(0)));
+   if(words.length>1)initials+=new String(Character.toChars(words[words.length-1].codePointAt(0)));
+   avatar.setText(initials.toUpperCase(java.util.Locale.ROOT));avatar.setAccessibleText(name+" · Đang trực tuyến");avatar.setTooltip(new Tooltip(name+" · Đang trực tuyến"));
+  }
+ }
+ public void connectProfile(com.group14.user.services.ProfileClient client,java.util.function.Consumer<com.group14.user.services.ProfileClient.Profile> changed){profileClient=client;profileChanged=changed;}
+ public void connectPassword(com.group14.user.services.PasswordClient client,Runnable changed){passwordClient=client;passwordChanged=changed;}
+ public void connectSocial(com.group14.user.services.SocialClient client,java.util.function.Consumer<com.group14.user.services.SocialClient.Person> openChat){socialClient=client;openLiveChat=openChat;}
+ public void connectDirect(com.group14.user.services.ChatClient client,int actor,LiveDirectPane.Drafts drafts){
+  if(liveDirect!=null)liveDirect.close();
+  liveDirect=new LiveDirectPane(client,actor,this::setLiveConversation,drafts);showChat();
+ }
+ public void connectGroups(com.group14.user.services.AccountClient account,int actor){groupAccount=account;groupActor=actor;if(liveDirect!=null){liveDirect.connectGroups(new com.group14.user.services.GroupClient(account));liveDirect.connectKeys(new com.group14.user.services.KeyClient(account));liveDirect.setGroupNavigation(this::showGroups);}}
+ public void connectSpam(com.group14.user.services.SpamClient spam){if(liveDirect!=null)liveDirect.connectSpam(spam);}
+ public void showGroups(){if(groupAccount==null)return;closeGroups();currentAccountPage=null;liveGroups=new LiveGroupPane(groupAccount,groupActor);showContent(liveGroups,"Nhóm");}
+ public void createGroup(com.group14.user.services.SocialClient.Person person){
+  if(groupAccount==null||person==null||person.userId()<=0||person.userId()==groupActor)return;
+  showGroups();var selected=liveGroups;
+  javafx.application.Platform.runLater(()->{if(liveGroups==selected&&root.getScene()!=null)selected.openCreate(person);});
+ }
+ private void closeGroups(){if(liveGroups!=null){liveGroups.close();liveGroups=null;}}
+ public void openDirect(com.group14.user.services.SocialClient.Person person){if(liveDirect!=null){showChat();liveDirect.open(person.userId(),person.fullName());}}
+ public LiveDirectPane.Drafts chatDrafts(){return liveDirect==null?LiveDirectPane.Drafts.empty():liveDirect.snapshot();}
+ public void showSocial(){
+  currentAccountPage=null;
+  if(socialClient==null){showContent(social,"Bạn bè");return;}
+  closeSocial();
+  liveSocial=new SocialPane(socialClient,openLiveChat,groupAccount==null?null:this::createGroup);
+  showContent(liveSocial,"Bạn bè");
+ }
+ private void closeSocial(){if(liveSocial!=null){liveSocial.close();liveSocial=null;}}
+ public void connectLlm(com.group14.user.services.LlmClient client){
+  if(llmComposer!=null)llmComposer.close();
+  llmComposer=new LlmComposer(client,liveDirect==null?(TextField)chat.lookup("#messageInput"):liveDirect.input());if(liveDirect!=null)liveDirect.setAssistant(llmComposer);else root.setBottom(llmComposer);
+ }
+ /** Integration hook for C07: never feed preview names or IDs to the live AI API. */
+ public void setLiveConversation(long conversationId,boolean encrypted){if(llmComposer!=null)llmComposer.conversation(conversationId,encrypted);}
+ public void close(){closeSocial();closeGroups();if(liveDirect!=null)liveDirect.close();if(llmComposer!=null)llmComposer.close();}
+ public void installSessionActions(Button groups,Button logout){
+  if(root.lookup(".nav-rail") instanceof VBox rail){
+   String[] paths={"M4 5h16v14H4z M8 9h8 M8 13h8", "M9 4H4v16h5 M13 8l4 4-4 4 M8 12h13"};
+   Button[] actions={groups,logout};
+   for(int i=0;i<actions.length;i++){var button=actions[i];var icon=new javafx.scene.shape.SVGPath();icon.setContent(paths[i]);icon.getStyleClass().add("rail-icon");button.setGraphic(icon);button.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);button.setAccessibleText(button.getText());button.setTooltip(new Tooltip(button.getText()));button.getStyleClass().add("rail-button");}
+   groups.setOnAction(e->showGroups());rail.getChildren().add(4,groups);rail.getChildren().add(rail.getChildren().size()-1,logout);
+  }
+ }
  public Parent root(){return root;}
+ public String draft(){var input=liveDirect==null?(TextField)chat.lookup("#messageInput"):liveDirect.input();return input==null?"":input.getText();}
  private void showContent(Node page,String title){
+  if(page!=liveGroups)closeGroups();
+  if(liveDirect!=null)liveDirect.activate(false);
+  if(llmComposer!=null)llmComposer.conversation(0,false);
+  if(page!=liveSocial)closeSocial();
   sidebar.setVisible(false);sidebar.setManaged(false);root.setRight(null);
-  setRailActive(page==social ? "Bạn bè" : "");
+  setRailActive(page==social || page==liveSocial ? "Bạn bè" : page==liveGroups ? "Nhóm" : "");
   Button back=new Button("← Quay lại trò chuyện");back.setOnAction(e->showChat());
   back.setAccessibleText("Quay lại trò chuyện từ " + title);
   HBox bar=new HBox(16,back);bar.setAlignment(javafx.geometry.Pos.CENTER_LEFT);bar.getStyleClass().add("workspace-toolbar");
@@ -46,11 +114,19 @@ public final class UserWorkspace {
  private void setRailActive(String destination){
   root.lookupAll(".rail-button").forEach(node->{node.getStyleClass().remove("rail-active");if(destination.equals(node.getAccessibleText()))node.getStyleClass().add("rail-active");});
  }
- public void showChat(){currentAccountPage=null;setRailActive("Tin nhắn");sidebar.setVisible(true);sidebar.setManaged(true);root.setCenter(chat);root.setRight(details);controller.fitPreviewWidth(root.getWidth());}
+ public void showChat(){closeSocial();closeGroups();currentAccountPage=null;setRailActive("Tin nhắn");sidebar.setVisible(liveDirect==null);sidebar.setManaged(liveDirect==null);root.setCenter(liveDirect==null?chat:liveDirect);root.setRight(liveDirect==null?details:null);if(liveDirect!=null)liveDirect.activate(true);else controller.fitPreviewWidth(root.getWidth());}
  /** Opens the shared account view from navigation or the design gallery. */
  public void showAccount(PreviewPage page){
   if(page!=PreviewPage.PROFILE && page!=PreviewPage.CHANGE_PASSWORD) throw new IllegalArgumentException("Not a user account page");
   currentAccountPage=page;
+  if(profileClient!=null && page==PreviewPage.PROFILE){
+   var live=new ProfilePane(profileClient,this::showChat,profileChanged,passwordClient==null?null:()->showAccount(PreviewPage.CHANGE_PASSWORD));
+   ScrollPane scroll=new ScrollPane(live);scroll.setFitToWidth(true);showContent(scroll,page.title());return;
+  }
+  if(passwordClient!=null && page==PreviewPage.CHANGE_PASSWORD){
+   var live=new PasswordPane(passwordClient,()->showAccount(PreviewPage.PROFILE),passwordChanged);
+   ScrollPane scroll=new ScrollPane(live);scroll.setFitToWidth(true);showContent(scroll,page.title());return;
+  }
   try{
    Label feedback=new Label("Dữ liệu tài khoản minh họa");feedback.setWrapText(true);
    Parent[] holder=new Parent[1];
@@ -62,6 +138,7 @@ public final class UserWorkspace {
     }else feedback.setText("Đã xem trước thao tác đổi mật khẩu. Mật khẩu thật không thay đổi.");
    },()->{if(page==PreviewPage.CHANGE_PASSWORD)showAccount(PreviewPage.PROFILE);else showChat();},account);
    holder[0]=form;
+   if(authenticatedProfile){form.setDisable(true);feedback.setText("Thông tin tài khoản đã đăng nhập. Chức năng cập nhật hồ sơ sẽ được bổ sung trong V2.");}
    form.getStyleClass().add("panel");
    VBox body=new VBox(16,form,feedback);body.getStyleClass().add("account-workspace");
    body.getStylesheets().add(getClass().getResource("/com/group14/preview/anh/preview.css").toExternalForm());

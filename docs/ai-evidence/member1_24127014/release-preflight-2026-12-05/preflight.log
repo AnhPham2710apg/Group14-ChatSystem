@@ -1,0 +1,19 @@
+PASS package boundaries, jdeps, role-only ZIP extraction and hashes
+psql:C:/Users/admin/Downloads/LTUDJ/anh-v2-release-preflight/scripts/checks/release-migration-check.sql:14: NOTICE:  PASS release migration001-004 and reset invalidation structure
+DO
+psql:C:/Users/admin/Downloads/LTUDJ/anh-v2-release-preflight/scripts/checks/release-migration-check.sql:14: NOTICE:  PASS release migration001-004 and reset invalidation structure
+DO
+psql:C:/Users/admin/Downloads/LTUDJ/anh-v2-release-preflight/scripts/checks/release-migration-check.sql:14: NOTICE:  PASS release migration001-004 and reset invalidation structure
+DO
+PASS R03 fresh/demo/upgrade/V1-backup-restore/rollback/rerun with migrations001-004
+PASS ReleaseApiCheck ping: 2
+PASS ReleaseApiCheck full: 12 (actual Server.jar/client.jar over TLS; no live mail/provider)
+PASS ReleaseUiCheck User: 5 (packaged components; chat preview is not live chat acceptance)
+PASS ReleaseUiCheck Admin: 3 (packaged components; chat preview is not live chat acceptance)
+CREATE DATABASE
+PASS ReleaseApiCheck ping: 2
+PASS ReleaseApiCheck restored: 3
+PASS V2 backup/restore/fingerprint/rerun and external DB/port change without JAR rebuild
+PASS release preflight; evidence C:\Users\admin\Downloads\LTUDJ\anh-v2-release-preflight\dist\preflight-3ed5e2083f7d443ea64da3f00eb39082
+waiting for server to shut down............ done
+server stopped

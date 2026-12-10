@@ -1,0 +1,17 @@
+{
+  "base_application": "0e65f9ad4776b9d0e87ab671703fe2fb39290e1d",
+  "new_pair_setup": "39677a7f23406517e7521112eae88d9d4f614512",
+  "preflight_fixture_fix": "515a5bc23d95f098b94d3916dfc15b56ec753f3a",
+  "production_java_pom_unchanged": true,
+  "date": "2026-12-07",
+  "timezone": "Asia/Bangkok",
+  "preflight": "C:\\Users\\admin\\.codex\\worktrees\\v2-anh-execution\\Group14-ChatSystem\\dist\\preflight-a977500297ba4550bc5497645c58d58f",
+  "backend_exit": 0,
+  "source_ui_exit": 0,
+  "account_ui_exit": 0,
+  "preflight_first_exit": 1,
+  "preflight_final_exit": 0,
+  "live_smtp": "not configured / not run",
+  "live_gemini": "not configured / not run",
+  "independent_review": "pending"
+}

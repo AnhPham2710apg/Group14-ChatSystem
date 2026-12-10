@@ -1,0 +1,20 @@
+{
+  "checkedHead": "155141acf024d19963b109a6359dc5f5d712c174",
+  "scope": "Documentation/review synchronization only; no runtime tests or live calls repeated",
+  "adminRows": 28,
+  "userRows": 29,
+  "finalSubmissionRows": 17,
+  "finalRcUnchecked": 57,
+  "ownTasks": 27,
+  "taskStatuses": {
+    "In progress": 7,
+    "In Review": 14,
+    "Done": 6
+  },
+  "localLinksChecked": 63,
+  "missingLinks": 0,
+  "existingEvidenceGitBlobHashesVerified": 154,
+  "reviewsOn155141a": 0,
+  "ciSuccess": 4,
+  "reviewDecision": "CHANGES_REQUESTED"
+}

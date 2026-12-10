@@ -1,0 +1,10 @@
+PostgreSQL executable not found: 
+C:\Users\admin\.codex\worktrees\v2-reviewed-code-20261208\Group14-ChatSystem\target\psql-native-[RC] 
+e236b980a56545d198b2d64eff6f6098\missing [RC].exe
+At C:\Users\admin\.codex\worktrees\v2-reviewed-code-20261208\Group14-ChatSystem\scripts\psql-native.ps1:13 char:57
++ ... ]]'\/[]*?') -ge 0) { throw "PostgreSQL executable not found: $Psql" }
++                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (PostgreSQL exec...issing [RC].exe:String) [], RuntimeException
+    + FullyQualifiedErrorId : PostgreSQL executable not found: C:\Users\admin\.codex\worktrees\v2-reviewed-code-202612 
+   08\Group14-ChatSystem\target\psql-native-[RC] e236b980a56545d198b2d64eff6f6098\missing [RC].exe
+ 

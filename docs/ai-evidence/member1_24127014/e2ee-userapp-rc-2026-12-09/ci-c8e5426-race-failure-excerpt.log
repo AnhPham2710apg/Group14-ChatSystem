@@ -1,0 +1,8 @@
+PostgreSQL 16 and V2 account/network checks	UNKNOWN STEP	2026-12-09T03:17:10.5109353Z PASS E03 group epoch lifecycle: 33 checks
+PostgreSQL 16 and V2 account/network checks	UNKNOWN STEP	2026-12-09T03:17:16.6956294Z PASS G06NetworkCheck: 30 regular-group checks via TLS
+PostgreSQL 16 and V2 account/network checks	UNKNOWN STEP	2026-12-09T03:17:23.2052386Z PASS encrypted SEND/kick barrier: rows=0, counter=0
+PostgreSQL 16 and V2 account/network checks	UNKNOWN STEP	2026-12-09T03:17:23.7045919Z PASS encrypted SEND/leave barrier: rows=0, counter=0
+PostgreSQL 16 and V2 account/network checks	UNKNOWN STEP	2026-12-09T03:17:24.3265713Z Exception in thread "main" java.lang.AssertionError: owner-lock: permission/epoch guards reject a post-change retry
+PostgreSQL 16 and V2 account/network checks	UNKNOWN STEP	2026-12-09T03:17:24.3267260Z 	at E2eeMembershipRaceCheck.check(E2eeMembershipRaceCheck.java:17)
+PostgreSQL 16 and V2 account/network checks	UNKNOWN STEP	2026-12-09T03:17:24.3268550Z 	at E2eeMembershipRaceCheck.main(E2eeMembershipRaceCheck.java:79)
+PostgreSQL 16 and V2 account/network checks	UNKNOWN STEP	2026-12-09T03:17:24.6584804Z ##[error]Process completed with exit code 1.

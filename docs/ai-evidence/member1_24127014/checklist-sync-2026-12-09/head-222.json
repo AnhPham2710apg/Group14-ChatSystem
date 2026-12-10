@@ -1,0 +1,56 @@
+{
+  "headRefOid": "155141acf024d19963b109a6359dc5f5d712c174",
+  "reviewDecision": "CHANGES_REQUESTED",
+  "reviewRequests": [
+    {
+      "__typename": "User",
+      "login": "NguyenTienMinh2510"
+    },
+    {
+      "__typename": "User",
+      "login": "buikhoa130406"
+    }
+  ],
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-09T04:37:09Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48229777983/job/148050388813",
+      "name": "Build with Java 21",
+      "startedAt": "2026-12-09T04:36:45Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-09T04:42:31Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48229777983/job/148050388885",
+      "name": "PostgreSQL 16 and V2 account/network checks",
+      "startedAt": "2026-12-09T04:36:45Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-09T04:37:22Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48229777983/job/148050395386",
+      "name": "Release JAR boundaries and dependencies",
+      "startedAt": "2026-12-09T04:36:46Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-09T04:37:07Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48229777983/job/148050389127",
+      "name": "Windows Server store and role launchers",
+      "startedAt": "2026-12-09T04:36:45Z",
+      "status": "COMPLETED",
+      "workflowName": "Java CI"
+    }
+  ]
+}

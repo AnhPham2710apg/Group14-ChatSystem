@@ -1,6 +1,6 @@
 # Nhật ký sử dụng AI của Phạm Nhựt Anh
 
-**MSSV:** 24127014. **Tuyên bố B:** Có sử dụng AI. **Cập nhật:** 17/11/2026.
+**MSSV:** 24127014. **Tuyên bố B:** Có sử dụng AI. **Cập nhật:** 01/12/2026.
 
 ## Cách đọc và đính chính
 
@@ -23,6 +23,12 @@ Hai chuyên đề #001/#002 dùng Codex/ChatGPT theo xác nhận trực tiếp c
 | #009 | 16/11/2026 theo bản ghi closeout; thiếu giờ từng tin | OpenAI Codex, Codex Desktop; model các lượt chưa đối chiếu toàn bộ | Review #73/#74 và đính chính công cụ | [session-v1-closeout-prompts.md](../ai-evidence/member1_24127014/session-v1-closeout-prompts.md) |
 | #010 | 17/11/2026 theo phiên hiện tại; thiếu giờ từng tin | OpenAI Codex trong Codex Desktop; không suy model cho toàn bộ các lượt | Đồng bộ gallery A và nội dung báo cáo | [session-2026-11-17-prompts.md](../ai-evidence/member1_24127014/session-2026-11-17-prompts.md) |
 | #011 | 17/11/2026 theo phiên hiện tại; không có giờ/phút tin nhắn | OpenAI Codex, Codex Desktop; model hiện tại gpt-6.1-sol theo ngữ cảnh runtime | Tổ chức phiên, evidence và bàn giao | [session-2026-11-17-prompts.md](../ai-evidence/member1_24127014/session-2026-11-17-prompts.md) |
+| #012 | 27/11/2026 theo hội thoại hiện tại; không gán giờ từng prompt | OpenAI Codex, Codex Desktop, gpt-6.1-sol theo runtime | Rà repo, lập kế hoạch V2, tạo 52 task/Project và triển khai contract #87 và JDBC #88 | [session-2026-11-27-v2.md](../ai-evidence/member1_24127014/session-2026-11-27-v2.md) |
+| #013 | 29/11/2026 theo hội thoại, không có giờ từng prompt | OpenAI Codex, Codex Desktop, gpt-6.1-sol theo runtime | RegistrationService/UserDao, BCrypt, validation và kiểm đồng thời #93 | [session-2026-11-29-registration.md](../ai-evidence/member1_24127014/session-2026-11-29-registration.md) |
+| #014 | 29/11/2026 theo hội thoại, không có giờ từng prompt | OpenAI Codex, Codex Desktop, gpt-6.1-sol theo runtime | AuthenticationService/LoginDao, audit và kiểm đồng thời cho #94 | [session-2026-11-29-authentication.md](../ai-evidence/member1_24127014/session-2026-11-29-authentication.md) |
+| #015 | 30/11/2026 theo hội thoại, không gán giờ từng prompt | OpenAI Codex/ChatGPT trong Codex Desktop | Review #139/#142–#146, migration auth_version, TLS handlers và UI thật #94/#95 | [session-2026-11-30-auth-integration.md](../ai-evidence/member1_24127014/session-2026-11-30-auth-integration.md) |
+| #016 | 01/12/2026 theo hội thoại, không gán giờ từng prompt | OpenAI Codex/ChatGPT trong Codex Desktop | Re-review F04/F05, sửa #147, kiểm EOF sớm và deadlock client, chuẩn bị JDBC review | [session-2026-12-01-auth-rereview.md](../ai-evidence/member1_24127014/session-2026-12-01-auth-rereview.md) |
+| #017 | 01/12/2026 theo hội thoại, không gán giờ từng prompt | OpenAI Codex/ChatGPT trong Codex Desktop | ProfileService/DAO/API, async profile UI và kiểm quyền/rollback/concurrency #96 | [session-2026-12-01-profile.md](../ai-evidence/member1_24127014/session-2026-12-01-profile.md) |
 
 ## Chi tiết từng phiên
 
@@ -146,6 +152,26 @@ Hai chuyên đề #001/#002 dùng Codex/ChatGPT theo xác nhận trực tiếp c
 - **Kiểm chứng và giới hạn:** Kiểm tra cấu trúc/link/đối chiếu README, giữ nguyên hồ sơ Minh/Khoa; thiếu timestamp/ảnh Git được ghi rõ.
 - **Evidence:** [session-2026-11-17-prompts.md](../ai-evidence/member1_24127014/session-2026-11-17-prompts.md).
 - **Bài học:** đối chiếu mục kiến thức Anh đã xác nhận phía dưới; không tự xác nhận mức độ học theo từng ngày khi chưa có nguồn.
+
+### Phiên #015 — Tích hợp session và đăng nhập thật
+- **Thời gian/công cụ:** 30/11/2026 theo ngữ cảnh hội thoại, OpenAI Codex/ChatGPT trong Codex Desktop. Không gán giờ/phút tin nhắn hoặc model cụ thể khi không có metadata tương ứng.
+- **Prompt trích chọn:** “Xem task hiện tại của tôi và lập kế hoạch thực hiện chính xác và phù hợp”, “ok làm đi”, “tiếp tục”.
+- **AI thực hiện:** phản hồi review contract/auth, review TLS/server/client và evidence của Minh, triển khai migration auth_version, account access guard, handler REGISTER/LOGIN/LOGOUT, client service và JavaFX async. Sửa registry race, giữ xử lý đồng thời bằng read/write lock khi đổi actor. Bổ sung rate-limit theo IP và kiểm thực tế TLS/PG16/UI.
+- **Nguồn và kết quả:** [evidence #015](../ai-evidence/member1_24127014/session-2026-11-30-auth-integration.md), [tài liệu chạy/tích hợp](../v2/account-session-integration.md). Các lệnh kiểm trong evidence do trợ lý chạy, không nhận là Anh tự chạy.
+- **Anh tự thực hiện:** duyệt triển khai kế hoạch và yêu cầu tiếp tục trong hội thoại. Không ghi nhận Anh đã tự test UI mới, tự viết source hoặc xác nhận kiến thức mới ở lượt này.
+- **Phần cần review:** Khoa kiểm migration/account, Minh kiểm session/transport. Giữ nguyên yêu cầu hỏi Anh trước merge.
+
+### Phiên #016 — Sửa review tích hợp xác thực
+- **Thời gian/công cụ:** 01/12/2026 theo hội thoại, OpenAI Codex/ChatGPT trong Codex Desktop. Không suy giờ prompt hoặc model cụ thể từ commit.
+- **Yêu cầu:** “Xem task hiện tại của tôi và lập kế hoạch thực hiện chính xác và phù hợp”, “ok do it”.
+- **AI thực hiện:** kiểm Project/review mới, re-review F04/F05, ghép code mới vào #147, sửa login sau bind/logout offline, kiểm và sửa EOF khởi tạo transport cùng deadlock AccountClient. Bổ sung regression, tài liệu, CI, evidence; kiểm riêng JDBC để đưa #140 ready.
+- **Kiểm chứng và trách nhiệm:** [evidence #016](../ai-evidence/member1_24127014/session-2026-12-01-auth-rereview.md). Lệnh kiểm do Codex chạy. Anh duyệt kế hoạch; không ghi rằng Anh đã tự chạy các ca mới, tự sửa code hoặc tự xác nhận kiến thức trong lượt này. Không merge khi chưa được Anh xác nhận.
+
+### Phiên #017 — Hồ sơ cá nhân thật
+- **Nguồn/công cụ:** 01/12/2026 theo hội thoại, OpenAI Codex/ChatGPT trong Codex Desktop; không suy giờ/model từ commit.
+- **Yêu cầu trích chọn:** “Xem task hiện tại của tôi và lập kế hoạch thực hiện chính xác và phù hợp”, “ok do it”.
+- **AI thực hiện:** re-review #145/#149, đồng bộ #147, triển khai #96 trên nhánh riêng. Thêm ProfileService/handler/client/UI dùng actor của socket, row lock/version guard, validation, rollback, email conflict và save/cancel thật. Bổ sung test, CI và tài liệu.
+- **Kết quả/giới hạn:** [evidence #017](../ai-evidence/member1_24127014/session-2026-12-01-profile.md), [hướng dẫn #96](../v2/account-profile.md). Các lệnh kiểm do Codex chạy; không nhận là Anh tự test tay, tự sửa source hoặc tự xác nhận kiến thức mới. #97 và các luồng khác không được tính hoàn thành từ thay đổi này.
 
 ## Kiến thức và trách nhiệm cá nhân
 
@@ -307,5 +333,199 @@ Kết quả chốt UI/DB: #71/#72 đã merge, #73/#74 cũng đã merge. Evidence
 ## Cập nhật evidence Git ngày 17/11/2026
 Anh trực tiếp gửi hai ảnh terminal. Codex lưu nguyên file, đối chiếu SHA256 khớp và kiểm 53 commit với dev 8228b13. Ảnh tại docs/v1/git-commits/anh/anh-commits-dev-1.png và -2.png. Các mục lịch sử ghi thiếu ảnh trước đó đã được cập nhật bằng bằng chứng mới; PR78 chưa nằm trên dev khi chụp.
 
+### Phiên #018 — Sửa review auth và tiếp tục V2
+- **Ngày/công cụ:** 02/12/2026, Codex/ChatGPT trong Codex Desktop; không suy giờ prompt từ commit.
+- **Yêu cầu Anh:** “ok do it”, sau kế hoạch rà task và sửa #142/#147, đồng bộ hồ sơ, tiếp tục #97.
+- **Hỗ trợ:** phân tích race đổi username, kiểm lại bằng SQL trong khóa hàng, thêm regression PG16 hai kết nối. JDBC23/Registration97/Authentication100 đạt.
+- **Evidence:** [session-2026-12-02-auth-review.md](../ai-evidence/member1_24127014/session-2026-12-02-auth-review.md). Kiểm tự động do trợ lý thực hiện; chưa gán tự đánh giá hay thao tác tay cho Anh, chưa merge.
+
+### Phiên #019 — Đổi mật khẩu A05
+- **Ngày/công cụ:** 02/12/2026, Codex/ChatGPT trong Codex Desktop; không có giờ prompt/model cụ thể để khai thêm.
+- **Yêu cầu:** “ok do it” sau kế hoạch task hiện tại, gồm #97 sau sửa nền xác thực.
+- **Hỗ trợ:** service/DAO/handler kiểm mật khẩu và transaction/version, revoke sau commit; client service và form JavaFX thật, kiểm nhiều socket, race và rollback. PG16/TLS/JavaFX đạt PasswordChange50/UI52 cùng hồi quy nền.
+- **Phần Anh:** duyệt triển khai và giữ quyền xác nhận trước merge; không gán kiểm tự động hoặc tự đánh giá thành việc Anh tự làm.
+- **Evidence:** [session-2026-12-02-password.md](../ai-evidence/member1_24127014/session-2026-12-02-password.md); hướng dẫn/ma trận tại docs/v2/account-password.md. Chưa merge dev/main.
+
+### Phiên #020 — Lý thuyết Java và nền nghiệm thu toàn nhóm
+- **Ngày/công cụ:** 02/12/2026, Codex/ChatGPT trong Codex Desktop; không suy metadata prompt từ commit.
+- **Yêu cầu:** đọc lý thuyết layer/thread/network, plan chi tiết cả ba và “Please implement the plan.” Anh chọn pending reset kích hoạt lúc đăng nhập B trong10phút, E2EE một thiết bị và tắt LLM trong chat mã hóa.
+- **Hỗ trợ:** kế hoạch/ma trận theo đề, phân biệt bài cá nhân với Final Project; sửa service phụ thuộc ClientConnection, thêm kiểm bytecode và negative fixture. Maven/Architecture2198 đạt; kết quả hồi quy cập nhật ở evidence.
+- **Phần Anh:** xác nhận lựa chọn và triển khai; kiểm tự động do trợ lý chạy, không gán tự đánh giá. [Evidence](../ai-evidence/member1_24127014/session-2026-12-02-theory-readiness.md). Chưa merge dev/main.
+
+### Phiên #021 — Thu hồi phiên liên phân hệ
+- **Ngày/công cụ:** 02/12/2026, Codex/ChatGPT trong Codex Desktop; không suy giờ prompt/model từ commit.
+- **Yêu cầu:** “Please implement the plan.” và “tiếp tục”, trong kế hoạch V2 theo lý thuyết Java.
+- **Hỗ trợ:** nhánh tích hợp riêng account/Admin M1, thu hồi phiên cũ sau commit theo authVersion; giữ đăng nhập mới xen notification, kiểm no-op/rollback/mất event và UI nhiều cửa sổ. Không sửa nhánh Khoa hoặc merge dev/main.
+- **Phần Anh:** xác nhận triển khai, nghiệm thu thủ công và quyết định merge riêng; không gán kiểm tự động thành thao tác Anh tự làm. [Evidence](../ai-evidence/member1_24127014/session-2026-12-02-session-revocation.md).
+
+### Phiên #022 — Tìm người, danh sách bạn và lời mời từ DB
+- **Ngày/công cụ:** 03/12/2026, Codex/ChatGPT trong Codex Desktop; không suy giờ prompt/model từ commit.
+- **Yêu cầu:** rà task hiện tại, lập kế hoạch và “ok do it”.
+- **Hỗ trợ:** nhánh S01 riêng từ #169, ba API read-only, DAO/service/handler/DTO; scope quyền, block/deleted, keyset và online theo proof còn hợp lệ. Kiểm PG16/TLS và race khóa actor. Không merge dev/main; #021 ở PR170 là nhánh thu hồi phiên riêng.
+- **Kết quả:** SocialDirectory157 và hồi quy PG16/TLS PASS; Maven68/Architecture2356 + negative PASS, CI2/2 PASS trên code1417e37. PR171 request review riêng.
+- **Phần Anh:** xác nhận triển khai; kiểm tự động do trợ lý, UI thủ công nghiệm thu ở #103. [Evidence](../ai-evidence/member1_24127014/session-2026-12-03-social-directory.md).
+### Phiên #024 — Sửa review gate phân tầng
+- **Ngày/công cụ:** 04/12/2026, Codex/ChatGPT; Anh yêu cầu “ok do it” sau kế hoạch review/online/#102.
+- **Hỗ trợ:** cấm DTO phụ thuộc persistence/session, thêm ba fixture sai tầng và một DTO thuần; giữ kiểm JDBC fully-qualified. Architecture2198 và self-test PASS, đối chiếu gate cũ/mới trên cùng bytecode. Bổ sung #113 và quy tắc event sau commit theo Minh.
+- **Phần Anh:** duyệt triển khai, không nhận kiểm tự động là tự test; chưa merge. [Evidence](../ai-evidence/member1_24127014/session-2026-12-04-architecture-review.md).
+
+### Phiên #025 — Quyền online chỉ bạn bè
+- **Ngày/công cụ:** 04/12/2026, Codex/ChatGPT; Anh chốt “Chỉ bạn bè thấy online (khuyến nghị)” và “ok do it”.
+- **Hỗ trợ:** đưa gate169 mới vào171, DAO yêu cầu ACCEPTED trước khi trả online, contract event/UI thống nhất. Thêm kiểm TLS người lạ/PENDING đang login và đổi quan hệ khi peer vẫn online.
+- **Phần Anh:** chốt nghiệp vụ, kiểm tự động do trợ lý; request re-review head mới, chưa merge. [Evidence](../ai-evidence/member1_24127014/session-2026-12-04-presence-privacy.md).
+
+### Phiên #023 — Lời mời và hủy kết bạn
+- **Ngày/công cụ:** 03/12/2026, Codex/ChatGPT trong Codex Desktop; không suy metadata prompt từ commit.
+- **Yêu cầu:** rà task, lập kế hoạch S02 và “ok do it”.
+- **Hỗ trợ:** nhánh riêng từ #171, DAO/service/handler bốn thao tác, khóa cặp thống nhất, recheck ID/quyền, retry và event sau commit đúng phiên. Kiểm PG16/TLS, barrier đồng thời, rollback và notification. Không sửa UI hoặc merge dev/main.
+- **Kết quả:** sourceb1fd12a đạt Friendship138/SocialDirectory162 và hồi quy PG16/TLS Windows; CI2/2, Maven73/Architecture2463 + negative PASS. Lượt OOM local và barrier CI lỗi được ghi trong evidence, không tính là PASS.
+- **Phần Anh:** xác nhận triển khai; kiểm tự động là việc trợ lý, UI test tay khi nối #103. [Evidence](../ai-evidence/member1_24127014/session-2026-12-03-friendship-actions.md).
+
+### Phiên #026 — Block/unblock và review chat
+- **Ngày/công cụ:** 04/12/2026, Codex/ChatGPT; Anh yêu cầu “ok do it” và “tiếp tục”.
+- **Hỗ trợ:** S03 riêng từ S02 cập nhật, DAO/service/API và owned blocks list, khóa/cleanup nguyên tử, event sau commit. Block110/SocialDirectory169/Friendship138 PASS; BlockChat25 PASS với C02 pin/AUTH thật. Ranh giới authVersion của C01/C02 được đánh giá tĩnh; bản bàn giao không có probe hoặc khẳng định đã tái hiện request trái quyền. Phạm vi này theo evidence phiên #026 và docs/v2/blocking.md.
+- **Phần Anh:** duyệt triển khai, kiểm tự động do trợ lý; không nhận UI/tự đánh giá, chưa merge. [Evidence](../ai-evidence/member1_24127014/session-2026-12-04-blocking.md).
+
+### Phiên #027 — Triển khai và kiểm lại Anh V2
+- **Ngày/công cụ:** 04/12/2026, Codex/ChatGPT; Anh yêu cầu triển khai kế hoạch, dừng kiểm lại tránh khẳng định thiếu bằng chứng, rồi cho tiếp tục.
+- **Hỗ trợ:** bảo toàn worktree, PR176 blocking; social UI/presence thật, SMTP pending reset, LLM adapter/quyền/consent/composer, runner và tài liệu. Completion79, UI40, BlockChat25, SDK95 và Architecture3153 + negative PASS local; mail/provider double, không nhận live SMTP/Gemini hoặc RC đã đạt.
+- **Lỗi/giới hạn:** fixture sai và race group đã có ca fail trước sửa; UI runner/native crash được ghi, không tính PASS. Chat C07, provider thật, review/tích hợp và release còn chờ.
+- **Phần Anh:** xác nhận phạm vi và tiếp tục; test tự động do trợ lý. Tự đánh giá và thao tác tay cần Anh xác nhận. [Evidence](../ai-evidence/member1_24127014/session-2026-12-04-anh-completion.md), [trạng thái](../v2/anh-completion-status.md).
+
+### Phiên #028 — Tích hợp và kiểm tương tác liên phân hệ
+- **Ngày/công cụ:** 04/12/2026, Codex; Anh yêu cầu thực hiện kế hoạch sau khi rà repo/Project/review mới.
+- **Hỗ trợ:** worktree riêng ghép #170/#177 (Admin #154 vẫn draft), xử lý6 conflict, factory dispatcher, một quy tắc revoke version, runner Acceptance và CI hai phía. Maven/SDK99, Architecture3493 + negative, Acceptance18, Revocation81/Ui38 và Completion79/Ui40 PASS local. Mail/provider double, chưa RC.
+- **Project:** #102 In Review; #98/#103/#129–#131 In progress; không Done. Docs phản ánh #142/#147/#169 đã approved. Không merge dev/main, không post review hoặc tự approve.
+- **Phần Anh:** xác nhận triển khai; kiểm tự động do trợ lý. [Evidence](../ai-evidence/member1_24127014/session-2026-12-04-integration-acceptance.md), [phạm vi/kết quả](../v2/integration-acceptance.md). Kiểm tay/đóng góp/tự đánh giá còn cần Anh xác nhận.
+
+### Phiên #029 — Release preflight từ ZIP và nháp báo cáo
+- **Ngày/công cụ:** 05/12/2026, Codex; Anh yêu cầu thực hiện kế hoạch, kiểm chứng kỹ trước kết luận.
+- **Hỗ trợ:** nhánh riêng từ #178, ghép R01 #163 và lấy chọn lọc tài sản DB R03 #168; sửa server role filter, helper packaging, runner ZIP/API/UI/DB và CI release. Maven release PASS, jdeps/role boundary PASS; R03 fresh/upgrade/rollback/restore PASS; ledger001–004 PASS3 DB; API12, UserUI5, AdminUI3, restored3 PASS. Đổi DB/port bằng config ngoài JAR, hash3 JAR giữ nguyên. Không live SMTP/Gemini/C07.
+- **Lỗi và xác minh:** runner ban đầu sai mảng PowerShell, lần kế nhầm selector Admin; cả hai không được tính PASS. Sửa rồi lần cuối exit0, đã mở ảnh kiểm trực quan. [Log/ảnh/hash](../ai-evidence/member1_24127014/release-preflight-2026-12-05/), [phạm vi](../v2/release-preflight.md).
+- **Project/review:** #135/#136 In progress; #176 đã request hai reviewer, không approve thay người khác. #177/#178/preflight vẫn draft; không merge dev/main. [Nháp báo cáo](../v2/report-v2-draft.md) không tự điền đóng góp/tự đánh giá.
+- **Phần Anh:** xác nhận triển khai; kiểm tự động và nội dung nháp do trợ lý. Live credentials/model/inbox, nghiệm thu chat nhiều client, review độc lập và tự đánh giá chưa được xác nhận.
+
+### Phiên #030 — Nối DIRECT thật và kiểm C07
+- **Ngày/công cụ:** 05/12/2026, Codex; Anh yêu cầu thực hiện sau rà repo/task/kế hoạch.
+- **Hỗ trợ:** nhánh riêng từ #179, lấy7 file chat tại34ebec7; ghép dispatcher production, proof user/version trong transaction và snapshot khi disconnect. Adapter ChatClient, pane DIRECT, social callback, draft/nonce theo account/conversation, event/history/ACK/search/hide/clear và manual retry. Không sửa branch của Minh, không post approve/đổi review #149.
+- **Kiểm:** DirectChatCheck32 (AUTH/TLS/PG16 thật), DirectChatUiCheck34 (hai UserApp window cùng JVM), AccountUi52 hồi quy sau giữ draft chưa chọn hội thoại. Không probe phiên cũ. Mail/provider không được gọi. [Phạm vi/lệnh/lỗi/evidence](../v2/live-direct-integration.md).
+- **Lỗi đã sửa/ghi:** UI31 đầu còn NPE shutdown nên không tính sạch; snapshot phiên sửa và UI34 sạch. Clean chạy trước khi PG/UI dừng thất bại; chạy lại tuần tự. Lệnh release có cờ exclude JavaFX bị jdeps bắt; build lại đúng profile. Không gộp các lần này vào PASS.
+- **Đóng gói source cuối:** wrapper exit0: sender6/peer3 trong hai JVM client độc lập từ User.jar/lib, account API12, User5/Admin3, fresh/upgrade/rollback/restore/rerun và đổi DB/port không build lại đều PASS. Hash/log source cuối được lưu riêng; full RC vẫn chưa hoàn tất.
+- **Phần Anh:** duyệt thực hiện; code/test tự động do trợ lý, chưa phải xác nhận thao tác tay của thành viên hoặc đóng góp của Minh. Group/E2EE, live inbox/model, độc lập review, full RC và tự đánh giá còn chờ.
+
+### Phiên #031 — Fault acceptance DIRECT và contract M2
+- **Ngày/công cụ:** 06/12/2026, Codex; Anh yêu cầu thực hiện kế hoạch sau rà repo/52 task.
+- **Hỗ trợ:** worktree riêng từ #180; TLS relay chỉ trong check, fault trước request/sau commit/hold response, backend và UI acceptance. Thêm CI backend, mode runner. Avatar authenticated lấy identity thật và đổi theo profile save; không còn accessibility tên mẫu V1.
+- **Kiểm:** DirectFailure18, UI37, Jdbc23 và AccountUi54 PASS local trên PG16/TLS thật. UI37 trước sửa avatar, Account54 sau sửa. Runner UI đầu NPE Scene chưa tạo đã sửa rồi chạy lại; không tính lượt đó là đạt. Không phát hiện lỗi mới trong logic retry của #180 ở các ca đã kiểm; không nhận đã viết lại retry hoặc đã xong C03/C08.
+- **Phối hợp:** mapping source M2 tại4c2d6c8 về một workspace, typed group/spam adapter, ID/event/session/lifecycle; chưa merge hoặc nghiệm thu group/crypto. Không sửa branch Minh/Khoa, không post review/approve hoặc đổi Project thay owner.
+- **Phần Anh:** duyệt thực hiện; kiểm tự động do trợ lý, chưa thay nghiệm thu tay/đóng góp cá nhân. [Evidence/phạm vi](../v2/direct-failure-acceptance.md), [contract M2](../v2/m2-integration-contract.md). Live SMTP/Gemini và full RC còn chờ.
+
+### Phiên #032 — Ghép M2 vào một workspace
+- **Ngày/công cụ:** 06/12/2026, Codex; Anh yêu cầu thực hiện đợt M2 sau kế hoạch cập nhật.
+- **Hỗ trợ:** worktree riêng từ #181, lấy chọn lọc source M2 Khoa tại4c2d6c8 và three-way Admin diff từ8b658a1; hòa giải2 conflict, giữ revoke theo version, thêm GroupEvents/ActivitySpam vào factory production. Tách GroupClient/SpamClient, MemberPicker theo tên; ghép nhóm và Admin M2, report theo peer thật; đóng dialog/subscription khi rời view/session. Không lấy code này làm đóng góp tự xác nhận của Anh hoặc Khoa.
+- **Kiểm local:** M2Network52, componentUI16, UserApp workspaceUI34; hồi quy DIRECT32/Ui34, AccountUi54, faultUI37. Build release125 source, architecture4999 + negative fixtures; packaged M2 full10/restored4, API12/restored3, DIRECT sender6/peer3 và User5/Admin3, DB fresh/upgrade/rollback/restore/rerun/hash PASS. Ảnh cuối đã mở kiểm trực quan. Không claim group SEND/crypto; lịch sử GROUP trong runner backend có fixture SQL.
+- **Lượt không đạt/không tính:** compile cũ được dừng khi có source mới; lượt backend trước dependency copy dừng do thiếu mail runtime. Sau dependency/build đúng thứ tự mới tính kết quả chạy lại. WorkspaceUI30 trước kiểm Admin confirmation không cộng vào34 cuối.
+- **Phần còn chờ:** reviewer độc lập/source dependencies draft, G05/G06/E2EE, live SMTP/Gemini, kiểm tay và full RC; không merge dev/main, không đóng task/đổi Project thay owner. [Bằng chứng/phạm vi](../v2/m2-workspace-integration.md).
+
+### Phiên #033 — GROUP thường và nhiều khoảng lịch sử
+- **Ngày/công cụ:** 07/12/2026, Codex; Anh yêu cầu thực hiện kế hoạch, chọn giữ lịch sử từng có quyền/ẩn khoảng vắng và ưu tiên cách xử lý PR an toàn, sạch.
+- **Hỗ trợ:** worktree riêng từ #182, GROUP regular SEND trên đường chat/nonce/API/event/history/ACK chung; lock users→group→conversation, recheck actor/member/mode. UI GET quyền/type thật và cập nhật khi GROUP.CHANGED; guard E2EE còn chặn plaintext. Migration005 intervals/backfill/trigger/visible_messages và CLEAR theo interval. Không gán code mới thành phần Minh tự làm hoặc tự sửa assignment.
+- **Kiểm trong lượt:** backend GROUP27, UI ba UserApp26. Hồi quy gộp ghi DIRECT32/M2Network52/AccountUi54/DirectUI34/GroupUI26/M2Ui16/WorkspaceUI34 đạt, nhưng faultUI login cuối timeout nên cả lượt exit1. Chạy riêng faultUI37 đạt, chưa xác định nguyên nhân timeout; không dùng lần chạy riêng để xóa lỗi gộp. Các fixture OWNER invalid và encrypted-create bị API từ chối đã ghi rõ, không bỏ guard để làm qua.
+- **Quyết định/phối hợp:** [bản bàn giao ownership/PR](../v2/chat-ownership-handoff-2026-12-07.md) giữ PR gốc/provenance trong lúc review, chưa gửi phản hồi/đổi assignee/đóng PR. Rejoin rule là lựa chọn thật của người dùng, chưa tự ghi cả nhóm đã duyệt.
+- **Phần còn chờ:** review độc lập/migration005 rollout, phần G06 còn lại, crypto, live services và full RC; không merge dev/main hoặc đóng task. [Phạm vi/lỗi/evidence](../v2/group-send-and-history.md). Các kiểm tự động do trợ lý, không thay kiểm tay hay tự đánh giá thành viên.
+- **Đóng gói:** clean/package126 source PASS; architecture5034 + negative, role JAR/jdeps PASS; wrapper exit0, fresh/upgrade/rerun/backfill005/backup/restore/hash PASS. Client-only GROUP full7/restored5, M2full10/restored4, account12/restored3, DIRECT sender6/peer3 và UI smoke User5/Admin3 đạt. Kết quả packaged không thay thế/xóa timeout faultUI gộp.
+
+### Phiên #034 — Đồng bộ giao diện V2 về thiết kế V1
+- **Yêu cầu/ngày/công cụ:** 07/12/2026, Codex; người dùng yêu cầu đồng bộ User/Admin V2 theo V1 và giữ các chức năng thật sau khi xem các cửa sổ đối chiếu.
+- **Hỗ trợ:** nhánh UI riêng từ #184, giữ WIP main và nhánh fault/G06. Dùng lại token/style V1; User nav rail, thẻ hội thoại, bubble/chat header/details/composer; Admin shell/filter/table/dialog và nhãn tiếng Việt ở lớp trình bày. API/server/migration không đổi. Giữ draft/nonce, event, permissions và guard AI/E2EE; danh sách lọc cục bộ được ghi rõ là các hội thoại đã tải.
+- **Kiểm:** backend DIRECT32/GROUP27/M2Network52 đạt ở lượt đầu; bộ UI trước chỉnh nhãn cuối đạt DIRECT37/GROUP26/M2UI22/Workspace34/fault37. Các assertion identity được chuyển sang avatar/tooltip đúng vị trí V1, vẫn kiểm DB identity/profile/password login. Bộ UI cuối exit0: Account54/Direct37/Group26/M2UI22/Workspace34/Completion40/fault40. Harness fault đổi riêng từ3s sang cấu hình production15s và thêm ca relay giữ LOGIN3,5s; timeout của application không đổi. Lượt gộp giữa có NPE nền và fault timeout, được giữ log; Completion riêng có handler bắt exception đạt40, lượt cuối không tái hiện NPE. Không nhận đã định vị/sửa nguyên nhân độ trễ/NPE.
+- **Lượt không đạt:** assertion header cũ; compile harness M2 còn reference container trước khi tách stage; thiếu qualification java.util.List khi thêm nhãn; assertion identity sau password login còn sót. Giữ log từng lượt, không đếm các lượt dừng là PASS hay sửa runtime để làm qua assertion cũ.
+- **Build/đóng gói:** Maven release127 source PASS; architecture5129 + negative, ba role artifact/boundary PASS. User/Admin JAR có stylesheet và nhãn chung mới, đã mở cho người dùng kiểm local; hash/log/ảnh ở evidence. Không suy thành full packaged preflight/RC.
+- **Phạm vi:** ảnh là kiểm tự động với AUTH/TLS/PG16 thật và fixture. Provider/email vẫn dùng double. Không nhận nghiệm thu tay, E2EE/live service/full RC, không merge dev/main hoặc thay đánh giá đóng góp của thành viên. [Bàn giao và evidence](../v2/ui-unification.md).
+
 ## Bàn giao nội dung V1 và kiểm tra gallery cuối
 Đặc tả miền A được đồng bộ schema tích hợp; nguồn báo cáo dùng data-contract-a.md. Bộ kiểm tra gallery mở rộng101 phát hiện/sửa metadata menu sau điều hướng nội bộ. Compile29, gallery101/shared32/composer21/appflow42/account16/spam7/AdminStats PASS. Nội dung báo cáo dùng câu mô tả V1, hướng dẫn review/phát hành lưu riêng trong tài liệu bàn giao.
+
+## 08/12/2026 — Rules và cải thiện khả năng sử dụng UI
+
+AI hỗ trợ rà đề/rules và sửa UI tiếp nối #208: chia cột/cuộn ngang, icon AI thu gọn, phân biệt button/input/dropdown. Mã mới và điều chỉnh do AI hỗ trợ tạo/sửa, kiểm bằng runner JavaFX/PG16 và ảnh render; không nhận là Anh tự tay làm các thao tác tự động. [Prompt trích chọn](../ai-evidence/member1_24127014/ui-usability-2026-12-08/prompts.md), [kết quả/phạm vi](../v2/ui-usability-2026-12-08.md). Sinh viên còn cần review/giải thích resize policy, visible/managed, revision và consent; chưa tự điền việc đã hiểu bài hoặc nghiệm thu tay. Không thay tỷ lệ đóng góp.
+# Rà bổ sung User/Admin ngày 08/12/2026
+
+Review tiếp217/223 theo yêu cầu người dùng: [report](../v2/deadlock-ui-recheck-2026-12-08.md), [prompt/log/repro](../ai-evidence/member1_24127014/deadlock-ui-recheck-2026-12-08/). Codex fetch và chạy source223/65825ed: Maven/compile141, DirectUi73/GroupUi93/M2Ui22 PASS; aggregate dừng ở picker fixture. Ca bổ sung real UI/TLS/PG16 creator-leaves/reopen/same-device FAIL: backend còn envelope, UI không cho xác minh old creator. Đã request changes223;217 chưa push fix40P01. Không ghép parent lỗi, không tự nhận sinh viên đã nghiệm thu/hiểu bài.
+
+Theo phản hồi muốn button trắng hơn và rà toàn UI, AI hỗ trợ đổi nền nút phụ, hoàn thiện cuộn/padding, phân biệt thao tác và nhãn enum, bổ sung kiểm bảng/dialog và tạo/sửa qua form với PostgreSQL tạm. Báo cáo: `docs/v2/ui-consistency-followup-2026-12-08.md`. Log giữ cả thất bại và lượt cuối, không nhận build là nghiệm thu chức năng; sinh viên vẫn cần tự review/đọc hiểu/nghiệm thu tay trước nộp.
+
+## Review209/217/218 và tích hợp có điều kiện — 08/12/2026
+
+Lượt tiếp theo theo yêu cầu review216/220/221: Codex đọc rules/diff, build từng exact head, chạy UI thật qua fixture TLS/PG16/JavaFX, xem ảnh và chạy packaged preflight. [Báo cáo](../v2/review-216-220-221-2026-12-08.md), [prompt/log/ảnh/repro/hash](../ai-evidence/member1_24127014/review-216-220-221-2026-12-08/). Approve216 và test221 theo phạm vi, request changes220 về cert tồn dư; chỉ merge216 vào222. Giữ hai timeout đầu221 và hai lượt đủ6 PASS, chưa xác định nguyên nhân timeout. Sinh viên còn cần tự đọc/giải thích logic visible/managed, consent/revision, output inventory, barrier/idempotency và các giới hạn parent E2EE; không tự xác nhận thay hoặc coi full202/205 Done.
+
+AI/Codex đọc rules/source, pin từng head, chạy build/compile/check TLS/PG16/JavaFX, thêm expectation từ fixture của tác giả để kiểm policy rejoin và retry mode. Đã post approve209, request changes217/218 với repro FAIL; ghép UI215+209 và sửa đồng bộ/tra cứu fixture trong test, không sửa runtime sau merge9930074. [Báo cáo](../v2/review-and-integration-2026-12-08.md), [evidence trích chọn/log/repro/hash](../ai-evidence/member1_24127014/review-integration-2026-12-08/). Chưa tự xác nhận phần sinh viên hiểu bài/nghiệm thu tay hoặc full202/205, không self-approve/merge dev/main.
+
+
+## Thực hiện V2 phần Anh — 08/12/2026
+
+Codex hỗ trợ kiểm checklist/source, bổ sung runner live UI opt-in và fixture, CI compile/guard, matrix/handoff/runbook. [Kết quả thực tế](../v2/anh-v2-execution-2026-12-08.md). SMTP UI thật đạt và người dùng xác nhận nhận email; Gemini live chưa đạt (probe503/UNAVAILABLE). Fixture40/CodeAUi496/AdminFinal74/ProviderBoundary12/ServerSecret27 PASS theo scope. Giữ log FAIL và provenance, không nhận sinh viên tự kiểm/hiểu bài hoặc full RC. Review nguồn mới217/218/220/221/223 và gate phụ thuộc được ghi trong report/evidence.
+
+
+Review cập nhật trong cùng lượt:217/a7c4220 rejoin57 đạt nhưng repro khóa đồng thời40P01 FAIL, tiếp tục request changes;218/e6d21bd mode46 đạt/approve delta;220/f63f3a3 inventory/preflight đạt, approve và merge633d70a;221/e3804f8 một timeout rồi6 scenarios PASS/approve test;223/9deee47 draft nguyên bản compact FAIL, fixture sizing tương đối88 PASS/Commented. Chưa kéo parent217 hoặc223 vào222. Sau merge220, full packaged preflight chat thường/DB001–005 trên bản ghép PASS. PackageInventoryCheck6 được thêm vào CI.
+
+
+Review/ghép theo yêu cầu tiếp08/12: Codex kiểm217/e3b6a79, E2eeDevice59 PASS, mutation khóa cũ FAIL40P01 và R03 fresh/upgrade/rerun/restore001–007 PASS;223 chưa sửa;220/35c4d4a ghép vào222, inventory22 PASS. [Kết quả và giới hạn](../v2/package-e2ee-followup-2026-12-08.md). Không nhận full E2EE RC hoặc sinh viên tự nghiệm thu.
+
+
+Tiếp tục08–09/12: Codex ghép E2EE217/218/221/223, sửa historical signer recovery và multi-HIDE, thêm encrypted membership race23 + packaged crypto full8/restored6, đồng bộ Gson. Device59/Send46/epoch33/G06 thường29/fault6, GroupUi117/DirectUi81/CodeAUi496 và liveUserApp40 đạt theo scopes riêng; CIcc79fa0 xanh4/4. [Kết quả/nguồn/giới hạn](../v2/e2ee-integration-progress-2026-12-08.md). Chưa tựapprove222/merge dev hoặc nhận full encrypted UserApp RC; đóng góp/đọc hiểu/nghiệm thu tay do thành viên xác nhận.
+
+
+## E2EE UserApp ZIP — 09/12/2026
+
+Codex theo yêu cầu tiếp tục phần Anh, đọc lại review222/223 và task gates; tạo helper nhiều UserApp JVM từ cùng ZIP, Server JAR/PG16 riêng. Hai JVM đồng thời, recipient restart và restore đạt owner46/member24/reopen17/creator-left27/restored22 theo phase; không cộng thành chức năng riêng. Lượt đầu restore fail vì ListView virtualized cells ngoài viewport, giữ log/ảnh, sửa fixture cuộn từng row và thêm ciphertext/count guards; runtime/ZIP không đổi. Không gọi lại SMTP/Gemini. [Actual/hash/log/ảnh/repro](../v2/e2ee-userapp-rc-2026-12-09.md). Minh chưa review222; Khoa còn Changes requested trên head cũ. Tick tiêu chí nhiều-JVM/restore, giữ202/205/135/133/136 mở; không self-approve/merge hay xác nhận nghiệm thu tay/đọc hiểu/đóng góp thay sinh viên.
+
+
+CI follow-up09/12: c8e5426 fail ở assertion race OWNER-lock, không phải UserApp ZIP. Codex đối chiếu SQL transfer-owner và idempotency contract, sửa fixture chặn nhầm duplicate đã commit của successor còn quyền; thêm deterministic precommit duplicate ID/frame và fresh-nonce retired-epoch rejection, row/quota không đổi. Local E2eeRace32/3 scenarios đạt; giữ CI fail excerpt và log retest. Không sửa runtime/ZIP hoặc tự nhận CI head sửa đạt trước khi chạy xong.
+
+
+## Full RC tiếp tục — 09/12/2026
+
+Codex kiểm lại222/735dfc3: chưa có review mới Minh/Khoa. Chuyển AccountUi/CodeAUi và RetryOffline (nguồn Minh/221) sang helper role-JAR; thêm history/social/Admin semantic/report-lock, script pipeline ba ZIP và private IPC service. [Actual/hash/repro/review provenance](../v2/full-rc-progress-2026-12-09.md): account53/social103/history156/Admin427/API43/spam27/fault6, ba role và2 encrypted UserApp đồng thời, DB/restore/port đạt theo scope. Một lượt live mới được người dùng cho phép riêng: RC46, Gemini2/SMTP1, người dùng xác nhận “Đã nhận email RC”; không retry/live thêm. Secret/password chỉ trong process/private pipes, không log. Giữ sáu fixture FAIL và cách sửa, không sửa runtime/ZIP/tăng timeout/bỏ assertion.95/103 đủ scope handoff dựa review Khoa trên source không đổi cộng artifact checks; chờ CI head bổ sung trước chuyển Done. Task tổng/review222/hồ sơ vẫn riêng; không tự approve/merge hoặc xác nhận đóng góp/đọc hiểu/nghiệm thu tay.
+
+## Đồng bộ checklist và tiếp tục hồ sơ — 09/12/2026
+
+Theo yêu cầu Anh, Codex đọc lại review222 đúng155141a, CI và Project; Minh chưa review, Khoa vẫn COMMENTED a6a9642/CHANGES_REQUESTED1075755, không tự coi đã approve head mới. #95/#103 đã CLOSED/completed và Project Done; tổng27 task chi tiết của Anh:6 Done/14 In Review/7 In progress. Không tự đóng thêm task/parent do thiếu review riêng.
+
+Đã đối chiếu57 dòng Final V2 với artifact UI/API/source, cập nhật runbook/matrix/report và tình trạng live RC46/inbox đã nhận. Tiếp tục #133/#136 bằng bàn giao review theo delta/tiêu chí và hướng dẫn có ảnh account/social/E2EE/reset/LLM/Admin, giữ nguồn code/ảnh của từng lượt. Không sửa application/helpers/ZIP, không gọi thêm live, không nhận mọi API check là GUI hoặc source callback là packaged. Bằng chứng review/task snapshot và kiểm tài liệu xem docs/ai-evidence/member1_24127014/checklist-sync-2026-12-09. Giữ đóng góp/video/tự đánh giá/nghiệm thu tay chờ sinh viên xác nhận; không ghi giả thay người học.
+
+## Tiếp tục In progress — L03 callback chậm từ ZIP09/12
+
+Người dùng hỏi phần In progress có tiếp tục làm được; Codex thực hiện phần không phụ thuộc reviewer của #131. Thêm flag fixture-only CheckStaleCallbacks, gate provider và5 ca real UserApp từ ZIP (draft edit/chat switch/cancel/provider failure/UserApp.stop-start khác account). 135 assertions PASS; default fixture46 regression PASS,4 guard stale+live bị từ chối trước setup. Không sửa application/ZIP/JAR, không thêm Gemini/SMTP thật. Một Server JVM + một User JVM, không nhận là nhiều User process; chỉ đọc pending-future bằng reflection, response/PING/FX fence xác lập ordering, không thay future hoặc dùng sleep đoán callback.
+
+Nguồn test service/IPC trước của Anh/Codex được giữ; nguồn runtime của thành viên không đổi. Cập nhật evidence/log/ảnh/hash/report/matrix/runbook/guide. LlmComposer/LlmClient/UserApp/AccountClient/Transport blob không đổi từ Khoa review a6a9642; không suy approval của LiveDirectPane/E2EE mới. #131 bàn giao In Review, chưa Done; còn reviewer khác tác giả/phụ thuộc. Không tự approve222/merge dev/main, điền đóng góp hoặc nhận nghiệm thu tay thay sinh viên. Manifest full-RC154 giữ pin155141a, manifest mới riêng helpers/evidence lượt này.
+
+## P3 LiteralPath và đồng bộ review Khoa — 09/12/2026
+
+Theo yêu cầu người dùng, Codex sửa sáu runner dùng LiteralPath cho ZIP/hash trước-sau/đọc kết quả liên quan. Giữ BOM/encoding; không sửa Java/SQL/IPC hoặc rebuild application/ZIP. Thêm regression thực thi AST commands của chính runner với valid ZIP và decoy khác nội dung: mỗi PowerShell7.6.9 và Windows PowerShell5.1.26100.9818 đạt354 checks/87 command executions/87 negative wildcard controls. Fixture đầu đánh giá PSScriptRoot ngoài file bị lỗi; sửa phạm vi anonymous snippet, vẫn static-policy kiểm root và kiểm mọi ZIP/JAR expression. Không tăng timeout hoặc bỏ assertion đường dẫn.
+
+Lượt full RC5.1 dừng vì native psql NOTICE ở v2-db.ps1, giữ FAIL/cleanup riêng; full RC7 sau đó đạt bằng đúng3 ZIP có [RC] trong thư mục và tên file, cùng hash candidate cũ, services fixture. Không nhận full legacy-shell RC PASS, không sửa SQL hoặc nuốt lỗi để làm xanh. Không thêm live; live46/inbox trước giữ scope riêng.
+
+Lượt full RC7 đầu chạm watchdog history110s; giữ log. Lượt chẩn đoán chạy lại nguyên helper/timeout/assertions đã quaHistory156 và các phase còn lại; thread dump40/70s được giữ, thấy seeding80 tin/JavaFX cập nhật history. Không sửa application/helper Java, không tăng watchdog hoặc bỏ ca để làm xanh; kết quả là một FAIL và một retest PASS riêng, không nhận mọi lượt đều xanh hoặc đã sửa vấn đề timing.
+
+Khoa đã COMMENTED đúng b6a9bd5 về recovery/multi-HIDE/Gson/CI, nêu P3 và giữ independent203; đồng bộ checklist/matrix/handoff/runbook/report/task. Không nhận APPROVED hoặc Khoa đã kiểm3 ZIP. Task tổng và131 vẫn mở theo scope; không tự merge/dismiss review/điền đóng góp/nghiệm thu tay thay sinh viên. Manifest154 pin155141a và29 pinb6a9bd5 giữ riêng; evidence fix mới có manifest riêng.
+
+## Tiếp tục task: scope L03 và native psql — 09/12/2026
+
+Theo yêu cầu Anh tiếp tục và Done khi đủ điều kiện, Codex đối chiếu lại tiêu chí task, review215 của Minh/review222-a6 của Khoa, source blobs không đổi và artifact135/default46/live46/E2EE guard đã có. Chốt131 theo scope UI L03, không suy approval222/đóng backend hoặc cha16/E04. Tick các bước triển khai/ca source có evidence ở các backend còn In Review; không đổi nhãn source thành packaged hoặc nhận đã kiểm tay.
+
+Sửa runner native psql: helper chung giữ stderr riêng, chỉ Continue quanh native invocation, khôi phục preference và throw khi exit khác0; executable thiếu fail trước gọi, ON_ERROR_STOP giữ nguyên. CodeDom fixture tạo native stub có NOTICE/exit17/23 để kiểm thật hai PowerShell:37 checks/12 child scenarios, không phải SQL schema test. Fixture đầu Add-Type output wildcard [RC] fail; chuyển compiler fixture sang CodeDom literal, giữ log riêng; không sửa application/SQL hoặc giấu lỗi để xanh. Full RC5.1 PG16 thật chạy riêng với cùng3 ZIP [RC], không thêm live. Xem native report/evidence cho actual và giới hạn; đóng góp/tự đánh giá/nghiệm thu tay vẫn do sinh viên xác nhận.
+
+## Review request và bàn giao portable RC — 09/12/2026
+
+Prompt nguyên văn: “check repo, review các phần được request, và làm những task nào có thể tiếp tục”. Codex đọc request/diff/head/CI/nhận xét cũ của14PR, đối chiếu1539link local trong8PRlog (có lặp), xem4ảnh174. Auto-review chặn post batch vì ảnh hưởng điều kiện merge; chủ repo xác nhận riêng “Cho phép đăng 14 review”, sau đó mới đăng8APPROVE scope log,3REQUEST_CHANGES154/163/165,3COMMENT155/156/212 đúng head. Không tự approve222 hoặc merge/close PR/task cha, không nhận đã tự chạy lại PG/UI của các head cũ. Các finding ở bản gốc không bị ghi thành bug mới trong222 nơi đã có fix/hardening/interval; ý kiến212 phân biệt phương án sản phẩm cũ với215/216.
+
+Chuẩn bị portable kit ngoài Git: source archive848f421,3ZIPnguyênbyte/hash,manifest/verifier/checksums/README. Integrity4hash đạtPS7/5.1,32sourcePSparse/requireddependency inventory đạt,4guard fixture chặn hash/path/missingPG và chứng minh default không cluster. Các lỗi authoring Git safe-directory/native --output, policy5.1 và fixture redirection[RC] giữ mô tả trong metadata; sửa harness/builder, không sửa application/SQL, không tạo live request hoặc nói fullRC mới chạy. Kit chưa được chia sẻ tới máy Khoa; không tự nhận independent203 đã đạt. Khoa COMMENTED848 đã kiểm nativePowerShell riêng nhưng PG chưa kết nối; nguồn nhận xét được lưu đúng URL/id.
+
+Đây là nhật ký kỹ thuật theo CONTRIBUTING, không làm báo cáo học phần/video/tự đánh giá/slide. Tác giả source/runtime không đổi; không điền đóng góp hoặc nhận đọc hiểu/nghiệm thu tay thay sinh viên. [Bằng chứng](../ai-evidence/member1_24127014/requested-reviews-2026-12-09/reviews.md), [kết quả](../v2/review-progress-2026-12-09.md).
+
+## Follow-up packager sau review163 — 09/12/2026
+
+Codex đối chiếu finding163 sang222 và phát hiện guard source/output overlap vẫn thiếu; sửa nhận định phạm vi trong technical report. Thêm guard output bằng/con/cha của target/release trước Maven/write/remove, giữ guard root/reparse/cert có sẵn. Positive fixture root/output[RC] bắt lỗi Push-Location wildcard; chuyển Push-Location và Resolve-Path sang LiteralPath. Không chạy bản cũ để xóa build thật; mọi regression dùng script đã sửa trong root fixture riêng với file giả, không app/DB/provider. PackageStaging70checks PASS mỗiPS7/5.1 sau fix; CI Windows chạy cảhai. Fixture FAIL đầu giữ riêng, không tăng timeout/bỏassertion.
+
+Nguồn packager của Minh/hardening220 giữ tác giả; delta guard/literal này do Codex hỗ trợ Anh trong222, cần reviewer khác Anh. Java/SQL/runtimeZIP không đổi; kit source848 trước là lịch sử, kit tiếp theo phải ghi đúng commit mới. Không tự approve delta, merge dev/main hoặc tick task204/206 của Minh Done từ kiểm fixture này.

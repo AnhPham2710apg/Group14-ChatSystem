@@ -1,0 +1,690 @@
+pg_dump (PostgreSQL) 16.16
+pg_restore (PostgreSQL) 16.16
+CREATE DATABASE
+CREATE DATABASE
+CREATE DATABASE
+CREATE DATABASE
+BEGIN
+SET
+CREATE EXTENSION
+DO
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE VIEW
+CREATE FUNCTION
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+CREATE TABLE
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/script/v2-migrations/002_message_client_id.sql:11: NOTICE:  relation "v2_schema_migrations" already exists, skipping
+ALTER TABLE
+CREATE INDEX
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+LOCK TABLE
+CREATE TABLE
+CREATE INDEX
+INSERT 0 0
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+INSERT 0 1
+COMMIT
+BEGIN
+DO
+ROLLBACK
+PASS: Fresh V2 migration and structural checks on PostgreSQL 16.
+PASS R03 fresh install without demo data.
+BEGIN
+SET
+CREATE EXTENSION
+DO
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE VIEW
+CREATE FUNCTION
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+COMMIT
+BEGIN
+SET
+DO
+SET CONSTRAINTS
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+CREATE TABLE
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/script/v2-migrations/002_message_client_id.sql:11: NOTICE:  relation "v2_schema_migrations" already exists, skipping
+ALTER TABLE
+CREATE INDEX
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+LOCK TABLE
+CREATE TABLE
+CREATE INDEX
+INSERT 0 7
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+INSERT 0 1
+COMMIT
+BEGIN
+DO
+ROLLBACK
+PASS: Fresh V2 migration and structural checks on PostgreSQL 16.
+BEGIN
+DO
+SET CONSTRAINTS
+ROLLBACK
+BEGIN
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/group-key-schema-check.sql:18: NOTICE:  PASS key schema: migration 003, metadata, active epoch uniqueness, device ownership, recipient FK
+DO
+ROLLBACK
+DO
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/script/v2-migrations/001_auth_version.sql:19: NOTICE:  relation "v2_schema_migrations" already exists, skipping
+CREATE TABLE
+Migration 001 already recorded; skipping.
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+CREATE TABLE
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/script/v2-migrations/002_message_client_id.sql:11: NOTICE:  relation "v2_schema_migrations" already exists, skipping
+Migration 002 already recorded; skipping.
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+Migration 003 already recorded; skipping.
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+Migration 004 already recorded; skipping.
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+Migration005 already recorded; skipping.
+COMMIT
+BEGIN
+DO
+ROLLBACK
+PASS: Migrate V2 migration and structural checks on PostgreSQL 16.
+PASS R03 fresh install, demo, rerun and populated database refusal.
+BEGIN
+SET
+CREATE EXTENSION
+DO
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+ALTER TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE VIEW
+CREATE FUNCTION
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+COMMIT
+BEGIN
+SET
+DO
+SET CONSTRAINTS
+COMMIT
+BEGIN
+SET
+CREATE TABLE
+INSERT 0 1
+CREATE FUNCTION
+CREATE FUNCTION
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: 12 real shared tables
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: no stub tables
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: case insensitive username expected 23505, actual 23505
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: case insensitive email expected 23505, actual 23505
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: deleted username reserved expected 23505, actual 23505
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: future birthday rejected expected 23514, actual 23514
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: birthday optional
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: updated_at trigger
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: self friendship rejected expected 23514, actual 23514
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: reversed pair rejected expected 23514, actual 23514
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: requester belongs to pair expected 23514, actual 23514
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: self block rejected expected 23514, actual 23514
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: LOCKED friend counts, no deleted
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: distinct two-hop union, excludes self/deleted/blocked
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: block cancels friendship
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: directed blocks independent
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: fixed reason codes expected 23514, actual 23514
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: OTHER requires details expected 23514, actual 23514
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: processed timestamp required expected 23514, actual 23514
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: no processed_by
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: lock preserves dismissed reports
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: lock finalizes pending
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: system lock selects eligible earliest ADMIN
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: locked account cannot send
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: cannot report locked account expected 23514, actual 23514
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: unlock records boundary
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: unlock does not reopen reports
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: new report eligible after unlock
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: ACTIVE no-op does not reset spam cycle
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: old pending report excluded by time boundary
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: report requires received direct message expected 23514, actual 23514
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: open group needs owner expected 23514, actual 23514
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: second owner rejected expected 23505, actual 23505
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: raw lock cannot strand active group owner expected 23514, actual 23514
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: earliest eligible ADMIN wins over lower id
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: manual successor takes priority
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: voluntary leave removes membership
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: leave retains bounded history
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: locked successor rejected expected 23514, actual 23514
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: nonmember successor rejected expected 23514, actual 23514
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: MEMBER fallback and deterministic tie
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: no eligible successor closes group
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: closed_at set
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: closure preserves messages
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: closed group cannot send
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: hard delete cannot destroy history expected 23503, actual 23503
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: owner deletion closes empty group
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: soft delete retains account
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: activity count independent metrics/history
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: launch retry idempotent
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: chart contains 12 months
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: chart counts people not launches
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: Vietnam month boundaries independent of session timezone
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: half-open date range
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: DIRECT unique pair expected 23505, actual 23505
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: sender must be participant expected 23503, actual 23503
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: ciphertext excludes plaintext expected 23514, actual 23514
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: read cannot exceed delivered expected 23514, actual 23514
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: cursor belongs to same conversation expected 23503, actual 23503
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: atomic read/delivered update accepted
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: search escapes percent underscore backslash
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: hidden message excluded from search
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: hiding is private to one user
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: clear applies same visibility predicate
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: locked account cannot load history
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: closed group rejects new member expected 23514, actual 23514
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: closed group rejects membership update expected 23514, actual 23514
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: closed group rejects membership delete expected 23514, actual 23514
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: history boundary must be explicit expected 23502, actual 23502
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: participant user index exists
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: rejoin hides earlier history
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: rejoined member sees new message
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: departed member cannot see later message
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: departed member not eligible to send
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: chat-only activity remains with zero opens
+DO
+                result                 
+---------------------------------------
+ PASS: 76 integrated schema assertions
+(1 row)
+
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/v1-schema-check.sql:163: NOTICE:  PASS: deferred owner constraints hold for final state
+ROLLBACK
+PASS R03 V1 backup and restore.
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+ALTER TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+CREATE TABLE
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/script/v2-migrations/002_message_client_id.sql:11: NOTICE:  relation "v2_schema_migrations" already exists, skipping
+ALTER TABLE
+CREATE INDEX
+INSERT 0 1
+COMMIT
+CREATE TABLE
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/script/v2-migrations/001_auth_version.sql:19: NOTICE:  relation "v2_schema_migrations" already exists, skipping
+CREATE TABLE
+Migration 001 already recorded; skipping.
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/script/v2-migrations/002_message_client_id.sql:11: NOTICE:  relation "v2_schema_migrations" already exists, skipping
+CREATE TABLE
+Migration 002 already recorded; skipping.
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/script/v2-migrations/003_group_key_epochs.sql:50: ERROR:  relation "group_key_envelopes" already exists
+DROP TABLE
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/script/v2-migrations/001_auth_version.sql:19: NOTICE:  relation "v2_schema_migrations" already exists, skipping
+CREATE TABLE
+Migration 001 already recorded; skipping.
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/script/v2-migrations/002_message_client_id.sql:11: NOTICE:  relation "v2_schema_migrations" already exists, skipping
+CREATE TABLE
+Migration 002 already recorded; skipping.
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+CREATE FUNCTION
+CREATE TRIGGER
+INSERT 0 1
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+LOCK TABLE
+CREATE TABLE
+CREATE INDEX
+INSERT 0 7
+CREATE FUNCTION
+CREATE TRIGGER
+CREATE FUNCTION
+INSERT 0 1
+COMMIT
+BEGIN
+DO
+ROLLBACK
+PASS: Migrate V2 migration and structural checks on PostgreSQL 16.
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+CREATE TABLE
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/script/v2-migrations/001_auth_version.sql:19: NOTICE:  relation "v2_schema_migrations" already exists, skipping
+Migration 001 already recorded; skipping.
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/script/v2-migrations/002_message_client_id.sql:11: NOTICE:  relation "v2_schema_migrations" already exists, skipping
+CREATE TABLE
+Migration 002 already recorded; skipping.
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+Migration 003 already recorded; skipping.
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+Migration 004 already recorded; skipping.
+COMMIT
+BEGIN
+ pg_advisory_xact_lock 
+-----------------------
+ 
+(1 row)
+
+DO
+Migration005 already recorded; skipping.
+COMMIT
+BEGIN
+DO
+ROLLBACK
+PASS: Migrate V2 migration and structural checks on PostgreSQL 16.
+BEGIN
+DO
+SET CONSTRAINTS
+ROLLBACK
+BEGIN
+psql:C:/Users/admin/.codex/worktrees/v2-anh-code-a/Group14-ChatSystem/scripts/checks/group-key-schema-check.sql:18: NOTICE:  PASS key schema: migration 003, metadata, active epoch uniqueness, device ownership, recipient FK
+DO
+ROLLBACK
+DO
+PASS R03 migration rollback, retry and V1 data preservation. Backup: C:\Users\admin\.codex\worktrees\v2-anh-code-a\Group14-ChatSystem\dist\preflight-3194c5d5cb234f8883ec3317b57acb8c\database\v1-pf_d1edc4c08d.dump

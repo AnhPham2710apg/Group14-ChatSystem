@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "id": "IC_kwDOVXbZhM8AAAABwFSO9w",
+      "author": {
+        "login": "buikhoa130406"
+      },
+      "authorAssociation": "COLLABORATOR",
+      "body": "Đã cập nhật bộ kiểm theo review cửa sổ compact tại `65825ed`. Kích thước thu nhỏ tính từ cửa sổ thực tế và giữ nguyên điều kiện kiểm cả hai chiều lẫn phần thông báo khóa phải nằm trong vùng hiển thị. Mình cũng đồng bộ việc chờ nút Gửi bật lại trong bộ kiểm sau khi quyền nhóm được tải.\r\n\r\n- Bộ GroupSendUiCheck chạy trên mã nguồn của commit này đạt 93 ca qua TLS/PostgreSQL 16. Lượt này vẫn ghi một lần `40P01` đã theo dõi ở #217.\r\n- Lượt dùng fixture tạm với cửa sổ ban đầu có vùng hiển thị 1106×598 đạt 94 ca, gồm một kiểm tra thêm về kích thước ban đầu.\r\n\r\n@AnhPham2710apg nhờ Anh kiểm lại ca compact trên màn hình của Anh khi tiện. PR tiếp tục ở dạng nháp để chờ #217.",
+      "createdAt": "2026-12-08T15:26:16Z",
+      "includesCreatedEdit": false,
+      "isMinimized": false,
+      "minimizedReason": "",
+      "reactionGroups": [],
+      "url": "https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/223#issuecomment-7521734391",
+      "viewerDidAuthor": false
+    }
+  ],
+  "headRefOid": "65825edff58b33fcfd4c90c8e491ac7b73681254",
+  "isDraft": true
+}
