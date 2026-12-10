@@ -46,6 +46,22 @@ foreach ($output in $badOutputs) {
     Check $rejected ('Accepted staging overlap: ' + $output)
     Check ((Snapshot) -eq $before) ('Rejected output mutated source/staging: ' + $output)
 }
+# A build would run Maven clean, which deletes target/: reject output there before Maven.
+$sibling = Join-Path $fixture 'target/release-sibling [RC]'
+$null = [IO.Directory]::CreateDirectory($sibling)
+$keptConfig = Join-Path $sibling 'config.properties'
+[IO.File]::WriteAllText($keptConfig, 'db.password=keep-me', $utf8)
+$keptHash = (Get-FileHash -LiteralPath $keptConfig).Hash
+$rejected = $false
+try { & $runner -OutDir $sibling -MavenCommand Test-PackageForbiddenMaven | Out-Null }
+catch {
+    if ($_.Exception.Message -ne 'Package output must not be inside target/ when building (Maven clean deletes it).') { throw }
+    $rejected = $true
+}
+Check $rejected 'Accepted build output inside target/'
+Check ((Get-FileHash -LiteralPath $keptConfig).Hash -eq $keptHash) 'Existing config.properties under target/ changed'
+Remove-Item -LiteralPath $sibling -Recurse -Force
+$before = Snapshot
 # Positive controls must pass the real package script, including paths with [RC].
 # All files are synthetic; no application, database, service or native tool runs.
 foreach ($relative in @('dist/package [RC]', 'target/release-sibling [RC]')) {
