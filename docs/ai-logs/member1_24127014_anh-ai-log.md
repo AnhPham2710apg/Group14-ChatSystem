@@ -57,7 +57,7 @@ Hai chuyên đề #001/#002 dùng Codex/ChatGPT theo xác nhận trực tiếp c
 | #043 | 09/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Sửa P3 LiteralPath cho runner ZIP và đồng bộ review Khoa `b6a9bd5` | [literal-rc-2026-12-09/](../ai-evidence/member1_24127014/literal-rc-2026-12-09/) |
 | #044 | 09/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Chốt scope L03 (#131) và sửa runner native `psql` | [anh-scope-native-2026-12-09/](../ai-evidence/member1_24127014/anh-scope-native-2026-12-09/) |
 | #045 | 09/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Xử lý 14 review request, kit `848f421` và fix staging overlap `#222` | [requested-reviews-2026-12-09/](../ai-evidence/member1_24127014/requested-reviews-2026-12-09/) |
-| #046 | 2026-12-09 20:50–21:48 ICT | Antigravity (Google DeepMind) | Kiểm tra repo/`Final Project.pdf`/Project #2, dọn issue/board, duyệt PR `#219`, tạo Prerelease `v2-rc-4ce7b0b`, điều phối `#206`/`#186` và chuẩn hóa AI log/Phụ lục | Phiên hiện tại (`PR #219`, `#222`, `#186`, `#206`, `v2-rc-4ce7b0b`) |
+| #046 | 09/12/2026 (20:50–21:48 ICT) | Antigravity (Google DeepMind, Gemini 4 Neon, desktop Windows) | Kiểm tra repo/`Final Project.pdf`/Project #2, dọn issue/board, duyệt PR `#219`, tạo Prerelease `v2-rc-4ce7b0b`, điều phối `#206`/`#186` và chuẩn hóa AI log/Phụ lục | Phiên hiện tại (`PR #219`, `#222`, `#186`, `#206`, `v2-rc-4ce7b0b`) |
 
 ## Chi tiết từng phiên
 
@@ -560,8 +560,8 @@ Codex đối chiếu finding163 sang222 và phát hiện guard source/output ove
 Nguồn packager của Minh/hardening220 giữ tác giả; delta guard/literal này do Codex hỗ trợ Anh trong222, cần reviewer khác Anh. Java/SQL/runtimeZIP không đổi; kit source848 trước là lịch sử, kit tiếp theo phải ghi đúng commit mới. Không tự approve delta, merge dev/main hoặc tick task204/206 của Minh Done từ kiểm fixture này.
 
 ### Phiên #046 — Kiểm tra repo/Final Project, dọn Project #2, Prerelease RC và chuẩn hóa AI log (09/12/2026)
-- **Công cụ, phiên bản và nền tảng:** Antigravity (Google DeepMind).
-- **Thời gian truy cập:** 2026-12-09 lúc 20:50–21:48 (Giờ Việt Nam, ICT).
+- **Công cụ, phiên bản và nền tảng:** Antigravity (Google DeepMind, model Gemini 4 Neon, ứng dụng desktop Windows).
+- **Thời gian truy cập:** 09/12/2026 lúc 20:50–21:48 (Giờ Việt Nam, ICT).
 - **Mục đích sử dụng:** Kiểm tra toàn bộ hiện trạng repo/nhánh/PR/Project #2 so với `Final Project.pdf` và `Quy định sử dụng AI.pdf`; dọn dẹp issue/board cũ, xử lý review request PR `#219`, phát hành Prerelease tạm cho Khoa chạy `#203`, điều phối `#206`/`#186` và chuẩn hóa AI log/Phụ lục báo cáo V2.
 - **Câu Prompt đã dùng (trích chọn):**
   > `"check repo chatsystem và kiểm tra tình hình hiện tại, liệt kê tasks trong V2, và so với checklist final của V2"` → `"check cả git project của chatsystem nữa"` → `"Check lại file final project, và kiểm tra danh sách task, issue của V2 cho chính xác"` → `"OK thực hiện giúp tôi đi, cái nào cần thủ công thì dừng lại hướng dẫn tôi..."` → `"có up lên github được không"` / `"OK thế thực hiện giúp tôi"` → `"ok các task thủ công khác tôi nghĩ bạn cũng có thể làm giúp tôi"` → `"Bạn kiểm tra các phần AI log giúp tôi"` → `"Kiểm tra xem có đúng và đủ như các rules hay nguyên tắc chưa"` → `"OK thwujc hiện đi"`.
