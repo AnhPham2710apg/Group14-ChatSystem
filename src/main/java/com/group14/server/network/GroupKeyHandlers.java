@@ -27,8 +27,12 @@ public final class GroupKeyHandlers {
             if (encrypted == null || !encrypted.isJsonPrimitive() || !encrypted.getAsJsonPrimitive().isBoolean()) {
                 throw KeyFields.invalid("encrypted", "Cần giá trị true hoặc false.");
             }
-            var group = service.setEncryptionGroup(actor, id(payload.get("groupId")), encrypted.getAsBoolean());
-            return json(Map.of("group", group));
+            int groupId = id(payload.get("groupId"));
+            var change = service.setEncryptionGroup(actor, groupId, encrypted.getAsBoolean());
+            if (change.changed()) {
+                events.publish(groupId, "MODE_CHANGED", null);
+            }
+            return json(Map.of("group", change.group()));
         });
         on(dispatcher, "GROUP_KEYS.PREPARE", Set.of("groupId", "creatorDeviceId"), (actor, payload) ->
                 json(service.prepareDevices(actor, id(payload.get("groupId")),

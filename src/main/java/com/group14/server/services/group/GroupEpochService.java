@@ -23,6 +23,8 @@ public final class GroupEpochService {
     private final GroupMembershipDao membership = new GroupMembershipDao();
     private final GroupEpochDao epochs = new GroupEpochDao();
 
+    public record EncryptionChange(GroupDao.Group group, boolean changed) {}
+
     public record Pending(int version, List<Recipient> recipients) {}
 
     public record Envelope(byte[] encapsulatedKey, byte[] wrappedKey, byte[] signature) {
@@ -48,10 +50,10 @@ public final class GroupEpochService {
         return database.inTransaction(connection -> setEncryption(connection, actor, groupId, enabled));
     }
 
-    public GroupDao.Group setEncryptionGroup(Actor actor, int groupId, boolean enabled) throws SQLException {
+    public EncryptionChange setEncryptionGroup(Actor actor, int groupId, boolean enabled) throws SQLException {
         return database.inTransaction(connection -> {
-            setEncryption(connection, actor, groupId, enabled);
-            return groups.get(connection, groupId);
+            boolean changed = setEncryption(connection, actor, groupId, enabled);
+            return new EncryptionChange(groups.get(connection, groupId), changed);
         });
     }
 
@@ -66,19 +68,42 @@ public final class GroupEpochService {
     }
 
     public Pending prepare(Actor actor, int groupId, UUID creatorDeviceId) throws SQLException {
-        return database.inTransaction(connection -> prepare(connection, actor, groupId, creatorDeviceId));
+        return prepareTransaction(connection -> prepare(connection, actor, groupId, creatorDeviceId));
     }
 
     public Prepared prepareDevices(Actor actor, int groupId, UUID creatorDeviceId) throws SQLException {
-        return database.inTransaction(connection -> {
+        return prepareTransaction(connection -> {
             var pending = prepare(connection, actor, groupId, creatorDeviceId);
             return new Prepared(pending.version(), epochs.snapshotDevices(connection, groupId, pending.version()));
         });
     }
 
+    private <T> T prepareTransaction(JdbcDatabase.SqlWork<T> work) throws SQLException {
+        for (int attempt = 1; ; attempt++) {
+            try {
+                return database.inTransaction(work);
+            } catch (SQLException failure) {
+                if (attempt == 3 || !"40001".equals(failure.getSQLState())) {
+                    throw failure;
+                }
+            }
+        }
+    }
+
     private Pending prepare(Connection connection, Actor actor, int groupId, UUID creatorDeviceId)
             throws SQLException {
-        requireEncryptedOwner(connection, actor, groupId);
+        // Snapshot foreign keys need user/device rows. Serialize device and
+        // account changes before taking the group lock, in the usual user order.
+        var ids = new HashSet<>(membership.roles(connection, groupId).keySet());
+        ids.add(actor.userId());
+        requireActor(membership.lockUsers(connection, ids, true).get(actor.userId()), actor);
+        var group = lockOpenGroup(connection, actor, groupId, false);
+        var roles = membership.roles(connection, groupId);
+        if (!ids.containsAll(roles.keySet())) {
+            throw new SQLException("Epoch recipient lock set changed", "40001");
+        }
+        requireOwner(roles.get(actor.userId()));
+        requireEncrypted(group);
         var roster = epochs.eligibleRecipients(connection, groupId);
         if (creatorDeviceId == null || !roster.contains(new Recipient(actor.userId(), creatorDeviceId))) {
             throw new Failure("FORBIDDEN", "Thiết bị tạo khóa không còn hợp lệ.");
@@ -180,7 +205,10 @@ public final class GroupEpochService {
     }
 
     private void requireEncryptedOwner(Connection connection, Actor actor, int groupId) throws SQLException {
-        var group = lockOwner(connection, actor, groupId);
+        requireEncrypted(lockOwner(connection, actor, groupId));
+    }
+
+    private static void requireEncrypted(GroupDao.Group group) {
         if (!group.encrypted()) {
             throw new Failure("CONFLICT", "Nhóm chưa bật mã hóa.");
         }
@@ -188,18 +216,31 @@ public final class GroupEpochService {
 
     private GroupDao.Group lockOwner(Connection connection, Actor actor, int groupId) throws SQLException {
         var group = lockOpenMember(connection, actor, groupId, false);
-        if (!"OWNER".equals(membership.roles(connection, groupId).get(actor.userId()))) {
+        requireOwner(membership.roles(connection, groupId).get(actor.userId()));
+        return group;
+    }
+
+    private static void requireOwner(String role) {
+        if (!"OWNER".equals(role)) {
             throw new Failure("FORBIDDEN", "Chỉ chủ nhóm được thay đổi mã hóa nhóm.");
         }
-        return group;
     }
 
     private GroupDao.Group lockOpenMember(Connection connection, Actor actor, int groupId, boolean readOnly)
             throws SQLException {
-        var account = membership.lockUsers(connection, List.of(actor.userId()), readOnly).get(actor.userId());
+        requireActor(membership.lockUsers(connection, List.of(actor.userId()), readOnly).get(actor.userId()),
+                actor);
+        return lockOpenGroup(connection, actor, groupId, readOnly);
+    }
+
+    private static void requireActor(GroupMembershipDao.Account account, Actor actor) {
         if (account == null || !account.active() || account.version() != actor.version()) {
             throw new Failure("SESSION_REVOKED", "Phiên đăng nhập đã kết thúc.");
         }
+    }
+
+    private GroupDao.Group lockOpenGroup(Connection connection, Actor actor, int groupId, boolean readOnly)
+            throws SQLException {
         boolean locked = readOnly ? groups.lockGroupForRead(connection, groupId)
                 : membership.lockGroup(connection, groupId);
         if (!locked || !groups.member(connection, groupId, actor.userId())) {

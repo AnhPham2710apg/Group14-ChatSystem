@@ -39,8 +39,9 @@ public final class E2eeMembershipRaceCheck {
             server.start();
             try(var owner=E2eeDeviceCheck.account(trust,server.port());var member=E2eeDeviceCheck.account(trust,server.port());
                 var memberAgain=E2eeDeviceCheck.account(trust,server.port());var admin=E2eeDeviceCheck.account(trust,server.port())){
-                int a=E2eeDeviceCheck.registerAccount(owner,"e2ee.race.owner");
+                // An owner may have a higher ID than another member.
                 int b=E2eeDeviceCheck.registerAccount(member,"e2ee.race.member");
+                int a=E2eeDeviceCheck.registerAccount(owner,"e2ee.race.owner");
                 E2eeDeviceCheck.login(memberAgain,"e2ee.race.member");
                 await(admin.request("AUTH.LOGIN",E2eeDeviceCheck.json(Map.of("username","admin","password","DemoV1!2026"))));
                 var ka=DeviceKeys.generate(a);var kb=DeviceKeys.generate(b);

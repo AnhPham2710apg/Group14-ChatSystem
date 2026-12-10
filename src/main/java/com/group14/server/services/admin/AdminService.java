@@ -36,11 +36,33 @@ public final class AdminService {
         return target(c,actor,id,false);
     }
     private AdminDao.AuthState target(Connection c,Actor actor,int id,boolean allowDeleted)throws SQLException{
-        if(actor==null)throw new Failure("UNAUTHENTICATED","Vui lòng đăng nhập.");
-        if(id<=0||id==actor.userId())throw new Failure("FORBIDDEN","Không được tự quản trị tài khoản đang đăng nhập.");
+        requireOtherAccount(actor, id);
         AdminDao.AuthState a,t;if(actor.userId()<id){a=dao.lockUser(c,actor.userId(),true);t=dao.lockUser(c,id,true);}else{t=dao.lockUser(c,id,true);a=dao.lockUser(c,actor.userId(),true);}checkActor(a,actor);
-        if(t==null||t.deleted()&&!allowDeleted)throw new Failure("NOT_FOUND","Không tìm thấy tài khoản.");
-        if(!t.role().equals("USER"))throw new Failure("FORBIDDEN","Chỉ quản trị tài khoản USER trong phạm vi V2.");return t;
+        return requireUserTarget(t, allowDeleted);
+    }
+    private static void requireOtherAccount(Actor actor, int id) {
+        if (actor == null) throw new Failure("UNAUTHENTICATED", "Vui lòng đăng nhập.");
+        if (id <= 0 || id == actor.userId())
+            throw new Failure("FORBIDDEN", "Không được tự quản trị tài khoản đang đăng nhập.");
+    }
+    private static AdminDao.AuthState requireUserTarget(AdminDao.AuthState target, boolean allowDeleted) {
+        if (target == null || target.deleted() && !allowDeleted)
+            throw new Failure("NOT_FOUND", "Không tìm thấy tài khoản.");
+        if (!target.role().equals("USER"))
+            throw new Failure("FORBIDDEN", "Chỉ quản trị tài khoản USER trong phạm vi V2.");
+        return target;
+    }
+    private <T> T accountStateTransaction(JdbcDatabase.SqlWork<T> work) throws SQLException {
+        for (int attempt = 1; ; attempt++) {
+            try {
+                return database.inTransaction(work);
+            } catch (SQLException failure) {
+                String state = failure.getSQLState();
+                if (attempt == 3 || !("40001".equals(state) || "40P01".equals(state))) {
+                    throw failure;
+                }
+            }
+        }
     }
     private static String required(String s,int max,String field){if(s==null||s.isBlank()||s.strip().codePointCount(0,s.strip().length())>max||s.indexOf(0)>=0)throw new IllegalArgumentException(field+" không hợp lệ.");return s.strip();}
     private static AdminDao.Identity validate(AdminDao.Identity d){String email=required(d.email(),100,"Email");if(!email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+"))throw new IllegalArgumentException("Email không hợp lệ.");String gender=d.gender()==null?"OTHER":d.gender();if(!Set.of("MALE","FEMALE","OTHER").contains(gender))throw new IllegalArgumentException("Giới tính không hợp lệ.");if(d.dob()!=null&&d.dob().isAfter(LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"))))throw new IllegalArgumentException("Ngày sinh không hợp lệ.");return new AdminDao.Identity(required(d.username(),50,"Username"),required(d.fullName(),100,"Họ tên"),email,d.address()==null||d.address().isBlank()?null:required(d.address(),255,"Địa chỉ"),d.dob(),gender);}
@@ -50,8 +72,11 @@ public final class AdminService {
     public AdminDao.UserRow update(Actor a,int target,AdminDao.Identity d)throws SQLException{var normalized=validate(d);return database.inTransaction(c->{target(c,a,target);return dao.update(c,target,normalized);});}
     public StateChange changeState(Actor a,int target,String status)throws SQLException{
         if(status==null||!Set.of("ACTIVE","LOCKED","DELETED").contains(status))throw new IllegalArgumentException("Trạng thái không hợp lệ.");
-        return database.inTransaction(c->{
-            var before=target(c,a,target,status.equals("DELETED"));
+        requireOtherAccount(a, target);
+        return accountStateTransaction(c -> {
+            var accounts = dao.lockAccountStateUsers(c, a.userId(), target);
+            checkActor(accounts.get(a.userId()), a);
+            var before = requireUserTarget(accounts.get(target), status.equals("DELETED"));
             boolean changed=!before.deleted()&&!status.equals(before.status());
             var row=changed?dao.state(c,target,status):dao.byId(c,target);
             return new StateChange(row,changed,dao.lockUser(c,target,true).version());
@@ -100,44 +125,26 @@ public final class AdminService {
         if (reportedId == null) {
             throw new Failure("NOT_FOUND", "Không tìm thấy báo cáo.");
         }
-        for (int attempt = 1; ; attempt++) {
-            try {
-                return database.inTransaction(connection -> {
-                    var ids = new java.util.TreeSet<>(java.util.List.of(actor.userId(), reportedId));
-                    AdminDao.AuthState admin = null;
-                    AdminDao.AuthState reported = null;
-                    for (int id : ids) {
-                        var locked = dao.lockUser(connection, id, true);
-                        if (id == actor.userId()) {
-                            admin = locked;
-                        }
-                        if (id == reportedId) {
-                            reported = locked;
-                        }
-                    }
-                    checkActor(admin, actor);
-                    var report = reports.find(connection, reportId);
-                    if (resolution.equals(report.status())) {
-                        return new SpamResolution(report, false,reported==null?0:reported.version());
-                    }
-                    if (!reports.currentPending(connection, reportId)) {
-                        throw new Failure("CONFLICT", "Báo cáo không còn chờ xử lý trong chu kỳ hiện tại.");
-                    }
-                    if (locksAccount) {
-                        if (reported == null || !"USER".equals(reported.role())) {
-                            throw new Failure("FORBIDDEN", "Chỉ được khóa tài khoản USER.");
-                        }
-                        dao.state(connection, reportedId, "LOCKED");
-                    } else {
-                        reports.dismiss(connection, reportId);
-                    }
-                    return new SpamResolution(reports.find(connection, reportId), locksAccount,dao.lockUser(connection,reportedId,true).version());
-                });
-            } catch (SQLException failure) {
-                if (attempt == 3 || !"40P01".equals(failure.getSQLState())) {
-                    throw failure;
-                }
+        return accountStateTransaction(connection -> {
+            var accounts = dao.lockAccountStateUsers(connection, actor.userId(), reportedId);
+            var reported = accounts.get(reportedId);
+            checkActor(accounts.get(actor.userId()), actor);
+            var report = reports.find(connection, reportId);
+            if (resolution.equals(report.status())) {
+                return new SpamResolution(report, false,reported==null?0:reported.version());
             }
-        }
+            if (!reports.currentPending(connection, reportId)) {
+                throw new Failure("CONFLICT", "Báo cáo không còn chờ xử lý trong chu kỳ hiện tại.");
+            }
+            if (locksAccount) {
+                if (reported == null || !"USER".equals(reported.role())) {
+                    throw new Failure("FORBIDDEN", "Chỉ được khóa tài khoản USER.");
+                }
+                dao.state(connection, reportedId, "LOCKED");
+            } else {
+                reports.dismiss(connection, reportId);
+            }
+            return new SpamResolution(reports.find(connection, reportId), locksAccount,dao.lockUser(connection,reportedId,true).version());
+        });
     }
 }

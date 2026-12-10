@@ -177,9 +177,44 @@ public final class E2eeDeviceCheck {
             mineWhilePreparing(db, groupId, deviceA, deviceC, next.keyVersion(), absent.keyVersion() + 1);
             check(await(c.mine(groupId)).stream().map(e -> e.keyVersion()).toList().equals(List.of(next.keyVersion())),
                     "rejoin restores previously granted epoch, not the epoch during absence");
-            await(b.revoke(deviceB.deviceId()));
+            prepareWhileRevoking(db, groupId, a, aDevice, b, deviceB);
             check(await(b.mine(groupId)).isEmpty(), "revoked recipient cannot fetch old envelopes");
             verifyMigration(db, groupId, Long.parseLong(group.conversationId()), aId, aDevice);
+        }
+    }
+
+    private static void prepareWhileRevoking(JdbcDatabase db, int group, KeyClient owner, UUID ownerDevice,
+                                             KeyClient member, Device device) throws Exception {
+        CompletableFuture<Prepared> prepare;
+        CompletableFuture<Device> revoke;
+        try (var barrier = db.openConnection()) {
+            DatabaseBarriers.lockUsers(barrier, device.userId(), device.userId());
+            prepare = owner.prepare(group, ownerDevice);
+            revoke = member.revoke(device.deviceId());
+            DatabaseBarriers.waiters(barrier, 2);
+            barrier.commit();
+        }
+        check(await(revoke).revokedAt() != null, "Concurrent revocation commits");
+        try {
+            var pending = await(prepare);
+            check(pending.recipients().contains(device), "Snapshot taken before revocation includes the device");
+        } catch (ExecutionException failure) {
+            if (!(failure.getCause() instanceof ClientTransport.RemoteError remote)
+                    || !"CONFLICT".equals(remote.code())) {
+                throw failure;
+            }
+            check(true, "PREPARE after revocation reports an incomplete roster");
+        }
+        expect("CONFLICT", null, owner.prepare(group, ownerDevice));
+        try (var connection = db.openConnection();
+             var query = connection.prepareStatement("""
+                     SELECT count(*) FROM group_key_epochs
+                     WHERE group_id=? AND state IN ('PENDING', 'ACTIVE')
+                     """)) {
+            query.setInt(1, group);
+            try (var rows = query.executeQuery()) {
+                check(rows.next() && rows.getInt(1) == 0, "Revocation leaves no usable epoch with stale recipients");
+            }
         }
     }
 

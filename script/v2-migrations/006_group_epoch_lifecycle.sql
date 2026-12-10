@@ -16,6 +16,19 @@ SELECT EXISTS(SELECT 1 FROM public.v2_schema_migrations WHERE version=6 AND name
 \if :applied
  \echo Migration 006 already recorded; skipping.
 \else
+ -- Serialize the legacy cleanup with writes until the unique index is in place.
+ LOCK TABLE public.group_key_epochs IN SHARE ROW EXCLUSIVE MODE;
+ WITH legacy_duplicates AS (
+  SELECT group_id, max(key_version) AS latest_version
+  FROM public.group_key_epochs
+  GROUP BY group_id
+  HAVING count(*) FILTER (WHERE state='PENDING') > 1
+ )
+ UPDATE public.group_key_epochs AS epoch
+ SET state='RETIRED'
+ FROM legacy_duplicates AS legacy
+ WHERE epoch.group_id=legacy.group_id AND epoch.state='PENDING'
+  AND epoch.key_version < legacy.latest_version;
  CREATE UNIQUE INDEX uq_group_pending_epoch
   ON public.group_key_epochs(group_id) WHERE state='PENDING';
 

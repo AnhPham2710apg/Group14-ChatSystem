@@ -26,6 +26,38 @@ public final class AdminDao {
         }
     }
 
+    private Set<Integer> accountStateLockSet(Connection c, int admin, int target) throws SQLException {
+        String sql = """
+                SELECT member.user_id FROM public.group_members member
+                JOIN public.group_members owner USING (group_id)
+                WHERE owner.user_id=? AND owner.role='OWNER'
+                """;
+        Set<Integer> ids = new TreeSet<>(List.of(admin, target));
+        try (var statement = c.prepareStatement(sql)) {
+            statement.setInt(1, target);
+            try (var rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    ids.add(rows.getInt(1));
+                }
+            }
+        }
+        return ids;
+    }
+
+    /** Acquire the full set before change_account_state can lock a group. */
+    public Map<Integer, AuthState> lockAccountStateUsers(Connection c, int admin, int target)
+            throws SQLException {
+        var ids = accountStateLockSet(c, admin, target);
+        Map<Integer, AuthState> accounts = new HashMap<>();
+        for (int id : ids) {
+            accounts.put(id, lockUser(c, id, true));
+        }
+        if (!ids.containsAll(accountStateLockSet(c, admin, target))) {
+            throw new SQLException("Account state lock set changed", "40001");
+        }
+        return accounts;
+    }
+
     private record Sort(String expression, String type, boolean descending) {}
     private static Sort userSort(String value) {
         return switch(value == null ? "NAME_ASC" : value) {
