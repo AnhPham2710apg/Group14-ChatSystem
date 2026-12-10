@@ -220,7 +220,7 @@ Anh đã xác nhận đọc/test UI và kiến thức FXML/controller/CSS, respo
 **Bổ sung V2 (02–10/12/2026)**
 
 - **Phạm vi Codex hỗ trợ.** Quyền nhóm, lưu khóa thiết bị, vòng đời khóa nhóm, migration PostgreSQL, kiểm thử giao dịch đồng thời, kiểm gói User/Server/Admin và review PR. Nhật ký ghi phần Codex thực hiện và nguồn đối chiếu theo từng phiên.
-- **Tự đánh giá của Khoa.** Em đã tự đọc mã hoặc phần thay đổi trên PR, đối chiếu với yêu cầu của task và xem kết quả kiểm thử liên quan. Em hiểu rõ hơn quá trình thực hiện từng phần việc và nhận ra kiến thức đã học được áp dụng ở đâu trong dự án. [Tự đánh giá V2](docs/ai-evidence/member3_24127421/r06-self-assessment-draft.md)
+- **Tự đánh giá của Khoa.** Em đã tự đọc mã hoặc phần thay đổi trên PR, đối chiếu với yêu cầu của task và xem kết quả kiểm thử liên quan. Em hiểu các phần việc V2 ở mức tổng quát và sẽ ôn thêm sau khi hoàn thành V2 để có thể tự giải thích ví dụ kỹ thuật. Em cũng cải thiện cách sắp xếp công việc theo tiến độ và mức ưu tiên trong ngày, đồng thời phân bổ các lượt sử dụng AI để giảm gián đoạn. [Tự đánh giá V2](docs/ai-evidence/member3_24127421/r06-self-assessment-draft.md)
 - **Nghiệm thu.** Codex chạy kiểm độc lập PostgreSQL và ca ba ứng dụng User trên ZIP chính thức, kiểm lại sau khi sửa góp ý và gửi review theo yêu cầu Khoa. [Kết quả review #222](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/222#pullrequestreview-6278026433)
 
 ---

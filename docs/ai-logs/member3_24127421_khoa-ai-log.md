@@ -190,4 +190,5 @@ Quá trình trao đổi ghi nhận tôi dành thêm lượt để yêu cầu gi�
 
 ## Tự đánh giá cá nhân V2
 
-Khoa xác nhận đã tự đọc mã hoặc diff trên PR, đối chiếu thay đổi với yêu cầu và xem kết quả kiểm thử. Qua đó, Khoa hiểu rõ hơn cách thực hiện từng phần của task và nhận ra kiến thức đã học được áp dụng ở đâu trong dự án. Codex hỗ trợ diễn đạt lại các ý Khoa đã trả lời và dẫn minh chứng. [Bản tự đánh giá V2](../ai-evidence/member3_24127421/r06-self-assessment-draft.md)
+- Khoa xác nhận đã tự đọc mã hoặc diff trên PR, đối chiếu thay đổi với yêu cầu và xem kết quả kiểm thử. Khoa hiểu sơ bộ cách các phần việc V2 được triển khai và kiến thức đã học được áp dụng ở đâu. Sau khi hoàn thành V2, Khoa dự định ôn ở phần V2 trong thư mục ôn tập đồ án `On-tap-Project`, dùng phần V1 để củng cố kiến thức nền khi cần.
+- Khoa xác nhận đã cải thiện cách phân bổ thời gian theo tiến độ và mức ưu tiên của từng task trong ngày. Khoa cũng phân bổ các lượt dùng AI trong giới hạn hiện có để giảm gián đoạn và tiết kiệm thời gian làm việc. Thời gian tiết kiệm chưa được định lượng. Codex hỗ trợ biên tập nội dung từ các xác nhận này. [Bản tự đánh giá V2](../ai-evidence/member3_24127421/r06-self-assessment-draft.md)
