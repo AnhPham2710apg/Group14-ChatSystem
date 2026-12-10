@@ -598,6 +598,332 @@
 
 ---
 
+### Phiên làm việc #020: R01 đóng JAR (#132, PR #163), review #147 và #161, approve lại #139
+- **Thời gian truy cập:** 2026-12-01 21:10 đến 2026-12-01 22:16 (giờ Việt Nam). Giờ của từng prompt lấy từ transcript. Giờ kết thúc lấy từ `Get-Date` lúc ghi log.
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5, chạy CLI trong Orca trên Windows, có dùng `gh` CLI, Docker (`postgres:16`, `maven:3.9-eclipse-temurin-21`), JDK 21.0.13. Phiên này không giao việc cho worker Codex.
+- **Mục đích sử dụng:**
+  - Push log #019 (PR #162).
+  - Làm R01 (#132): đóng JAR Server, User, Admin với cấu hình ngoài.
+  - Review #147 (head `a0a76e0`) và #161 (head `6ca5d5c`) của Anh, approve lại #139.
+  - Kiểm tra hook "Việc tiếp theo" và liệt kê việc còn lại.
+- **Câu prompt đã dùng:** 8 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-01-p3-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - R01 (#132, PR #163, commit `1ceae99`):
+    - `pom.xml` profile `release`: `ChatServer.jar` (không có code client), `ChatUser.jar`, `ChatAdmin.jar` (không có code server), `lib/` với JavaFX bản Windows.
+    - `scripts/package-release.ps1`, `release/run-server.bat`, `run-user.bat`, `run-admin.bat`, `.gitignore` cho file sinh ra.
+    - `AppConfig` cảnh báo khi không thấy `config.properties`. `scripts/checks/ReleasePingCheck.java`. `docs/v2/release.md`.
+  - Review dưới tên Minh, theo yêu cầu từng lượt ([bản sao](../ai-evidence/member2_24127079/reviews-prs-2026-12-01-p3.md)):
+    - #147 (COMMENT): 5 điểm review trước đã xử lý; đồng ý lỗi login timeout Khoa nêu, đề xuất `reset()` để lần thử sau dùng socket mới.
+    - #161 (COMMENT): lifecycle client/UI ổn; 2 điểm nhỏ về lưu hồ sơ khi timeout và mở lại trang khi đang lưu.
+    - #139 (APPROVE head `e1fe090`): commit mới chỉ thêm đoạn `SESSION.REVOKED.reason`, khớp code #147/#161.
+  - Push nhánh log #019, mở PR #162. Push R01, mở PR #163 gán Anh review.
+  - Mục #020 này, file lịch sử prompt, bản sao review, dòng README mục 4.2. Câu hỏi trắc nghiệm để Minh chọn phần tự làm và kiến thức.
+  - Ban đầu Claude trả lời sai là không thấy hook "Việc tiếp theo". Hook chạy sau lệnh Bash và có hiện trong phiên này; Claude đã sửa lại câu trả lời.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh quyết định làm R01 trước, cho phép push, mở PR, đăng review #147/#161 và approve #139.
+  - Theo Minh trả lời ngày 2026-12-01:
+    - Minh đọc diff R01 (`pom.xml`, `package-release.ps1`, `run-*.bat`).
+    - Minh đọc nội dung hai review trước khi đăng.
+    - Minh đọc commit mới của #139 trước khi approve.
+    - Minh tự chạy JAR.
+  - Đã kiểm chứng tự động (Claude chạy, Windows JDK 21.0.13, PostgreSQL 16 Docker):
+    - R01:
+      - `package-release.ps1` (build bằng Docker) và `mvn --batch-mode --no-transfer-progress clean verify`: BUILD SUCCESS.
+      - `jdeps --missing-deps` trên 3 JAR: lần đầu báo UI client còn dùng `com.group14.preview.*`; sau khi giữ gói này thì không thiếu class.
+      - `ReleasePingCheck` từ `release/`: PASS ở port 8814. Đổi `server.port=18814` trong `release/config.properties`, không build lại: PASS ở 18814. `run-server.bat`: PASS.
+      - `ChatUser.jar`, `ChatAdmin.jar` mở JavaFX và còn chạy sau 8 giây.
+    - #147 head `a0a76e0`: Maven verify BUILD SUCCESS; `ClientTransportCheck` 445, `ServerNetworkCheck` 53, `TlsCheck` 11, `AccountClientLifecycleCheck` 8 PASS.
+    - #161 head `6ca5d5c` (gồm #147), DB tạm nạp 01 + 02 + `001_auth_version.sql` hai lần: `JdbcFoundationCheck` 23, `RegistrationCheck` 97, `AuthenticationCheck` 86, `AccountNetworkCheck` 171, `ProfileCheck` 68 PASS. DB tạm và worktree tạm đã xóa sau khi xong.
+  - Chưa kiểm chứng:
+    - Ảnh chụp User/Admin chạy từ JAR (Minh tự chụp).
+    - `AccountUiCheck` của #147/#161 (cần JavaFX SDK). Lỗi login timeout của #147 chỉ xác nhận bằng đọc code, chưa tự tái hiện.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-01 qua câu hỏi của Claude Code)
+  - JAR mỏng: manifest `Class-Path` trỏ `lib/`, mỗi JAR có `Main-Class` riêng, thư viện dùng chung.
+  - Cấu hình ngoài JAR: `AppConfig` đọc `config.properties` ở thư mục đang chạy; file bat `cd` vào `release/` nên đổi DB/port không cần build lại.
+  - `jdeps --missing-deps` phát hiện UI client còn dùng gói `preview`.
+  - Lỗi login timeout ở #147: server bind trễ vào socket cũ nên lần sau nhận `CONFLICT`; sửa bằng `reset()` để dùng socket mới.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-01-p3-prompts.md), [review và mô tả PR](../ai-evidence/member2_24127079/reviews-prs-2026-12-01-p3.md), PR [#163](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/163), [#147](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/147), [#161](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/161), [#139](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/139).
+
+---
+
+### Phiên làm việc #021: sửa log #017 (PR #150) theo Anh, re-review và approve #147, #161
+- **Thời gian truy cập:** 2026-12-02 07:55 đến 2026-12-02 11:20 (giờ Việt Nam). Giờ của từng prompt lấy từ transcript. Giờ kết thúc lấy từ `date` lúc ghi log.
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5, chạy CLI trong Orca trên Windows, có dùng `gh` CLI, Docker (`postgres:16`, `maven:3.9-eclipse-temurin-21`). Phiên này không giao việc cho worker Codex.
+- **Mục đích sử dụng:**
+  - Kiểm phản hồi mới của Anh trên các PR của Minh và sửa theo phản hồi.
+  - Re-review phần Anh nhờ Minh: #147 (sửa login timeout) và #161 (lifecycle hồ sơ).
+- **Câu prompt đã dùng:** 5 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-02-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Rà PR: #149 và chuỗi C02–C06 chưa có phản hồi mới của Anh. #150 có review của Anh chỉ ra dòng nền #142 sai.
+  - PR #150 (commit `7fc0ca7`): sửa dòng nền ở phiên #017 thành "từ nền #142 `d19c183`, ghép F05 `df9dbd6` bằng merge commit `78caa03`". Kiểm bằng `git merge-base 89e459c d19c183` trước khi sửa. Push và trả lời Anh trên PR.
+  - Review dưới tên Minh, theo yêu cầu từng lượt ([bản sao](../ai-evidence/member2_24127079/reviews-prs-2026-12-02.md)):
+    - #147 (APPROVE head `0af0cc1`): `AUTH.LOGIN` lỗi ngoài `RemoteError` gọi `resetIfCurrent` bỏ socket của lần thử; kiểm `generation` chặn callback trễ; server `attach` từ chối kết nối đã đóng. Điểm nhỏ: chưa có test cho ca `reset()` trước khi timeout.
+    - #161 (APPROVE head `f118820`): `ProfileClient` xếp GET/UPDATE tuần tự qua `requestAfter`; lưu bị timeout thì tải lại từ DB. Điểm nhỏ: tải lại vẫn có thể đọc bản cũ khi UPDATE còn chạy, thông báo đã nói "chưa xác nhận".
+  - Mục #021 này, file lịch sử prompt, bản sao review, dòng README mục 4.2. Câu hỏi trắc nghiệm để Minh chọn phần tự làm và kiến thức.
+  - Claude ghi nhầm giờ "08:30" vào `task_plan.md` (giờ thật lúc approve là 11:18), đã sửa khi ghi log.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh quyết định sửa theo phản hồi của Anh, cho phép push #150, chọn approve cả #147 và #161.
+  - Theo Minh trả lời ngày 2026-12-02:
+    - Minh đọc dòng sửa log #150 và comment trả lời Anh.
+    - Minh đọc delta #147 (`AccountClient`, check `loginTimeout`) và delta #161 (`ProfileClient`, `ProfilePane`).
+    - Minh đọc kết luận hai review trước khi approve.
+  - Đã kiểm chứng tự động (Claude chạy, PostgreSQL 16.16 Docker, JDK 21, nạp SQL như `ci.yml`, `001_auth_version.sql` hai lần):
+    - #147 head `0af0cc1`: `JdbcFoundationCheck` 23, `RegistrationCheck` 97, `AuthenticationCheck` 100, `AccountClientLifecycleCheck` 13, `AccountNetworkCheck` 171, `TlsCheck` 11, `ServerNetworkCheck` 54, `ClientTransportCheck` 445 PASS.
+    - #161 head `f118820`: như trên, thêm `ProfileCheck` 75 PASS.
+    - `mvn --batch-mode --no-transfer-progress clean verify` trên cả hai head: BUILD SUCCESS.
+    - Đột biến bỏ lời gọi `resetIfCurrent`: `AccountClientLifecycleCheck` FAIL (`Read timed out`).
+  - Chưa kiểm chứng: `AccountUiCheck` và test tay giao diện của #147/#161 (cần JavaFX SDK).
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-02 qua câu hỏi của Claude Code)
+  - LOGIN timeout không phải `RemoteError` thì `resetIfCurrent` đóng socket cũ; server `unbind` nên phiên trễ không dùng được.
+  - So `generation` để callback cũ không reset phiên mới sau đăng xuất hoặc đăng nhập lại.
+  - `ProfileClient` nối request sau request trước để GET không đọc trước khi UPDATE xong.
+  - Thử đột biến: bỏ `resetIfCurrent` thì check FAIL, chứng minh test bắt được lỗi.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-02-prompts.md), [review và comment](../ai-evidence/member2_24127079/reviews-prs-2026-12-02.md), PR [#150](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/150), [#147](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/147), [#161](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/161).
+
+---
+
+### Phiên làm việc #022: chụp ảnh bản JAR R01, review và approve #170
+- **Thời gian truy cập:** 2026-12-03 08:25 đến 2026-12-03 08:35 (giờ Việt Nam). Giờ lấy từ transcript.
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5, chạy CLI trong Orca trên Windows, có dùng `gh` CLI, Maven 3.9 + JDK 21, Docker (`postgres:16`) và `agent-desktop` (điều khiển và chụp cửa sổ app). Phiên này không giao việc cho worker Codex.
+- **Mục đích sử dụng:**
+  - Chụp ảnh ba JAR R01 (`1ceae99`) chạy từ thư mục `release/` làm bằng chứng cho #132.
+  - Review PR #170 của Anh (thu hồi phiên sau commit giữa Admin và User).
+- **Câu prompt đã dùng:** 5 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-03-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Dựng container PG16 tạm `r01-pg` ở cổng 5432, nạp `01_create_database_postgres.sql` và `02_dummy_data_postgres.sql`. Đặt mật khẩu demo `Demo@123` cho `admin`, `minh.demo`, `anh.demo`, chỉ trong container tạm, không đổi repo.
+  - Chạy `ChatServer.jar`, `run-user.bat`, `run-admin.bat` từ `release/`. Theo yêu cầu "bạn chụp đi", Claude chụp 4 ảnh và lưu log console server vào [r01-screenshots](../ai-evidence/member2_24127079/r01-screenshots/). Ảnh do AI chụp, không phải Minh tự chụp.
+  - Kết quả: JAR R01 vẫn đóng gói UI V1. Bấm Đăng nhập chỉ báo "Bản giao diện chưa thực hiện đăng nhập", Admin mở thẳng dashboard dữ liệu minh họa. Muốn đăng nhập thật phải chờ chuỗi #139 → #140 → #141 → #142 → #147 merge vào `dev` rồi đóng gói lại.
+  - Review dưới tên Minh, theo yêu cầu ([bản sao](../ai-evidence/member2_24127079/reviews-prs-2026-12-03.md)): #170 APPROVE head `af285cb`. Trigger `bump_user_auth_version` là BEFORE UPDATE nên `RETURNING auth_version` trả version mới; `revokeOlderThan` giữ phiên đăng nhập chen giữa. Hai góp ý nhỏ: `lockUser` gọi thừa, cần retarget về `dev` trước khi merge.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh yêu cầu chụp ảnh và review, đồng ý cho Claude dùng bàn phím/chuột thật để đăng nhập, hỏi khi nào đóng gói lại được, quyết định approve #170.
+  - Theo Minh trả lời ngày 2026-12-03:
+    - Minh xem 4 ảnh R01 (đăng nhập User, dashboard Admin, sau khi bấm Đăng nhập, xem thử chat).
+    - Minh đọc diff #170 và đọc kết luận review trước khi cho approve.
+    - Minh đọc giải thích thứ tự merge chuỗi #139 → #147 cần xong trước khi đóng gói lại R01.
+  - Đã kiểm chứng tự động (Claude chạy): `mvn --batch-mode --no-transfer-progress clean verify` trên head `af285cb`: BUILD SUCCESS. CI của PR 2/2 pass. Server R01 lắng nghe cổng 8814, `TLS: DANG BAT`.
+  - Chưa kiểm chứng: chưa chạy `SessionRevocationCheck` trên máy (chỉ xem CI). Chưa có ảnh đăng nhập thật vì R01 còn là UI V1.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-03 qua câu hỏi của Claude Code)
+  - Trigger `bump_user_auth_version` chạy BEFORE UPDATE nên `RETURNING auth_version` trả version đã tăng.
+  - `revokeOlderThan` chỉ thu hồi phiên có version cũ hơn mốc đã commit, giữ phiên đăng nhập mới chen giữa.
+  - JAR R01 đóng từ `dev` chưa có #147 nên còn là UI V1, chưa đăng nhập thật; phải chờ merge rồi đóng gói lại.
+  - Server, User, Admin đọc `config.properties` cạnh JAR, đổi cổng hoặc DB không cần build lại.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-03-prompts.md), [review #170](../ai-evidence/member2_24127079/reviews-prs-2026-12-03.md), [ảnh R01](../ai-evidence/member2_24127079/r01-screenshots/), PR [#170](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/170), [#163](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/163).
+
+---
+
+### Phiên làm việc #023: tiến độ nhóm, approve #171/#172, nhắc review và merge
+- **Thời gian truy cập:** 2026-12-03 22:34 đến 2026-12-03 22:45 (giờ Việt Nam). Giờ của từng prompt lấy từ transcript. Giờ kết thúc lấy từ `date` lúc ghi log.
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5, chạy CLI trong Orca trên Windows, có dùng `gh` CLI. Phiên này không giao việc cho worker Codex và không chạy build hay PostgreSQL trên máy (máy thiếu RAM, Claude Code đã dừng tiến trình `ChatServer.jar` của phiên #022).
+- **Mục đích sử dụng:**
+  - Tổng hợp tiến độ nhóm từ GitHub và lập danh sách việc của Minh.
+  - Review phần Anh nhờ Minh ở #171 (S01) và #172 (S02).
+  - Nhắc review các PR của Minh và đề nghị merge chuỗi PR nền.
+- **Câu prompt đã dùng:** 5 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-03-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Tổng hợp tiến độ: M1 (hạn 01/12) còn 17 issue mở, M2 hạn 05/12 còn 14. Issue mở: Minh 11, Anh 28, Khoa 26. Các PR nền #139, #140, #141, #161, #166, #170 đã approve nhưng chưa merge. Ghi vào `progress.md`.
+  - Review dưới tên Minh, theo yêu cầu ([bản sao](../ai-evidence/member2_24127079/reviews-prs-2026-12-03.md)):
+    - #171 APPROVE head `91a857c`. Góp ý P3 để nhóm chốt: `USERS.SEARCH` trả `online` của cả người không phải bạn.
+    - #172 APPROVE head `6d4032e`. `ReadLock.tryLock()` không chờ khóa ghi của `AUTH.*`, `send` chỉ `offer` vào outbox. Ghi chú cho client: socket người thao tác nhận `FRIENDS.CHANGED` trước response. Nhỏ: phân biệt được ID lời mời có tồn tại qua `FORBIDDEN`/`NOT_FOUND`.
+  - Comment nhắc: #149 (re-review `11bd85b`), #153 (review #153, #157, #158, #159, #163), #147 (đề nghị merge #139 → #140 → #141, #161, #166, #170; nhờ Khoa re-review #147).
+  - Mục #022, #023, file lịch sử prompt, bản sao review, dòng README mục 4.2. Câu hỏi trắc nghiệm để Minh chọn phần tự làm và kiến thức.
+  - Claude ghi nhầm giờ "22:50" cho lượt approve vào `progress.md` (giờ thật trên GitHub là 22:37), đã sửa khi ghi log.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Theo Minh trả lời ngày 2026-12-03:
+    - Minh chọn 4 việc ưu tiên trong danh sách và dán lại để giao Claude làm.
+    - Minh đọc diff #171/#172 và đọc kết luận hai review.
+    - Minh đọc nội dung 3 comment nhắc ở #149, #153, #147.
+  - Đã kiểm chứng: Claude đọc mã nguồn trong diff #171/#172 và `Dispatcher`, `ClientConnection` ở head #172 (`dispatchLock`, `validSession`, `send`). CI của cả hai PR 2/2 pass (Build Java 21, PostgreSQL 16 + V2 checks).
+  - Chưa kiểm chứng: không chạy `SocialDirectoryCheck`, `FriendshipCheck` hay `mvn verify` trên máy cho #171/#172. Hai approve dựa trên đọc code và CI.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-03 qua câu hỏi của Claude Code)
+  - `ReadLock.tryLock()` không chờ: socket đang `AUTH.*` giữ khóa ghi thì bỏ qua event, socket đó tải lại sau khi login nên không sai trạng thái và không có vòng chờ.
+  - `FRIENDS.CHANGED` với `REFRESH_REQUIRED` chỉ báo client tải lại danh sách, không mang trạng thái, nên event đến lệch thứ tự cũng không áp sai.
+  - Cursor keyset gắn actor, bộ lọc và ID cuối; truy vấn lấy `pageSize + 1` dòng để biết `hasMore`.
+  - PR xếp chồng: C01 chưa merge thì C02–C06 kẹt; #147 chưa vào `dev` thì C03, C07 và R01 đóng gói lại đều phải chờ.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-03-prompts.md), [review và comment](../ai-evidence/member2_24127079/reviews-prs-2026-12-03.md), PR [#171](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/171), [#172](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/172), [#149](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/149), [#153](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/153), [#147](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/147).
+
+---
+
+### Phiên làm việc #024: approve lại #169/#171/#172, chốt cách làm và spec G05 (#123)
+- **Thời gian truy cập:** 2026-12-04 12:29 đến 2026-12-04 12:49 (giờ Việt Nam). Giờ của từng prompt lấy từ transcript. Giờ kết thúc lấy từ `Get-Date` lúc ghi log.
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5, chạy CLI trong Orca trên Windows, có dùng `gh` CLI và `git`. Phiên này không giao việc cho worker Codex, không chạy build hay PostgreSQL trên máy.
+- **Mục đích sử dụng:**
+  - Xem việc hiện tại của Minh và các PR cần Minh review.
+  - Review lại #169, #171, #172 sau khi Anh đẩy bản sửa sáng 04/12.
+  - Chuẩn bị G05 (#123, gửi tin nhóm): chọn nhánh gốc, chọn cách khóa khi gửi, viết spec.
+- **Câu prompt đã dùng:** 5 prompt và 2 câu trả lời chọn, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-04-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Tổng hợp: #149 C01 vẫn CHANGES_REQUESTED, Anh chưa re-review `11bd85b`. Chuỗi #153/#157/#158/#159 và #163 chưa có review. Anh đẩy commit mới lên #169, #171, #172 và gửi lại yêu cầu review cho Minh.
+  - Đọc diff từ lần approve trước: #169 `8db8235..a97825a` (`ArchitectureCheck` cấm DTO phụ thuộc `server.persistence.`/`server.session.`, thêm fixture tự kiểm), #171 `91a857c..4c7ed8f` (`SocialDirectoryDao` chỉ trả `online` khi `friendships.status='ACCEPTED'`, thêm ca kiểm trong `SocialDirectoryCheck`), #172 `6d4032e..c1fd018` (chỉ merge hai bản sửa trên).
+  - Review dưới tên Minh, theo yêu cầu ([bản sao](../ai-evidence/member2_24127079/reviews-prs-2026-12-04.md)): APPROVE #169 `a97825a`, #171 `4c7ed8f`, #172 `c1fd018`.
+  - G05: đọc issue #123, PR #165 (G03 của Khoa, draft), `SendMessageService` (đang chặn GROUP), `MessageDao`, `GroupMembershipDao` (G03 khóa `users` → `chat_groups` → `conversations` FOR UPDATE), hàm DB `visible_messages`. Đưa 2 câu hỏi cho Minh chọn: nhánh gốc và cách khóa khi gửi tin nhóm.
+  - Viết spec [T7](../ai-evidence/member2_24127079/T7-task.md) theo lựa chọn của Minh: khóa `FOR SHARE` theo thứ tự G03, mã lỗi đề xuất, 10 ca kiểm (3 client, offline, loại/vào lại, nhóm đóng, gửi trùng, đồng thời, hồi quy DIRECT, 2 ca đột biến), lệnh kiểm qua `scripts/verify-jdbc.ps1`. Spec chưa giao worker, chưa có code.
+  - Claude đặt tên spec là T6 trước, sau đó thấy số T6 đã dùng cho việc kiểm PR #63 nên đổi sang T7.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Minh yêu cầu approve #169, #171, #172.
+  - Minh chọn chờ #165 merge rồi mới làm G05, không tạo nhánh từ PR draft của Khoa.
+  - Minh chọn cách khóa `FOR SHARE` theo thứ tự G03 cho phần cốt lõi G05.
+  - Theo Minh trả lời ngày 2026-12-04:
+    - Minh đọc diff #169, #171, #172 và kết luận trước khi cho approve.
+    - Minh đọc spec T7 (cách khóa, mã lỗi đề xuất, 10 ca kiểm).
+  - Đã kiểm chứng (Claude chạy): CI của #169, #171, #172 đều 2/2 pass (Build Java 21, PostgreSQL 16 + V2 checks). `git merge-base --is-ancestor` cho thấy nhánh `feature/v2-khoa-m2` đã có C01, C02, C04 nhưng chưa có C05, C06.
+  - Chưa kiểm chứng: không chạy `ArchitectureCheck --self-test`, `SocialDirectoryCheck` hay `mvn verify` trên máy cho ba PR. Ba approve dựa trên đọc diff và CI. Cách khóa của G05 mới là thiết kế, chưa có test chạy.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-04 qua câu hỏi của Claude Code)
+  - Nhiều người gửi tin cùng nhóm giữ `FOR SHARE` song song được; lệnh loại thành viên cần `FOR UPDATE` nên phải chờ tin đang gửi commit.
+  - Gửi tin và G03 cùng khóa `users` → `chat_groups` → `conversations` nên không có vòng chờ, không deadlock.
+  - `visible_messages` lọc theo `history_visible_from/through`, `cleared_before_message_id` và `message_hidden`, nên LIST/SEARCH/ACK của DIRECT dùng lại được cho nhóm.
+  - #171: `online` chỉ true khi quan hệ ACCEPTED và có phiên đúng `auth_version`; người lạ và lời mời PENDING luôn thấy `false`.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-04-prompts.md), [review](../ai-evidence/member2_24127079/reviews-prs-2026-12-04.md), [spec T7](../ai-evidence/member2_24127079/T7-task.md), PR [#169](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/169), [#171](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/171), [#172](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/172), issue [#123](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/123).
+
+---
+
+### Phiên làm việc #025: tiến độ nhóm, review #176/#165, hỏi Anh về C07 và đề xuất lịch merge
+- **Thời gian truy cập:** 2026-12-06 23:26 đến 2026-12-06 23:47 (giờ Việt Nam). Giờ của từng prompt lấy từ transcript. Giờ kết thúc lấy từ `date` lúc ghi log.
+- **Công cụ, phiên bản & nền tảng:** Claude Code, model Claude Opus 5.5, chạy CLI trong Orca trên Windows, có dùng `gh` CLI và `git`. Phiên này không giao việc cho worker Codex, không chạy build hay PostgreSQL trên máy.
+- **Mục đích sử dụng:**
+  - Tổng hợp tiến độ nhóm từ 03/12 và lập danh sách việc của Minh.
+  - Review #176 (S03 block/unblock của Anh) và phần G03 trong #165 (M2 của Khoa) mà G05 của Minh phụ thuộc.
+  - Hỏi Anh về C07 #117 và chuỗi C01–C06 của Minh sau khi Anh làm #180; đề xuất lịch merge.
+- **Câu prompt đã dùng:** 4 prompt và 2 câu trả lời chọn, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-06-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - Tổng hợp: từ 03/12 không merge PR nào, không đóng issue nào. M1, M2 quá hạn. 12 PR đã approve chưa merge. Anh làm chuỗi integration draft #178–#182, trong đó #180 làm C07 (#117 của Minh) bằng code server C06 `34ebec7` của Minh, có sửa kiểm `auth_version` (`ChatAccess`). Ghi vào `progress.md`.
+  - Đối chiếu: chuỗi C01–C06 dựng trên #142 `d19c183`, chưa có cột `auth_version`, nên sửa trên chuỗi gốc phải rebase lên #147. Vì vậy mục "sửa authVersion" chưa làm, chờ Anh trả lời.
+  - Review dưới tên Minh, theo yêu cầu ([bản sao](../ai-evidence/member2_24127079/reviews-prs-2026-12-06.md)):
+    - #176 APPROVE head `6388c3a`: thứ tự khóa `users` tăng dần, `block_user` có `ON CONFLICT DO NOTHING`, bỏ chặn không khôi phục bạn bè, `BLOCKS.LIST` không lộ người chặn mình. Đồng ý với nhận xét của Anh về C01/C02 (chưa kiểm `auth_version`, trả tin trùng trước khi khóa users).
+    - #165 COMMENT head `4c2d6c8` (PR draft): G03 khóa `users → chat_groups → conversations`, retry `40001` khi tập thành viên đổi. P2 cần nhóm chốt: vào lại nhóm làm mất lịch sử cũ vì một hàng participant chỉ giữ một khoảng from/through.
+  - Comment #180: hỏi Anh ai giữ C07, chuỗi gốc còn merge không (đề xuất đóng, dùng nhánh integration), C03/C08 làm trên #181. Comment #139: đề xuất lịch merge 07/12 chuỗi nền, 08/12 integration, 09–10/12 M4, 11–12/12 M5.
+  - Sửa `tasks/T7.md` (spec G05): kiểm phiên và `auth_version` trước khi tra `clientMessageId`.
+  - Ghi bài học dùng lại ở vault SecondBrain (`dev/staging/2026-12-06-idempotency-after-auth.md`) theo hook.
+  - Mục #025 này, file lịch sử prompt, bản sao review/comment, dòng README mục 4.2. Câu hỏi trắc nghiệm để Minh chọn phần tự làm và kiến thức.
+  - Worktree tạm của log #022 đã bị dọn cùng scratchpad trước phiên này; nhánh đã push từ 03/12 nên không mất dữ liệu.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Theo Minh trả lời ngày 2026-12-06:
+    - Minh chọn 5 việc trong danh sách và dán lại để giao Claude làm.
+    - Minh đọc diff #176/#165 và đọc kết luận hai review.
+    - Minh đọc comment hỏi Anh ở #180 và đề xuất lịch merge ở #139.
+  - Đã kiểm chứng: Claude đọc mã nguồn diff #176 (`BlockService`, `BlockDao`, `BlockHandlers`, `SocialNotifications`), hàm `block_user` trong `01_create_database_postgres.sql`, `GroupMembershipService`/`GroupMembershipDao` của #165 và phần #180 sửa so với C06 `34ebec7`. CI #176 2/2 và #165 3/3 pass.
+  - Chưa kiểm chứng: không chạy `BlockCheck`, `M2NetworkCheck` hay `mvn verify` trên máy. Review dựa trên đọc code và CI.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-06 qua câu hỏi của Claude Code)
+  - Tra `clientMessageId` phải sau khi khóa actor và kiểm `auth_version`, nếu không phiên đã bị thu hồi vẫn đọc được tin qua request trùng.
+  - Chuỗi C01–C06 dựng trên #142 chưa có cột `auth_version`; muốn sửa phải rebase lên #147.
+  - Một hàng `conversation_participants` chỉ giữ một khoảng from/through, nên vào lại nhóm ghi đè khoảng cũ và mất lịch sử trước đó.
+  - Thứ tự khóa `users → chat_groups → conversations`: G05 khóa SHARE cùng thứ tự nên không deadlock với G03, và ranh giới lịch sử luôn tính sau tin đang gửi.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-06-prompts.md), [review và comment](../ai-evidence/member2_24127079/reviews-prs-2026-12-06.md), PR [#176](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/176), [#165](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/165), [#180](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/180), [#139](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/139).
+
+---
+
+### Phiên làm việc #026: cập nhật việc, sửa #163/#149, review #207/#208, giao Codex làm CODE-04/05 (#209)
+- **Thời gian truy cập:** 2026-12-07 21:58 đến 2026-12-07 22:15; 2026-12-08 13:43 đến 2026-12-08 14:45 (giờ Việt Nam). Giờ của từng prompt lấy từ transcript, giờ lệnh lấy từ `date`.
+- **Công cụ, phiên bản & nền tảng:** Claude Code (Opus 5.5) điều phối, chạy CLI trong Orca trên Windows, có dùng `gh`, `git`, Docker. Codex CLI (gpt-6.2-sol, effort high, `service_tier = "fast"`) thực thi T8 qua Orca.
+- **Mục đích sử dụng:**
+  - Cập nhật danh sách việc của Minh theo code sprint #186.
+  - Sửa hai lỗi review #163 (R01) và mô tả PR #149 (C01); hỏi Anh cách xử lý chuỗi C01–C06.
+  - Review phần Admin của #207 và #208 mà Anh nhờ.
+  - Giao Codex làm CODE-04 #191 và CODE-05 #192, review rồi mở PR #209.
+- **Câu prompt đã dùng:** 7 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-07-08-prompts.md). Spec giao Codex: [T8-task.md](../ai-evidence/member2_24127079/T8-task.md).
+- **Nội dung do AI tạo ra:**
+  - Tổng hợp tiến độ: 7 issue CODE giao cho Minh trong #186, C01–C06 đã được approve, #163 bị CHANGES_REQUESTED. Ghi `task_plan.md`, `progress.md`.
+  - #163 commit `1b0bad3` (`scripts/package-release.ps1`): chặn OutDir ngoài repo trước `Remove-Item lib -Recurse`, chép `run-*.bat` vào gói; chép đúng hai đoạn tương ứng của PR #187. Push, comment, xin Anh review lại.
+  - Sửa mô tả #149 cho khớp head `11bd85b`. Comment #188 đề xuất hai cách xử lý chuỗi C01–C06; Anh chốt cách 2 (dùng bản tích hợp, không merge chồng).
+  - Approve #207 `1f0b14f` (Admin #189 họ tên trong lịch sử đăng nhập, #190 lọc LT/EQ/GT) và #208 `85333a1` (Admin UI). [Bản sao review và comment](../ai-evidence/member2_24127079/reviews-prs-2026-12-07-08.md).
+  - Spec `tasks/T8.md`; Codex viết commit `7faec2a` (#191: mở kết quả tìm kiếm ở hội thoại chưa tải qua `CONVERSATIONS.LIST` + `MESSAGES.AROUND`) và `97b4238` (#192: `MESSAGES.CLEAR` lấy mốc ở server). Sửa `LiveDirectPane`, `ChatClient`, `MessageHandlers`, `MessageHistoryService`, `MessageDao`, check `DirectChatCheck`, `DirectChatUiCheck`, `GroupSendCheck`. [Báo cáo worker](../ai-evidence/member2_24127079/T8-result.md).
+  - Mở PR #209 (base #207), comment #191/#192, bàn giao `LiveDirectPane` cho Khoa ở #198, cập nhật mức độ trễ và giờ mới ở #186.
+  - Ghi bài học vào vault SecondBrain (`dev/staging/2026-12-08-orca-folder-project-worktree-codex-fast.md`), memory "không hỏi lựa chọn trong chat", mục #026 này.
+- **Phần đã kiểm chứng:**
+  - #163: chạy script với 4 giá trị OutDir sai đều bị chặn; build Docker rồi đóng gói vào `target/pkg-test` đủ 3 JAR, `lib/`, `certs/`, `config.properties`, 3 launcher.
+  - T8, điều phối tự chạy lại trên head `97b4238`: `mvn clean verify` (Docker) OK; `verify-jdbc.ps1` với PostgreSQL 16.16 native, JDK 21.0.13: JdbcFoundation 23, DirectChat 39, AccountUi 54, DirectChatUi 73, GroupSend 29, M2Network 52 PASS. Ảnh do check JavaFX tự chụp: `target/t8-search-around.png`, `target/t8-history-after-clear.png`.
+  - #207/#208: chỉ đọc code và CI 4/4; không chạy PostgreSQL local, không mở Admin app.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Theo những gì có trong phiên: Minh quyết định sửa #163/#149, cho phép push, chọn model Codex, tự xử lý màn hình "Hooks need review" của worker, yêu cầu áp dụng hết gợi ý thay vì hỏi lựa chọn.
+  - Theo Minh trả lời ngày 2026-12-09 qua câu hỏi của Claude Code: Minh đọc diff trước khi cho push, tự chạy lại check (`scripts/verify-jdbc.ps1`, `mvn clean verify`, chạy bản JAR vừa đóng gói) và tự chạy thử app.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-09 qua câu hỏi của Claude Code)
+  - Mở kết quả tìm kiếm ở hội thoại chưa tải: `CONVERSATIONS.LIST` rồi `MESSAGES.AROUND`.
+  - `MESSAGES.CLEAR` lấy mốc ở server, không tin mốc client gửi lên.
+  - Script đóng gói chặn `OutDir` nguy hiểm trước khi xoá thư mục.
+  - Mỗi agent làm trong worktree riêng để các nhánh không đụng nhau.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-07-08-prompts.md), [review và comment](../ai-evidence/member2_24127079/reviews-prs-2026-12-07-08.md), [T8-task.md](../ai-evidence/member2_24127079/T8-task.md), [T8-result.md](../ai-evidence/member2_24127079/T8-result.md), PR [#163](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/163), [#149](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/149), [#207](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/207), [#208](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/208), [#209](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/209), issue [#186](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/186), [#188](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/188).
+
+---
+
+### Phiên làm việc #027: khung AI (T9, #212, #216), review #211/#215, contract E2EE, CODE-09/10 (#217, #218)
+- **Thời gian truy cập:** 2026-12-08 14:47 đến 2026-12-08 17:10 (giờ Việt Nam), nghỉ 16:16–16:48. Giờ từng prompt lấy từ transcript, giờ lệnh lấy từ `date`.
+- **Công cụ, phiên bản & nền tảng:** Claude Code (Opus 5.5) điều phối, chạy CLI trong Orca trên Windows, dùng `gh`, `git`, Docker. Codex CLI (gpt-6.2-sol, effort high, `service_tier = "fast"`) thực thi T9, T10, T11 qua Orca.
+- **Mục đích sử dụng:**
+  - Hoàn tất T9 (khung AI trong trang Cài đặt), sau đó làm lại theo hướng #215 của Anh khi Minh đổi quyết định.
+  - Review PR #211 (Khoa, CODE-08) và #215 (Anh).
+  - Soạn contract server E2EE cho #196/#197 để Minh chốt, viết spec và giao Codex làm CODE-09 #196, CODE-10 #197.
+  - Thêm hook chặn tạo worktree thừa, dọn worktree cũ.
+- **Câu prompt đã dùng:** 17 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-08-027-prompts.md). Spec giao Codex: [T9](../ai-evidence/member2_24127079/T9-task.md), [T10](../ai-evidence/member2_24127079/T10-task.md), [T11](../ai-evidence/member2_24127079/T11-task.md).
+- **Nội dung do AI tạo ra:**
+  - T9: Codex viết `SettingsPane`, sửa `LlmComposer`, `UserWorkspace`, `CompletionUiCheck` (commit `2461355`, [báo cáo](../ai-evidence/member2_24127079/T9-result.md)). Claude mở PR [#212](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/212). Sau khi Minh chọn hướng của Anh, #212 chuyển về draft.
+  - Khung AI kiểu card giống trang Cài đặt: Claude tự sửa `LlmComposer.java` và `user-style.css` trên nhánh của #215 (commit `df3d3a0`), mở PR [#216](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/216).
+  - Review: approve [#211](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/211) (3 góp ý P3); #215 lần đầu Request changes vì khung AI trái #131, sau đó approve khi Minh đổi ý. [Bản sao review](../ai-evidence/member2_24127079/reviews-prs-2026-12-08-027.md).
+  - Contract E2EE: Claude đọc doc của Khoa (#211), draft #213 và schema 003/006, soạn đề xuất 7 điểm, phát hiện nguy cơ deadlock khi gọi `requireSendEpoch` trong giao dịch gửi. Đăng #188. [Bản contract](../ai-evidence/member2_24127079/e2ee-server-contract-2026-12-08.md).
+  - T10 (#196): Codex viết migration 007, `KeyDeviceDao`, `DeviceHandlers`, `GroupKeyHandlers`, `KeyClient`, `E2eeDeviceCheck` (commit `413696a`). Claude review, tìm lỗi P2 (đăng ký lại thiết bị đã thu hồi vẫn thành công), Codex sửa ở `353a87a`. PR [#217](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217). [Báo cáo](../ai-evidence/member2_24127079/T10-result.md).
+  - T11 (#197): Codex sửa `SendMessageService`, `MessageDao`, `MessageHandlers`, `GroupEpochDao`, `ChatClient`, thêm `E2eeSendCheck` (commit `9574e86`). PR [#218](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/218). [Báo cáo](../ai-evidence/member2_24127079/T11-result.md).
+  - Hook `~/.claude/hooks/reuse-worktree.py` kèm test `test_reuse_worktree.py`: chặn tạo worktree mới khi còn worktree phụ sạch. Xóa 6 worktree cũ sau khi kiểm commit đã có trên remote.
+  - Comment trạng thái ở #131, #186, #188, #196, #197.
+- **Phần đã kiểm chứng (điều phối tự chạy, Windows, JDK 21.0.13, PostgreSQL 16.16 native, JavaFX 21.0.2):**
+  - T9 `2461355`: `mvn clean verify` (Docker) OK; Completion -WithUi (CompletionUi 89), DirectChat -WithUi (DirectChatUi 37) PASS.
+  - #216 `df3d3a0`: CodeA -WithUi (CodeAUi 111), Completion -WithUi (CompletionUi 46) PASS; ảnh `chat-ai-expanded.png` do check tự chụp.
+  - T10 `353a87a`: E02 17/26, E2eeDevice 56, E03Epoch 33, G06 29, DirectChat 32 PASS. Kiểm migration cài mới/nâng cấp/chạy lại do Codex báo, điều phối chưa chạy lại.
+  - T11 `9574e86`: E2eeSend 41, E2eeDevice 56, E03Epoch 33, G06 29, GroupSend 29, M2Network 52, DirectChat 39, DirectChatUi 73 PASS.
+  - Hook: `python test_reuse_worktree.py` PASS 9 ca; thử lệnh thật bị chặn đúng.
+  - #211, #215: chỉ đọc code và CI 4/4, không chạy check E02 hay UI của PR đó.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Theo những gì có trong phiên: Minh chốt 7 điểm của contract E2EE (fingerprint server tự tính, phải thu hồi mới đăng ký lại, thành viên mới không lấy khóa cũ, chủ nhóm phải cấp khóa, thêm migration, giới hạn 2^32 tin mỗi khóa vẫn phải có); quyết định đổi khung AI sang hướng #215 và yêu cầu làm đẹp giống trang Cài đặt; yêu cầu đưa quy tắc dùng lại worktree vào hook; đồng ý xóa worktree cũ.
+  - Theo Minh trả lời ngày 2026-12-09 qua câu hỏi của Claude Code: Minh đọc diff trước khi cho push, tự chạy lại check (`scripts/verify-jdbc.ps1`, `mvn clean verify`, chạy bản JAR vừa đóng gói) và tự chạy thử app.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-09 qua câu hỏi của Claude Code)
+  - Đổi thành viên thì sinh epoch khoá nhóm mới, thành viên mới không đọc được khoá cũ.
+  - Khoá nhóm được mã hoá riêng cho từng thiết bị (envelope), server chỉ chuyển tiếp.
+  - Server tự tính fingerprint; thiết bị bị thu hồi phải đăng ký lại.
+  - Gọi `requireSendEpoch` trong giao dịch gửi có thể gây deadlock vì sai thứ tự khoá.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-08-027-prompts.md), [review](../ai-evidence/member2_24127079/reviews-prs-2026-12-08-027.md), [contract](../ai-evidence/member2_24127079/e2ee-server-contract-2026-12-08.md), [T9-task](../ai-evidence/member2_24127079/T9-task.md), [T9-result](../ai-evidence/member2_24127079/T9-result.md), [T10-task](../ai-evidence/member2_24127079/T10-task.md), [T10-result](../ai-evidence/member2_24127079/T10-result.md), [T11-task](../ai-evidence/member2_24127079/T11-task.md), [T11-result](../ai-evidence/member2_24127079/T11-result.md), PR [#211](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/211), [#212](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/212), [#215](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/215), [#216](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/216), [#217](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217), [#218](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/218), issue [#131](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/131), [#188](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/188), [#196](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/196), [#197](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/197).
+
+---
+
+### Phiên làm việc #028: CODE-14 (#221), chuẩn bị CODE-17 (#220), sửa #217/#218/#220 theo review của Anh
+- **Thời gian truy cập:** 2026-12-08 17:18 đến 2026-12-08 23:00 (giờ Việt Nam), nghỉ khoảng 18:00–20:43. Giờ prompt lấy từ transcript, giờ lệnh lấy từ `date`.
+- **Công cụ, phiên bản & nền tảng:** Claude Code (Opus 5.5) điều phối, chạy CLI trong Orca trên Windows, dùng `gh`, `git`, Docker. Codex CLI 0.174.0 (gpt-6.2-sol, effort high) thực thi T12, T13, T16, T17 qua Orca. 21:00–22:00 Codex không khởi động được (`account/read failed: workspace routing discovery timed out`), nên điều phối tự sửa T14/T15.
+- **Mục đích sử dụng:**
+  - CODE-14 #201: kiểm gửi lại, offline, kết nối lại bằng Server/User JVM riêng.
+  - Chuẩn bị CODE-17 #204: siết script đóng gói và preflight trước RC.
+  - Review lại #215 của Anh, giải xung đột #216.
+  - Sửa 3 PR theo review của Anh (#217 rejoin, #218 retry, #220 cert), nhờ Codex review chéo, sửa deadlock #217.
+- **Câu prompt đã dùng:** 13 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-08-028-prompts.md). Spec: [T12](../ai-evidence/member2_24127079/T12-task.md), [T13](../ai-evidence/member2_24127079/T13-task.md), [T14](../ai-evidence/member2_24127079/T14-task.md), [T15](../ai-evidence/member2_24127079/T15-task.md), [T16](../ai-evidence/member2_24127079/T16-task.md), [T17](../ai-evidence/member2_24127079/T17-task.md).
+- **Nội dung do AI tạo ra:**
+  - T12 (#201): Codex viết `scripts/checks/RetryOfflineCheck.java` (6 kịch bản, JVM riêng), sửa `verify-jdbc.ps1`, CI (commit `7fdae32`). Claude mở PR [#221](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/221). [Báo cáo](../ai-evidence/member2_24127079/T12-result.md).
+  - T13 (#204): Codex sửa `package-release.ps1`, `verify-release-preflight.ps1`, `ReleaseUiCheck` (commit `94653f2`). Claude mở PR [#220](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/220). [Báo cáo](../ai-evidence/member2_24127079/T13-result.md).
+  - Review lại [#215](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/215) (approve, 2 góp ý P3). Claude giải xung đột `LlmComposer.java` khi merge #215 mới vào #216 (`33dae3e`).
+  - T14/T15 (Codex lỗi khởi động, Claude tự sửa theo spec):
+    - #217 `a7c4220`: `GroupEpochDao.mine` bỏ lọc `joined_at`; người vào lại lấy lại epoch từng được cấp, không thấy epoch lúc vắng; sửa test `E2eeDeviceCheck`, contract CHỐT 3.
+    - #218 `e6d21bd`: `SendMessageService.groupSend` tra tin đã lưu trước khi kiểm chế độ mã hóa; thêm 3 ca trong `E2eeSendCheck`.
+    - #221 `e3804f8`: merge #218 mới.
+    - #220 `f63f3a3`: `package-release.ps1` dừng khi `certs/` đầu ra có file ngoài allowlist.
+  - T16: Codex review chéo phần Claude tự sửa ([kết quả](../ai-evidence/member2_24127079/T16-result.md)). Claude sửa 1 finding ở #220 `35c4d4a` (chặn symlink trong `certs/`), không sửa 2 finding còn lại, lý do ghi ở PR.
+  - T17 (#217): Codex sửa deadlock `40P01` giữa `GROUP_KEYS.MINE` và `PREPARE`: MINE khóa `users`/`chat_groups` `FOR SHARE`, thêm regression `mineWhilePreparing` có barrier (commit `e3b6a79`, [báo cáo](../ai-evidence/member2_24127079/T17-result.md)). Claude merge lên #218 (`dcf12b1`, giải xung đột `E2eeDeviceCheck`) và #221 (`40cf74c`).
+  - Comment trạng thái ở #186, #201, #204, #217, #218, #220, #221.
+- **Phần đã kiểm chứng (điều phối tự chạy, Windows, JDK 21.0.13, PostgreSQL 16.16 native):**
+  - T12 `7fdae32`: `mvn clean verify` (Docker) OK; RetryOffline 6 kịch bản PASS, không còn tiến trình java/postgres.
+  - T13 `94653f2`: `package-release.ps1` OK; `verify-release-preflight.ps1 -SkipBuild` PASS (chạy với `PGOPTIONS='-c client_min_messages=warning'`).
+  - #216 `33dae3e`: CodeAUi 496, AccountUi 54, CompletionUi 46 PASS.
+  - #217 `a7c4220`: E2eeDevice 57 PASS.
+  - #218 `e6d21bd`: E2eeSend 46 PASS (bỏ sửa trong `src` thì ca mới fail đúng lỗi Anh báo), E2eeDevice 57, GroupSend 29, DirectChat 39, M2Network 52 PASS.
+  - #221 `e3804f8`: RetryOffline 6 PASS.
+  - #220 `f63f3a3`/`35c4d4a`: thư mục cũ có file `.p12` giả thì script dừng, file giữ nguyên; symlink tạo bằng `mklink` bị chặn, file đích không đổi; preflight PASS.
+  - T17 `e3b6a79`: E2eeDevice 59, GroupSend 27 PASS; #218 `dcf12b1`: E2eeSend 46, E2eeDevice 59, GroupSend 29 PASS; #221 `40cf74c`: RetryOffline 6 PASS. Ca trả MINE về `FOR UPDATE` thì regression báo `40P01` do Codex chạy, điều phối chưa chạy lại.
+  - #215: chỉ đọc diff code, không chạy check UI của head đó.
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:**
+  - Theo những gì có trong phiên: Minh yêu cầu làm CODE-14 và chuẩn bị CODE-17, nhắc review PR của Anh, tự chạy lại `codex` trong terminal để kiểm lỗi khởi động.
+  - Theo Minh trả lời ngày 2026-12-09 qua câu hỏi của Claude Code: Minh đọc diff trước khi cho push, tự chạy lại check (`scripts/verify-jdbc.ps1`, `mvn clean verify`, chạy bản JAR vừa đóng gói) và tự chạy thử app.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-09 qua câu hỏi của Claude Code)
+  - `FOR UPDATE` đụng với `FOR KEY SHARE` của khoá ngoại nên `MINE` và `PREPARE` deadlock `40P01`; đọc thì dùng `FOR SHARE`.
+  - Gửi lại idempotent: tra tin đã lưu theo `clientId` trước khi kiểm chế độ mã hoá.
+  - Tách Server và User thành JVM riêng để thử offline và kết nối lại giống thật.
+  - Allowlist file trong `certs/` và chặn symlink khi đóng gói.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-08-028-prompts.md), [T12-task](../ai-evidence/member2_24127079/T12-task.md), [T12-result](../ai-evidence/member2_24127079/T12-result.md), [T13-task](../ai-evidence/member2_24127079/T13-task.md), [T13-result](../ai-evidence/member2_24127079/T13-result.md), [T14-task](../ai-evidence/member2_24127079/T14-task.md), [T15-task](../ai-evidence/member2_24127079/T15-task.md), [T16-task](../ai-evidence/member2_24127079/T16-task.md), [T16-result](../ai-evidence/member2_24127079/T16-result.md), [T17-task](../ai-evidence/member2_24127079/T17-task.md), [T17-result](../ai-evidence/member2_24127079/T17-result.md), PR [#216](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/216), [#217](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/217), [#218](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/218), [#220](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/220), [#221](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/221), issue [#186](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/186), [#201](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/201), [#204](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/204).
+
+---
+
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
 1. **Kiến thức kỹ thuật mới đã lĩnh hội được:**
    - Cách FXML gắn với controller.
@@ -607,6 +933,10 @@
    - Xóa mềm bằng `deleted_at` kết hợp FK `RESTRICT` để giữ lịch sử tin nhắn.
    - Dùng trigger DB để cập nhật `updated_at`.
    - Gói ZIP phải giải nén ra build/chạy được (Maven và thư mục `lib/` JavaFX).
+   - (V2, Minh chọn ngày 2026-12-09) E2EE nhóm: epoch khóa, envelope theo thiết bị, fingerprint.
+   - (V2) Khóa dòng PostgreSQL: `FOR SHARE` và `FOR UPDATE`, deadlock `40P01`.
+   - (V2) Gửi lại idempotent theo `clientId`.
+   - (V2) Đóng gói an toàn: allowlist `certs/`, chặn symlink, chặn `OutDir` sai.
 2. **Kỹ năng đã cải thiện:**
    - Nêu yêu cầu rõ ràng, cụ thể cho AI.
    - Review code và kết quả AI tạo ra.
@@ -615,4 +945,7 @@
    - Kiểm thử giao diện thủ công theo kịch bản (Tab/Esc, DPI, thu nhỏ cửa sổ).
    - Review PR của người khác: chạy thử, phân biệt approve / comment / request changes.
    - Phối hợp nhóm trên GitHub: issue, Project board, tick tiêu chí và xác nhận quyết định có nguồn.
+   - (V2, Minh chọn ngày 2026-12-09) Điều phối nhiều AI: giao việc cho Codex bằng spec, mỗi agent một worktree, AI review chéo.
+   - (V2) Chốt contract API trước khi cho AI viết code.
+   - (V2) Đọc review của bạn cùng nhóm và sửa theo, kèm test hồi quy.
 3. **Giá trị thời gian tiết kiệm được:** Phần giao diện chat (#25, #26) nếu tự làm ước mất khoảng 2-3 ngày; làm cùng AI xong trong một buổi tối.
