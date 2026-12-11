@@ -125,3 +125,21 @@ JavaFX → typed client/transport TLS → dispatcher/session → service/DAO/JDB
 ## Kiểm runner theo review09/12
 
 Khoa đã đọc recovery/multi-HIDE/Gson/CI tại b6a9bd5; finding P3 đường dẫn ZIP đã được sửa bằng LiteralPath. [Regression và full RC cùng3 ZIP [RC]](literal-rc-paths-2026-12-09.md) giữ hash application/ZIP, không đổi hành vi sản phẩm hoặc thêm live. Phân biệt354 checks đường dẫn ở mỗi shell với full RC7 và failure native NOTICE của full5.1. Review chốt và hồ sơ xác nhận của nhóm còn riêng.
+
+## Phụ lục: Ghi chú sử dụng AI (Tuyên bố B)
+
+*(Tuân thủ Quy định sử dụng AI của Khoa CNTT — Trường ĐH KHTN, ĐHQG-HCM và thông báo của ThS. Hồ Tuấn Thanh: bản báo cáo cuối bắt buộc có mục này và file `README.md` ở gốc ZIP nộp bài.)*
+
+Nhóm 14 thực hiện đồ án theo **Tuyên bố B (Có sử dụng công cụ AI minh bạch và có trách nhiệm)**. Mọi phần mã nguồn, SQL, kiểm thử và tài liệu có AI hỗ trợ đều được lưu prompt/minh chứng trong `docs/ai-logs/` và `docs/ai-evidence/`; các thành viên chịu trách nhiệm đọc hiểu và giải thích khi vấn đáp, không tự nhận kết quả chạy tự động của trợ lý là nghiệm thu thủ công của sinh viên.
+
+| Thành viên | Công cụ & nền tảng | Phạm vi AI hỗ trợ | Phần sinh viên tự thực hiện / kiểm chứng | Nhật ký & minh chứng chi tiết |
+|---|---|---|---|---|
+| **Phạm Nhựt Anh** (`24127014`) | OpenAI Codex / ChatGPT (Codex Desktop) cho V1–V2 (`#001–#045`); Antigravity (Google DeepMind, Gemini 4 Neon, desktop Windows) cho rà soát & điều phối tối 09/12 (`#046`) | Gợi ý kiến trúc phân tầng, DAO/service/handler Account/Social/LLM, runner kiểm thử tự động, review/tích hợp `#222`, rà soát Project #2 và nháp tài liệu | Lựa chọn thiết kế (pending reset 10 phút, E2EE 1 thiết bị, tắt AI trong E2EE), đọc hiểu code/SQL/UI, kiểm chứng thao tác tay V1 & xác nhận điều phối/live email RC. Đã tự điền & xác nhận mục Tự đánh giá V2 ngày 09/12/2026. | [member1_24127014_anh-ai-log.md](../ai-logs/member1_24127014_anh-ai-log.md), [ai-evidence/member1_24127014/](../ai-evidence/member1_24127014/) |
+| **Nguyễn Tiến Minh** (`24127079`) | Claude Code (Opus 5.5) điều phối + Codex CLI (`gpt-6.1-terra`, `gpt-6.1-sol`, `gpt-6.2-sol`) qua Orca (`#001–#028`) | Nền TLS/Server/Transport (`F03–F05`), chat server `C01–C06`, `G05`, `CODE-04/05/09/10/14/17`, đóng gói role JAR/ZIP và kiểm hồi quy | Chốt contract API, đọc diff trước khi push, tự chạy lại `verify-jdbc.ps1`, `mvn clean verify`, chạy thử app/JAR thực tế, review chéo PR và điền mục Tự đánh giá V1–V2 | [member2_24127079_minh-ai-log.md](../ai-logs/member2_24127079_minh-ai-log.md), [ai-evidence/member2_24127079/](../ai-evidence/member2_24127079/) *(đã merge vào `dev` qua PR `#150` lúc 13:54 ngày 10/12/2026)* |
+| **Bùi Nguyễn Đăng Khoa** (`24127421`) | OpenAI Codex trên ứng dụng desktop Windows (`#001–#007` và các phiên `04–10/12/2026`) | Prototype UI V1 Admin/Social, thiết kế DB miền B, M1–M2 Admin, nhóm/E2EE (`#195`, `#198–#200`), kiểm thử `#203` và rà soát `#222` | Đối chiếu phân công/quy tắc OWNER/spam/thống kê, tự chạy script DB miền B, nghiệm thu độc lập `#203` trên `4ce7b0b`, bổ sung nhật ký `02–10/12`, Tự đánh giá V2 và 3 ảnh commit Git V2 | [member3_24127421_khoa-ai-log.md](../ai-logs/member3_24127421_khoa-ai-log.md), [ai-evidence/member3_24127421/](../ai-evidence/member3_24127421/) *(đang mở tại PR `#226`)* |
+
+### Tình trạng chốt Phụ lục AI trước khi xuất báo cáo cuối
+- [x] Đã chuẩn hóa bảng phiên `#001–#046` và cấu trúc 7 trường trong log của Anh, đồng bộ `README.md` mục 4.1.
+- [x] Log AI của Minh (`#001–#028`) + Tự đánh giá V2 đã hoàn thiện và đã merge vào `dev` qua PR `#150`.
+- [x] **Anh** đã tự điền & xác nhận mục **PHẦN TỰ ĐÁNH GIÁ V2** ở cuối `member1_24127014_anh-ai-log.md` (09/12/2026).
+- [x] **Khoa** đã mở PR `#226` bổ sung nhật ký AI `02–10/12/2026`, Tự đánh giá V2, `README.md` mục 4.3 và 3 ảnh commit Git V2 (đang chờ bấm Ready & merge vào `dev`).
