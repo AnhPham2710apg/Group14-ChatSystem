@@ -32,6 +32,6 @@ Giờ Việt Nam, lấy từ transcript Claude Code. Thông báo tự động c�
 | 11/12 13:27 | cập nhật tiến độ nhóm |
 | 11/12 13:46 | vậy tôi còn nộp zip là hết đúng không |
 | 11/12 13:46 | giúp tôi làm phần AI-LOG và dọng github nếu đã merge hết |
-| 11/12 14:15 | so nội dung các PR của tôi rồi quyết định đóng hay bổ sung đi |
+| 11/12 13:57 | so nội dung các PR của tôi rồi quyết định đóng hay bổ sung đi |
 
 Spec giao Codex: [T18](T18-task.md) (review #199/#200 của Khoa), [T19](T19-task.md) (đóng bundle code #206).
