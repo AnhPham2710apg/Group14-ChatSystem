@@ -90,6 +90,11 @@ try {
 
 Source commit: $sha
 
+This ZIP contains build and runtime files. For the documentation and AI logs
+linked from src/README.md, open the repository at the same revision:
+https://github.com/AnhPham2710apg/Group14-ChatSystem/tree/$sha
+Group members need access to the private repository.
+
 ## Database
 
 Create an empty PostgreSQL 16 database. Set PGHOST, PGUSER and PGDATABASE,
@@ -100,11 +105,16 @@ and configure pgpass for psql. From the extracted bundle directory, run:
 The helper applies script/01_create_database_postgres.sql, then migrations
 001 through 007 in filename order, and checks the schema. Add -Demo to load
 script/02_dummy_data_postgres.sql after 01 and before the migrations.
+For a local Admin demo, choose -Demo on the first Fresh run, then use
+username admin and the demo password documented on line 2 of that SQL file.
+Fresh without -Demo creates no demo accounts. For an existing compatible
+V1 database, back up first and use -Mode Migrate without -Demo.
 
 ## Start the applications
 
-In release/config.properties, set db.url (line 33), db.user (line 31), and
-db.password (line 32). Launch the server first, then either client:
+In release/config.properties, set db.url, db.user and db.password.
+For optional mail and AI, run src/scripts/configure-live-services.ps1
+on the server machine before launching run-server.bat. Launch the server first, then either client:
 
     cd release
     .\run-server.bat

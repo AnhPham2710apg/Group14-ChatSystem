@@ -11,6 +11,8 @@ services:
       POSTGRES_PASSWORD: postgrespassword
     ports:
       - "5432:5432"
+    # New volumes get V1 + demo only. Run scripts/v2-db.ps1 -Mode Migrate
+    # from the host for V2 and match pgpass/db.password to the initial password.
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./script/01_create_database_postgres.sql:/docker-entrypoint-initdb.d/01_init.sql

@@ -64,11 +64,15 @@ Remove-Item -LiteralPath $sibling -Recurse -Force
 $before = Snapshot
 # Positive controls must pass the real package script, including paths with [RC].
 # All files are synthetic; no application, database, service or native tool runs.
-foreach ($relative in @('dist/package [RC]', 'target/release-sibling [RC]')) {
+foreach ($relative in @('dist/package [RC]', 'target/release-sibling [RC]', 'release')) {
     $output = [IO.Path]::GetFullPath((Join-Path $fixture $relative))
     $prefix = [IO.Path]::GetFullPath($fixture).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
     if (-not $output.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) { throw 'Fixture output escaped fixture root.' }
-    & $runner -OutDir $output -SkipBuild | Out-Null
+    if ($relative -eq 'release') {
+        & $runner -SkipBuild | Out-Null
+    } else {
+        & $runner -OutDir $output -SkipBuild | Out-Null
+    }
     $expected = @{
         'ChatServer.jar' = 'target/release/ChatServer-server.jar'
         'ChatUser.jar' = 'target/release/ChatUser-user.jar'
