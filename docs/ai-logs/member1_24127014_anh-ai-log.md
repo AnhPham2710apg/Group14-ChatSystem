@@ -1,6 +1,6 @@
 # Nhật ký sử dụng AI của Phạm Nhựt Anh
 
-**MSSV:** 24127014. **Tuyên bố B:** Có sử dụng AI. **Cập nhật:** 09/12/2026.
+**MSSV:** 24127014. **Tuyên bố B:** Có sử dụng AI. **Cập nhật:** 12/12/2026.
 
 ## Cách đọc và đính chính
 
@@ -58,6 +58,10 @@ Hai chuyên đề #001/#002 dùng Codex/ChatGPT theo xác nhận trực tiếp c
 | #044 | 09/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Chốt scope L03 (#131) và sửa runner native `psql` | [anh-scope-native-2026-12-09/](../ai-evidence/member1_24127014/anh-scope-native-2026-12-09/) |
 | #045 | 09/12/2026 theo hội thoại, không gán giờ prompt | OpenAI Codex | Xử lý 14 review request, kit `848f421` và fix staging overlap `#222` | [requested-reviews-2026-12-09/](../ai-evidence/member1_24127014/requested-reviews-2026-12-09/) |
 | #046 | 09/12/2026 (20:50–21:48 ICT) | Antigravity (Google DeepMind, Gemini 4 Neon, desktop Windows) | Kiểm tra repo/`Final Project.pdf`/Project #2, dọn issue/board, duyệt PR `#219`, tạo Prerelease `v2-rc-4ce7b0b`, điều phối `#206`/`#186` và chuẩn hóa AI log/Phụ lục | Phiên hiện tại (`PR #219`, `#222`, `#186`, `#206`, `v2-rc-4ce7b0b`) |
+| #047 | 12/12/2026, ICT | OpenAI Codex Desktop | Kiểm hai thứ tự gửi tin và đổi chế độ mã hóa | [Bằng chứng](../ai-evidence/member1_24127014/final-v2-1212/047.md) |
+| #048 | 12/12/2026, ICT | OpenAI Codex Desktop | Đối chiếu GitHub và nghiệm thu bản dựng lại | [Bằng chứng](../ai-evidence/member1_24127014/final-v2-1212/048.md) |
+| #049 | 12/12/2026, ICT | OpenAI Codex Desktop | Hiệu đính báo cáo và chuẩn bị cuộc họp | [Bằng chứng](../ai-evidence/member1_24127014/final-v2-1212/049.md) |
+| #050 | 12/12/2026, ICT | OpenAI Codex Desktop | Chốt mã nguồn và hồ sơ Git để bàn giao | [Bằng chứng](../ai-evidence/member1_24127014/final-v2-1212/050.md) |
 
 ## Chi tiết từng phiên
 
@@ -574,6 +578,52 @@ Nguồn packager của Minh/hardening220 giữ tác giả; delta guard/literal n
   - Anh trực tiếp rà soát đề xuất, phê duyệt từng đợt thao tác trên GitHub (`Project #2`, đóng issue V1, tạo Prerelease, cập nhật điều phối và chuẩn hóa AI log), xác nhận hướng chốt bundle `#206` có E2EE và giữ quyền tự xác nhận phần tự đánh giá V2 bên dưới.
 - **Minh chứng:**
   - Prerelease [v2-rc-4ce7b0b](https://github.com/AnhPham2710apg/Group14-ChatSystem/releases/tag/v2-rc-4ce7b0b), comment [PR #222](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/222#issuecomment-7554588733), [issue #206](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/206#issuecomment-7554687564), [issue #186](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/186#issuecomment-7554693427), review [PR #219](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/219).
+
+---
+
+### Phiên #047 — Kiểm hai thứ tự gửi tin và đổi chế độ mã hóa
+
+- **Thời gian:** 12/12/2026, giờ Việt Nam. Không có timestamp đầy đủ cho từng tin nhắn.
+- **Công cụ:** OpenAI Codex, GPT-6, Codex Desktop trên Windows.
+- **Mục đích:** Đối chiếu hai ca còn thiếu từ review #222, bổ sung kiểm SEND đua tắt mã hóa và kiểm sự kiện khi PUBLISH hoặc kick bị rollback.
+- **Prompt trích nguyên văn:** “Lập kế hoạch bước tiếp theo tôi cần làm là gì và thực hiện một cách chính xác”
+- **AI hỗ trợ:** Codex sửa E2eeMembershipRaceCheck.java ở f5893fd và ce19a64. Sau lượt đầu chỉ quan sát được một thứ tự, runner chờ khóa tại dòng nhóm để kiểm cả hai thứ tự trên hai nhóm mới. Trigger thử tạo lỗi ở thời điểm commit và được gỡ trong finally.
+- **Phần con người quyết định và kiểm chứng:** Anh yêu cầu hoàn thành phần code. Codex chạy tự động trên Windows, JDK 21 và PostgreSQL 16. Minh và Khoa duyệt độc lập #229. Đây là kiểm source qua TLS, không phải thao tác tay của sinh viên.
+- **Kết quả và giới hạn:** JdbcFoundation 23 và E2eeMembershipRace 64 đạt trên máy Anh. Lượt Minh có 60 kiểm tra do nhánh khi tranh chấp khóa. SEND trước ghi một bản mã, tắt trước ghi 0. Không có event khi rollback. Ca kiểm đối chứng sau đó nhận event.
+- **Minh chứng:** [Tổng hợp #047](../ai-evidence/member1_24127014/final-v2-1212/047.md)
+
+### Phiên #048 — Đối chiếu GitHub và nghiệm thu bản dựng lại
+
+- **Thời gian:** 12/12/2026, giờ Việt Nam. Không có timestamp đầy đủ cho từng tin nhắn.
+- **Công cụ:** OpenAI Codex, GPT-6, Codex Desktop trên Windows.
+- **Mục đích:** Đối chiếu review, trạng thái Project, gói #206 và các điều kiện nghiệm thu của Anh.
+- **Prompt trích nguyên văn:** “Cho phép tick Done #188, #202, #203. Request Minh và Khoa review #229, rồi tiếp tục nghiệm thu ZIP cuối và các task còn lại của tôi nhé.”
+- **AI hỗ trợ:** Codex kiểm các PR, cập nhật trạng thái theo bằng chứng, dựng ZIP từ 0b69e74 và đề nghị Minh bàn giao file gốc. Phát hiện 55 liên kết sai trong T18-result.md của #228 và chuẩn bị bản sửa cục bộ. Khi history-ui bị dừng sau 110 giây, Codex sửa riêng thời gian chờ tiến trình lên 255 giây tại 87fa661, giữ nguyên watchdog Java 240 giây và các assertion.
+- **Phần con người quyết định và kiểm chứng:** Anh cho phép chốt các issue đủ bằng chứng. Codex chạy các kiểm tra tự động. Khoa duyệt #230. Không có xác nhận sinh viên tự thực hiện từng bước của runner.
+- **Kết quả và giới hạn:** ZIP dựng lại có SHA-256 65b5ab3bb90111d19da4f73207184b4ef7649ec22239164dc4a58f8bdaeb132a, khác file của Minh. Cùng các JAR này, lượt chạy lại đạt lịch sử 156 sau khoảng 134 giây, Admin 427, API 43, spam 27, lỗi 6, dịch vụ mô phỏng 46, hai UserApp mã hóa và phục hồi lịch sử. Không gọi SMTP hoặc Gemini thật trong lượt này.
+- **Minh chứng:** [Tổng hợp #048](../ai-evidence/member1_24127014/final-v2-1212/048.md)
+
+### Phiên #049 — Hiệu đính báo cáo và chuẩn bị cuộc họp
+
+- **Thời gian:** 12/12/2026, giờ Việt Nam. Không có timestamp đầy đủ cho từng tin nhắn.
+- **Công cụ:** OpenAI Codex, GPT-6, Codex Desktop trên Windows.
+- **Mục đích:** Đối chiếu đề trang 4–5, sửa báo cáo từ bản Word có sẵn và chuẩn bị tài liệu họp theo yêu cầu tiếp theo của Anh.
+- **Prompt trích nguyên văn:** “Hình như trong folder đã có một bản draft của báo cáo rồi đó, bạn có thể xem và chỉnh sửa dựa trên báo cáo đó”
+- **AI hỗ trợ:** Codex giữ bản gốc, sửa tên JAR, db.url, hướng dẫn cài DB, hình spam và phạm vi kiểm thử. Codex tạo slide, ghi riêng cửa sổ JavaFX bằng tài khoản thử, kết hợp với ảnh nghiệm thu và biên soạn phụ đề tiếng Việt.
+- **Phần con người quyết định và kiểm chứng:** Anh cung cấp bản nháp, xác nhận đã gửi báo cáo cho nhóm kiểm tra và phân công Anh cùng Khoa làm video chính thức. Tỉ lệ 34%, 33%, 33% lấy từ xác nhận của ba thành viên ở #136. Việc tạo và kiểm tra bản xuất được tự động hóa.
+- **Kết quả và giới hạn:** Bản họp gồm báo cáo 16 trang, 11 slide, video xem trước khoảng 2 phút 25 giây, lời dẫn và phụ đề. Video chưa có URL YouTube. Không gán video xem trước là video nộp cuối.
+- **Minh chứng:** [Tổng hợp #049](../ai-evidence/member1_24127014/final-v2-1212/049.md)
+
+### Phiên #050 — Chốt mã nguồn và hồ sơ Git để bàn giao
+
+- **Thời gian:** 12/12/2026, giờ Việt Nam. Không có timestamp đầy đủ cho từng tin nhắn.
+- **Công cụ:** OpenAI Codex, GPT-6, Codex Desktop trên Windows.
+- **Mục đích:** Chốt mốc mã nguồn, so sánh các JAR, bổ sung nhật ký, xuất ảnh Git và lên lịch bàn giao cho Minh.
+- **Prompt trích nguyên văn:** “tôi đã gửi báo cáo lên cho các thành viên khác kiểm tra, hạn nộp được dời sang 19/12 rồi, tiếp đến là cần chốt lại phần source để Minh tổng hợp, và tôi với Khoa sẽ làm phần video demo. Bạn hãy lập plan và hoàn thiện nốt giúp tôi phần source code đi, cập nhật đủ AI-Log, ảnh commit,...”
+- **AI hỗ trợ:** Codex kiểm SHA, review, CI và merge #229, #230, #226 theo xác nhận của Anh. Codex dùng package-code-bundle.ps1, CodeBundleCheck.py và Maven trên gói giải nén, xuất dữ liệu git log và tạo ba ảnh từ dữ liệu đó. Codex chuẩn bị nhánh tài liệu riêng, gói bàn giao và hướng dẫn kiểm hash.
+- **Phần con người quyết định và kiểm chứng:** Anh quyết định hạn 19/12, duyệt phạm vi merge vào dev và việc công bố prerelease trong repo riêng tư. Các lệnh Git, đóng gói, chạy thử và đối chiếu hash do Codex thực thi. Không bổ sung tuyên bố tự đánh giá thay sinh viên.
+- **Kết quả và giới hạn:** Chốt source ef2f2ad. Maven, JDBC 23, E2EE 63, preflight và khôi phục DB đều đạt. Gói hồ sơ kèm riêng phiên #029 từ PR #228 của Minh, sửa 55 liên kết T18 trong bản đính kèm. Ba JAR chứa 498 mục gồm 445 lớp Java trùng từng byte khi giải nén so với bản dựng lại 0b69e74. Gói mã nguồn không bao gồm báo cáo hay video nộp cuối. Không merge #228 hoặc cập nhật main trong lượt này.
+- **Minh chứng:** [Tổng hợp #050](../ai-evidence/member1_24127014/final-v2-1212/050.md)
 
 ---
 

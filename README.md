@@ -1,5 +1,8 @@
 # ĐỒ ÁN CUỐI KỲ: HỆ THỐNG CHAT (CHAT SYSTEM) - NHÓM 14
 
+**Bàn giao Final V2 ngày 12/12/2026** — [Mã nguồn ef2f2ad, SHA-256, kiểm thử và kế hoạch đến 19/12](docs/v2/source-handoff-2026-12-12.md) · [Checklist Final V2](docs/v2/final-v2-checklist.md). Các ghi chú về bản V1 và giai đoạn triển khai bên dưới được giữ theo mốc lịch sử.
+
+
 > **Full RC09/12:** [account/social/history/Admin/E2EE/fault/restore/live từ cùng ZIP](docs/v2/full-rc-progress-2026-12-09.md). Live RC46 đã đạt và inbox được người dùng xác nhận; còn review độc lập222 và hồ sơ/kiểm chéo chung.
 
 > **V2 hiện hành09/12:** [Checklist Final V2](docs/v2/final-v2-checklist.md), [kết quả E2EE hai UserApp JVM cùng ZIP/restore](docs/v2/e2ee-userapp-rc-2026-12-09.md), [runbook](docs/v2/rc-acceptance-runbook.md). Backend/UI đã nối trong candidate222. Còn review độc lập head mới, full RC/live đúng artifact và hồ sơ nộp; phần V1/lượt kiểm cũ bên dưới giữ provenance theo thời điểm.
@@ -93,7 +96,7 @@
 
 **Tuyên bố B:** Có dùng Codex/ChatGPT (V1–V2) và Antigravity (rà soát/điều phối 09/12). Model/giờ cũ chưa có nguồn được ghi là chưa xác minh. Hai chuyên đề TLS/PostgreSQL trước đây ghi nhầm Gemini đã đính chính, giữ bản gốc trong lịch sử.
 
-Nhật ký [member1](docs/ai-logs/member1_24127014_anh-ai-log.md) tổ chức `#001–#046` theo từng phiên/chuyên đề; [chỉ mục evidence](docs/ai-evidence/member1_24127014/README.md), [kết quả hiện hành](docs/ai-evidence/member1_24127014/v1-closeout-result.md), [tự ôn](docs/ai-evidence/member1_24127014/LEARNING-GUIDE.md).
+Nhật ký [member1](docs/ai-logs/member1_24127014_anh-ai-log.md) tổ chức `#001–#050` theo từng phiên/chuyên đề; [chỉ mục evidence](docs/ai-evidence/member1_24127014/README.md), [kết quả V1](docs/ai-evidence/member1_24127014/v1-closeout-result.md), [tự ôn](docs/ai-evidence/member1_24127014/LEARNING-GUIDE.md).
 
 | Mã | Giai đoạn/chuyên đề | Thời gian | Evidence |
 |---|---|---|---|
@@ -120,6 +123,10 @@ Nhật ký [member1](docs/ai-logs/member1_24127014_anh-ai-log.md) tổ chức `#
 | #035–#038 | Usability/consistency UI, recheck #217/#223, review #209/#216–#221 và tích hợp E2EE V2 | 08/12/2026 theo hội thoại, không gán giờ prompt | [usability](docs/ai-evidence/member1_24127014/ui-usability-2026-12-08/), [recheck](docs/ai-evidence/member1_24127014/deadlock-ui-recheck-2026-12-08/), [review](docs/ai-evidence/member1_24127014/review-216-220-221-2026-12-08/), [execution](docs/ai-evidence/member1_24127014/anh-v2-execution-2026-12-08/) |
 | #039–#045 | E2EE UserApp ZIP, Full RC + live RC46, checklist 57 dòng, L03 callback chậm, LiteralPath, native psql, 14 reviews & packager fix | 09/12/2026 theo hội thoại, không gán giờ prompt | [e2ee-rc](docs/ai-evidence/member1_24127014/e2ee-userapp-rc-2026-12-09/), [full-rc](docs/ai-evidence/member1_24127014/full-rc-2026-12-09/), [checklist](docs/ai-evidence/member1_24127014/checklist-sync-2026-12-09/), [L03](docs/ai-evidence/member1_24127014/llm-composer-rc-2026-12-09/), [literal](docs/ai-evidence/member1_24127014/literal-rc-2026-12-09/), [native](docs/ai-evidence/member1_24127014/anh-scope-native-2026-12-09/), [reviews](docs/ai-evidence/member1_24127014/requested-reviews-2026-12-09/) |
 | #046 | Rà repo/`Final Project.pdf`/Project #2, dọn board, approve PR `#219`, Prerelease `v2-rc-4ce7b0b`, điều phối `#206`/`#186` và chuẩn hóa AI log/Phụ lục | 09/12/2026 (20:50–21:48 ICT) | [Phiên #046](docs/ai-logs/member1_24127014_anh-ai-log.md#phi%C3%AAn-046--ki%E1%BB%83m-tra-repofinal-project-d%E1%BB%8Dn-project-2-prerelease-rc-v%C3%A0-chu%E1%BA%A9n-h%C3%B3a-ai-log-09122026) |
+| #047 | Kiểm hai thứ tự gửi tin và đổi chế độ mã hóa | 12/12/2026, ICT | [Phiên #047](docs/ai-evidence/member1_24127014/final-v2-1212/047.md) |
+| #048 | Đối chiếu GitHub và nghiệm thu bản dựng lại | 12/12/2026, ICT | [Phiên #048](docs/ai-evidence/member1_24127014/final-v2-1212/048.md) |
+| #049 | Hiệu đính báo cáo và chuẩn bị cuộc họp | 12/12/2026, ICT | [Phiên #049](docs/ai-evidence/member1_24127014/final-v2-1212/049.md) |
+| #050 | Chốt mã nguồn và hồ sơ Git để bàn giao | 12/12/2026, ICT | [Phiên #050](docs/ai-evidence/member1_24127014/final-v2-1212/050.md) |
 
 Cập nhật UI 08/12/2026: [prompt và vai trò AI](docs/ai-evidence/member1_24127014/ui-usability-2026-12-08/prompts.md), [kết quả và giới hạn](docs/v2/ui-usability-2026-12-08.md). AI hỗ trợ chỉnh code/CSS và chạy kiểm; không dùng các thao tác tự động để xác nhận sinh viên đã tự làm/hiểu bài. Phần tự giải thích và review thay đổi mới còn cần thành viên xác nhận.
 

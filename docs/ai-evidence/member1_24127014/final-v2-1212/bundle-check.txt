@@ -1,0 +1,50 @@
+ChatSystem-V2-code-ef2f2ad.zip 26416232 bytes
+5e7aaf50b57b2177613d2017428610b89f9e947b51fd6a461248720e68070851
+Changed files: README-RUN.md, SHA256SUMS.txt, release/ChatAdmin.jar, release/ChatServer.jar, release/ChatUser.jar, src/README.md, src/scripts/checks/E2eeMembershipRaceCheck.java, src/scripts/verify-full-rc.ps1
+release/ChatServer.jar: 188 entries, 185 classes, 0 changed entries, SHA256 50fc4d0ccb3df4d5d3d4b42d7faf5aaf409403f86afecad2178dfadc3e3fabd2
+release/ChatUser.jar: 148 entries, 124 classes, 0 changed entries, SHA256 f9fac3e7bdfe56822ab8d26de6f4e14b033af9427be65d33c4bd17c963940682
+release/ChatAdmin.jar: 162 entries, 136 classes, 0 changed entries, SHA256 3eebc01556abaeb2aa8ee564f66551951ed7d8babf52de93708d43d05adee1a5
+release/lib/18 files, 0 changed
+script/12 files, 0 changed
+src/src/165 files, 0 changed
+
+ZIP: 399 unique entries with / paths
+SHA256SUMS.txt: 398 entries, 0 wrong, 0 missing, 0 extra
+Release: 3 role JARs, config.properties, 3 launchers present
+Database: 01, 02, migrations 001-007, both PowerShell helpers and schema check present
+Secret scan: 398 files, 16661 JAR entries, 0 findings
+Allowed dev PKCS#12: release/certs/client-truststore.p12
+Allowed dev PKCS#12: release/certs/server-keystore.p12
+Allowed dev PKCS#12: src/certs/client-truststore.p12
+Allowed dev PKCS#12: src/certs/server-keystore.p12
+
+PASS JdbcFoundationCheck: 23 checks
+PASS PUBLISH and kick rollback, silence and committed controls
+PASS encrypted SEND/kick barrier: rows=0, counter=0
+PASS encrypted SEND/leave barrier: rows=1, counter=1
+PASS encrypted SEND/mode-send-first barrier: rows=1, counter=1
+PASS encrypted SEND/mode-disable-first barrier: rows=0, counter=0
+PASS encrypted SEND/owner-lock barrier: rows=1, counter=1
+PASS E2eeMembershipRaceCheck: 63 checks (five contention scenarios and two commit failures, TLS/PG16/client crypto)
+
+Preflight ef2f2ad
+PASS package boundaries, jdeps, role-only ZIP extraction and hashes
+PASS R03 fresh/demo/upgrade/V1-backup-restore/rollback/rerun with migrations001-007
+PASS ReleaseApiCheck ping: 2
+PASS ReleaseApiCheck full: 12 (actual Server.jar/client.jar over TLS; no live mail/provider)
+PASS ReleaseDirectCheck sender: 6 (separate client JVM, extracted User.jar/lib only)
+PASS ReleaseDirectCheck peer: 3 (separate client JVM, extracted User.jar/lib only)
+PASS ReleasePairUiCheck sender: 11 (separate UserApp JVM; extracted User.jar/lib; real AUTH/TLS/PG16; no live SMTP/LLM)
+PASS ReleasePairUiCheck peer: 7 (separate UserApp JVM; extracted User.jar/lib; real AUTH/TLS/PG16; no live SMTP/LLM)
+PASS ReleaseApiCheck ping: 2
+PASS ReleaseM2Check full: 10 (extracted client JARs; real groups/activity/spam, no group send/crypto claim)
+PASS ReleaseGroupCheck full: 7 (extracted client JAR/lib, regular GROUP/rejoin; no crypto claim)
+PASS ReleaseE2eeCheck full: 8 (extracted User JAR crypto/two TLS sessions and separate Server JAR; not two UserApp JVMs)
+PASS ReleaseUiCheck User: 5 (login/social or admin smoke; chat has its own acceptance runner)
+PASS ReleaseUiCheck Admin: 3 (login/social or admin smoke; chat has its own acceptance runner)
+PASS ReleaseApiCheck ping: 2
+PASS ReleaseApiCheck restored: 3
+PASS ReleaseM2Check restored: 4 (extracted client JARs; real groups/activity/spam, no group send/crypto claim)
+PASS ReleaseGroupCheck restored: 5 (extracted client JAR/lib, regular GROUP/rejoin; no crypto claim)
+PASS ReleaseE2eeCheck restored: 6 (extracted User JAR crypto/two TLS sessions and separate Server JAR; not two UserApp JVMs)
+PASS V2 backup/restore/fingerprint/rerun and external DB/port change without JAR rebuild
