@@ -94,10 +94,23 @@ public final class ReleaseAdminUiCheck {
             if(pane==null)return;try{fill.accept(pane);fired.set(true);((Button)pane.lookupButton(ButtonType.OK)).fire();}catch(Throwable t){error.set(t);((Button)pane.lookupButton(ButtonType.CANCEL)).fire();}
         }));timer.setCycleCount(javafx.animation.Animation.INDEFINITE);timer.play();button(view,action).fire();timer.stop();if(error.get()!=null)throw new AssertionError(error.get());check(fired.get(),"Actual Admin dialog submitted: "+action);
     }
-    @SuppressWarnings("unchecked")private void selectUser(Parent view,String user){
-        var t=(TableView<JsonObject>)view.lookup("#adminUsersTable");waitFor(()->t.getItems().stream().anyMatch(x->user.equals(x.get("username").getAsString())));t.getSelectionModel().select(t.getItems().stream().filter(x->user.equals(x.get("username").getAsString())).findFirst().orElseThrow());
+    // A refresh can temporarily detach the table. Look it up on each FX pulse.
+    private static boolean usersLoaded(Parent view) {
+        return view.lookup("#adminUsersTable") instanceof TableView<?> table && !table.getItems().isEmpty();
     }
-    @SuppressWarnings("unchecked")private boolean userState(Parent view,String state){return ((TableView<JsonObject>)view.lookup("#adminUsersTable")).getItems().stream().anyMatch(x->"audit.form.user".equals(x.get("username").getAsString())&&state.equals(x.get("status").getAsString()));}
+    private static boolean hasUser(Parent view, String username, String state) {
+        if (!(view.lookup("#adminUsersTable") instanceof TableView<?> table)) return false;
+        return table.getItems().stream().anyMatch(item -> item instanceof JsonObject row
+                && username.equals(row.get("username").getAsString())
+                && (state == null || state.equals(row.get("status").getAsString())));
+    }
+    @SuppressWarnings("unchecked")
+    private void selectUser(Parent view, String user) {
+        waitFor(() -> hasUser(view, user, null));
+        var table = (TableView<JsonObject>) view.lookup("#adminUsersTable");
+        table.getSelectionModel().select(table.getItems().stream()
+                .filter(row -> user.equals(row.get("username").getAsString())).findFirst().orElseThrow());
+    }
     private void waitForMarker(String file){long end=System.nanoTime()+TimeUnit.SECONDS.toNanos(300);while(!java.nio.file.Files.exists(evidence.resolve(file))&&System.nanoTime()<end)pulse();check(java.nio.file.Files.exists(evidence.resolve(file)),"Other packaged role phases complete while Admin remains open");}
     public void start(Stage stage){this.stage=stage;Platform.runLater(()->{try{
 
@@ -106,7 +119,7 @@ public final class ReleaseAdminUiCheck {
             Parent adminView=(Parent)entry.getConstructor().newInstance();workspace=(AutoCloseable)adminView;
             Stage adminStage=stage;stage.setScene(new Scene(adminView,1120,760));stage.show();
             ((TextField)adminView.lookup("#adminLoginUsername")).setText("admin");((TextField)adminView.lookup("#adminLoginPassword")).setText("DemoV1!2026");button(adminView,"Đăng nhập").fire();
-            waitFor(()->adminView.lookup("#adminUsersTable") instanceof TableView<?> t&&!t.getItems().isEmpty());
+            waitFor(()->usersLoaded(adminView));
                 adminView.applyCss();adminView.layout();pulse();
                 var userTable=(TableView<?>)adminView.lookup("#adminUsersTable");
                 var horizontal=userTable.lookupAll(".scroll-bar").stream().filter(n->n instanceof ScrollBar bar&&bar.getOrientation()==javafx.geometry.Orientation.HORIZONTAL&&bar.isVisible()).map(n->(ScrollBar)n).findFirst().orElseThrow(()->new AssertionError("Wide users table must have a horizontal scrollbar"));
@@ -135,7 +148,7 @@ public final class ReleaseAdminUiCheck {
                     }
                 }
                 adminStage.setWidth(1120);pulse();adminPage(adminView,"Người dùng");
-                waitFor(()->!((TableView<?>)adminView.lookup("#adminUsersTable")).getItems().isEmpty());
+                waitFor(()->usersLoaded(adminView));
                 ((TableView<?>)adminView.lookup("#adminUsersTable")).getSelectionModel().selectFirst();adminPage(adminView,"Bạn bè");pulse();auditTable((TableView<?>)adminView.lookup("#adminUsersTable"),"User friends detail");
                 adminPage(adminView,"Nhóm chat");waitFor(()->!((TableView<?>)adminView.lookup("#adminM2Rows")).getItems().isEmpty());
                 ((TableView<?>)adminView.lookup("#adminM2Rows")).getSelectionModel().selectFirst();waitFor(()->!((TableView<?>)adminView.lookup("#adminGroupMembers")).getItems().isEmpty());
@@ -148,13 +161,13 @@ public final class ReleaseAdminUiCheck {
                 adminStage.setHeight(760);pulse();adminPage(adminView,"Người dùng");pulse();
                 var secondary=button(adminView,"Sửa");var secondaryColor=(javafx.scene.paint.Color)secondary.getBackground().getFills().getFirst().getFill();
                 check(secondaryColor.equals(javafx.scene.paint.Color.WHITE),"Secondary button uses a true white surface");
-                waitFor(()->!((TableView<?>)adminView.lookup("#adminUsersTable")).getItems().isEmpty());
+                waitFor(()->usersLoaded(adminView));
                 ((TableView<?>)adminView.lookup("#adminUsersTable")).getSelectionModel().selectFirst();
                 inspectAdminDialog(adminView,"Thêm","admin-create-dialog-audit.png");
                 inspectAdminDialog(adminView,"Sửa","admin-edit-dialog-audit.png");
                 inspectAdminDialog(adminView,"Đặt mật khẩu","admin-password-dialog-audit.png");
                 submitAdminEditor(adminView,true);
-                waitFor(()->((TableView<?>)adminView.lookup("#adminUsersTable")).getItems().stream().anyMatch(item->((JsonObject)item).get("username").getAsString().equals("audit.form.user")));
+                waitFor(()->hasUser(adminView,"audit.form.user",null));
                 @SuppressWarnings("unchecked") var editedUsers=(TableView<JsonObject>)adminView.lookup("#adminUsersTable");
                 editedUsers.getSelectionModel().select(editedUsers.getItems().stream().filter(item->item.get("username").getAsString().equals("audit.form.user")).findFirst().orElseThrow());
                 submitAdminEditor(adminView,false);
@@ -189,9 +202,9 @@ public final class ReleaseAdminUiCheck {
                 try(var proof=new AccountClient(Platform::runLater,x->{})){
                     try{await(proof.request("AUTH.LOGIN",p("username","audit.form.user","password",PASSWORD)));throw new AssertionError("Old Admin-set password accepted");}catch(CompletionException e){check(e.getCause() instanceof ClientTransport.RemoteError r&&r.code().equals("INVALID_CREDENTIALS"),"Old password rejected after Admin form reset");}
                     await(proof.request("AUTH.LOGIN",p("username","audit.form.user","password","AdminReset!2026")));check(true,"Password set through Admin form authenticates via Server");}
-                selectUser(adminView,"audit.form.user");modal(adminView,"Khóa",pane->{});waitFor(()->userState(adminView,"LOCKED"));
-                selectUser(adminView,"audit.form.user");modal(adminView,"Mở khóa",pane->{});waitFor(()->userState(adminView,"ACTIVE"));
-                selectUser(adminView,"audit.form.user");modal(adminView,"Xóa mềm",pane->{});waitFor(()->userState(adminView,"DELETED"));
+                selectUser(adminView,"audit.form.user");modal(adminView,"Khóa",pane->{});waitFor(()->hasUser(adminView,"audit.form.user","LOCKED"));
+                selectUser(adminView,"audit.form.user");modal(adminView,"Mở khóa",pane->{});waitFor(()->hasUser(adminView,"audit.form.user","ACTIVE"));
+                selectUser(adminView,"audit.form.user");modal(adminView,"Xóa mềm",pane->{});waitFor(()->hasUser(adminView,"audit.form.user","DELETED"));
                 snapshot("admin-final.png");java.nio.file.Files.writeString(evidence.resolve("admin.ready"),Long.toString(ProcessHandle.current().pid()));
                 waitForMarker("suite.done");
                 System.out.println("PASS ReleaseAdminUiCheck: "+checks+" (extracted Admin JAR; tables/charts/forms/password/state/spam; held during two encrypted UserApp JVMs)");
