@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.*;
 
-/** Production TLS requests contend behind an actual user-row barrier, with real encrypted frames. */
+/** Production TLS requests contend behind an actual user/group row barriers, with real encrypted frames. */
 public final class E2eeMembershipRaceCheck {
     private static int checks;
     private static void check(boolean ok,String why){if(!ok)throw new AssertionError(why);checks++;}
@@ -68,7 +68,7 @@ public final class E2eeMembershipRaceCheck {
                 var ka=DeviceKeys.generate(a);var kb=DeviceKeys.generate(b);
                 var ownerKeys=new KeyClient(owner);var memberKeys=new KeyClient(member);
                 E2eeDeviceCheck.register(ownerKeys,ka);E2eeDeviceCheck.register(memberKeys,kb);
-                for(String mode:List.of("rollback","kick","leave","mode","owner-lock")){
+                for(String mode:List.of("rollback","kick","leave","mode-send-first","mode-disable-first","owner-lock")){
                     var groups=new GroupClient(owner);var group=await(groups.createGroup("Encrypted race "+mode,List.of(b)));
                     int id=group.groupId();long conversation=Long.parseLong(group.conversationId());
                     await(ownerKeys.setEncryption(id,true));var prepared=await(ownerKeys.prepare(id,ka.identity().deviceId()));
@@ -120,19 +120,39 @@ public final class E2eeMembershipRaceCheck {
                     if(mode.equals("owner-lock"))committed=await(chat.sendEncrypted(conversation,committedNonce,committedFrame,prepared.keyVersion(),kb.identity().deviceId()));
                     long baseline=committed==null?0:1;
                     try(var barrier=db.openConnection()){
-                        DatabaseBarriers.lockUsers(barrier,a,b);
-                        send=chat.sendEncrypted(conversation,nonce,frame,prepared.keyVersion(),kb.identity().deviceId());
-                        CompletableFuture<?> change=switch(mode){
-                            case "mode"->ownerKeys.setEncryption(id,false);
-                            case "kick"->groups.removeMember(id,b);
-                            case "leave"->new GroupClient(memberAgain).leaveGroup(id,null);
-                            default->admin.request("ADMIN.USERS.SET_STATE",E2eeDeviceCheck.json(Map.of("targetUserId",a,"state","LOCKED")));
-                        };
+                        CompletableFuture<?> change;
+                        if(mode.startsWith("mode-")){
+                            // Queue both TLS requests at the group row, observing the first waiter
+                            // before dispatching the second. Each order has its own fresh epoch.
+                            barrier.setAutoCommit(false);
+                            try(var lock=barrier.prepareStatement("SELECT group_id FROM chat_groups WHERE group_id=? FOR UPDATE")){
+                                lock.setInt(1,id);
+                                try(var row=lock.executeQuery()){check(row.next(),"Missing group barrier");}
+                            }
+                            if(mode.equals("mode-send-first")){
+                                send=chat.sendEncrypted(conversation,nonce,frame,prepared.keyVersion(),kb.identity().deviceId());
+                                DatabaseBarriers.waiters(barrier,1);
+                                change=ownerKeys.setEncryption(id,false);
+                            }else{
+                                change=ownerKeys.setEncryption(id,false);
+                                DatabaseBarriers.waiters(barrier,1);
+                                send=chat.sendEncrypted(conversation,nonce,frame,prepared.keyVersion(),kb.identity().deviceId());
+                            }
+                        }else{
+                            DatabaseBarriers.lockUsers(barrier,a,b);
+                            send=chat.sendEncrypted(conversation,nonce,frame,prepared.keyVersion(),kb.identity().deviceId());
+                            change=switch(mode){
+                                case "kick"->groups.removeMember(id,b);
+                                case "leave"->new GroupClient(memberAgain).leaveGroup(id,null);
+                                default->admin.request("ADMIN.USERS.SET_STATE",E2eeDeviceCheck.json(Map.of("targetUserId",a,"state","LOCKED")));
+                            };
+                        }
                         DatabaseBarriers.waiters(barrier,2);barrier.commit();
                         await(change);
                     }
                     boolean sent=sendSucceeded(send);
-                    if(mode.equals("mode")){
+                    if(mode.startsWith("mode-")){
+                        check(sent==mode.equals("mode-send-first"),mode+": SEND must follow the observed lock order");
                         check(scalar(db,"SELECT count(*) FROM chat_groups WHERE group_id=? AND NOT is_encrypted",id)==1,
                                 "Concurrent disable committed");
                     }
@@ -144,7 +164,7 @@ public final class E2eeMembershipRaceCheck {
                     check(scalar(db,"SELECT count(*) FROM group_key_epochs WHERE group_id=? AND state='ACTIVE'",id)==0,
                             mode+": membership/owner/mode mutation retires the active epoch");
                     var retry=chat.sendEncrypted(conversation,nonce,frame,prepared.keyVersion(),kb.identity().deviceId());
-                    if((mode.equals("owner-lock")||mode.equals("mode"))&&sent){
+                    if((mode.equals("owner-lock")||mode.startsWith("mode-"))&&sent){
                         var original=await(send);var duplicate=await(retry);
                         check(duplicate.id()==original.id()&&duplicate.content()==null
                                 &&Arrays.equals(duplicate.encryptedContent().ciphertext(),frame),
@@ -177,6 +197,6 @@ public final class E2eeMembershipRaceCheck {
                 }
             }
         }
-        System.out.println("PASS E2eeMembershipRaceCheck: "+checks+" checks (four contention scenarios and two commit failures, TLS/PG16/client crypto)");
+        System.out.println("PASS E2eeMembershipRaceCheck: "+checks+" checks (five contention scenarios and two commit failures, TLS/PG16/client crypto)");
     }
 }

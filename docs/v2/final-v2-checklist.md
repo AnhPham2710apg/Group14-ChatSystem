@@ -19,9 +19,9 @@ Chạy Maven verify và copy-dependencies với JDK 21, sau đó chạy trên Wi
 
 | Ca | Kỳ vọng và kết quả 12/12 |
 |---|---|
-| SEND đồng thời với tắt mã hóa | Hai request cùng chờ khóa. Tắt mã hóa đã commit, epoch cũ bị thu hồi. Lượt này SEND bị từ chối, 0 hàng và counter 0. Nếu SEND thắng, chỉ chấp nhận bản mã đã commit, retry không tăng quota. |
+| SEND đồng thời với tắt mã hóa | Hai request cùng chờ khóa. Tắt mã hóa đã commit, epoch cũ bị thu hồi. Kiểm hai thứ tự trên hai nhóm. SEND trước có đúng 1 bản mã và counter 1, retry trả cùng ID và không tăng quota. Tắt trước thì SEND bị từ chối, 0 hàng và counter 0. |
 | PUBLISH và kick thất bại lúc commit | Hai lỗi SQLState 42501 do fixture chủ động tạo. Không nhận sự kiện, epoch vẫn PENDING sau PUBLISH và membership cùng epoch ACTIVE được giữ sau kick. Bỏ fixture và thử lại thành công, nhận sự kiện khóa, thay đổi thành viên và mất quyền. |
-| Hồi quy | JdbcFoundation 23 và E2eeMembershipRace 49 đạt. Số assertion tùy thứ tự commit. Kick và leave 0 hàng, OWNER-lock 2 hàng gồm 1 tin có trước. Không gọi SMTP/Gemini. |
+| Hồi quy | JdbcFoundation 23 và E2eeMembershipRace 64 đạt. Số assertion tùy thứ tự commit. Kick và leave 0 hàng, OWNER-lock 1 hàng là tin có trước. Không gọi SMTP/Gemini. |
 
 57 dòng chức năng =28 Admin +29 User, không là57 task độc lập. Ô RC cuối để trống đến khi có cùng RC/hash và reviewer khác tác giả; task con Done không tự tích cả mục Final V2. Mục hồ sơ vẫn bắt buộc dù đã được hoãn sau code. PDF không ghi ngày giờ hạn nộp cụ thể; mốc12/12 cần đối chiếu hệ thống môn học. Slide không được liệt kê là đầu ra bắt buộc trong PDF này.
 
