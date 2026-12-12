@@ -1,28 +1,36 @@
-<!-- CURRENT-REQUESTED-REVIEWS-20261209 -->
-> Review hiện hành09/12: Khoa đã COMMENTED đúng848f421, xác nhận fix P3/native psql và kiểm PowerShell riêng; chưa có DB acceptance độc lập203 hoặc APPROVED. Anh đã xử lý14review request (8log approve/3code changes requested/3draft comment), còn0request cho Anh; chuẩn bị portable RC kit đúng3ZIP/source848f421, chưa xác nhận đã chuyển được sang máy Khoa. [Review/kit/evidence/giới hạn](review-progress-2026-12-09.md). Các snapshot dưới giữ lịch sử; task tổng chưa Done, hồ sơ vẫn để sau code.
-<!-- /CURRENT-REQUESTED-REVIEWS-20261209 -->
+# Checklist Final V2 — 12/12/2026
 
-<!-- CURRENT-ANH-SCOPE-20261209 -->
-> Ưu tiên code theo chỉ đạo mới: #131 Done theo scope composer, #133/#135/#202/#205 In Review; #136/báo cáo/video/tự đánh giá/slide để sau, không chặn task code. Anh7 Done/18 In Review/2 In progress. [Tiêu chí Done L03](anh-scope-done-2026-12-09.md) · [Native psql và kiểm lỗi SMTP từ JAR](native-psql-acceptance-2026-12-09.md). Không đóng cha/E04/RC tổng hoặc nhận hồ sơ đã xong; số cũ bên dưới giữ lịch sử.
-<!-- /CURRENT-ANH-SCOPE-20261209 -->
-<!-- CURRENT-P3-LITERAL-20261209 -->
-> Review mới: Khoa COMMENTED đúng b6a9bd5 (recovery/multi-HIDE/Gson/CI); P3 LiteralPath đã sửa và kiểm354 trên mỗi PowerShell7/5.1, full RC PowerShell7 với3 ZIP [RC] đạt. [Fix/log/giới hạn](literal-rc-paths-2026-12-09.md). Khoa còn chờ independent RC203 để chốt; Minh chưa review. Lượt full legacy5.1 dừng ở native psql NOTICE, giữ FAIL riêng. Không thêm live/đổi runtime; task tổng chưa Done.
-<!-- /CURRENT-P3-LITERAL-20261209 -->
-> Tiếp tục #131 ngày09/12: [callback chậm trên ZIP RC](llm-composer-rc-2026-12-09.md) đạt135 assertions/5 ca âm bằng fixture, default fixture46 vẫn đạt; không thêm live, không đổi ứng dụng/ZIP. #131 chuyển In Review, chưa Done; tổng task chi tiết Anh6 Done/15 In Review/6 In progress. Các snapshot review/CI/count trước đó giữ đúng head/lượt đã ghi.
-# Checklist hiện hành đối chiếu Final V2 — 08–09/12/2026
+Nguồn đối chiếu gồm Final Project.pdf trang 2–5, kế hoạch nhóm và #186. [Ma trận](acceptance-matrix.md) và [quy trình nghiệm thu](rc-acceptance-runbook.md) phân biệt kiểm source, API, GUI và artifact đóng gói.
 
-Nguồn: Final Project.pdf trang2–5 trong workspace LTUDJ; kế hoạch tổng11/27 và chỉ đạo code-first #186. Head đã được Khoa review222/b6a9bd5 (runtime909f852, ZIP/JAR không đổi), CI4/4 trước bản sửa P3 tại [run48238028003](https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48238028003); source, UI và packaged checks có scope riêng. [Kết quả/SHA/log/giới hạn hiện hành](full-rc-progress-2026-12-09.md),[matrix](acceptance-matrix.md),[runbook](rc-acceptance-runbook.md).
+## Tình trạng tích hợp
+
+- [x] [Minh](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/222#pullrequestreview-6276790171) và [Khoa](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/222#pullrequestreview-6278026433) duyệt `7ff0064`. #222 đã vào dev tại `74018c1`, CI đạt 4/4. #217 và #220 đã tích hợp. #223 đóng vì #222 đã xử lý phần recovery. #224 đã sửa lỗi OutDir.
+- [x] Khoa xác nhận SHA-256 [kit 4ce7b0b](https://github.com/AnhPham2710apg/Group14-ChatSystem/releases/tag/v2-rc-4ce7b0b) và bốn ZIP bên trong, kiểm Windows/PG16 cho #203. Trên `7ff0064`, Khoa kiểm thêm nâng cấp 005 có nhiều PENDING, rerun 006, ba UserApp từ JAR, ba người gửi, content NULL và restore. SMTP/Gemini dùng fixture.
+- [x] Minh đã đóng #204 và [#206](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/206). Bundle `ChatSystem-V2-code-0b69e74.zip` có SHA-256 do Minh ghi nhận là `31771C469051A66FB8CBAC73F7BEA4B7268031261FEEADAD0A8F6742882F88E1`. [CI dev](https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48717080661) đạt.
+- [ ] #200 cần review độc lập phần kiểm bổ sung bên dưới. #133, #135 và #205 cần đối chiếu toàn bộ chức năng với cùng bộ artifact cuối. Chưa xác nhận ZIP nộp #138.
+
+## Kiểm bổ sung #200 trên source từ dev 0b69e74
+
+Chạy Maven verify và copy-dependencies với JDK 21, sau đó chạy trên Windows với PostgreSQL 16 tạm, TLS thật và khóa client thử.
+
+```powershell
+./scripts/verify-jdbc.ps1 -PostgresBin $PostgresBin -Check E2eeRace
+```
+
+| Ca | Kỳ vọng và kết quả 12/12 |
+|---|---|
+| SEND đồng thời với tắt mã hóa | Hai request cùng chờ khóa. Tắt mã hóa đã commit, epoch cũ bị thu hồi. Lượt này SEND bị từ chối, 0 hàng và counter 0. Nếu SEND thắng, chỉ chấp nhận bản mã đã commit, retry không tăng quota. |
+| PUBLISH và kick thất bại lúc commit | Hai lỗi SQLState 42501 do fixture chủ động tạo. Không nhận sự kiện, epoch vẫn PENDING sau PUBLISH và membership cùng epoch ACTIVE được giữ sau kick. Bỏ fixture và thử lại thành công, nhận sự kiện khóa, thay đổi thành viên và mất quyền. |
+| Hồi quy | JdbcFoundation 23 và E2eeMembershipRace 49 đạt. Số assertion tùy thứ tự commit. Kick và leave 0 hàng, OWNER-lock 2 hàng gồm 1 tin có trước. Không gọi SMTP/Gemini. |
 
 57 dòng chức năng =28 Admin +29 User, không là57 task độc lập. Ô RC cuối để trống đến khi có cùng RC/hash và reviewer khác tác giả; task con Done không tự tích cả mục Final V2. Mục hồ sơ vẫn bắt buộc dù đã được hoãn sau code. PDF không ghi ngày giờ hạn nộp cụ thể; mốc12/12 cần đối chiếu hệ thống môn học. Slide không được liệt kê là đầu ra bắt buộc trong PDF này.
-
-Các blocker lỗi thời đã bỏ:217/e3b6a79 APPROVED và đã ghép;220/35c4d4a đã ghép.223 gốc vẫn65825ed; delta recovery đã được Anh sửa trong222/bc47212, GroupUi117 đạt; Khoa đã đọc delta tại b6a9bd5, còn chốt RC độc lập203. Live source40 giữ scope cũ; live RC46 trên cùng ZIP đã đạt09/12 và inbox đã được xác nhận.
 
 ## Tiêu chí E2EE bổ sung đã nghiệm thu09/12
 
 - [x] Hai UserApp JVM đồng thời từ cùng ZIP User; Server JAR/PG16 riêng; trao khóa, gửi/giải mã và giữ nháp.
 - [x] Kick/rejoin/rotate, mở JVM mới cùng kho khóa; creator-left/historical signer xác minh fingerprint sai/đúng.
 - [x] DB backup/restore/rerun001–007, UserApp mới giải mã5 tin có quyền, không thấy gap; ZIP/JAR hash không đổi.
-- [ ] Reviewer khác tác giả kiểm delta222 và kiểm chéo RC đã có bằng chứng tự động; chốt hồ sơ/bộ nộp cuối.
+- [x] Minh và Khoa đã kiểm chéo #222. Phạm vi từng lượt ghi ở trên.
 
 [Actual từng phase, hash, log/ảnh và giới hạn](e2ee-userapp-rc-2026-12-09.md). Đây là tick tiêu chí kiểm tự động;57 ô Final RC bên dưới còn chờ nghiệm thu tổng có reviewer. Task #95/#103 đã CLOSED/completed và Project Done sau CI155141a; không tự đóng backend hoặc task cha.
 
@@ -33,15 +41,12 @@ Các blocker lỗi thời đã bỏ:217/e3b6a79 APPROVED và đã ghép;220/35c4
 - [x] Admin và hai UserApp E2EE JVM đồng thời, fault6 từ role JARs, DB001–007/restore/port; hashes giữ nguyên.
 - [x] Live RC46: Gemini2/SMTP1, reset/activation/revoke và người dùng xác nhận nhận email RC.
 - [x] Khoa đã review đọc mã delta recovery/multi-HIDE/Gson/CI trên b6a9bd5; P3 đã có fix và kiểm LiteralPath.
-- [ ] Chốt review fix P3 và kiểm chéo RC203; Minh review; hồ sơ/đóng góp/video/tự đánh giá/ZIP cuối.
+- [x] Đã chốt review P3 và kiểm chéo DB #203.
+- [ ] Chốt hồ sơ, đóng góp, video, tự đánh giá và ZIP cuối sau phần code.
 
 [Expected/actual, nguồn review và điều kiện Done95/103](full-rc-progress-2026-12-09.md). Live/fault có Server test assembler từ cùng JAR; nhiều API semantic checks không bị gọi là mọi control UI đã được bấm. Các ô Final RC bên dưới vẫn chờ reviewer nghiệm thu tổng.
 
-## Review và trạng thái task đối chiếu09/12
-
-Khoa đã COMMENTED thêm tại b6a9bd5 ngày09/12, đọc recovery/multi-HIDE/Gson/CI và nêu P3 đường dẫn ZIP. P3 đã sửa/kiểm theo báo cáo mới; Khoa vẫn chờ independent RC203 trước khi chốt. Hai review cũ a6a9642/1075755 giữ lịch sử; quyết định PR vẫn CHANGES_REQUESTED. Minh chưa review và request đang pending. Không gọi COMMENTED là APPROVED hoặc suy Khoa đã kiểm3 ZIP.
-
-27 task chi tiết `[V2]` của Anh: **Done7 / In Review18 / In progress2**. Done: #95, #103, #131, #189, #190, #193, #194. Không dùng tỷ lệ task này làm phần trăm57 chức năng. [Bàn giao kiểm chéo và việc còn lại](rc-review-handoff-2026-12-09.md).
+## Ma trận Final RC
 
 Các ô dưới là **Final RC có reviewer**, chưa phải cột “đã có code”. Evidence09/12 được đối chiếu từng hàng; phần source/fixture/API/GUI được ghi riêng. Những biên chưa có kiểm packaged riêng vẫn giữ điều kiện kiểm chéo, không tự nhận đã đạt.
 
@@ -110,8 +115,8 @@ B2 không bắt buộc filter tên/thời gian; chỉ yêu cầu thứ tự th�
 | [ ] | U12b | Đổi tên nhóm | G02 #120 Khoa | GroupUi117/source kiểm rename/event; RC mới không chứng nhận riêng mọi peer/state; reviewer kiểm chéo |
 | [ ] | U12c | Thêm thành viên | G03 #121 Khoa | E2EE cùng ZIP cấp epoch/kick/rejoin/history intervals; chờ review delta/reviewer tổng |
 | [ ] | U12d | Gán admin nhóm | G03 #121 Khoa | GroupUi117/source role guards, Admin API43 phân biệt OWNER; reviewer kiểm thao tác gán admin trên RC |
-| [ ] | U12e | Xóa thành viên chỉ admin được làm | G03/G06 #121/#124 Khoa | E2EE cùng ZIP kick/rejoin; races source/CI riêng kiểm SEND/kick/leave/OWNER-lock; chờ reviewer delta |
-| [ ] | U12f | Chat nhóm | G05 #123 Minh | Social103 nhóm thường; E2EE owner46/member24/reopen17/creator-left27/restored22; fault6 retry/offline; chờ reviewer |
+| [ ] | U12e | Xóa thành viên chỉ admin được làm | G03/G06 #121/#124 Khoa | E2EE cùng ZIP kick/rejoin; source kiểm SEND/kick/leave/OWNER-lock/mode, rollback. Chờ review test #200 |
+| [ ] | U12f | Chat nhóm | G05 #123 Minh | Social103 nhóm thường; E2EE owner46/member24/reopen17/creator-left27/restored22; fault6 retry/offline, Khoa kiểm 3 JAR trên 7ff0064. Cần khớp hash cuối |
 | [ ] | U12g | Mã hóa nhóm | E01–E04 Khoa/Minh + Anh tích hợp | Hai UserApp JVM đồng thời, sai/đúng fingerprint, rotate/rejoin/creator-left/restore đạt cùng ZIP; Khoa đã đọc recovery/Gson/CI tại b6a9bd5; review fix P3/RC tổng còn mở |
 
 ## Hồ sơ/ZIP nộp — trang4–5
@@ -134,10 +139,10 @@ B2 không bắt buộc filter tên/thời gian; chỉ yêu cầu thứ tự th�
 | [ ] | Link YouTube demo | Chưa xác minh link V2 cuối trong phạm vi đã đọc | Quay sau code ổn định, link mở được và demo đủ chức năng |
 | [ ] | Link GitHub | Có repo/Project links | Gắn link repo/tag/SHA trong báo cáo cuối |
 | [ ] | Báo cáo tự đánh giá đúng mẫu | Issue137 còn mở; chưa thấy bản V2 hoàn chỉnh đúng mẫu trong source đã đọc | Lấy mẫu môn, từng người điền/xác nhận, kèm gói cuối |
-| [ ] | ZIP đúng cấu trúc, báo cáo đủ nội dung | Hiện chỉ role preflight ZIP | Minh206 code bundle rồi138 full submission; Anh135/205 kiểm hash/cấu trúc/run; không dùng ZIP role thay ZIP nộp |
+| [ ] | ZIP đúng cấu trúc, báo cáo đủ nội dung | Đã có code bundle #206 | Minh ghép hồ sơ, kiểm ZIP cuối và xác nhận nộp #138 |
 
-## Phần việc của Anh đã tiến triển
+## Thứ tự tiếp theo
 
-Task #95/#103 đã Done theo scope UI, cùng #189/#190/#193/#194; các task con193/194 có review/test khác tác giả ở207/208 và các kiểm mới:CodeAUi496, ProviderBoundary12, ServerSecret27, live40 và scan theo phạm vi. Các điều kiện bàn giao được ghi riêng khi cập nhật issue; COMMENTED không bị đổi thành APPROVED toànPR.195/197/201 có review độc lập và primitive/backend/fault checks tương ứng. Parents account/social/LLM và188/133/202/205/135/136 vẫn cần scope review/RC/hồ sơ của mình.
-
-Ưu tiên còn lại: reviewer độc lập cho delta recovery/multi-HIDE/Gson/CI/acceptance222 → encrypted UserApp hai JVM cùng ZIP candidate đã đạt; live RC46/inbox đã đạt; còn RC được reviewer chốt → chốt code bundle → report/ảnh/git/video/tự đánh giá → ZIP nộp/hash. Không tự approve222, merge dev/main, điền đóng góp hoặc nộp bài.
+1. Review phần kiểm #200 và xác nhận CI trên commit mới.
+2. Ghi hash của bộ JAR/ZIP cuối, ghép kết quả từng dòng với đúng artifact, kiểm lại phần còn thiếu của #133/#135/#205.
+3. Hoàn tất hồ sơ #136/#137 và kiểm gói nộp #138.
