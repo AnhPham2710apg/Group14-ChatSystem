@@ -61,7 +61,9 @@ function Client-Check([string]$Role,[string]$Class,[string[]]$CheckArguments,[st
     $classpath=(Join-Path $directory "Chat$Role.jar")+[IO.Path]::PathSeparator+(Join-Path $directory 'lib/*')+[IO.Path]::PathSeparator+$checks
     $argsList=@('-cp',('"'+$classpath+'"'),$Class)+$CheckArguments
     $process=Start-Java -JavaArguments $argsList -Directory $directory -Log (Join-Path $evidence $Label)
-    Wait-Child -Process $process -Seconds 110 -Label $Label
+    # ReleaseHistoryUiCheck awaits up to 240s. Allow JVM startup and exit as well.
+    $limit = if ($Label -eq 'history-ui') { 255 } else { 110 }
+    Wait-Child -Process $process -Seconds $limit -Label $Label
     Get-Content -LiteralPath (Join-Path $evidence ($Label+'.out'))
 }
 function Fingerprint([string]$Database){
