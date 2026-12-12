@@ -40,6 +40,9 @@ public static class PsqlNativeStub {
    else Console.WriteLine("0");
    return 0;
   }
+  int file=Array.IndexOf(args,"-f");
+  if(file<0 || !System.IO.File.Exists(args[file+1])){Console.Error.WriteLine("SQL file missing");return 24;}
+  Console.WriteLine("SQL: "+System.IO.Path.GetFileName(args[file+1]));
   if(mode=="FILE_ERROR"){Console.Error.WriteLine("ERROR: controlled native file failure");return 23;}
   Console.Error.WriteLine("NOTICE: successful native fixture command");Console.WriteLine("STUB FILE OK");return 0;
  }
@@ -62,6 +65,7 @@ $probe=Join-Path $work 'probe.ps1'
 $probeBody=@'
 param([string]$Runner,[string]$Psql,[string]$Mode='Migrate',[switch]$Demo,[switch]$Scalar)
 $ErrorActionPreference='Stop'
+$ErrorView='NormalView'
 if($Scalar){
  . $Runner -Mode Migrate -Psql $Psql
  $value=Invoke-PsqlScalar 'DO $body$ BEGIN RAISE NOTICE ''native scalar marker''; END $body$; SELECT 42;'
@@ -80,6 +84,32 @@ foreach($engine in $engines){
  Check ($fresh.Code -eq 0) 'Successful NOTICE stderr stopped migration runner'
  Check ($fresh.Out.Contains('PASS: Fresh V2 migration')) 'Successful migration did not finish'
  Check ($fresh.Err.Contains('NOTICE:')) 'Successful NOTICE diagnostics were suppressed'
+ # Reproduce the layout exposed to students by package-code-bundle.ps1.
+ $bundle=Join-Path $work $engine.Name
+ $db=Join-Path $bundle 'script'
+ [IO.Directory]::CreateDirectory($bundle)|Out-Null
+ Copy-Item -LiteralPath (Join-Path $root 'script') -Destination $db -Recurse
+ foreach($helper in 'v2-db.ps1','psql-native.ps1'){
+  Copy-Item -LiteralPath (Join-Path $PSScriptRoot "../$helper") -Destination $db
+ }
+ $packed=@('-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $db 'v2-db.ps1'),'-Psql',$stub)
+ $absent=Start-CheckedChild $engine.Path ($packed+@('-Mode','Fresh')) ($engine.Name+'-missing-schema')
+ Check ($absent.Code -ne 0 -and $absent.Err.Contains('Missing V2 schema check')) 'Missing schema check accepted'
+ Check (-not $absent.Out.Contains('SQL:')) 'SQL executed before schema check was found'
+ $checksDir=[IO.Directory]::CreateDirectory((Join-Path $db 'checks')).FullName
+ Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'v2-schema-check.sql') -Destination $checksDir
+ $partial=Start-CheckedChild $engine.Path ($packed+@('-Mode','Migrate')) ($engine.Name+'-missing-ledger')
+ Check ($partial.Code -ne 0 -and $partial.Err.Contains('Missing V2 schema check')) 'Missing ledger check accepted'
+ Check (-not $partial.Out.Contains('SQL:')) 'Migration started before ledger check was found'
+ Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'release-migration-check.sql') -Destination $checksDir
+ foreach($scenario in 'Fresh','Demo','Migrate'){
+  $options=@('-Mode',$scenario)
+  if($scenario -eq 'Demo'){$options=@('-Mode','Fresh','-Demo')}
+  $result=Start-CheckedChild $engine.Path ($packed+$options) ($engine.Name+'-bundle-'+$scenario)
+  Check ($result.Code -eq 0 -and $result.Out.Contains('PASS:')) "Bundle $scenario failed"
+  Check ($result.Out.Contains('SQL: release-migration-check.sql')) "Bundle $scenario skipped ledger check"
+  Check ($result.Out.Contains('SQL: v2-schema-check.sql')) "Bundle $scenario skipped schema check"
+ }
  $scalar=Start-CheckedChild $engine.Path ($common+@('-Scalar')) ($engine.Name+'-scalar')
  Check ($scalar.Code -eq 0) 'Scalar NOTICE probe failed'
  Check ($scalar.Out.Contains('marker=42; preference=Stop')) 'Scalar result/preference was not preserved'
@@ -100,6 +130,6 @@ foreach($engine in $engines){
  Check (-not $nonempty.Out.Contains('STUB FILE OK')) 'Fresh wrote files after populated-schema refusal'
  Write-Output ('PASS '+$engine.Name+': native NOTICE/scalar/file-error/query-error/missing-executable/nonempty-schema')
 }
-Write-Output ("PASS PsqlNativeExitCheck: $checks checks; 12 child scenarios; two PowerShell engines; native process stub only")
+Write-Output ("PASS PsqlNativeExitCheck: $checks checks; 22 child scenarios; two PowerShell engines; native process stub only")
 Write-Output 'LIMIT: no PostgreSQL server or SQL schema is executed by this stub regression; real PG16 acceptance is separate'
 Write-Output ('Evidence: '+$work)

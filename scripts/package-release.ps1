@@ -81,8 +81,12 @@ try {
     if (-not (Test-Path -LiteralPath (Join-Path $OutDir 'config.properties'))) {
         Copy-Item -LiteralPath (Join-Path $root 'release/config.properties') -Destination $OutDir
     }
-    foreach($app in 'server','user','admin'){Copy-Item -LiteralPath (Join-Path $root "release/run-$app.bat") -Destination $OutDir -Force}
-    foreach($helper in 'run-server.ps1','server-secret-store.ps1'){Copy-Item -LiteralPath (Join-Path $root ('release/'+$helper)) -Destination $OutDir -Force}
+    $templates = Join-Path $root 'release'
+    if (-not $OutDir.Equals($templates, [StringComparison]::OrdinalIgnoreCase)) {
+        foreach ($file in 'run-server.bat','run-user.bat','run-admin.bat','run-server.ps1','server-secret-store.ps1') {
+            Copy-Item -LiteralPath (Join-Path $templates $file) -Destination $OutDir -Force
+        }
+    }
     Write-Host "Da dong goi vao $((Resolve-Path -LiteralPath $OutDir).Path): ChatServer.jar, ChatUser.jar, ChatAdmin.jar, lib/, certs/, config.properties"
 } finally {
     Pop-Location

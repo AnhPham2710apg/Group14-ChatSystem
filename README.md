@@ -4,10 +4,10 @@
 
 > **V2 hiện hành09/12:** [Checklist Final V2](docs/v2/final-v2-checklist.md), [kết quả E2EE hai UserApp JVM cùng ZIP/restore](docs/v2/e2ee-userapp-rc-2026-12-09.md), [runbook](docs/v2/rc-acceptance-runbook.md). Backend/UI đã nối trong candidate222. Còn review độc lập head mới, full RC/live đúng artifact và hồ sơ nộp; phần V1/lượt kiểm cũ bên dưới giữ provenance theo thời điểm.
 
-> Nhánh V2 Anh completion: xem [trạng thái kiểm chứng và phần còn chờ](docs/v2/anh-completion-status.md). Trước khi dùng script SDK/server, chạy `mvn dependency:copy-dependencies '-DexcludeGroupIds=org.openjfx' '-DoutputDirectory=target/dependency'`. Server reset-enabled cần schema V1 tích hợp và migration canonical `001_auth_version.sql`, `004_password_reset_pending.sql`; không chạy lại script tạo schema trên DB có dữ liệu. SMTP/Gemini thật và chat C07 chưa được nghiệm thu chỉ từ bản build này.
+> Nhánh V2 Anh completion: xem [trạng thái kiểm chứng và phần còn chờ](docs/v2/anh-completion-status.md). Trước khi dùng script SDK/server, chạy `mvn dependency:copy-dependencies '-DexcludeGroupIds=org.openjfx' '-DoutputDirectory=target/dependency'`. Server reset-enabled cần schema V1 tích hợp và đủ migration 001–007; không chạy lại script tạo schema trên DB có dữ liệu. SMTP/Gemini thật và chat C07 chưa được nghiệm thu chỉ từ bản build này.
 > **Chạy bản ZIP V1:** dùng JDK 21 và `mvn clean verify`, rồi `mvn -Puser javafx:run` (hoặc `-Padmin`, `-Panh-preview`). SDK JAR trong `lib/` không bảo đảm có DLL Windows; nếu dùng `.bat`, đặt `JAVAFX_HOME` tới JavaFX Windows x64 SDK 21.0.2 đầy đủ. Xem [hướng dẫn JavaFX](docs/JAVAFX-SETUP.md). Ảnh commit trong ZIP nằm tại `git/<member>/`.
 
-**DB V1 tích hợp:** schema 12 bảng trong `script/01_create_database_postgres.sql`, seed trong `script/02_dummy_data_postgres.sql`; chỉ chạy trên DB mới rỗng. Xem [thiết kế/ERD/từ điển](docs/v1/database-v1.md), [quyết định nhóm 15/11](docs/v1/decisions-2026-11-15.md) và [kiểm chứng](docs/v1/db-verification-2026-11-15.md). Schema khung cũ không được nâng cấp tự động; Compose chỉ init trên volume mới. Backend Java chưa được nối vào schema này.
+**DB V1 tích hợp:** schema 12 bảng trong `script/01_create_database_postgres.sql`, seed trong `script/02_dummy_data_postgres.sql`; chỉ chạy trên DB mới rỗng. Xem [thiết kế/ERD/từ điển](docs/v1/database-v1.md), [quyết định nhóm 15/11](docs/v1/decisions-2026-11-15.md) và [kiểm chứng](docs/v1/db-verification-2026-11-15.md). Schema khung cũ không được nâng cấp tự động; Compose chỉ init trên volume mới. V2 cần chạy Migrate sau khi có schema V1.
 
 **Học phần:** Lập trình ứng dụng Java (LTUDJ) | **Lớp:** 24KTPM2  
 **Khoa:** Công nghệ Thông tin, Trường Đại học Khoa học Tự nhiên, ĐHQG-HCM  
@@ -46,7 +46,7 @@
 | `src/main/java/com/group14/server/` | `ServerMain.java`, điểm khởi chạy socket server. |
 | `src/main/java/com/group14/common/` | Thành phần dùng chung: cấu hình, model và TLS security. |
 | `src/main/resources/com/group14/` | FXML trong `admin/views/`, `user/views/`; CSS trong `admin/styles/`, `user/styles/`. Hiện có một dashboard Admin và một view chat User. |
-| `src/main/resources/certs/` | Keystore PKCS12 dùng cho TLS trong môi trường hiện tại. |
+| `certs/` | TLS demo dùng `server-keystore.p12` và `client-truststore.p12`. |
 | `script/01_create_database_postgres.sql` | DDL PostgreSQL; tạo 12 bảng tích hợp miền A/B/C theo `docs/v1/database-v1.md`. |
 | `script/02_dummy_data_postgres.sql` | Dữ liệu mẫu PostgreSQL. |
 | `scripts/compile.bat` | Biên dịch bằng JDK/JavaFX cục bộ vào `bin/`. |
@@ -61,24 +61,24 @@
 | `CONTRIBUTING.md` | Quy tắc nhánh, commit, pull request và đóng góp. |
 | `bin/`, `target/` | Đầu ra build, bị `.gitignore` loại khỏi Git. |
 
-> Repo hiện còn ở giai đoạn starter; một số controller và tính năng chưa hoàn thiện. Bảng trên mô tả file hiện có, không khẳng định các chức năng đã chạy đủ.
 
 ## 4. HƯỚNG DẪN KHỞI CHẠY HỆ THỐNG
 
 **Cấu hình JavaFX dùng chung:** JDK 21 + JavaFX 21.0.2. Xem [JAVAFX-SETUP.md](docs/JAVAFX-SETUP.md) để chạy bằng SDK Windows hoặc Maven. Maven có các profile `user`, `admin`, `anh-preview`: `mvn -Puser javafx:run`, `mvn -Padmin javafx:run`, `mvn -Panh-preview javafx:run`. Prototype phần A: `scripts/run-anh-preview.bat`; chưa yêu cầu DB/server.
 
-1. **Khởi tạo Database PostgreSQL:**
-   - Tạo database `chat_system_group14` trên PostgreSQL.
-   - Chạy script `script/01_create_database_postgres.sql` để tạo 12 bảng tích hợp.
-   - Chạy script `script/02_dummy_data_postgres.sql` để nạp dữ liệu kiểm thử.
-   *(Hoặc chạy `docker compose up -d` khi Docker daemon đang chạy. Compose đặt DB password là `postgrespassword`, còn `config.properties` hiện ghi `postgres`; cần đồng bộ hai giá trị để kết nối.)*
-2. **Biên dịch toàn bộ hệ thống:**
-   - Chạy file: `scripts/compile.bat`
-3. **Chạy các ứng dụng:**
-   - Mở Server Socket: `scripts/run-server.bat` (Lắng nghe cổng TLS 8814)
-   - Mở Giao diện Người dùng: `scripts/run-user.bat` (bắt đầu tại đăng nhập; nút **Xem thử trò chuyện** mở chat mẫu V1).
-   - Mở Giao diện Quản trị viên: `scripts/run-admin.bat` (menu chức năng; thao tác tài khoản từ dòng được chọn).
-   - Cách thử luồng, giới hạn dữ liệu minh họa và ảnh mới: [Luồng ứng dụng V1](docs/v1/application-flow.md).
+1. **Chuẩn bị PostgreSQL 16.** Với bản ZIP, dùng README-RUN.md ở thư mục gốc. Khi chạy từ repo, tạo DB rỗng `chat_system_group14`, cấu hình pgpass và chạy trong PowerShell từ gốc repo.
+   ```powershell
+   $env:PGHOST='localhost'
+   $env:PGPORT='5432'
+   $env:PGUSER='postgres'
+   $env:PGDATABASE='chat_system_group14'
+   .\scripts\v2-db.ps1 -Mode Fresh -Demo
+   ```
+   - Bỏ `-Demo` nếu không cần dữ liệu mẫu. Với dữ liệu mẫu, dùng tài khoản `admin` và mật khẩu thử ở dòng 2 của `script/02_dummy_data_postgres.sql`.
+   - Docker Compose chỉ tạo nền V1 và seed trên volume mới. Sau khi PostgreSQL sẵn sàng, dùng các biến PG ở trên và chạy `.\scripts\v2-db.ps1 -Mode Migrate` từ máy chủ để áp dụng 001–007. Với DB V1 đã có dữ liệu, sao lưu trước khi chạy Migrate. Không chạy Fresh trên DB đã khởi tạo.
+   - Đặt `db.url`, `db.user`, `db.password` trong config.properties khớp DB thực tế. Nếu dùng Compose, đồng bộ mật khẩu trong pgpass và config cục bộ với POSTGRES_PASSWORD khi khởi tạo volume. Không đưa mật khẩu thật vào Git.
+2. **Biên dịch từ repo.** Đặt JAVAFX_HOME tới JavaFX SDK Windows 21.0.2, chạy `mvn dependency:copy-dependencies '-DexcludeGroupIds=org.openjfx' '-DoutputDirectory=target/dependency'` rồi `.\scripts\compile.bat`.
+3. **Khởi chạy.** Mở `.\scripts\run-server.bat` trước, sau đó mở `.\scripts\run-user.bat` và `.\scripts\run-admin.bat` từ các cửa sổ riêng. Đăng nhập đúng vai trò. Cổng và TLS theo cấu hình.
 
 ---
 
@@ -153,7 +153,7 @@ Anh đã xác nhận đọc/test UI và kiến thức FXML/controller/CSS, respo
 - **Phiên #001 (Thiết lập Socket TCP TLS):** 
   - *Prompt:* *"Tôi cần thiết lập Socket TCP có mã hóa TLS trong Java 21 bằng SSLServerSocket và SSLSocket sử dụng chứng chỉ tự ký PKCS12 (.p12)..."*
   - *AI hỗ trợ:* Gợi ý lệnh `keytool` tạo keystore PKCS12 và luồng khởi tạo `KeyStore`, `KeyManagerFactory`, `SSLContext`.
-  - *Sinh viên tự làm & kiểm chứng:* Tự chạy lệnh tạo chứng chỉ vào `src/main/resources/certs/chat_keystore.p12` với mật khẩu riêng, viết `TLSUtil.java` dùng chung kèm cờ Dual-Mode trong `config.properties`, kiểm thử bắt tay TLS qua port `8814`.
+  - *Sinh viên tự làm & kiểm chứng:* Ở phiên cũ, tự chạy lệnh tạo chứng chỉ vào `src/main/resources/certs/chat_keystore.p12` với mật khẩu riêng, viết `TLSUtil.java` dùng chung kèm cờ Dual-Mode trong `config.properties`, kiểm thử bắt tay TLS qua port `8814`.
   - *Minh chứng:* `docs/ai-evidence/member1_24127014/screenshot-001-tls-setup.png`
 - **Phiên #002 (PostgreSQL Schema & FTS):**
   - *Prompt:* *"So sánh cú pháp bảng tin nhắn và chỉ mục tìm kiếm full-text giữa MySQL và PostgreSQL..."*
@@ -257,7 +257,6 @@ Group14-ChatSystem/
 │   ├── AI_RULES.md                        # Quy tắc ghi nhận và sử dụng AI trong nhóm
 │   ├── NAMING_CONVENTIONS.md              # Quy ước đặt tên file, class và nhánh
 │   ├── WORKFLOW_GUIDE.md                  # Quy trình phối hợp GitHub Project, Git và tài liệu
-│   ├── BATCH-1-WBS-DRAFT.md                # WBS dự thảo cho bản nộp lần 1
 │   ├── ai-logs/
 │   │   ├── template-ai-log.md              # Mẫu nhật ký AI
 │   │   ├── member1_24127014_anh-ai-log.md  # Nhật ký AI của Phạm Nhựt Anh
@@ -300,7 +299,6 @@ Group14-ChatSystem/
 │       │       └── controllers/
 │       │           └── MainChatController.java # Controller màn hình chat chính
 │       └── resources/
-│           ├── certs/chat_keystore.p12      # Keystore PKCS12 dùng cho TLS
 │           └── com/group14/
 │               ├── admin/
 │               │   ├── styles/admin-style.css # CSS riêng cho Admin
@@ -323,7 +321,6 @@ Group14-ChatSystem/
 - `pgdata/`: dữ liệu PostgreSQL local nếu được mount/tạo theo cấu hình; không đưa lên Git.
 - `.idea/`, `.vscode/`, `out/`: cấu hình IDE/output cá nhân; không phải mã nguồn nộp.
 
-Các file trong `src/` hiện là khung khởi đầu; một số xử lý còn TODO. Cây thư mục mô tả vị trí và mục đích file, không khẳng định mọi chức năng đã hoàn thiện.
 
 Review/tích hợp 08/12: AI/Codex hỗ trợ review đúng head209/217/218, chạy kiểm và thêm ca policy/retry; [kết quả thực tế](docs/v2/review-and-integration-2026-12-08.md), [prompt/log/repro](docs/ai-evidence/member1_24127014/review-integration-2026-12-08/). Approve209; request changes217/218 sau FAIL; bản ghép ở lượt review đó có UI215+209, chưa full V2; lượt tiếp216/220/221 xem cập nhật AI phía trên. Sinh viên cần tự đọc hiểu/review và nghiệm thu tay.
 
