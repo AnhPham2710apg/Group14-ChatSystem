@@ -2,12 +2,20 @@
 
 Nguồn đối chiếu gồm Final Project.pdf trang 2–5, kế hoạch nhóm và #186. [Ma trận](acceptance-matrix.md) và [quy trình nghiệm thu](rc-acceptance-runbook.md) phân biệt kiểm source, API, GUI và artifact đóng gói.
 
+**Hạn mới 19/12/2026.** Xem [lỗi ZIP ef2f2ad, kiểm thử #234 và hướng dẫn ghép gói](source-handoff-2026-12-12.md). Mốc 12/12 trong tài liệu cũ là mốc lịch sử.
+
 ## Tình trạng tích hợp
+
+- [x] Minh sửa #228 tại 60e38f9. Anh đã kiểm 55 liên kết tới 25 tệp ở 1881ae3 và duyệt phiên #029.
+- [x] Đã tái hiện lỗi DB của #138 và tích hợp nhánh #233 vào #234. Xem [kiểm thử #232](source-handoff-2026-12-12.md).
+- [ ] Chờ duyệt và tích hợp vào dev. Không dùng ZIP ef2f2ad để nộp hoặc quay demo.
+- [ ] Minh đối chiếu SHA-256 mới, Khoa xác nhận DB, Anh đối chiếu nghiệm thu độc lập. Chưa thay đổi kết luận về #133, #135, #205.
 
 - [x] [Minh](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/222#pullrequestreview-6276790171) và [Khoa](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/222#pullrequestreview-6278026433) duyệt `7ff0064`. #222 đã vào dev tại `74018c1`, CI đạt 4/4. #217 và #220 đã tích hợp. #223 đóng vì #222 đã xử lý phần recovery. #224 đã sửa lỗi OutDir.
 - [x] Khoa xác nhận SHA-256 [kit 4ce7b0b](https://github.com/AnhPham2710apg/Group14-ChatSystem/releases/tag/v2-rc-4ce7b0b) và bốn ZIP bên trong, kiểm Windows/PG16 cho #203. Trên `7ff0064`, Khoa kiểm thêm nâng cấp 005 có nhiều PENDING, rerun 006, ba UserApp từ JAR, ba người gửi, content NULL và restore. SMTP/Gemini dùng fixture.
 - [x] Minh đã đóng #204 và [#206](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/206). Bundle `ChatSystem-V2-code-0b69e74.zip` có SHA-256 do Minh ghi nhận là `31771C469051A66FB8CBAC73F7BEA4B7268031261FEEADAD0A8F6742882F88E1`. [CI dev](https://github.com/AnhPham2710apg/Group14-ChatSystem/actions/runs/48717080661) đạt.
-- [ ] #200 cần review độc lập phần kiểm bổ sung bên dưới. #133, #135 và #205 cần đối chiếu toàn bộ chức năng với cùng bộ artifact cuối. Chưa xác nhận ZIP nộp #138.
+- [x] #200 đã Done. Minh và Khoa duyệt #229. #229, #230 và #226 đã merge vào dev.
+- [ ] #133, #135 và #205 cần đối chiếu toàn bộ chức năng với cùng bộ artifact cuối. Chưa xác nhận ZIP nộp #138.
 
 ## Kiểm bổ sung #200 trên source từ dev 0b69e74
 
@@ -23,7 +31,7 @@ Chạy Maven verify và copy-dependencies với JDK 21, sau đó chạy trên Wi
 | PUBLISH và kick thất bại lúc commit | Hai lỗi SQLState 42501 do fixture chủ động tạo. Không nhận sự kiện, epoch vẫn PENDING sau PUBLISH và membership cùng epoch ACTIVE được giữ sau kick. Bỏ fixture và thử lại thành công, nhận sự kiện khóa, thay đổi thành viên và mất quyền. |
 | Hồi quy | JdbcFoundation 23 và E2eeMembershipRace 64 đạt. Số assertion tùy thứ tự commit. Kick và leave 0 hàng, OWNER-lock 1 hàng là tin có trước. Không gọi SMTP/Gemini. |
 
-57 dòng chức năng =28 Admin +29 User, không là57 task độc lập. Ô RC cuối để trống đến khi có cùng RC/hash và reviewer khác tác giả; task con Done không tự tích cả mục Final V2. Mục hồ sơ vẫn bắt buộc dù đã được hoãn sau code. PDF không ghi ngày giờ hạn nộp cụ thể; mốc12/12 cần đối chiếu hệ thống môn học. Slide không được liệt kê là đầu ra bắt buộc trong PDF này.
+57 dòng chức năng =28 Admin +29 User, không là57 task độc lập. Ô RC cuối để trống đến khi có cùng RC/hash và reviewer khác tác giả; task con Done không tự tích cả mục Final V2. Mục hồ sơ vẫn bắt buộc dù đã được hoãn sau code. PDF không ghi ngày giờ hạn nộp cụ thể; hạn mới theo nhóm trưởng là 19/12. Slide không được liệt kê là đầu ra bắt buộc trong PDF này.
 
 ## Tiêu chí E2EE bổ sung đã nghiệm thu09/12
 
@@ -115,34 +123,37 @@ B2 không bắt buộc filter tên/thời gian; chỉ yêu cầu thứ tự th�
 | [ ] | U12b | Đổi tên nhóm | G02 #120 Khoa | GroupUi117/source kiểm rename/event; RC mới không chứng nhận riêng mọi peer/state; reviewer kiểm chéo |
 | [ ] | U12c | Thêm thành viên | G03 #121 Khoa | E2EE cùng ZIP cấp epoch/kick/rejoin/history intervals; chờ review delta/reviewer tổng |
 | [ ] | U12d | Gán admin nhóm | G03 #121 Khoa | GroupUi117/source role guards, Admin API43 phân biệt OWNER; reviewer kiểm thao tác gán admin trên RC |
-| [ ] | U12e | Xóa thành viên chỉ admin được làm | G03/G06 #121/#124 Khoa | E2EE cùng ZIP kick/rejoin; source kiểm SEND/kick/leave/OWNER-lock/mode, rollback. Chờ review test #200 |
+| [ ] | U12e | Xóa thành viên chỉ admin được làm | G03/G06 #121/#124 Khoa | E2EE cùng ZIP kick/rejoin; source kiểm SEND/kick/leave/OWNER-lock/mode, rollback. Test #200 đã được duyệt |
 | [ ] | U12f | Chat nhóm | G05 #123 Minh | Social103 nhóm thường; E2EE owner46/member24/reopen17/creator-left27/restored22; fault6 retry/offline, Khoa kiểm 3 JAR trên 7ff0064. Cần khớp hash cuối |
 | [ ] | U12g | Mã hóa nhóm | E01–E04 Khoa/Minh + Anh tích hợp | Hai UserApp JVM đồng thời, sai/đúng fingerprint, rotate/rejoin/creator-left/restore đạt cùng ZIP; Khoa đã đọc recovery/Gson/CI tại b6a9bd5; review fix P3/RC tổng còn mở |
 
-## Hồ sơ/ZIP nộp — trang4–5
+## Hồ sơ và ZIP nộp theo trang 4–5
+
+Dấu tích dưới đây ghi nhận từng thành phần đã có. ZIP sau khi ghép vẫn cần một lượt kiểm riêng.
 
 | Nộp | Bắt buộc | Đã thấy | Điều kiện còn lại |
 |---|---|---|---|
-| [ ] | Git và mỗi thành viên có commit | Có commit của cả3 trong refs local; ảnh Git có ởdocs/v1/git-commits/{anh,khoa,minh} | Chọn ảnh phù hợp bản cuối và đưa đúng thư mục git trong ZIP; số commit không là tỷ lệ đóng góp |
-| [ ] | ZIP cósrc chạy được của2 phân hệ | Có source User/Admin/Server | Chưa có ZIP Final V2 được nghiệm thu đủsrc/release/script/git/report |
-| [ ] | release có ít nhất Admin.jar/User.jar | Có build3 role JAR và role ZIP preflight | Đóng cùng RC/hash; Server.jar là phần kiến trúc nhóm cần kèm để chạy |
-| [ ] | File config sửa DB/kết nối là chạy được JAR | Cùng RC09/12 đổi DB/port qua API, hash giữ nguyên; crypto UI restore cùng endpoint | Kiểm lại trên final RC; User/Admin chỉ nhận config client, DB credentials ởServer |
-| [ ] | script tạo CSDL | R03/RC09/12 fresh/upgrade/rollback/rerun001–007 và restore đạt; script có sẵn | Đưa schema/migrations đúng RC và kiểm fresh/upgrade/restore trênartifact cuối |
-| [ ] | git chứa ảnh commit từng người | Có ảnh V1 của cả3 | Chưa kiểm vị trí/tính cập nhật trong ZIP Final V2 |
-| [ ] | Báo cáo: thông tin nhóm | Có tài liệu nhóm/nháp | Ghép vào báo cáo cuối, đúng thành viên/MSSV |
-| [ ] | Báo cáo: công việc mỗi người | Có phân công/nguồn code/nháp | Xác nhận nội dung theo thực tế cuối |
-| [ ] | Báo cáo: bảng đóng góp tổng100 | Nháp đang “chờ xác nhận” | Cả3 tự xác nhận; không suy từ commits hoặc đểAI tự điền |
-| [ ] | Báo cáo: chức năng/kỹ thuật nổi bật/làm thêm | Có nháp kỹ thuật | Chỉ mô tả phần đã chạy, phân biệt thiết kế và hiện thực |
-| [ ] | Báo cáo: thiết kế hệ thống | Có system-design-current/architecture | Cập nhật theo RC có crypto, tránh sơ đồ baseline185 lỗi thời |
-| [ ] | Báo cáo: thiết kế CSDL | Có schema/ERD/tài liệu | Cập nhật migrations001–007 và quan hệ/device/epoch/history |
-| [ ] | Báo cáo: hướng dẫn sử dụng có ảnh | Có ảnh09/12 account/social/Admin/LLM và E2EE riêng, hướng dẫn trong report draft | Bổ sung đủ luồng và ảnh đúng RC, đặc biệt E2EE/reset/LLM |
-| [ ] | Link YouTube demo | Chưa xác minh link V2 cuối trong phạm vi đã đọc | Quay sau code ổn định, link mở được và demo đủ chức năng |
-| [ ] | Link GitHub | Có repo/Project links | Gắn link repo/tag/SHA trong báo cáo cuối |
+| [x] | Git của ba thành viên | Có commit của cả ba trong ef2f2ad | [Bảng đối chiếu](../ai-evidence/member1_24127014/final-v2-1212/git/README.md) |
+| [ ] | Mã nguồn chạy được | Maven đạt nhưng script DB của ef2f2ad lỗi | Kiểm lại ZIP từ dev sau #234 |
+| [x] | JAR và cấu hình | ChatAdmin.jar, ChatUser.jar, ChatServer.jar và config.properties | Giữ lib, certs và tệp khởi chạy |
+| [x] | Đổi cấu hình kết nối | Preflight ef2f2ad đạt đổi DB và cổng qua API, các JAR giữ nguyên | Không đưa cấu hình máy thử vào ZIP |
+| [x] | Script tạo CSDL | 01, 02, migrations 001–007 và helper trong script/ | Kiểm lại trên DB mới sau khi ghép |
+| [x] | Ảnh commit | Có ảnh V2 cho Anh, Minh và Khoa | Minh đặt trong git/ ở gốc ZIP |
+| [x] | Thông tin thành viên | Báo cáo nhóm, mục 1.1 | Đã gửi nhóm rà soát |
+| [x] | Phân công | Báo cáo nhóm, mục 1.2 | Đối chiếu phản hồi nhóm |
+| [x] | Đóng góp | Anh 34%, Minh 33%, Khoa 33% | Đã xác nhận tại #136 |
+| [x] | Kỹ thuật nổi bật | Chương 2 | Đã gửi nhóm rà soát |
+| [x] | Thiết kế hệ thống | Chương 3 | Kiến trúc, giao thức, E2EE |
+| [x] | Thiết kế CSDL | Chương 4 | 19 bảng và 7 migration |
+| [x] | Hướng dẫn sử dụng | Chương 5 có hình | Đối chiếu với bản quay của Anh và Khoa |
+| [ ] | Link YouTube demo | Anh và Khoa thực hiện | Kiểm quyền xem, cập nhật mục 6.1 rồi xuất lại PDF |
+| [x] | Link GitHub | Mục 6.1 | Kiểm quyền truy cập khi giảng viên yêu cầu |
 | [ ] | Báo cáo tự đánh giá đúng mẫu | Issue137 còn mở; chưa thấy bản V2 hoàn chỉnh đúng mẫu trong source đã đọc | Lấy mẫu môn, từng người điền/xác nhận, kèm gói cuối |
-| [ ] | ZIP đúng cấu trúc, báo cáo đủ nội dung | Đã có code bundle #206 | Minh ghép hồ sơ, kiểm ZIP cuối và xác nhận nộp #138 |
+| [ ] | ZIP nộp #138 | Đã có gói source và hồ sơ Git riêng | Minh tổng hợp, kiểm hash và lưu biên nhận sau khi nộp |
+
 
 ## Thứ tự tiếp theo
 
-1. Review phần kiểm #200 và xác nhận CI trên commit mới.
-2. Ghi hash của bộ JAR/ZIP cuối, ghép kết quả từng dòng với đúng artifact, kiểm lại phần còn thiếu của #133/#135/#205.
-3. Hoàn tất hồ sơ #136/#137 và kiểm gói nộp #138.
+1. Minh đối chiếu SHA-256 và chạy bản thay thế sau khi tích hợp #234.
+2. Anh và Khoa hoàn tất video, nhóm duyệt báo cáo và bản tự đánh giá.
+3. Minh ghép ZIP và cả nhóm kiểm chéo theo [kế hoạch đến 19/12](source-handoff-2026-12-12.md).

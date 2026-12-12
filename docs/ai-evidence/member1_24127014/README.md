@@ -4,6 +4,12 @@ Nhật ký hiện hành: [member1](../../ai-logs/member1_24127014_anh-ai-log.md)
 
 | File | Vai trò |
 |---|---|
+| [047.md](final-v2-1212/047.md) | Kiểm hai thứ tự gửi tin và đổi chế độ mã hóa |
+| [048.md](final-v2-1212/048.md) | Đối chiếu GitHub và nghiệm thu bản dựng lại |
+| [049.md](final-v2-1212/049.md) | Hiệu đính báo cáo và chuẩn bị cuộc họp |
+| [050.md](final-v2-1212/050.md) | Chốt mã nguồn và hồ sơ Git để bàn giao |
+| [051.md](final-v2-1212/051.md) | Sửa lỗi cài DB từ ZIP và kiểm lại bằng chứng Git |
+| [git/](final-v2-1212/git/) | Ảnh của Anh, Minh, Khoa và 150 dòng lịch sử Git tại ef2f2ad |
 | [2026-11-05-independent-v1.md](2026-11-05-independent-v1.md) | Evidence lịch sử tại mốc trong file; không phải transcript đầy đủ |
 | [application-flow-2026-11-14.md](application-flow-2026-11-14.md) | Evidence lịch sử tại mốc trong file; không phải transcript đầy đủ |
 | [conversation-prompts-undated.md](conversation-prompts-undated.md) | Prompt cũ trích chọn, chưa xác định ngày/giờ |

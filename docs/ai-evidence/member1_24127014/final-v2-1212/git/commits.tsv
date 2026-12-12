@@ -1,0 +1,151 @@
+sha	author_date	author	subject
+87fa66149a3fae375d54baa9bb433adf829c6ec6	2026-12-12T15:16:06+07:00	AnhPham	fix(rc): let the history UI check finish within its Java watchdog
+ce19a645d72454de4c6fb9fe25706e719fbf5cbc	2026-12-12T12:40:02+07:00	AnhPham	test(e2ee): enforce both SEND and disable commit orders at group barrier
+f5893fd042066b1cffd9745728abc13b6b1048e8	2026-12-12T12:37:55+07:00	AnhPham	test(e2ee): cover SEND during mode change and rollback notifications (#200)
+a694279f9b9cb659e1f1124da73fe92c7b02c891	2026-12-10T20:05:41+07:00	AnhPham	docs(ai): address PR #225 review notes on #046 metadata and #150 status
+4c430f6d6b41995496f628b2b7aba2f8a6f83dcb	2026-12-09T22:08:48+07:00	AnhPham	docs(ai): record Anh self-confirmed V2 self-assessment
+edf214304a64c97df89dbb1c7d8aa3e003ff37b4	2026-12-09T21:50:42+07:00	AnhPham	docs(ai): normalize Anh V2 AI log, sync README 4.1, and add AI appendix to report draft
+4ce7b0be7583aa997a8ea5a609f6c17959e484c7	2026-12-09T18:55:23+07:00	AnhPham	fix(release): reject package output overlapping build staging
+f370862fa360d368818495dac7ca3a353fde3240	2026-12-09T18:46:31+07:00	AnhPham	docs(v2): record requested reviews and portable RC handoff
+848f421757c973ec92fb18db0b0368b2fa60922b	2026-12-09T16:36:00+07:00	AnhPham	fix(rc): handle native psql notices and verify failed reset delivery
+4dcd711dab0251eb1f44a4dc284bd6339cb5bfc4	2026-12-09T14:17:40+07:00	AnhPham	fix(rc): treat ZIP and evidence paths literally
+b6a9bd52c9e26c3bb784e41308f6305be520a511	2026-12-09T12:42:09+07:00	AnhPham	test(rc): verify stale AI callbacks from packaged UserApp
+1eaef766afe47c509f1cb60568e28edb6c2233c3	2026-12-09T12:12:58+07:00	AnhPham	docs(v2): reconcile Final checklist and prepare RC review handoff
+155141acf024d19963b109a6359dc5f5d712c174	2026-12-09T11:36:33+07:00	AnhPham	test(rc): verify role ZIP workflows and isolated live services
+735dfc311fa970dc2c6d9494a9655a9351f29b3e	2026-12-09T10:21:25+07:00	AnhPham	test(e2ee): distinguish committed retries after owner transfer
+c8e5426019416d9a0e2f2795c3afed0f8960a49b	2026-12-09T10:11:13+07:00	AnhPham	test(e2ee): accept paired UserApp JVMs from identical RC ZIP
+ebe5e0004a8174402b0949826f819cca664409b6	2026-12-09T00:14:23+07:00	AnhPham	docs(v2): reconcile final checklist and record integrated crypto acceptance
+cc79fa0283720f0efc5e83606506ada7e875bb76	2026-12-09T00:03:58+07:00	AnhPham	ci(e2ee): isolate race database and compile packaged crypto checks
+25eb6a6be9cebf525fca9b8c1f0b20b3174e242a	2026-12-09T00:01:01+07:00	AnhPham	test(release): verify packaged group crypto across database restore
+909f8524ac15fde126d3c8029f952bd60d40d3ff	2026-12-08T23:56:10+07:00	AnhPham	build(deps): align checked-in and packaged Gson with the pinned version
+bc472123906e9cd30db597c7d8ab7404f7564274	2026-12-08T23:54:42+07:00	AnhPham	fix(e2ee): recover authorized historical signers and verify membership races
+3c1fb054e76172b92c7300894fcbad51d3cbba09	2026-12-08T23:23:27+07:00	AnhPham	docs(evidence): include scanned fixture verification logs and blob hashes
+0e62fbc9e1a1fed8a77f1635cd6b73ee6ba5dda3	2026-12-08T23:21:24+07:00	AnhPham	docs(review): verify PR 217 fix and record PR 220 integration
+e960c87299ad55ac5cb847853b05e2804036c336	2026-12-08T22:59:52+07:00	AnhPham	test(release): reject allowed-name certificate junctions before writes
+2bebfbe58a82e83e042934c98bc95b977a6f100b	2026-12-08T22:38:04+07:00	AnhPham	docs(review): record UI key-history recovery repro and deadlock gate
+1075755ec4bdd6b7bc3348e0e7dd261ac9ea4a7a	2026-12-08T22:00:14+07:00	AnhPham	test(release): guard reused output and record revised PR reviews
+d2255005ceb4d62b5a2466d5761087de066803da	2026-12-08T21:48:09+07:00	AnhPham	test(v2): verify live UI boundaries and update Anh acceptance matrix
+a6a9642dab9207d5bc4bc5494105600e3019094c	2026-12-08T20:09:30+07:00	AnhPham	docs(evidence): preserve exact review bytes and verify staged hashes
+b3e35f8447396ffe6d7aa31a129c643364143ecb	2026-12-08T20:08:47+07:00	AnhPham	docs(v2): record reviews216220221 and verified AI card integration
+561fd061fd0657a1394b22875f57a54d74e9ac5c	2026-12-08T18:13:49+07:00	AnhPham	docs(v2): record independent reviews and verified conditional integration
+230249979446409ea8caa3a05031830b31705646	2026-12-08T18:08:24+07:00	AnhPham	test(ui): search group fixture beyond the first directory page
+62ab625be390a216efbccca21a0d109f9f6f3ad2	2026-12-08T18:03:55+07:00	AnhPham	test(group): wait for permission refresh before send clicks
+fb7e13fb28a45a09b89010a986488963b8e2b661	2026-12-08T17:24:37+07:00	AnhPham	docs(ui): record full consistency sweep and real form acceptance
+962c1c060e1498f361389fb8bac78126bd05ed67	2026-12-08T16:07:23+07:00	AnhPham	fix(ui): reuse Admin page viewport across navigation
+35c12eb09d6c94244f972353968484262c651229	2026-12-08T16:06:03+07:00	AnhPham	fix(ui): whiten secondary actions and finish live layout consistency
+f1ce62eb593bb2a9d8d117224d78445969e21902	2026-12-08T15:27:52+07:00	AnhPham	docs(ui): preserve evidence line endings
+fafcef4cdf2af0d18b591654a9b901391d3f086a	2026-12-08T15:27:22+07:00	AnhPham	docs(ui): record rules and verified usability changes
+98b360015c7c973207246753527b04c368bb60fb	2026-12-08T15:20:32+07:00	AnhPham	fix(ui): size tables and make AI tools opt-in
+85333a1af824463178b4474f5f19a0d32f997a5c	2026-12-08T12:13:00+07:00	AnhPham	[V2] Record member handoff gaps and verified V1 UI follow-up
+7f2ed747f64045c9b448a228008dd7051342d7cb	2026-12-08T12:07:34+07:00	AnhPham	[V2][UI] Localize Admin empty states and verify compact navigation
+e5f735b65fe5365ed5a9f6d01c906955899fa5ec	2026-12-08T12:01:47+07:00	AnhPham	[V2][UI] Align live social, group and Admin views with V1
+1f0b14fb050416537c90ce76b65efae6cf578cbf	2026-12-08T11:01:06+07:00	AnhPham	[V2][Anh] Verify online group commit and publish code acceptance evidence
+905d0eeabba8258c2ec5cc73d7f813acd7e27f00	2026-12-08T10:47:45+07:00	AnhPham	[V2][Anh] Complete Admin/social fixes and protect Server secrets
+e9338365501dc6801fc0a0f40235294014b88b4a	2026-12-07T20:59:46+07:00	AnhPham	Record user confirmation of live reset email receipt
+20105d89c393d3bfe4fc1859d4fa1d7b4c30dc17	2026-12-07T20:50:18+07:00	AnhPham	Record real Gemini and SMTP acceptance with inbox confirmation pending
+15752ea09e089ca6377738a740dae3b9fbff2095	2026-12-07T20:44:34+07:00	AnhPham	Use string message identifier format in live acceptance fixture
+8eee570373dacbd21248da53b1cc6998bb6c4739	2026-12-07T20:44:14+07:00	AnhPham	Add opt-in live SMTP and Gemini acceptance through production assembly
+4b46c40277b54ab3faae2025735762aef806bb02	2026-12-07T20:28:24+07:00	AnhPham	Preserve evidence metadata bytes across Windows checkouts
+94625373cb51120934ca07ce63708a55c02be103	2026-12-07T20:28:06+07:00	AnhPham	Record Anh task evidence, current acceptance gaps and technical report
+515a5bc23d95f098b94d3916dfc15b56ec753f3a	2026-12-07T20:22:44+07:00	AnhPham	Measure packaged launch retry against existing activity baseline
+39677a7f23406517e7521112eae88d9d4f614512	2026-12-07T20:12:43+07:00	AnhPham	Extend Anh acceptance with separate packaged UserApp processes and local live setup
+0e65f9ad4776b9d0e87ab671703fe2fb39290e1d	2026-12-07T14:56:26+07:00	AnhPham	Align live User and Admin interfaces with V1 design
+0513cdc79ebb855ade65fcca9b9392fb7231a12f	2026-12-07T09:26:41+07:00	AnhPham	Support regular group chat and preserve authorized rejoin history intervals
+b9908283f750f6964aea243e20d5006ee6d6fbf2	2026-12-06T16:57:15+07:00	AnhPham	Integrate group management, activity and spam into authenticated workspace
+5a15c5a4fb5acf2f628789b6df5586dd75ed98a1	2026-12-06T11:59:06+07:00	AnhPham	Verify DIRECT retry under TLS faults and show authenticated avatar identity
+3b72cc703f13afb9aff066bf99d437906adeba65	2026-12-05T19:44:17+07:00	AnhPham	Integrate live DIRECT workspace with authenticated chat and packaged client acceptance
+c6f8f0c9d4fccc222be4b24b589ced67ce1eb7e8	2026-12-04T21:57:06+07:00	AnhPham	docs(setup): quote Maven properties for PowerShell
+09ddd50952b9433b86cf7633d74a0b1f0e6d570f	2026-12-04T19:20:58+07:00	AnhPham	feat(integration): wire Anh V2 features with acceptance checks and evidence
+754c5cdf006b3c514785c115cba6964f19c95372	2026-12-04T19:13:16+07:00	AnhPham	feat(llm): add authorized context and consent-based composer
+a87214fa5fd727c5d7be2d2c680466b7a7802bd0	2026-12-04T19:13:12+07:00	AnhPham	feat(social): add live directory UI and private presence notifications
+8481d27c0a3b8c4343d9b6954d2efe19626bda14	2026-12-04T19:13:06+07:00	AnhPham	feat(account): add pending SMTP reset and atomic password activation
+50c401ae7d2c8a03b6b3fea506dbf5442a2c7982	2026-12-04T19:12:59+07:00	AnhPham	feat(session): add version-aware revocation and presence change hooks
+6388c3ad69282a14ef03ce62675135b758ce5137	2026-12-04T18:58:36+07:00	AnhPham	docs(ai): align blocking log with delivered evidence scope
+299e46a04ce4b19eb3378907730b5be6e9e6fd6f	2026-12-04T18:25:46+07:00	AnhPham	feat(social): implement transactional blocking and chat integration checks
+4c7ed8fb07f84b00dad2cc910955675e94eb4875	2026-12-04T10:14:46+07:00	AnhPham	fix(social): restrict online visibility to accepted friends
+a97825a2cf0b96e4dbfd80c838312ec308ab0531	2026-12-04T10:11:51+07:00	AnhPham	fix(architecture): reject model dependencies on persistence and sessions
+6d4032ec92ed0af65666504d614b4109c1f5dd2c	2026-12-03T18:31:52+07:00	AnhPham	docs(social): record S02 concurrency rollback and session-safe event evidence
+b1fd12a2af92cf793f02c78bfdb09d4f1027e9a1	2026-12-03T18:23:02+07:00	AnhPham	test(social): observe live transitive lock waiters in concurrency barriers
+4fdd23b64d076bc124c9022267d59b4455bc0b2e	2026-12-03T18:15:09+07:00	AnhPham	feat(social): transact friend requests and removals under ordered user locks
+91a857c8cc6389a414152bc9648ab9c490bbb82b	2026-12-03T13:38:51+07:00	AnhPham	docs(social): record S01 PostgreSQL TLS acceptance and scope
+1417e375bf250cffe7560dfbcf66066916475492	2026-12-03T13:34:32+07:00	AnhPham	feat(social): read visible users friends and incoming requests from PostgreSQL
+af285cbf29dfaac61cbc6b46f5c05d0ccf77b603	2026-12-02T21:46:07+07:00	AnhPham	docs(session): record PG16 and multi-window revocation evidence
+ac0f23d9d4149e658c760af61cb0832261ec05b1	2026-12-02T21:42:09+07:00	AnhPham	fix(session): revoke committed older proofs across Admin and User
+8db8235eb5ed58c6deb10015f98d787b9e986650	2026-12-02T13:47:58+07:00	AnhPham	feat(architecture): enforce layers and map V2 acceptance
+0af0cc1ffd6d8f097e8300034247dc7b5e3f9f22	2026-12-02T10:46:20+07:00	AnhPham	test(network): check logout locking without response order assumption
+c118d8bb360eb85b3a596c6150499908634666f8	2026-12-02T10:41:09+07:00	AnhPham	test(account): verify password races rollback and UI lifecycle
+fc123e45be61eb9e804d6e75762c27e6cbe14aab	2026-12-02T10:20:45+07:00	AnhPham	feat(account): add committed password change and live form
+37b3f0475c3016de9b4f0488472193e911da8862	2026-12-02T10:18:15+07:00	AnhPham	fix(profile): order reloads after pending saves within session
+190761982d24b1dab9de9d2bb49071bda34ee036	2026-12-02T10:12:01+07:00	AnhPham	fix(auth): retire connection after ambiguous login failure
+2583c733c4a7225b582da6c8b6636195201e30b3	2026-12-02T10:11:00+07:00	AnhPham	fix(auth): recheck username under account lock
+6ca5d5c4495516465a395589f80878a5b754ec58	2026-12-01T20:33:12+07:00	AnhPham	docs(account): document profile validation and verification evidence
+dcffe3fb7ce629c8347dd0fda6c32cc66e723379	2026-12-01T20:28:01+07:00	AnhPham	feat(account): load and persist authenticated user profiles
+a0a76e08be8a5da7f62016b021d31f40becd1c7d	2026-12-01T20:26:24+07:00	AnhPham	test(transport): synchronize slow-peer phases across platforms
+c03d606f04381be3045caaa8b8fbcedac01df9a4	2026-12-01T11:28:51+07:00	AnhPham	fix(db): share F06 auth migration with versioned sessions
+e1fe0909e017d1aad3d0967366eeb68c38d62767	2026-12-01T11:11:43+07:00	AnhPham	docs(protocol): define session revocation reasons and failed login behavior
+5aabc32f15854f897d0c64dded1a0e498d41c0da	2026-11-30T11:09:53+07:00	AnhPham	docs(ai): record integration PR and final verification
+28e1f6b3cf8d4a11612fb44de398e9514efaa1f4	2026-11-30T11:08:06+07:00	AnhPham	feat(auth): integrate versioned TLS sessions and real JavaFX login
+8096409a7f8ce1e0963bf5a122d7277017102c86	2026-11-30T10:47:33+07:00	AnhPham	docs(v2): clarify reconnect and versioned session validation
+d19c183287a0e480597e49d3dca93e59d368d12e	2026-11-29T21:46:00+07:00	AnhPham	feat(account): authenticate credentials and persist login outcomes atomically
+49a64594f86d383132f6e37f76409345bf8868d1	2026-11-29T21:37:15+07:00	AnhPham	fix(account): rely on explicit Vietnam date rule in schema trigger
+b472908e606cd85241023f553bb742d676e55b7b	2026-11-29T10:12:16+07:00	AnhPham	feat(account): implement persisted registration with BCrypt and conflict handling
+ec93eeca44abef4adb3c4e0f6d581d314810b4e3	2026-11-27T20:44:53+07:00	AnhPham	feat(db): add JDBC connection factory and transaction boundary for V2
+7fdad48c48d75c2f7f63a571ca280a6ff0f44d39	2026-11-27T20:37:06+07:00	AnhPham	docs(v2): define layered architecture and protocol contract for issue 87
+862018c71d52a24b2424e4e73f4881456294ace5	2026-12-10T16:51:39+07:00	NguyenTienMinh2510	docs(results): T19 LF manifest fix and recheck
+e708e948d20236101538b08644d762b64a0c9d4c	2026-12-10T16:48:07+07:00	NguyenTienMinh2510	fix(release): write SHA256SUMS.txt with LF line endings
+cac37ae255ab4896a2d64efd6d48626c16ac6635	2026-12-10T16:33:03+07:00	NguyenTienMinh2510	feat(release): package the V2 code bundle
+c4f5019339464750e208ae496407f962037a4031	2026-12-09T21:46:19+07:00	NguyenTienMinh2510	fix(release): từ chối OutDir nằm trong target/ khi build
+9afd9f98290f56dad9e49f59bd20e236ffadd42d	2026-12-09T18:56:00+07:00	NguyenTienMinh2510	docs(ai): thêm phần tự đánh giá V2 và lệnh check Minh tự chạy
+7469bdad973bbc25acf722d1582968bb777e22f4	2026-12-09T18:36:20+07:00	NguyenTienMinh2510	docs(ai): điền phần tự làm và kiến thức Minh chọn cho phiên #026-#028
+a54d87d38020e7907792e80d5df2284af790e530	2026-12-08T22:59:14+07:00	NguyenTienMinh2510	docs(ai): bổ sung T17 vào phiên #028
+e3b6a79301301417748282088aff8ff1598aca8e	2026-12-08T22:34:57+07:00	NguyenTienMinh2510	fix(e2ee): MINE dùng khóa share để không deadlock với PREPARE
+de34ee2f5cd725f0f6b96eaec460774f30730d50	2026-12-08T22:31:31+07:00	NguyenTienMinh2510	docs(ai): log AI phiên #028 của Minh (CODE-14 #221, chuẩn bị CODE-17 #220, sửa theo review)
+35c4d4ae82d8acf5146c346e570f5f947995e417	2026-12-08T22:10:50+07:00	NguyenTienMinh2510	fix(release): từ chối link trong certs đầu ra
+f63f3a3846e36b3aba801d13261f61ef0b0920f4	2026-12-08T21:25:52+07:00	NguyenTienMinh2510	fix(release): dừng đóng gói khi certs đầu ra có store ngoài allowlist
+e6d21bd621b029e1ef326c1dffe1e22985560fa9	2026-12-08T21:20:04+07:00	NguyenTienMinh2510	fix(e2ee): gửi lại tin đã lưu trước khi kiểm chế độ mã hóa
+a7c4220cf93972a91a2ec0e383dd02b8e5db4c60	2026-12-08T21:05:44+07:00	NguyenTienMinh2510	fix(e2ee): rejoin giữ envelope của epoch từng được cấp
+7fdae32c3c64497949f0eda87f5a7d482c2070da	2026-12-08T17:40:29+07:00	NguyenTienMinh2510	test(chat): verify retry and offline delivery across JVMs
+94653f2bbfc3d6d3c5062e601ff4acc7363e7743	2026-12-08T17:38:44+07:00	NguyenTienMinh2510	fix(release): siết đầu ra đóng gói và kiểm smoke theo role
+60555dac3301e00136b9c36e8aa3b25f67fa315e	2026-12-08T17:10:10+07:00	NguyenTienMinh2510	docs(ai): log AI phiên #027 của Minh (khung AI, contract E2EE, CODE-09/10 #217 #218)
+9574e86f9672854ca7835df76ce8030d1bf5029b	2026-12-08T16:15:35+07:00	NguyenTienMinh2510	feat(e2ee): gửi và đọc lịch sử tin nhắn nhóm mã hóa
+353a87aba48566b3505f09538aac15ee1abde54e	2026-12-08T16:01:56+07:00	NguyenTienMinh2510	fix(e2ee): từ chối đăng ký lại thiết bị đã thu hồi
+df3d3a0b180b064d4ac4add86e39d36205a25bde	2026-12-08T15:58:08+07:00	NguyenTienMinh2510	style(ai): khung AI mở ra dùng card giống trang Cài đặt (#131 #215)
+413696a5d8178c174b63f1e8cdecb0f4c796167b	2026-12-08T15:53:15+07:00	NguyenTienMinh2510	feat(e2ee): thêm API thiết bị và khóa nhóm
+e12a71ec1557d9ebd64d3aadb37402a54a21e1df	2026-12-08T15:36:19+07:00	NguyenTienMinh2510	docs(e2ee): contract server cho device, khóa nhóm và tin mã hóa (#196 #197 #188)
+fc04df78b3c4c652684998bb3230d0f017983af4	2026-12-08T14:38:52+07:00	NguyenTienMinh2510	docs(ai): log AI phiên #026 của Minh (sửa #163/#149, review #207/#208, CODE-04/05 #209)
+97b4238258b2c6b2740ab59db15db998662afbb6	2026-12-08T14:26:25+07:00	NguyenTienMinh2510	fix(chat): xóa lịch sử theo mốc máy chủ (#192)
+7faec2ae60ecc61df7e58033545955647563470e	2026-12-08T14:25:24+07:00	NguyenTienMinh2510	fix(chat): mở kết quả tìm kiếm ngoài danh sách (#191)
+4096260e76f73dc0d3ba0a8b362973e13a161c2d	2026-12-06T23:49:59+07:00	NguyenTienMinh2510	docs(ai): log AI phiên #025 của Minh (review #176/#165, hỏi C07, lịch merge)
+60c404727d4a40716c7c7c45ea90a9fa4ac1f77e	2026-12-04T12:51:04+07:00	NguyenTienMinh2510	docs(ai): log AI phiên #024 của Minh (approve lại #169/#171/#172, spec G05)
+88e86e2380c3b8ca9a361ea80d71f1bb6706f4ad	2026-12-03T22:50:35+07:00	NguyenTienMinh2510	docs(ai): điền phần Minh tự làm và kiến thức phiên #022
+124949dfdf8a11456e91a4129c1d5bd419cedb22	2026-12-03T22:46:05+07:00	NguyenTienMinh2510	docs(ai): log AI phiên #022-#023 của Minh (ảnh R01, approve #170/#171/#172)
+16b8e3aac710e4fffb14c55d02c20eeef91c4dee	2026-12-02T11:21:52+07:00	NguyenTienMinh2510	docs(ai): log AI phiên #021 của Minh (sửa #150, approve #147/#161)
+7fc0ca7a0d503fc2ec3bf025e41eb9eb2560ebb1	2026-12-02T07:57:39+07:00	NguyenTienMinh2510	docs(ai): sửa nền #142 của phiên #017 thành d19c183
+7ee469436715d898f02bab6705ffc5541afb0ad5	2026-12-01T22:15:38+07:00	NguyenTienMinh2510	docs(ai): log AI phiên #020 của Minh (R01, review #147/#161/#139)
+1ceae99b955cb30f597cd3a8eff9ee2aa015ac1b	2026-12-01T21:36:25+07:00	NguyenTienMinh2510	build(release): đóng JAR Server, User, Admin với cấu hình ngoài (#132)
+1a101137fdc38c2f678e1f93a1098d6f3d0ff975	2026-12-01T21:09:52+07:00	NguyenTienMinh2510	docs(ai): log AI phiên #019 của Minh (merge #145, sửa điểm 2 #149)
+9fa86f6ecb8450ac43d2b72d76de76d627c632a3	2026-12-01T11:57:52+07:00	NguyenTienMinh2510	docs(ai): log AI phiên #018 của Minh (C02, C04–C06, sửa #145/#149)
+606c400450cc5eaad9e3efee6801d34566bee673	2026-12-01T11:15:51+07:00	NguyenTienMinh2510	fix(transport): khởi tạo writer và pinger trước khi chạy vòng đọc/ghi (#91)
+e3faefe31cd2255e5c7826ce66cfe5f3fb827ff9	2026-12-01T09:56:11+07:00	NguyenTienMinh2510	docs(ai): log AI phiên #017 của Minh (C01 phần server, PR #149)
+c1d7ac831cb257722e0f4172d8769024334059b3	2026-12-01T09:55:30+07:00	NguyenTienMinh2510	docs(ai): điền phần Minh tự làm và tự xác nhận của phiên #016
+45e59018b13ef6d2499a5e48aa4dae785842bcca	2026-11-30T12:34:53+07:00	NguyenTienMinh2510	docs(ai): log AI phiên #016 của Minh (sửa F04/F05, review #139/#147)
+cbf1d89b397b913c9a7edeed5c00921d68dd4b89	2026-11-30T11:32:18+07:00	NguyenTienMinh2510	fix(server): serialize registry, lock guard with handler (#90)
+6c642f160f7f4efc89e9dbed48a5cbe5a94a4feb	2026-11-30T11:23:11+07:00	NguyenTienMinh2510	fix(transport): bounded write queue, pending limit, drop stale frames (#91)
+7dd09aa5cd580930a696d084bf571eda8fc72c6c	2026-11-30T00:34:38+07:00	NguyenTienMinh2510	docs(ai): log AI phiên #015 của Minh (review #139/#142, F03–F05)
+580ca48d43d1c48da95a651028117913cbec11d7	2026-11-30T00:26:56+07:00	NguyenTienMinh2510	feat(client): transport bất đồng bộ, ghép phản hồi và đăng ký event (#91)
+658f2c8a7b95a35400629a285b26de16a8846084	2026-11-30T00:16:51+07:00	NguyenTienMinh2510	feat(server): ClientHandler, framing JSON, dispatcher và registry phiên (#90)
+b7ebab8232488c8d4090cb25e5d2291045489a5e	2026-11-29T23:57:58+07:00	NguyenTienMinh2510	feat(tls): tách keystore server và truststore client, xác minh hostname (#89)
+4c2365c408c3120a58334a1869225a44cbe90b54	2026-12-10T17:54:36+07:00	buikhoa130406	docs(v2): clarify Khoa self-assessment and study plan
+af768fc973efa8f0c864730bbd3632a2e2fe8258	2026-12-10T17:41:46+07:00	buikhoa130406	docs(v2): update Khoa AI log and R06 self-assessment
+7ff0064d6907142d2073220c6fc1b00333504062	2026-12-10T15:43:59+07:00	buikhoa130406	Fix E2EE release review findings
+65825edff58b33fcfd4c90c8e491ac7b73681254	2026-12-08T22:23:26+07:00	buikhoa130406	test(chat): size the compact viewport relative to the window
+9deee476336a70f1ab035b8934ef02d77ecc0c9a	2026-12-08T21:27:11+07:00	buikhoa130406	test(chat): reopen the same device after encrypted rejoin
+a83dc8910cd550868aae7e78f74912c93924d949	2026-12-08T21:20:48+07:00	buikhoa130406	docs(evidence): capture live key states in the user workspace
+e2e69a4a05bb636a4623db6445d26002e306cfe9	2026-12-08T21:18:28+07:00	buikhoa130406	feat(chat): wire encrypted group chat to the user workspace
+bca5f559332aa16b32696a89cf84eb149a6b6757	2026-12-08T15:54:10+07:00	buikhoa130406	test(chat): wait for compact layout before asserting key status
+6b5243342acd90b84b07106f8844c17f82d9f61c	2026-12-08T15:50:58+07:00	buikhoa130406	fix(chat): clarify key availability and protect encrypted drafts
+4565fc2369bfacd5c6cea8ff82b0922bee4005cd	2026-12-08T15:28:45+07:00	buikhoa130406	ci(db): apply and rerun group epoch migration
+1f654e11c7bc114bbc4d780b3e085a57027e82a6	2026-12-08T15:24:32+07:00	buikhoa130406	feat(group): port epoch lifecycle and verify group races on the sprint base
+14e0b29254f5916977f8f415537086fe16684ad2	2026-12-08T15:22:05+07:00	buikhoa130406	fix(chat): retain authorized history while encrypted send is locked
+9f276b813b2b722180982e56978a2bcfd481caa6	2026-12-08T15:15:18+07:00	buikhoa130406	feat(crypto): hand off client device keys and envelopes for CODE-08
+8b658a16422dd668df0d541bbc650fc622d7e9f3	2026-12-01T11:10:27+07:00	buikhoa130406	feat(admin): implement B01-B05 real admin workflows

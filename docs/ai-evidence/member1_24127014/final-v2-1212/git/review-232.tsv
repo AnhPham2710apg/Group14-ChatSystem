@@ -1,0 +1,8 @@
+sha	date	author	subject
+9b6bd79ca1f99c323ac1aa3edd4a4a110d2019d5	2026-12-12T23:15:21+07:00	AnhPham	fix(release): support default staging and align V2 setup with the ZIP (#232)
+fcaf6dbc45bd8890b435f54e88e1440d268d9658	2026-12-12T23:11:42+07:00	AnhPham	Integrate #233 and check both SQL files before any DB write (#232, #138)
+c8cf3d90ef94642612031ce3877387552ae32f96	2026-12-12T23:05:56+07:00	AnhPham	test(db): keep native diagnostics stable across console widths
+d8b8091a0791ac5a944ed13d5dbcb47e1bd67006	2026-12-12T23:04:50+07:00	buikhoa130406	docs(ai): record DB bundle regression checks for #232
+ab1815f85a0d457b0021826c003d155653390d99	2026-12-12T23:04:05+07:00	AnhPham	fix(db): resolve schema check beside runner before applying SQL (#138)
+1f7a2f5e51c49664d6ea073742522857a5cfad4b	2026-12-12T23:02:33+07:00	buikhoa130406	fix(db): resolve checks beside the runner and verify migrations 001-007 in ZIP (#232)
+60e38f9d5a6d253fdbdfe50e77e02409fbbb8fc4	2026-12-12T23:11:47+07:00	NguyenTienMinh2510	docs(ai): trỏ link bằng chứng T18 về permalink 1881ae3
