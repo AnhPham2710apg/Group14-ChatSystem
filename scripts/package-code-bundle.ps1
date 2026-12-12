@@ -81,7 +81,9 @@ try {
         Copy-Item -LiteralPath (Join-Path $source "scripts/$helper") -Destination $database
     }
     $checks = [IO.Directory]::CreateDirectory((Join-Path $database 'checks')).FullName
-    Copy-Item -LiteralPath (Join-Path $source 'scripts/checks/v2-schema-check.sql') -Destination $checks
+    foreach ($check in 'v2-schema-check.sql', 'release-migration-check.sql') {
+        Copy-Item -LiteralPath (Join-Path $source "scripts/checks/$check") -Destination $checks
+    }
 
     @"
 # Chat System V2 (Windows, Java 21, PostgreSQL 16)

@@ -98,11 +98,16 @@ foreach($engine in $engines){
  Check (-not $absent.Out.Contains('SQL:')) 'SQL executed before schema check was found'
  $checksDir=[IO.Directory]::CreateDirectory((Join-Path $db 'checks')).FullName
  Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'v2-schema-check.sql') -Destination $checksDir
+ $partial=Start-CheckedChild $engine.Path ($packed+@('-Mode','Migrate')) ($engine.Name+'-missing-ledger')
+ Check ($partial.Code -ne 0 -and $partial.Err.Contains('Missing V2 schema check')) 'Missing ledger check accepted'
+ Check (-not $partial.Out.Contains('SQL:')) 'Migration started before ledger check was found'
+ Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'release-migration-check.sql') -Destination $checksDir
  foreach($scenario in 'Fresh','Demo','Migrate'){
   $options=@('-Mode',$scenario)
   if($scenario -eq 'Demo'){$options=@('-Mode','Fresh','-Demo')}
   $result=Start-CheckedChild $engine.Path ($packed+$options) ($engine.Name+'-bundle-'+$scenario)
   Check ($result.Code -eq 0 -and $result.Out.Contains('PASS:')) "Bundle $scenario failed"
+  Check ($result.Out.Contains('SQL: release-migration-check.sql')) "Bundle $scenario skipped ledger check"
   Check ($result.Out.Contains('SQL: v2-schema-check.sql')) "Bundle $scenario skipped schema check"
  }
  $scalar=Start-CheckedChild $engine.Path ($common+@('-Scalar')) ($engine.Name+'-scalar')
@@ -125,6 +130,6 @@ foreach($engine in $engines){
  Check (-not $nonempty.Out.Contains('STUB FILE OK')) 'Fresh wrote files after populated-schema refusal'
  Write-Output ('PASS '+$engine.Name+': native NOTICE/scalar/file-error/query-error/missing-executable/nonempty-schema')
 }
-Write-Output ("PASS PsqlNativeExitCheck: $checks checks; 20 child scenarios; two PowerShell engines; native process stub only")
+Write-Output ("PASS PsqlNativeExitCheck: $checks checks; 22 child scenarios; two PowerShell engines; native process stub only")
 Write-Output 'LIMIT: no PostgreSQL server or SQL schema is executed by this stub regression; real PG16 acceptance is separate'
 Write-Output ('Evidence: '+$work)
