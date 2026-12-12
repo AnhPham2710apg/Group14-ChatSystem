@@ -188,6 +188,11 @@ Quá trình trao đổi ghi nhận tôi dành thêm lượt để yêu cầu gi�
 - Codex chạy ba UserApp riêng từ gói chính thức và lặp lại trên gói vừa build sau bản vá. Mỗi người gửi một tin, hai người còn lại đều giải mã và đọc đúng. PostgreSQL có ba hàng bản mã và cột nội dung gốc để trống. Codex sửa thứ tự khóa, thông báo đổi chế độ và nâng cấp migration 006 theo review Minh. Hai ca đồng thời đã kiểm ghi nhận 0 deadlock. [Bản sửa 7ff0064](https://github.com/AnhPham2710apg/Group14-ChatSystem/commit/7ff0064)
 - Codex gửi Approve kèm kết quả nghiệm thu qua trình duyệt Codex sau khi kết nối GitHub trả 404. GitHub ghi nhận review của Khoa là Approved. Hai ca riêng #200 về gửi đồng thời với đổi chế độ và sự kiện khi rollback chưa thuộc lượt nghiệm thu này. [Review đã gửi](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/222#pullrequestreview-6278026433)
 
+## Kiểm tra gói phát hành — 12/12/2026
+
+- Khoa yêu cầu kiểm tra source trước khi Minh đóng gói, chọn mở PR riêng cho mục 1, 4, 10 của #232 và báo Minh. Codex trên Windows đã tái hiện lỗi đường dẫn từ ZIP dựng tại máy, sửa runner, bổ sung kiểm tra phát hành vào ZIP và cập nhật tài liệu DB.
+- Codex kiểm tự động trên PostgreSQL 16. Sáu ca repo/ZIP đạt, bản thiếu 007 bị từ chối và phục hồi được khi chạy lại Migrate với bộ đủ. [Yêu cầu, phạm vi và kết quả](../ai-evidence/member3_24127421/session-2026-12-12-db-232.md).
+
 ## Tự đánh giá cá nhân V2
 
 - Khoa xác nhận đã tự đọc mã hoặc diff trên PR, đối chiếu thay đổi với yêu cầu và xem kết quả kiểm thử. Khoa hiểu sơ bộ cách các phần việc V2 được triển khai và kiến thức đã học được áp dụng ở đâu. Sau khi hoàn thành V2, Khoa dự định ôn ở phần V2 trong thư mục ôn tập đồ án `On-tap-Project`, dùng phần V1 để củng cố kiến thức nền khi cần.

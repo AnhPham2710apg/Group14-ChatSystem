@@ -1,6 +1,8 @@
 # R03 — Cài mới, nâng cấp và khôi phục cơ sở dữ liệu V2
 
-R03 dùng runner F06 để chạy schema V1 và các migration V2 theo thứ tự tên. Bộ hiện tại gồm 001 phiên đăng nhập, 002 mã chống lưu trùng tin và 003 dữ liệu khóa nhóm. Kết quả là cơ sở cho nhóm kiểm lại gói phát hành khi các nhánh phụ thuộc vào bản tích hợp.
+R03 chạy các migration V2 theo thứ tự tên sau khi có schema V1. Bộ phát hành gồm 001 phiên đăng nhập, 002 mã chống lưu trùng tin, 003 dữ liệu khóa nhóm, 004 yêu cầu đặt lại mật khẩu, 005 khoảng tham gia nhóm, 006 vòng đời khóa nhóm và 007 thiết bị gửi cùng bộ đếm tin mã hóa.
+
+Trong repo, chạy `./scripts/v2-db.ps1`. Từ thư mục gốc của ZIP đã giải nén, dùng `./script/v2-db.ps1` với cùng tham số. Cả hai chế độ kiểm tra `auth_version`, danh sách phiên bản 001–007 và các ràng buộc phát hành trước khi báo PASS.
 
 ## Cài mới hoặc chạy demo
 
@@ -42,4 +44,4 @@ Tạo `chat_restore_test` rỗng trước khi chạy ví dụ.
 
 ## Native psql trên PowerShell
 
-Khi mang v2-db.ps1 hoặc runner R03/RC ra khỏi checkout, kèm scripts/psql-native.ps1 trong cùng thư mục scripts. Helper giữ stderr/NOTICE nhìn thấy, tách scalar stdout và bắt native exit khác0, không nuốt lỗi SQL. [Ca kiểm và full RC5.1](native-psql-acceptance-2026-12-09.md). Không cần rebuild hoặc thay role JAR/ZIP để dùng fix runner.
+Giữ `psql-native.ps1` cạnh `v2-db.ps1` và hai tệp `v2-schema-check.sql`, `release-migration-check.sql` trong thư mục con `checks/`. Nếu bước kiểm tra cuối thất bại sau khi đã tạo bảng, kiểm tra nguyên nhân và chạy lại bằng `-Mode Migrate` sau khi sửa. `Fresh` chỉ chạy trên schema rỗng. [Kiểm thử psql trên PowerShell](native-psql-acceptance-2026-12-09.md).
