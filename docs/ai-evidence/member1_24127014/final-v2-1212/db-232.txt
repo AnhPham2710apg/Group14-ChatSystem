@@ -1,0 +1,11 @@
+9b6bd79 / Windows / PostgreSQL 16 / ZIP [RC]
+repo fresh | PASS: Fresh V2 migration and structural checks on PostgreSQL 16.
+repo demo | PASS: Fresh V2 migration and structural checks on PostgreSQL 16.
+repo upgrade | PASS: Migrate V2 migration and structural checks on PostgreSQL 16.
+repo rerun | PASS: Migrate V2 migration and structural checks on PostgreSQL 16.
+repo nonempty | Fresh refused on populated schema
+zip fresh | PASS: Fresh V2 migration and structural checks on PostgreSQL 16.
+zip demo | PASS: Fresh V2 migration and structural checks on PostgreSQL 16.
+zip upgrade | PASS: Migrate V2 migration and structural checks on PostgreSQL 16.
+zip rerun | PASS: Migrate V2 migration and structural checks on PostgreSQL 16.
+zip nonempty | Fresh refused on populated schema

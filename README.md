@@ -1,6 +1,6 @@
 # ĐỒ ÁN CUỐI KỲ: HỆ THỐNG CHAT (CHAT SYSTEM) - NHÓM 14
 
-**Bàn giao Final V2 ngày 12/12/2026** — [Mã nguồn ef2f2ad, SHA-256, kiểm thử và kế hoạch đến 19/12](docs/v2/source-handoff-2026-12-12.md) · [Checklist Final V2](docs/v2/final-v2-checklist.md). Các ghi chú về bản V1 và giai đoạn triển khai bên dưới được giữ theo mốc lịch sử.
+**Bàn giao Final V2 ngày 12/12/2026** — **Tạm dừng dùng ZIP ef2f2ad do lỗi kiểm DB.** [Bản sửa #234 và kế hoạch đến 19/12](docs/v2/source-handoff-2026-12-12.md) · [Checklist Final V2](docs/v2/final-v2-checklist.md). Các ghi chú về bản V1 và giai đoạn triển khai bên dưới được giữ theo mốc lịch sử.
 
 
 > **Full RC09/12:** [account/social/history/Admin/E2EE/fault/restore/live từ cùng ZIP](docs/v2/full-rc-progress-2026-12-09.md). Live RC46 đã đạt và inbox được người dùng xác nhận; còn review độc lập222 và hồ sơ/kiểm chéo chung.
@@ -96,7 +96,7 @@
 
 **Tuyên bố B:** Có dùng Codex/ChatGPT (V1–V2) và Antigravity (rà soát/điều phối 09/12). Model/giờ cũ chưa có nguồn được ghi là chưa xác minh. Hai chuyên đề TLS/PostgreSQL trước đây ghi nhầm Gemini đã đính chính, giữ bản gốc trong lịch sử.
 
-Nhật ký [member1](docs/ai-logs/member1_24127014_anh-ai-log.md) tổ chức `#001–#050` theo từng phiên/chuyên đề; [chỉ mục evidence](docs/ai-evidence/member1_24127014/README.md), [kết quả V1](docs/ai-evidence/member1_24127014/v1-closeout-result.md), [tự ôn](docs/ai-evidence/member1_24127014/LEARNING-GUIDE.md).
+Nhật ký [member1](docs/ai-logs/member1_24127014_anh-ai-log.md) tổ chức `#001–#051` theo từng phiên/chuyên đề; [chỉ mục evidence](docs/ai-evidence/member1_24127014/README.md), [kết quả V1](docs/ai-evidence/member1_24127014/v1-closeout-result.md), [tự ôn](docs/ai-evidence/member1_24127014/LEARNING-GUIDE.md).
 
 | Mã | Giai đoạn/chuyên đề | Thời gian | Evidence |
 |---|---|---|---|
@@ -127,6 +127,7 @@ Nhật ký [member1](docs/ai-logs/member1_24127014_anh-ai-log.md) tổ chức `#
 | #048 | Đối chiếu GitHub và nghiệm thu bản dựng lại | 12/12/2026, ICT | [Phiên #048](docs/ai-evidence/member1_24127014/final-v2-1212/048.md) |
 | #049 | Hiệu đính báo cáo và chuẩn bị cuộc họp | 12/12/2026, ICT | [Phiên #049](docs/ai-evidence/member1_24127014/final-v2-1212/049.md) |
 | #050 | Chốt mã nguồn và hồ sơ Git để bàn giao | 12/12/2026, ICT | [Phiên #050](docs/ai-evidence/member1_24127014/final-v2-1212/050.md) |
+| #051 | Sửa lỗi cài DB từ ZIP và kiểm lại bằng chứng Git | 12/12/2026, ICT | [Phiên #051](docs/ai-evidence/member1_24127014/final-v2-1212/051.md) |
 
 Cập nhật UI 08/12/2026: [prompt và vai trò AI](docs/ai-evidence/member1_24127014/ui-usability-2026-12-08/prompts.md), [kết quả và giới hạn](docs/v2/ui-usability-2026-12-08.md). AI hỗ trợ chỉnh code/CSS và chạy kiểm; không dùng các thao tác tự động để xác nhận sinh viên đã tự làm/hiểu bài. Phần tự giải thích và review thay đổi mới còn cần thành viên xác nhận.
 

@@ -2,9 +2,14 @@
 
 Nguồn đối chiếu gồm Final Project.pdf trang 2–5, kế hoạch nhóm và #186. [Ma trận](acceptance-matrix.md) và [quy trình nghiệm thu](rc-acceptance-runbook.md) phân biệt kiểm source, API, GUI và artifact đóng gói.
 
-**Hạn mới 19/12/2026.** Xem [bản source ef2f2ad và hướng dẫn ghép gói](source-handoff-2026-12-12.md). Mốc 12/12 trong tài liệu cũ là mốc lịch sử.
+**Hạn mới 19/12/2026.** Xem [lỗi ZIP ef2f2ad, kiểm thử #234 và hướng dẫn ghép gói](source-handoff-2026-12-12.md). Mốc 12/12 trong tài liệu cũ là mốc lịch sử.
 
 ## Tình trạng tích hợp
+
+- [x] Minh sửa #228 tại 60e38f9. Anh đã kiểm 55 liên kết tới 25 tệp ở 1881ae3 và duyệt phiên #029.
+- [x] Đã tái hiện lỗi DB của #138 và tích hợp nhánh #233 vào #234. Xem [kiểm thử #232](source-handoff-2026-12-12.md).
+- [ ] Chờ duyệt và tích hợp vào dev. Không dùng ZIP ef2f2ad để nộp hoặc quay demo.
+- [ ] Minh đối chiếu SHA-256 mới, Khoa xác nhận DB, Anh đối chiếu nghiệm thu độc lập. Chưa thay đổi kết luận về #133, #135, #205.
 
 - [x] [Minh](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/222#pullrequestreview-6276790171) và [Khoa](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/222#pullrequestreview-6278026433) duyệt `7ff0064`. #222 đã vào dev tại `74018c1`, CI đạt 4/4. #217 và #220 đã tích hợp. #223 đóng vì #222 đã xử lý phần recovery. #224 đã sửa lỗi OutDir.
 - [x] Khoa xác nhận SHA-256 [kit 4ce7b0b](https://github.com/AnhPham2710apg/Group14-ChatSystem/releases/tag/v2-rc-4ce7b0b) và bốn ZIP bên trong, kiểm Windows/PG16 cho #203. Trên `7ff0064`, Khoa kiểm thêm nâng cấp 005 có nhiều PENDING, rerun 006, ba UserApp từ JAR, ba người gửi, content NULL và restore. SMTP/Gemini dùng fixture.
@@ -129,7 +134,7 @@ Dấu tích dưới đây ghi nhận từng thành phần đã có. ZIP sau khi 
 | Nộp | Bắt buộc | Đã thấy | Điều kiện còn lại |
 |---|---|---|---|
 | [x] | Git của ba thành viên | Có commit của cả ba trong ef2f2ad | [Bảng đối chiếu](../ai-evidence/member1_24127014/final-v2-1212/git/README.md) |
-| [x] | Mã nguồn chạy được | Đã kiểm Maven từ src của ZIP ef2f2ad | Giữ nguyên nội dung khi ghép |
+| [ ] | Mã nguồn chạy được | Maven đạt nhưng script DB của ef2f2ad lỗi | Kiểm lại ZIP từ dev sau #234 |
 | [x] | JAR và cấu hình | ChatAdmin.jar, ChatUser.jar, ChatServer.jar và config.properties | Giữ lib, certs và tệp khởi chạy |
 | [x] | Đổi cấu hình kết nối | Preflight ef2f2ad đạt đổi DB và cổng qua API, các JAR giữ nguyên | Không đưa cấu hình máy thử vào ZIP |
 | [x] | Script tạo CSDL | 01, 02, migrations 001–007 và helper trong script/ | Kiểm lại trên DB mới sau khi ghép |
@@ -149,6 +154,6 @@ Dấu tích dưới đây ghi nhận từng thành phần đã có. ZIP sau khi 
 
 ## Thứ tự tiếp theo
 
-1. Minh đối chiếu SHA-256 và chạy bản ef2f2ad.
+1. Minh đối chiếu SHA-256 và chạy bản thay thế sau khi tích hợp #234.
 2. Anh và Khoa hoàn tất video, nhóm duyệt báo cáo và bản tự đánh giá.
 3. Minh ghép ZIP và cả nhóm kiểm chéo theo [kế hoạch đến 19/12](source-handoff-2026-12-12.md).
