@@ -30,14 +30,15 @@ assert not (wrong or missing or extra), (wrong, missing, extra)
 
 required = {"README-RUN.md", "src/pom.xml", "src/README.md", "release/config.properties",
             "script/01_create_database_postgres.sql", "script/02_dummy_data_postgres.sql",
-            "script/psql-native.ps1", "script/v2-db.ps1", "script/checks/v2-schema-check.sql"}
+            "script/psql-native.ps1", "script/v2-db.ps1", "script/checks/v2-schema-check.sql",
+            "script/checks/release-migration-check.sql"}
 required.update(f"release/Chat{role}.jar" for role in ("Server", "User", "Admin"))
 required.update(f"release/run-{role}.bat" for role in ("server", "user", "admin"))
 assert required <= files.keys(), required - files.keys()
 migrations = sorted(name for name in files if name.startswith("script/v2-migrations/"))
 assert [Path(name).name[:3] for name in migrations] == [f"{n:03d}" for n in range(1, 8)], migrations
 print("Release: 3 role JARs, config.properties, 3 launchers present")
-print("Database: 01, 02, migrations 001-007, both PowerShell helpers and schema check present")
+print("Database: 01, 02, migrations 001-007, PowerShell helpers and both SQL checks present")
 
 dev = {
     f"{location}/certs/{name}"

@@ -29,5 +29,7 @@ if ($Mode -eq 'Fresh') {
 $migrations = @(Get-ChildItem -LiteralPath (Join-Path $root 'script/v2-migrations') -File -Filter '*.sql' | Sort-Object Name)
 if ($migrations.Count -eq 0) { throw 'No V2 migrations found.' }
 foreach ($migration in $migrations) { Invoke-PsqlFile $migration.FullName }
-Invoke-PsqlFile (Join-Path $root 'scripts/checks/v2-schema-check.sql')
+foreach ($check in 'v2-schema-check.sql', 'release-migration-check.sql') {
+    Invoke-PsqlFile (Join-Path $PSScriptRoot "checks/$check")
+}
 Write-Output "PASS: $Mode V2 migration and structural checks on PostgreSQL 16."
