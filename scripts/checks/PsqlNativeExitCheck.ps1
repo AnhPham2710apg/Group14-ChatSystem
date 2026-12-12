@@ -65,6 +65,7 @@ $probe=Join-Path $work 'probe.ps1'
 $probeBody=@'
 param([string]$Runner,[string]$Psql,[string]$Mode='Migrate',[switch]$Demo,[switch]$Scalar)
 $ErrorActionPreference='Stop'
+$ErrorView='NormalView'
 if($Scalar){
  . $Runner -Mode Migrate -Psql $Psql
  $value=Invoke-PsqlScalar 'DO $body$ BEGIN RAISE NOTICE ''native scalar marker''; END $body$; SELECT 42;'
