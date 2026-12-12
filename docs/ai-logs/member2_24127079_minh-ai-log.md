@@ -959,6 +959,42 @@
   - Chỉ xóa nhánh hoặc đóng PR khi head là ancestor của `dev` (`git merge-base --is-ancestor`).
 - **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-09-029-prompts.md), [T18-task](../ai-evidence/member2_24127079/T18-task.md), [T18-result](../ai-evidence/member2_24127079/T18-result.md), [T19-task](../ai-evidence/member2_24127079/T19-task.md), [T19-result](../ai-evidence/member2_24127079/T19-result.md), PR [#222](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/222), [#224](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/224), [#225](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/225), [#227](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/227), issue [#199](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/199), [#200](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/200), [#206](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/206).
 
+### Phiên làm việc #030: đối chiếu ca kiểm cũ trên `dev`, approve #229, review độc lập repo/ZIP (#232), sửa #228, review #233/#234/#231
+- **Thời gian truy cập:** 2026-12-11 14:05 đến 2026-12-12 23:37 (giờ Việt Nam), làm theo nhiều đợt: 11/12 14:05–14:30, 20:27–20:45, 12/12 18:05–18:30, 22:44–23:37. Giờ prompt lấy từ transcript, giờ lệnh lấy từ `date`.
+- **Công cụ, phiên bản & nền tảng:** Claude Code 2.1.345 (Opus 5.5) điều phối, chạy CLI trong Orca trên Windows, dùng `gh`, `git`. Review độc lập 12/12 qua Orca: một Claude Code worker (claude-sonnet-5-5) và một Codex CLI 0.177.1 worker (gpt-6.3-astra, effort medium), cùng worktree `chatServer-t9` để Minh quan sát.
+- **Mục đích sử dụng:**
+  - Chạy lại các check cũ của C01/C02 (ConversationCheck, MessageCheck, MessageHistoryCheck) trên code `dev` để quyết định đóng hay bổ sung PR cũ.
+  - Kiểm C07/C08/G05 trên `dev` `0b69e74` rồi đóng #117, #118, #123.
+  - Review và approve #229 của Anh, nhắc Anh (#136) và Khoa (#137).
+  - Sau comment của Khoa ở #138, cho hai agent review độc lập toàn bộ repo và bundle để tìm chỗ mâu thuẫn, gộp thành issue cho nhóm.
+  - Sửa #228 theo change request của Anh; review #233, #234, #231 rồi merge #228.
+- **Câu prompt đã dùng:** 15 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-11-030-prompts.md) (có spec giao hai worker review).
+- **Nội dung do AI tạo ra:**
+  - Claude vá bản sao các check cũ cho khớp chữ ký service mới của `dev` (thêm tham số `version`, `SessionRegistry.bind` có `authVersion`) trong thư mục tạm, không commit. Bỏ 1 ca lỗi thời ("tin nhóm chưa hỗ trợ ở C02") và viết lại ca mốc lịch sử theo `group_history_intervals`.
+  - Comment bằng chứng rồi đóng #117, #118, #123. Comment approve #229, comment nhắc ở #136, #137.
+  - Hai worker review ghi hai báo cáo độc lập ([Claude](../ai-evidence/member2_24127079/session-2026-12-11-030-review-claude.md): 9 mục, [Codex](../ai-evidence/member2_24127079/session-2026-12-11-030-review-codex.md): 9 mục). Claude điều phối mở lại file để xác nhận các mục chỉ một bên thấy, gộp thành 14 mục (3 mức cao) trong issue [#232](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/232), ghi rõ bên nào tìm ra mục nào.
+  - #228: Claude đổi 55 link `../` trong `T18-result.md` sang permalink `blob/1881ae3` (`60e38f9`), push, comment và xin Anh review lại. Sau khi Anh duyệt, merge #228 vào `dev` (`aba1444`).
+  - Comment review và approve #233 (Khoa), #234 (Anh, approve lại sau commit `9b6bd79`), #231 (Anh, kèm ghi chú câu "#228 chưa ghép vào dev" đã cũ).
+- **Phần đã kiểm chứng (điều phối tự chạy, Windows, JDK 21.0.13, PostgreSQL 16.16 native, Maven 3.9.9):**
+  - Check cũ đã vá trên `dev`: ConversationCheck PASS 65, MessageCheck PASS 53, MessageHistoryCheck PASS 91.
+  - `dev` `0b69e74`: DirectChat 39, DirectFailure 18, Block 110, BlockChat 25, RetryOffline 6, GroupSend 29 PASS; `verify-jdbc.ps1 -Check DirectChat -WithUi`: DirectChatUi 81, AccountUi 54 PASS.
+  - #229: `verify-jdbc.ps1 -Check E2eeRace` PASS (JdbcFoundation 23, E2eeMembershipRace 60).
+  - #232 mục 1: đọc `script/v2-db.ps1:32` trong bundle đã giải nén, thấy gọi `scripts/checks/` trong khi ZIP chỉ có `script/checks/`. Claude worker chạy thật trên PostgreSQL 16 và gặp `No such file or directory`.
+  - #234 trên `fcaf6db`, cluster PG16 tạm: repo và cấu trúc ZIP đều PASS với `Fresh`, `Fresh -Demo`, `Migrate` trên DB 01+02; `Migrate` chạy lại PASS; thiếu `release-migration-check.sql` thì bị từ chối trước khi ghi (0 relation). Trên `9b6bd79`: `PackageStagingCheck.ps1` PASS 96, `v2-db.ps1` không đổi.
+  - #228: 25 tệp đích của 55 link đều có tại `1881ae3`; link `../` trong nhật ký và trong #231 đều trỏ tới tệp có thật.
+  - Chưa chạy được `PsqlNativeExitCheck.ps1` vì máy không có `pwsh`; dựa vào CI Windows của #233/#234 (đạt).
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:** (Minh chọn ngày 2026-12-12 qua câu hỏi của Claude Code)
+  - Đọc diff #229, #233, #234, #231 trước khi cho approve.
+  - Ra quyết định: approve, nhắc Anh và Khoa, merge #228, mở issue #232.
+  - Đọc hai báo cáo review độc lập của Claude và Codex trước khi mở #232.
+  - Theo dõi hai worker chạy trong Orca và đổi Codex sang `gpt-6.3-astra`.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-12 qua câu hỏi của Claude Code)
+  - Script trong repo nằm ở `scripts/`, trong ZIP ở `script/`; tìm file đi kèm theo `$PSScriptRoot` thì chạy được cả hai nơi.
+  - Kiểm đủ file check trước khi chạy migration, để lỗi thiếu file không để lại DB dở dang.
+  - Cho hai model review tách biệt rồi gộp: mục cả hai cùng thấy thì tin cậy hơn, mục chỉ một bên thấy phải tự kiểm lại.
+  - Link tương đối `../` trong thư mục evidence dễ trỏ sai chỗ; dùng permalink theo commit để giữ đúng số dòng.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-11-030-prompts.md), [báo cáo Claude](../ai-evidence/member2_24127079/session-2026-12-11-030-review-claude.md), [báo cáo Codex](../ai-evidence/member2_24127079/session-2026-12-11-030-review-codex.md), issue [#232](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/232), [#117](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/117), [#118](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/118), [#123](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/123), PR [#228](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/228), [#229](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/229), [#231](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/231), [#233](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/233), [#234](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/234).
+
 ---
 
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
