@@ -9,6 +9,11 @@ if (-not $env:PGDATABASE -or -not $env:PGHOST -or -not $env:PGUSER) {
     throw 'Set PGDATABASE, PGHOST and PGUSER explicitly; never default to a database.'
 }
 if ($Demo -and $Mode -ne 'Fresh') { throw '-Demo is for a fresh demo database only.' }
+# The checkout uses scripts/ and the extracted bundle uses script/.
+$schemaCheck = Join-Path $PSScriptRoot 'checks/v2-schema-check.sql'
+if (-not (Test-Path -LiteralPath $schemaCheck -PathType Leaf)) {
+    throw "Missing V2 schema check: $schemaCheck"
+}
 $connection = @('-X', '-w', '-v', 'ON_ERROR_STOP=1')
 . (Join-Path $PSScriptRoot 'psql-native.ps1')
 function Invoke-PsqlFile([string]$path) {
@@ -29,5 +34,5 @@ if ($Mode -eq 'Fresh') {
 $migrations = @(Get-ChildItem -LiteralPath (Join-Path $root 'script/v2-migrations') -File -Filter '*.sql' | Sort-Object Name)
 if ($migrations.Count -eq 0) { throw 'No V2 migrations found.' }
 foreach ($migration in $migrations) { Invoke-PsqlFile $migration.FullName }
-Invoke-PsqlFile (Join-Path $root 'scripts/checks/v2-schema-check.sql')
+Invoke-PsqlFile $schemaCheck
 Write-Output "PASS: $Mode V2 migration and structural checks on PostgreSQL 16."
