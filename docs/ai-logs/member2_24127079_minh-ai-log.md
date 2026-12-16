@@ -996,24 +996,28 @@
 - **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-11-030-prompts.md), [báo cáo Claude](../ai-evidence/member2_24127079/session-2026-12-11-030-review-claude.md), [báo cáo Codex](../ai-evidence/member2_24127079/session-2026-12-11-030-review-codex.md), issue [#232](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/232), [#117](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/117), [#118](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/118), [#123](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/123), PR [#228](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/228), [#229](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/229), [#231](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/231), [#233](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/233), [#234](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/234).
 
 ### Phiên làm việc #031: approve #231 và #236, đóng #232, kiểm gói `a618065`, chụp git log, sửa báo cáo V2
-- **Thời gian truy cập:** 2026-12-12 23:50 đến 2026-12-14 23:25 (giờ Việt Nam), làm theo ba đợt: 12/12 23:50–13/12 00:35, 13/12 18:56–19:15, 14/12 22:59–23:25. Giờ prompt lấy từ transcript, giờ lệnh lấy từ `date`.
-- **Công cụ, phiên bản & nền tảng:** Claude Code 2.1.345 (Opus 5.5) chạy CLI trong Orca trên Windows, dùng `gh`, `git`, PowerShell, Microsoft Word (COM, để cập nhật mục lục và xuất PDF), connector Google Drive. Không giao việc cho worker khác.
+- **Thời gian truy cập:** 2026-12-12 23:50 đến 2026-12-16 21:35 (giờ Việt Nam), làm theo bốn đợt: 12/12 23:50–13/12 00:35, 13/12 18:56–19:15, 14/12 22:59–23:40, 16/12 21:29–21:35. Giờ prompt lấy từ transcript, giờ lệnh lấy từ `date`.
+- **Công cụ, phiên bản & nền tảng:** Claude Code 2.1.345 (Opus 5.5) chạy CLI trong Orca trên Windows, dùng `gh`, `git`, PowerShell, Microsoft Word (COM, để cập nhật mục lục và xuất PDF), connector Google Drive, Chrome điều khiển qua chrome-devtools MCP (Minh tự đăng nhập Google). Không giao việc cho worker khác.
 - **Mục đích sử dụng:**
   - Review lại #231 sau commit mới của Anh, đối chiếu 14 mục của #232 với `dev` rồi đóng issue, review #236.
   - Tải bản phát hành `v2-source-a618065`, kiểm SHA-256 và CodeBundleCheck theo #138.
   - Chụp `git log` của ba thành viên từ console cho thư mục `git/` của gói nộp.
   - Sửa báo cáo V2 cho khớp repo, kiểm các hình minh họa với code, viết mục P.2 theo lựa chọn của Minh.
-- **Câu prompt đã dùng:** 10 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-12-031-prompts.md).
+- **Câu prompt đã dùng:** 19 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-12-031-prompts.md).
 - **Nội dung do AI tạo ra:**
   - Comment approve #231 (`a715423`) và #236 (`bcde2ba`); comment đối chiếu rồi đóng #232 (13/14 mục đã xử lý, mục 7 về mật khẩu Compose chỉ được ghi chú).
   - Comment kết quả kiểm gói `a618065` ở [#138](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/138#issuecomment-7671983718), nhắc Khoa hẹn kiểm hai máy.
   - Script PowerShell mở cửa sổ terminal, chạy `git log` theo tác giả tại `6a4995a` và chụp cửa sổ: [ảnh Anh](../ai-evidence/member2_24127079/session-2026-12-12-031-git/anh-v2-console.png), [ảnh Minh](../ai-evidence/member2_24127079/session-2026-12-12-031-git/minh-v2-console.png), [ảnh Khoa](../ai-evidence/member2_24127079/session-2026-12-12-031-git/khoa-v2-console.png).
-  - Sửa XML của `Bao-cao-V2-Nhom-14.docx`: sửa các chỗ lệch với repo, thu ảnh về 85%, thêm mục P.2. Danh sách từng chỗ sửa và căn cứ: [report-fixes](../ai-evidence/member2_24127079/session-2026-12-12-031-report-fixes.md). Tải hai bản lên Drive của Minh vì connector không ghi đè được file gốc của Anh. Sau khi Minh đăng nhập trong Chrome do Claude điều khiển (chrome-devtools), Claude dùng "Manage versions" tải bản mới lên file gốc, giữ nguyên link; bản cũ vẫn còn trong lịch sử phiên bản.
+  - Sửa XML của `Bao-cao-V2-Nhom-14.docx`: sửa các chỗ lệch với repo, thu ảnh về 85%, thêm mục P.2. Danh sách từng chỗ sửa và căn cứ: [report-fixes](../ai-evidence/member2_24127079/session-2026-12-12-031-report-fixes.md). Tải hai bản lên Drive của Minh vì connector không ghi đè được file gốc của Anh. Sau khi Minh đăng nhập trong Chrome do Claude điều khiển (chrome-devtools), Claude dùng "Manage versions" tải bản mới lên file gốc, giữ nguyên link; bản cũ vẫn còn trong lịch sử phiên bản. Theo yêu cầu "xóa đi" của Minh, chuyển bản tải lên Drive Minh trước khi có P.2 vào thùng rác; bản "co P.2" Minh dừng lệnh xóa nên còn giữ.
+  - Chín tệp kết quả ngắn `results/T7.md`–`T15.md` (ghi bù ngày 14/12, mỗi tệp dẫn PR/commit đã vào `dev`).
+  - Ngày 16/12: rà việc còn lại trước khi đóng gói (#138 chưa có kết quả kiểm hai máy, #137 chưa có link YouTube, P.3 của Khoa chưa viết).
 - **Phần đã kiểm chứng (Claude tự chạy):**
   - #236: `javac` với JDK 21 và JavaFX 21.0.2 biên dịch được `ReleaseAdminUiCheck.java`. Chưa chạy Full RC; CI PostgreSQL 16 lúc approve còn chạy, sau đó đạt 4/4.
   - Gói `a618065`: SHA-256 hai ZIP khớp thông báo ở #138 và `SHA256SUMS-handoff.txt`. `CodeBundleCheck.py` exit 0: 399/399 mục, đủ 3 JAR và migration 001–007, quét 399 tệp và 16661 mục JAR không có bí mật. ZIP AI-Git giải nén được 1181 tệp.
   - Số commit không phải merge từ 27/11 tại `6a4995a`: Anh 99, Minh 49, Khoa 16 (`git rev-list --count`).
   - Báo cáo: mỗi chỗ sửa đều tra trong `dev` bằng `git grep`/`git show`; 19 bảng, 7 migration, 57 mục (28 Admin, 29 User), cổng 8814, TLS 1.3/1.2, hạn reset 600 giây khớp nên giữ nguyên. Xuất PDF bằng Word và xem lại từng trang đã đổi.
+  - File báo cáo gốc của Anh sau khi tải phiên bản mới: Drive báo 901322 byte, bằng đúng tệp trên máy; "Manage versions" hiện bản hiện tại 23:37 và "Version 1" của Anh.
+  - Mỗi tệp `results/T7`–`T15`: commit dẫn ra đều nằm trong `dev` (`git merge-base --is-ancestor`).
   - Chưa kiểm hai máy các luồng hồ sơ, đổi/reset mật khẩu, E2EE rời và vào lại nhóm; đang chờ hẹn với Khoa.
 - **Nội dung sinh viên tự thực hiện & kiểm chứng:** (Minh chọn ngày 2026-12-14 qua câu hỏi của Claude Code)
   - Ra yêu cầu và quyết định: sửa báo cáo cho khớp repo, chụp git log, tải bản mới lên Drive.
