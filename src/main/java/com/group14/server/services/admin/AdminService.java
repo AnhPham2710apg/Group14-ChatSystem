@@ -2,6 +2,8 @@ package com.group14.server.services.admin;
 
 import com.group14.server.dao.AdminDao;
 import com.group14.server.dao.SpamDao;
+import com.group14.server.dao.UserDao;
+import com.group14.server.services.account.PasswordResetService;
 import com.group14.server.persistence.JdbcDatabase;
 import java.sql.*;
 import java.time.*;
@@ -83,6 +85,18 @@ public final class AdminService {
         });
     }
     public AdminDao.UserRow state(Actor a,int target,String status)throws SQLException{return changeState(a,target,status).user();}
+    public void emailPassword(Actor actor, int id, PasswordResetService resets) throws SQLException {
+        var users = new UserDao();
+        boolean sent = resets.requestForAdmin(c -> {
+            var user = target(c,actor,id);
+            if (!"ACTIVE".equals(user.status()))
+                throw new Failure("FORBIDDEN","Chỉ gửi cho người dùng đang hoạt động.");
+            return users.findForPasswordChange(c,id,true).orElseThrow();
+        });
+        if (!sent) throw new Failure("DEPENDENCY_UNAVAILABLE",
+                "Chưa thể cấp mật khẩu qua email. Vui lòng kiểm tra cấu hình gửi thư và thử lại sau một phút.");
+    }
+
     public long password(Actor a,int target,String password)throws SQLException{read(a,c->null);String encrypted=hash(password);return database.inTransaction(c->{target(c,a,target);return dao.password(c,target,encrypted);});}
     public AdminDao.Page<AdminDao.LoginRow> logins(Actor a,Integer target,String order,String cursor,int size)throws SQLException{return read(a,c->dao.logins(c,target,order,cursor,size));}
     public AdminDao.Page<AdminDao.FriendRow> friends(Actor a,int target,String cursor,int size)throws SQLException{return read(a,c->{if(dao.byId(c,target)==null)throw new Failure("NOT_FOUND","Không tìm thấy tài khoản.");return dao.friends(c,target,cursor,size);});}

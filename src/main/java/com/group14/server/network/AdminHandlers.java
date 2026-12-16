@@ -27,7 +27,16 @@ public final class AdminHandlers {
     private static java.time.OffsetDateTime boundary(JsonObject p,String k){String v=text(p,k);if(v==null||v.isBlank())return null;if(v.length()==10)return LocalDate.parse(v).atStartOfDay(java.time.ZoneId.of("Asia/Ho_Chi_Minh")).toOffsetDateTime();return java.time.OffsetDateTime.parse(v);}
     private static AdminDao.Identity identity(JsonObject p){return new AdminDao.Identity(text(p,"username"),text(p,"fullName"),text(p,"email"),text(p,"address"),date(p,"dob"),text(p,"gender"));}
     private static JsonObject user(AdminDao.UserRow row){JsonObject o=new JsonObject();o.add("user",Protocol.GSON.toJsonTree(row));return o;}
-    public static Dispatcher install(Dispatcher d,JdbcDatabase db){var s=new AdminService(db);
+    public static Dispatcher install(Dispatcher d,JdbcDatabase db){return install(d,db,null);}
+    public static Dispatcher install(Dispatcher d,JdbcDatabase db,
+            com.group14.server.services.account.PasswordResetService resets){
+        var s=new AdminService(db);
+        if (resets != null) handler(d,"ADMIN.USERS.EMAIL_PASSWORD",Set.of("targetUserId"),(a,p)->{
+            s.emailPassword(a,requiredInt(p,"targetUserId"),resets);
+            JsonObject result=new JsonObject();
+            result.addProperty("sent",true);
+            return result;
+        });
         var events = new GroupEvents(d, db);
         handler(d,"ADMIN.USERS.LIST",Set.of("query","status","sort","cursor","pageSize"),(a,p)->json(s.users(a,text(p,"query"),text(p,"status"),text(p,"sort"),text(p,"cursor"),size(p))));
         handler(d,"ADMIN.USERS.CREATE",Set.of("username","password","fullName","email","address","dob","gender"),(a,p)->user(s.create(a,identity(p),text(p,"password"))));
