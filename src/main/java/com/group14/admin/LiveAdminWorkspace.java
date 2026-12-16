@@ -65,7 +65,12 @@ public final class LiveAdminWorkspace extends BorderPane implements AutoCloseabl
     private void show(String a,Integer user){selectNavigation(a.equals("ADMIN.FRIENDS.LIST")?"ADMIN.USERS.LIST":a);closeM2();showPage(body);generation++;action=a;target=user;cursor=null;nextCursor=null;selectedId=-1;body.getChildren().clear();pageTitle.setText(title(a));pageHint.setText(user==null?"Lọc, xem và quản lý dữ liệu hệ thống.":"Thông tin của người dùng #"+user);body.getChildren().addAll(pageTitle,pageHint);table.getItems().clear();table.getColumns().clear();query.clear();query.setPromptText(a.equals("ADMIN.FRIEND_STATS.LIST")?"Tìm theo tên hoặc tên đăng nhập":"Tìm theo tên, tên đăng nhập hoặc email");query.setPrefColumnCount(18);threshold.setPromptText("Số bạn");threshold.setPrefColumnCount(6);year.setPrefColumnCount(6);status.getItems().setAll("ALL","ACTIVE","LOCKED","DELETED");status.setValue("ALL");sort.getItems().setAll("NAME_ASC","NAME_DESC","USERNAME_ASC","USERNAME_DESC","EMAIL_ASC","EMAIL_DESC","CREATED_ASC","CREATED_DESC");sort.setValue("NAME_ASC");compare.getItems().setAll("ALL","LT","EQ","GT","GE","LE");compare.setValue("ALL");threshold.clear();
         FlowPane filters=new FlowPane(8,8);filters.getStyleClass().add("live-admin-filters");Button refresh=new Button("Tải / lọc");refresh.getStyleClass().add("primary");refresh.setOnAction(e->{cursor=null;load();});filters.getChildren().add(refresh);
         if(a.equals("ADMIN.STATS.MONTHLY")){filters.getChildren().addAll(new Label("Năm"),year);body.getChildren().addAll(filters,notice);load();return;}
-        if(a.equals("ADMIN.USERS.LIST")){userColumns();filters.getChildren().addAll(query,status,sort);FlowPane actions=new FlowPane(8,8);actions.getStyleClass().add("live-admin-actions");Button add=new Button("Thêm"),edit=new Button("Sửa"),lock=new Button("Khóa"),unlock=new Button("Mở khóa"),delete=new Button("Xóa mềm"),reset=new Button("Đặt mật khẩu"),log=new Button("Lịch sử user"),friends=new Button("Bạn bè");add.setOnAction(e->editor(null));edit.setOnAction(e->withSelected(this::editor));lock.setOnAction(e->state("LOCKED"));unlock.setOnAction(e->state("ACTIVE"));delete.setOnAction(e->state("DELETED"));reset.setOnAction(e->withSelected(this::password));log.setOnAction(e->withSelected(r->show("ADMIN.LOGINS.LIST",r.get("userId").getAsInt())));friends.setOnAction(e->withSelected(r->show("ADMIN.FRIENDS.LIST",r.get("userId").getAsInt())));add.getStyleClass().add("primary");delete.getStyleClass().add("danger-outline");lock.getStyleClass().add("danger-outline");actions.getChildren().addAll(add,edit,lock,unlock,delete,reset,log,friends);body.getChildren().add(actions);}
+        if(a.equals("ADMIN.USERS.LIST")){userColumns();filters.getChildren().addAll(query,status,sort);FlowPane actions=new FlowPane(8,8);actions.getStyleClass().add("live-admin-actions");Button add=new Button("Thêm"),edit=new Button("Sửa"),lock=new Button("Khóa"),unlock=new Button("Mở khóa"),delete=new Button("Xóa mềm"),reset=new Button("Đặt mật khẩu"),log=new Button("Lịch sử user"),friends=new Button("Bạn bè");add.setOnAction(e->editor(null));edit.setOnAction(e->withSelected(this::editor));lock.setOnAction(e->state("LOCKED"));unlock.setOnAction(e->state("ACTIVE"));delete.setOnAction(e->state("DELETED"));reset.setOnAction(e->withSelected(this::password));log.setOnAction(e->withSelected(r->show("ADMIN.LOGINS.LIST",r.get("userId").getAsInt())));friends.setOnAction(e->withSelected(r->show("ADMIN.FRIENDS.LIST",r.get("userId").getAsInt())));add.getStyleClass().add("primary");delete.getStyleClass().add("danger-outline");lock.getStyleClass().add("danger-outline");
+            Button sendReset = new Button("Gửi mật khẩu qua email");
+            sendReset.setId("adminEmailPassword");
+            sendReset.setOnAction(e -> withSelected(this::emailPassword));
+            actions.getChildren().addAll(add,edit,lock,unlock,delete,reset,sendReset,log,friends);
+            body.getChildren().add(actions);}
         else if(a.equals("ADMIN.LOGINS.LIST")){col("ID","loginId");col("User ID","userId");col("Username lúc đăng nhập","attemptedUsername");col("Họ tên","fullName");col("Kết quả","status");col("Thời gian","loginTime");sort.getItems().setAll("DESC","ASC");sort.setValue("DESC");filters.getChildren().addAll(new Label(target==null?"Toàn hệ thống":"User #"+target),sort);}
         else if(a.equals("ADMIN.FRIENDS.LIST")){col("ID","userId");col("Tên đăng nhập","username");col("Họ tên","fullName");col("Trạng thái","status");filters.getChildren().add(new Label("Bạn của user #"+target));}
         else if(a.equals("ADMIN.FRIEND_STATS.LIST")){col("ID","userId");col("Tên đăng nhập","username");col("Họ tên","fullName");col("Bạn trực tiếp","directFriends");col("Bạn trong hai bước","friendsWithTwoHops");sort.getItems().removeAll("EMAIL_ASC","EMAIL_DESC");sort.getItems().addAll("DIRECT_ASC","DIRECT_DESC","TWO_HOPS_ASC","TWO_HOPS_DESC");filters.getChildren().addAll(query,compare,threshold,sort);}
@@ -78,6 +83,20 @@ public final class LiveAdminWorkspace extends BorderPane implements AutoCloseabl
         com.group14.common.ui.AppDialogs.prepare(dialog,getScene()==null?null:getScene().getWindow());
         if(dialog.showAndWait().orElse(ButtonType.CANCEL)==ButtonType.OK)run("ADMIN.USERS.SET_STATE",payload("targetUserId",row.get("userId").getAsInt(),"state",state),r->load());
     });}
+    private void emailPassword(JsonObject row) {
+        if (!"USER".equals(value(row,"role")) || !"ACTIVE".equals(value(row,"status"))) {
+            notice.setText("Chỉ gửi cho người dùng đang hoạt động.");
+            return;
+        }
+        var dialog=new Alert(Alert.AlertType.CONFIRMATION);
+        dialog.setTitle("Gửi mật khẩu qua email");
+        dialog.setHeaderText("Gửi mật khẩu ngẫu nhiên cho @"+value(row,"username")+"?");
+        dialog.setContentText("Hệ thống sẽ gửi đến email đã đăng ký. Mật khẩu mới chỉ có hiệu lực khi người dùng đăng nhập bằng mật khẩu đó trong 10 phút.");
+        com.group14.common.ui.AppDialogs.prepare(dialog,getScene()==null?null:getScene().getWindow());
+        if (dialog.showAndWait().orElse(ButtonType.CANCEL)!=ButtonType.OK) return;
+        run("ADMIN.USERS.EMAIL_PASSWORD",payload("targetUserId",row.get("userId").getAsInt()),
+            result -> notice.setText("Đã gửi mật khẩu đến email đã đăng ký. Vui lòng kiểm tra hộp thư."));
+    }
     private void password(JsonObject row){
         Dialog<String> dialog=new Dialog<>();dialog.setTitle("Đặt mật khẩu mới");dialog.setHeaderText("Đặt mật khẩu mới cho @"+value(row,"username"));
         PasswordField password=new PasswordField();password.setId("adminNewPassword");password.setPromptText("Nhập mật khẩu mới");

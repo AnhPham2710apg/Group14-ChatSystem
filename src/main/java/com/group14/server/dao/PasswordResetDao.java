@@ -23,9 +23,9 @@ public final class PasswordResetDao {
             s.setInt(1,userId); s.setObject(2,request); s.setString(3,hash); s.setLong(4,version); s.setTimestamp(5,Timestamp.from(expires)); s.executeUpdate();
         }
     }
-    public void delivered(Connection c,int userId,UUID request) throws SQLException {
+    public boolean delivered(Connection c,int userId,UUID request) throws SQLException {
         try (var s = c.prepareStatement("UPDATE public.password_reset_pending SET delivered=true WHERE user_id=? AND request_id=? AND expires_at>clock_timestamp()")) {
-            s.setInt(1,userId); s.setObject(2,request); s.executeUpdate();
+            s.setInt(1,userId); s.setObject(2,request); return s.executeUpdate()==1;
         }
     }
 }

@@ -653,3 +653,6 @@ Nguồn packager của Minh/hardening220 giữ tác giả; delta guard/literal n
    - **Đối chiếu yêu cầu đề bài:** Biết rà soát từng gạch đầu dòng trong `Final Project.pdf` (57 chức năng + 17 cổng nộp bài) để không sót yêu cầu bắt buộc.
 3. **Giá trị thời gian tiết kiệm được:**
    - Nhờ AI hỗ trợ sinh khung code lặp lại (DTO, DAO, script kiểm thử tự động và rà soát tài liệu/checklist), tôi tiết kiệm được khoảng 2–3 ngày so với việc tự viết từ đầu toàn bộ phần Account, Social, LLM và tích hợp. Thời gian dư ra tôi dùng để tự đọc lại luồng xử lý chính, kiểm tra giao diện thực tế, rà soát lỗi biên cùng nhóm và ôn kiến thức chuẩn bị vấn đáp.
+
+
+[Phiên #055 · Admin gửi mật khẩu qua email và review #239](Anh-055.md)

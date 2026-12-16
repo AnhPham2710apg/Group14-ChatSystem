@@ -29,10 +29,11 @@ public class ServerMain {
         Dispatcher dispatcher = new Dispatcher(registry, userId -> {
             throw new ProtocolException("DEPENDENCY_UNAVAILABLE", "Máy chủ chưa sẵn sàng kiểm tra tài khoản.");
         });
-        AccountHandlers.install(dispatcher, database,new com.group14.server.services.account.PasswordResetService(database,mailer));
+        var resets = new com.group14.server.services.account.PasswordResetService(database,mailer);
+        AccountHandlers.install(dispatcher, database, resets);
         ProfileHandlers.install(dispatcher,database);
         PasswordHandlers.install(dispatcher,database);
-        com.group14.server.network.AdminHandlers.install(dispatcher,database);
+        com.group14.server.network.AdminHandlers.install(dispatcher,database,resets);
         SocialDirectoryHandlers.install(dispatcher,database);
         FriendshipHandlers.install(dispatcher,database);
         BlockHandlers.install(dispatcher,database);
