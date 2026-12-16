@@ -13,6 +13,7 @@ public final class SpamDao {
 
     static final String ROWS = """
             (SELECT r.*, reporter.username AS reporter_username, reported.username AS reported_username,
+                    reporter.email AS reporter_email, reported.email AS reported_email,
                     reported.last_unlocked_at, reported.status AS account_status, reported.deleted_at
              FROM public.spam_reports r
              JOIN public.users reporter ON reporter.user_id=r.reporter_id

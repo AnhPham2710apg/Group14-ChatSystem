@@ -28,6 +28,8 @@ public final class ChoiceLabels {
             case "NAME_DESC" -> "Tên Z → A";
             case "USERNAME_ASC" -> "Tên đăng nhập A → Z";
             case "USERNAME_DESC" -> "Tên đăng nhập Z → A";
+            case "EMAIL_ASC" -> "Email A → Z";
+            case "EMAIL_DESC" -> "Email Z → A";
             case "CREATED_ASC" -> "Cũ nhất trước";
             case "CREATED_DESC" -> "Mới nhất trước";
             case "DIRECT_ASC" -> "Số bạn tăng dần";
