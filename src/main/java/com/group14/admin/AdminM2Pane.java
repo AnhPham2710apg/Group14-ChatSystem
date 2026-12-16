@@ -69,7 +69,7 @@ final class AdminM2Pane extends VBox implements AutoCloseable {
         year = new TextField(Integer.toString(now.getYear()));
         query.setPromptText(switch (view) {
             case GROUPS -> "Tên nhóm";
-            case SPAM -> "Tên đăng nhập người báo hoặc bị báo";
+            case SPAM -> "Tên đăng nhập hoặc email người báo, bị báo";
             default -> "Họ tên hoặc tên đăng nhập";
         });
         threshold.setPromptText("Số lượt mở");

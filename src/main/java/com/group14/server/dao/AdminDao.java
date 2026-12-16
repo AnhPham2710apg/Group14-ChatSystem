@@ -67,6 +67,8 @@ public final class AdminDao {
             case "USERNAME_DESC" -> new Sort("lower(username)","text",true);
             case "CREATED_ASC" -> new Sort("created_at","timestamptz",false);
             case "CREATED_DESC" -> new Sort("created_at","timestamptz",true);
+            case "EMAIL_ASC" -> new Sort("lower(email)","text",false);
+            case "EMAIL_DESC" -> new Sort("lower(email)","text",true);
             default -> throw new IllegalArgumentException("Sort không hợp lệ.");
         };
     }
@@ -76,12 +78,14 @@ public final class AdminDao {
             case "DIRECT_DESC" -> new Sort("direct_friends","bigint",true);
             case "TWO_HOPS_ASC" -> new Sort("friends_with_two_hops","bigint",false);
             case "TWO_HOPS_DESC" -> new Sort("friends_with_two_hops","bigint",true);
+            case "EMAIL_ASC","EMAIL_DESC" -> throw new IllegalArgumentException("Sort không hợp lệ.");
             default -> userSort(value);
         };
     }
     private static String pattern(String q) { return "%"+q.replace("\\","\\\\").replace("%","\\%").replace("_","\\_")+"%"; }
-    private static void search(String q, List<String> clauses,List<Object> args) {
-        if(q!=null&&!q.isBlank()) { if(q.length()>200)throw new IllegalArgumentException("Từ khóa quá dài."); clauses.add("(username ILIKE ? ESCAPE '\\' OR full_name ILIKE ? ESCAPE '\\')"); args.add(pattern(q.strip()));args.add(pattern(q.strip())); }
+    private static void search(String q, List<String> clauses,List<Object> args) { search(q,clauses,args,false); }
+    private static void search(String q, List<String> clauses,List<Object> args,boolean email) {
+        if(q!=null&&!q.isBlank()) { if(q.length()>200)throw new IllegalArgumentException("Từ khóa quá dài."); clauses.add("(username ILIKE ? ESCAPE '\\' OR full_name ILIKE ? ESCAPE '\\'"+(email?" OR email ILIKE ? ESCAPE '\\'":"")+")"); args.add(pattern(q.strip()));args.add(pattern(q.strip()));if(email)args.add(pattern(q.strip())); }
     }
     private interface Mapper<T>{T read(ResultSet r)throws SQLException;}
     private static <T> Page<T> page(Connection c,String table,String columns,String id,Sort sort,List<String> where,
@@ -116,7 +120,7 @@ public final class AdminDao {
     private static final String USER_COLUMNS="user_id,username,full_name,email,address,dob,gender,CASE WHEN deleted_at IS NOT NULL THEN 'DELETED' ELSE status END AS status,role,created_at";
     private static UserRow user(ResultSet r)throws SQLException{return new UserRow(r.getInt("user_id"),r.getString("username"),r.getString("full_name"),r.getString("email"),r.getString("address"),r.getObject("dob",LocalDate.class),r.getString("gender"),r.getString("status"),r.getString("role"),r.getObject("created_at",OffsetDateTime.class));}
     public Page<UserRow> users(Connection c,String q,String status,String sort,String cursor,int size,OffsetDateTime from,OffsetDateTime until)throws SQLException{
-        List<String>w=new ArrayList<>();List<Object>a=new ArrayList<>();search(q,w,a);
+        List<String>w=new ArrayList<>();List<Object>a=new ArrayList<>();search(q,w,a,true);
         if(status!=null&&!status.equals("ALL"))switch(status){case "ACTIVE","LOCKED"->{w.add("deleted_at IS NULL AND status=?");a.add(status);}case "DELETED"->w.add("deleted_at IS NOT NULL");default->throw new IllegalArgumentException("Trạng thái không hợp lệ.");}
         if(from!=null){w.add("created_at>=?");a.add(from);}if(until!=null){w.add("created_at<?");a.add(until);}
         return page(c,"public.users",USER_COLUMNS,"user_id",userSort(sort),w,a,cursor,size,AdminDao::user);
@@ -231,9 +235,11 @@ public final class AdminDao {
             if (username.length() > 200) {
                 throw new IllegalArgumentException("Từ khóa quá dài.");
             }
-            where.add("(reporter_username ILIKE ? ESCAPE '\\' OR reported_username ILIKE ? ESCAPE '\\')");
-            args.add(pattern(username.strip()));
-            args.add(pattern(username.strip()));
+            where.add("(reporter_username ILIKE ? ESCAPE '\\' OR reported_username ILIKE ? ESCAPE '\\'"
+                    + " OR reporter_email ILIKE ? ESCAPE '\\' OR reported_email ILIKE ? ESCAPE '\\')");
+            for (int i = 0; i < 4; i++) {
+                args.add(pattern(username.strip()));
+            }
         }
         if (status != null && !status.equals("ALL")) {
             if (!Set.of("PENDING", "PROCESSED", "DISMISSED").contains(status)) {
