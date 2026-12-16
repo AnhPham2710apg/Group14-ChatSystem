@@ -1032,6 +1032,44 @@
   - Kỹ năng: điều phối nhiều agent, review PR có bằng chứng, đối chiếu tài liệu với code, giữ log AI trung thực.
 - **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-12-031-prompts.md), [các chỗ sửa báo cáo](../ai-evidence/member2_24127079/session-2026-12-12-031-report-fixes.md), [ảnh git log](../ai-evidence/member2_24127079/session-2026-12-12-031-git/), issue [#138](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/138), [#232](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/232), PR [#231](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/231), [#236](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/236).
 
+### Phiên làm việc #032: kiểm hai máy với Khoa, kiểm chéo báo cáo V2 bằng Codex, bảng tự đánh giá, lọc theo email (#239), review #240
+- **Thời gian truy cập:** 2026-12-16 22:08 đến 2026-12-17 01:21 (giờ Việt Nam), một đợt liên tục. Giờ prompt lấy từ transcript, giờ lệnh lấy từ `date`.
+- **Công cụ, phiên bản & nền tảng:** Claude Code 2.1.345 (Opus 5.5) chạy CLI trong Orca trên Windows, dùng `gh`, `git`, PowerShell, Microsoft Word và Excel (COM), connector Google Drive và Gmail, Chrome điều khiển qua chrome-devtools MCP (Minh tự đăng nhập Google). Kiểm chéo báo cáo bằng Codex CLI 0.178.0 (`gpt-6.3-astra`, effort medium, chế độ chỉ đọc) theo yêu cầu của Minh.
+- **Mục đích sử dụng:**
+  - Mở PR log #031 (#237), chuẩn bị và chạy kiểm hai máy với Khoa qua Radmin VPN.
+  - Kiểm hai lớp (Claude và Codex) báo cáo V2 trên Drive so với code `dev`, sửa chỗ lệch, thêm link video YouTube.
+  - Điền bảng tự đánh giá theo mẫu của môn, chấm theo code thật trên `dev`.
+  - Sửa ba tiêu chí Admin còn thiếu (lọc/sắp xếp theo email), review PR mục 1.5 của Anh.
+- **Câu prompt đã dùng:** 48 prompt, xem [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-16-032-prompts.md).
+- **Nội dung do AI tạo ra:**
+  - PR #237 (log #031), Minh đồng ý merge (`b8b26d2`).
+  - Comment chuẩn bị cho Khoa ở #138 (Radmin VPN, tệp cần có). Kết nối tới server của Khoa bằng `netsh interface portproxy` từ 127.0.0.1:8814 vì chứng chỉ dev chỉ có SAN `localhost`/`127.0.0.1`. Xóa portproxy sau khi kiểm xong.
+  - Checklist kiểm hai máy (bước 0–16, có bước 3a–3d cấp khóa E2EE) lưu ngoài repo. Comment kết quả ở [#138](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/138#issuecomment-7777381320) theo từng mục Minh xác nhận.
+  - Prompt để Khoa nhờ AI thu bằng chứng các bước 3, 9, 12. Bản đầu bắt Khoa làm lại; Minh chỉ ra, Claude viết lại thành chỉ lấy bằng chứng đã có (truy vấn SELECT chỉ đọc).
+  - Prompt kiểm chéo cho Codex: Codex đối chiếu 134 nhận định của báo cáo, ra 11 chỗ lệch và 4 chỗ không tự xác minh được. Claude kiểm lại từng chỗ bằng `git grep`/`git show` rồi sửa 11 chỗ trong `Bao-cao-V2-Nhom-14.docx` (tìm kiếm tin chưa mã hóa, epoch PENDING/RETIRED của migration 006, chặn hai chiều, đếm người dùng hoạt động, nút Xóa lịch sử phía tôi, cách mở Trợ lý AI, nút Khóa tài khoản/Bỏ qua báo cáo, README mục 5, mã CODE-09/10/14, đoạn P.2, câu kết quả kiểm hai máy ở 6.1). Thêm link YouTube vào Bảng 6.1, comment link ở #137. Tải phiên bản mới lên file báo cáo của Anh qua "Manage versions", link giữ nguyên.
+  - Bảng tự đánh giá `Bao-cao-tu-danh-gia-Nhom-14.xlsx`: điền mã nhóm, MSSV, họ tên, email, điện thoại, tỉ lệ đóng góp 34/33/33 theo Bảng 1.3 báo cáo; cột người thực hiện theo phân công trong `KIEM-CHEO-57.md` của gói `a618065`; cột mức hoàn thành đối chiếu từng tiêu chí với code. Lần đầu chấm 9.46 vì thiếu 1.5, 4.2, 5.1, 5.2. Tải lên thư mục nhóm trên Drive.
+  - Commit `fe2ca69` (PR [#239](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/239)): `AdminDao.users()` tìm thêm theo email, sort `EMAIL_ASC/EMAIL_DESC`, spam lọc theo email người báo/bị báo, đổi chữ gợi ý ô tìm. Không thêm nút mới. Issue [#238](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/238) giao Anh review và phát hành lại.
+  - Review approve PR [#240](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/240) của Anh (Admin gửi mật khẩu ngẫu nhiên qua email), ghi hai trường hợp biên không chặn merge.
+  - Chụp lại ảnh `git log` ba thành viên tại `b8b26d2` vào `git-v2/` của gói nộp.
+- **Phần đã kiểm chứng (Claude tự chạy):**
+  - Hai máy: TCP tới 26.202.115.76:8814 qua Radmin thông; UserApp đăng nhập `minh.demo` qua TLS. Kết quả từng mục do Minh thao tác và xác nhận; Claude không đọc được thư mục Spam qua connector Gmail (connector là tài khoản khác).
+  - Báo cáo: `validate.py --original` đạt, 346 đoạn trước và sau; Word cập nhật mục lục, xuất PDF 17 trang, xem lại các trang đã đổi. Drive báo 897407 byte sau lần tải cuối.
+  - #239: `javac --release 21` với JavaFX 21.0.2 biên dịch 142 tệp, exit 0. Không chạy trên DB thật; CI 4/4 đạt, Anh chạy kiểm PostgreSQL 16 (12 ca) và Full RC trước khi merge (`b0ebdf8`).
+  - #240: đọc 6 tệp Java, kiểm `target()` khóa hai dòng theo thứ tự id và chỉ nhận tài khoản USER. CI lúc approve 3/4, job PostgreSQL 16 còn chạy. Anh merge (`3cf8900`).
+  - Bảng tự đánh giá: Excel tính lại, 0 ô lỗi, tổng tỉ lệ 100%. Sau #239 tổng 9.75, sau #240 tổng 10. Drive báo 15034 byte, bằng tệp trên máy.
+  - Số commit không phải merge từ 27/11 tại `b8b26d2`: Anh 99, Minh 51, Khoa 16 (`git rev-list --count`).
+- **Nội dung sinh viên tự thực hiện & kiểm chứng:** (Minh chọn ngày 2026-12-17 qua câu hỏi của Claude Code)
+  - Quyết định sửa ba mục email thay vì giữ 9.46, đặt ràng buộc không thêm nút mới để video không bị ảnh hưởng.
+  - Cung cấp email, số điện thoại ba thành viên và link thư mục Drive nhóm.
+  - Phối hợp với Anh: Anh nhận làm mục 1.5 và chạy Full RC cho #239.
+  - Tự đọc diff PR #239 và #240 trước khi đồng ý push và approve.
+- **Kiến thức và kỹ năng Minh tự xác nhận:** (Minh chọn ngày 2026-12-17 qua câu hỏi của Claude Code)
+  - Không thêm email vào `search()` dùng chung vì `friend_statistics` và activity không có cột email, thêm vào sẽ lỗi SQL.
+  - Sort email dùng `lower(email)`; cursor phân trang mã hóa theo biểu thức sort nên đổi sort thì cursor cũ bị từ chối.
+  - `pattern()` escape `%`, `_`, `\` để ký tự đại diện người dùng gõ không làm lệch kết quả `ILIKE`.
+  - #240 chỉ kích hoạt mật khẩu mới khi người dùng đăng nhập bằng nó trong 10 phút; gửi thư lỗi thì giữ mật khẩu cũ.
+- **Minh chứng:** [lịch sử prompt](../ai-evidence/member2_24127079/session-2026-12-16-032-prompts.md), issue [#138](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/138), [#137](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/137), [#238](https://github.com/AnhPham2710apg/Group14-ChatSystem/issues/238), PR [#237](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/237), [#239](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/239), [#240](https://github.com/AnhPham2710apg/Group14-ChatSystem/pull/240).
+
 ---
 
 ## PHẦN TỰ ĐÁNH GIÁ: BẢN THÂN ĐÃ NÂNG CẤP ĐƯỢC GÌ NHỜ DÙNG AI?
